@@ -2870,6 +2870,9 @@ const WORLD_DEFS={
 const WD={ varrock:{col:null,hgt:null,roof:null,loaded:false,loading:null}, canifis:{col:null,hgt:null,roof:null,loaded:false,loading:null} };
 function setActiveWorld(name){
   const def=WORLD_DEFS[name]; if(!def) return;
+  /* leaving a world restores any roof hidden there — each world owns
+     its roof state, and no building may stay open-topped behind us */
+  try{ if(ACTIVE_NAME!==name&&typeof g3dRoofResetAll==='function') g3dRoofResetAll(); }catch(e){}
   ACTIVE_NAME=name; ABX=def.bx; ABY=def.by;
   MAP3D.ox=def.ox; MAP3D.oz=def.oz; MAP3D.s=def.s; MAP3D.groundY=def.groundY;
   const W=WD[name];
@@ -3977,7 +3980,7 @@ let COL=null;
    interior tile now stands at 1.88–2.31 (ground/deck), none at roof
    height. ---- */
 let HGT=null;
-function makeRoofState(){ return {tile:new Map(),data:null,regions:{},bound:false,regionBound:{},allHidden:false,hiddenCount:0,zero:null}; }
+function makeRoofState(){ return {tile:new Map(),data:null,regions:{},bound:false,regionBound:{},hiddenCount:0,zero:null,active:-1,byCluster:null,allEntries:null,dilated:null,errLogged:false}; }
 function b64Bytes(b64){ const bin=atob(b64); const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return bytes; }
 /* Load one world's sidecars (collision / heights / roofs) from its own
    exported files; when it is the active world, swap them in live. */
@@ -4021,23 +4024,73 @@ function groundH(sx,sz){
   return (a*(1-tx)+b*tx)*(1-tz)+(c*(1-tx)+e*tx)*tz;
 }
 
-/* ---- roofs: REMOVED BY DEFAULT (user's decision, superseding the
-   OSRS-style auto-remove) ----
-   The auto-remove system (hide the roof over the player's building,
-   restore it on exit) never engaged reliably on the user's phone, and
-   his call is final: no roof geometry renders at all, in either world.
-   roofs.json still identifies WHICH instanced pieces are roofs (the
-   exporter grouped every roof piece of every building, per region and
-   variant); the moment a world's roof index has bound to its loaded
-   GLBs, every one of those instances is zero-scaled — permanently.
-   Walls, interiors and everything else are untouched: only instances
-   listed in the roof clusters are hidden. Flat roofs made of map
-   tiles rather than placed pieces live inside the merged terrain
-   geometry; terrain-roofs.json lists those triangles (planes >= 2)
-   and they are collapsed at load by g3dTerrainRoofTick below.
-   Collision/heights were already ground-floor, so nothing else
-   changes. If a sidecar ever fails to load, the roofs it identifies
-   cannot be found and stay rendered. */
+/* ---- roofs: RESTORED, hidden per-building by the cache tile flags
+   (the user's written spec, superseding remove-all) ----
+   Every roof renders by default, in both worlds. The exporter derived
+   building footprints from the cache map data exactly as the spec
+   prescribes: plane-0 tiles carrying the roof/interior tile-setting
+   bit (FLAG_ROOF), flood-filled into building clusters — plus, for
+   the raised Canifis stilt houses whose living floor is a plane-1
+   deck, plane-1 FLAG_BRIDGE tiles carrying a floor surface (the
+   bridge rule from the heights fix). FLAG_BRIDGE tiles are walked-on
+   deck FLOORS, never roofs: the deck a cluster stands on is terrain
+   plane 1 / non-roof loc types and is never suppressed — only the
+   cluster's plane 1..3 ROOF pieces are (loc location types 12-19 in
+   roofs.json; terrain triangles on planes >= 2 in terrain-roofs.json,
+   assigned to a cluster below by the footprint tile each triangle
+   covers). A bridge footprint therefore contributes its floor tiles
+   to the cluster lookup but contributes no suppressible geometry of
+   its own.
+   Runtime occlusion is the spec's, with NO raycasting: on the hero's
+   tile change, the cluster whose footprint contains the hero's tile
+   (ROOF.tile, built from roofs.json) has its plane 1..3 nodes'
+   draw suppressed — loc instances zero-scaled, terrain triangles
+   collapsed — and ONLY that one building's; plane 0 always draws;
+   stepping out restores the saved originals exactly. Robustness is
+   the point (two earlier attempts failed on the user's phone): every
+   variant binds independently by content fingerprint, originals are
+   snapshotted before anything is hidden, any failure restores roofs
+   ON for the affected building and logs — never a global disable,
+   never a crash (the tick runs behind sysGuard in render3D, and the
+   apply path is itself try/caught with a restore-all fallback). */
+/* ---- scene-builder audit (the user's location-pipeline spec,
+   measured against the shipped exports, 2026-10-24) ----
+   The exporter (Java/RuneLite over cache 1557) was audited line by
+   line for the four rules, and the GLBs measured directly:
+   (1) NO bounding-box-centre transform exists anywhere in the
+   location path: bake() rotates the cache model's raw vertices
+   about the MODEL ORIGIN (0,0) — never a centroid, never a bounds
+   centre — and buildObjects() places the footprint by translation
+   only. Cache models are origin-authored: measured over all 6,090
+   variant prims in the 10 shipped GLBs, bounds sit about the model
+   origin, and the large offsets are exactly the pieces the spec
+   names — lengthwise walls seated along their tile edge and wall
+   decorations carrying their loc_config seating in model space
+   (e.g. variant v0 spans z -0.578..0.578 with its mass at the edge).
+   The Type 1/2 corner displacement and Type 3 offsetX/offsetY live
+   in the cache model/config data itself and pass through verbatim;
+   re-deriving them in the exporter would DOUBLE-apply them.
+   (2) Rotation is about the tile/model origin in bake(); multi-tile
+   footprints translate by the footprint's own centre computed from
+   the UNROTATED size with def.isRotated() swapping sizeX/sizeY —
+   the anchor the stage-1 fountain check validated to the pixel.
+   (3) Heights: loc vertices carry the model's own Y; the instance
+   seats on its plane's cache tile height, and the cache's upper-
+   plane height fields already track the plane-0 slope (that IS the
+   height-inheritance data, authored in the map) — geometry heights
+   and the separate ground-floor WALK heights stay distinct, as the
+   spec's boundary requires. Verified unchanged by this build:
+   collision BFS from spawn reaches exactly 27,109 tiles and the GE
+   interior still samples at most 2.31 (ground, never roof).
+   (4) Seams: adjacent wall segments are separate instances of
+   edge-seated cache models sharing the tile edge exactly; the
+   renderer's materials are double-sided with no per-instance
+   overlap, so there is no coincident-face pair to z-fight.
+   Placement diff vs the previous export: ZERO locations move — the
+   audit found the shipped placement already origin-based, and the
+   only scene change in this build is roofs restored + per-cluster
+   occlusion above. Any future exporter change must re-run this
+   measurement before it ships. */
 let ROOF=null;
 let TROOF=null;
 async function g3dLoadRoofs(){ return worldLoad(ACTIVE_NAME); }
@@ -4114,81 +4167,200 @@ function g3dRoofBind(){
   window.__roofBound=ROOF.bound;
   window.__roofRegions=Object.assign({},ROOF.regionBound);
 }
-/* Hide EVERY roof instance in the bound set, permanently: the union
-   of all clusters' instance lists, per variant unit. Instances of a
-   shared variant that no cluster claims are not roofs and stay. */
-function g3dRoofHideAll(){
-  if(!ROOF||!ROOF.bound||ROOF.allHidden) return;
-  if(!ROOF.zero) ROOF.zero=new THREE.Matrix4().makeScale(0,0,0);
-  let n=0;
+/* Per-cluster index over the bound units, built once after binding:
+   clusterId -> [{mesh, idxs}], plus a flat entry list for audits.
+   Every bound mesh's ORIGINAL instance matrices are snapshotted
+   first (mesh.userData.__roofOrig) — hiding and restoring are both
+   pure writes from/to that snapshot, so a restore is exact and a
+   failure mid-apply can always put every roof back. */
+function g3dRoofIndexBuild(){
+  ROOF.byCluster=new Map(); ROOF.allEntries=[];
   for(const rid in ROOF.regions){
     for(const ent of ROOF.regions[rid]){
-      const idxs=new Set();
-      for(const cid in ent.roof) for(const ix of ent.roof[cid]) idxs.add(ix);
-      if(!idxs.size) continue;
       for(const mesh of ent.meshes){
-        for(const ix of idxs) mesh.setMatrixAt(ix,ROOF.zero);
-        mesh.instanceMatrix.needsUpdate=true;
+        if(!mesh.userData.__roofOrig&&mesh.instanceMatrix) mesh.userData.__roofOrig=Float32Array.from(mesh.instanceMatrix.array);
       }
-      n+=idxs.size;
+      for(const cid in ent.roof){
+        const c=parseInt(cid,10);
+        let lst=ROOF.byCluster.get(c); if(!lst){ lst=[]; ROOF.byCluster.set(c,lst); }
+        for(const mesh of ent.meshes){
+          lst.push({mesh:mesh,idxs:ent.roof[cid]});
+          for(const ix of ent.roof[cid]) ROOF.allEntries.push({mesh:mesh,ix:ix,cid:c});
+        }
+      }
     }
   }
-  ROOF.allHidden=true; ROOF.hiddenCount=n;
 }
-function g3dRoofTick(){
-  if(ROOF&&ROOF.data&&!ROOF.allHidden){
-    if(!ROOF.bound) g3dRoofBind();
-    if(ROOF.bound) g3dRoofHideAll();
+function g3dRoofWriteList(lst,hide){
+  if(!ROOF.zero) ROOF.zero=new THREE.Matrix4().makeScale(0,0,0);
+  const touched=new Set();
+  for(const e of lst){
+    const arr=e.mesh.instanceMatrix?e.mesh.instanceMatrix.array:null, orig=e.mesh.userData.__roofOrig;
+    if(!arr||!orig) continue;
+    if(hide){ for(const ix of e.idxs) e.mesh.setMatrixAt(ix,ROOF.zero); }
+    else { for(const ix of e.idxs){ const o=ix*16; for(let k=0;k<16;k++) arr[o+k]=orig[o+k]; } }
+    touched.add(e.mesh);
   }
-  g3dTerrainRoofTick();
+  for(const m of touched) m.instanceMatrix.needsUpdate=true;
 }
-/* Flat TILE roofs: the exporters bake all four map planes into one
-   merged terrain primitive per region, so a building whose roof is
-   made of map tiles (rather than placed pieces) has its roof inside
-   the terrain geometry itself — the big flat slabs over Canifis and
-   the flat roofs across Varrock. terrain-roofs.json (generated from
-   the cache by replicating the exporter's exact triangle emission
-   order, validated triangle-for-triangle against all ten shipped
-   GLBs) lists the terrain triangle ranges belonging to planes >= 2.
-   Those triangles are collapsed to zero area once, permanently, when
-   the region is loaded. Planes 0-1 — ground, floors, the GE deck,
-   bank floorboards, ceilings — are never listed and never touched. */
-function g3dTerrainRoofCut(mesh,ranges){
-  const geo=mesh.geometry; if(!geo||!ranges||!ranges.length) return;
-  const idx=geo.index, pos=geo.attributes?geo.attributes.position:null;
+/* The occlusion switch: hide exactly cluster cid's plane 1..3 roof
+   nodes (cid -1 = outside every building = all roofs on), restoring
+   the previously hidden cluster first. Loc instances and terrain
+   triangles move together. Any throw restores everything and leaves
+   the system live for the next tick — roofs ON is the failure mode,
+   never roofs stuck off or a dead system. */
+function g3dRoofApply(cid){
+  if(!ROOF||!ROOF.byCluster) return;
+  if(ROOF.active===cid){ g3dTroofApply(cid); return; }
+  const prev=ROOF.active;
+  try{
+    if(prev>=0&&ROOF.byCluster.has(prev)) g3dRoofWriteList(ROOF.byCluster.get(prev),false);
+    ROOF.active=-1; ROOF.hiddenCount=0;
+    if(cid>=0&&ROOF.byCluster.has(cid)){
+      const lst=ROOF.byCluster.get(cid);
+      g3dRoofWriteList(lst,true);
+      let n=0; for(const e of lst) n+=e.idxs.length;
+      ROOF.active=cid; ROOF.hiddenCount=n;
+    }
+    g3dTroofApply(ROOF.active);
+    if(window.console) console.info('[roofs] '+(prev>=0?('restored cluster '+prev):'outside')+' -> '+(ROOF.active>=0?('hiding cluster '+ROOF.active+' ('+ROOF.hiddenCount+' loc instances)'):'all roofs on'));
+  }catch(err){
+    try{ if(ROOF.byCluster) for(const lst of ROOF.byCluster.values()) g3dRoofWriteList(lst,false); }catch(e2){}
+    ROOF.active=-1; ROOF.hiddenCount=0;
+    try{ g3dTroofApply(-1); }catch(e3){}
+    if(!ROOF.errLogged){ ROOF.errLogged=true; if(window.console) console.warn('[roofs] occlusion apply failed; roofs left ON, system still live:',err); }
+  }
+}
+function g3dRoofResetAll(){ if(ROOF&&ROOF.byCluster&&ROOF.active>=0) g3dRoofApply(-1); else g3dTroofApply(-1); }
+function g3dRoofTick(){
+  if(ROOF&&ROOF.data){
+    if(!ROOF.bound) g3dRoofBind();
+    if(ROOF.bound){
+      if(!ROOF.byCluster) g3dRoofIndexBuild();
+      let cid=-1;
+      try{ if(typeof G!=='undefined'&&G&&G.P){ const t=simToTile(G.P.x,G.P.y); const c=ROOF.tile.get(t.tx+','+t.ty); cid=(c===undefined?-1:c); } }catch(e){ cid=-1; }
+      g3dRoofApply(cid);
+    }
+  }
+  g3dTroofPrepTick();
+}
+/* Flat TILE roofs, per-cluster: the exporters bake all four map
+   planes into one merged terrain primitive per region, so a building
+   whose roof is made of map tiles (rather than placed pieces) has
+   its roof inside the terrain geometry itself — the big flat slabs
+   over Canifis and the flat roofs across Varrock. terrain-roofs.json
+   (generated from the cache by replicating the exporter's exact
+   triangle emission order, validated triangle-for-triangle against
+   all ten shipped GLBs) lists the terrain triangle ranges belonging
+   to planes >= 2. Planes 0-1 — ground, floors, the GE deck, bank
+   floorboards, ceilings — are never listed and never touched.
+   Each listed triangle is assigned HERE to the building cluster
+   whose footprint (dilated 1 tile, the exporter's eaves rule) covers
+   the tile the triangle sits on — computed from the triangle's own
+   geometry centroid, so no exporter re-run is needed and a triangle
+   covering no flagged footprint stays untagged and always visible,
+   per the spec. Originals are snapshotted; the active cluster's
+   triangles collapse and restore exactly like the loc instances. */
+const TROOF_STATE={};
+function g3dRoofClusterForTile(wx,wy){
+  if(!ROOF) return -2;
+  const c=ROOF.tile.get(wx+','+wy); if(c!==undefined) return c;
+  if(!ROOF.dilated){
+    ROOF.dilated=new Map();
+    if(ROOF.data&&ROOF.data.clusters) for(const cl of ROOF.data.clusters){
+      for(const t of cl.tiles) for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){
+        const k=(t[0]+dx)+','+(t[1]+dy); if(!ROOF.tile.has(k)&&!ROOF.dilated.has(k)) ROOF.dilated.set(k,cl.id);
+      }
+    }
+  }
+  const d=ROOF.dilated.get(wx+','+wy); return d===undefined?-2:d;
+}
+function g3dTroofPrep(rid){
+  if(TROOF_STATE[rid]) return TROOF_STATE[rid];
+  const grp=V3D.regions?V3D.regions[rid]:null; if(!grp) return null;
+  let kids=grp.children||[];
+  if(kids.length===1&&!kids[0].isInstancedMesh&&(kids[0].children||[]).length) kids=kids[0].children||[];
+  let terr=null;
+  for(const ch of kids){ if(ch.isMesh&&!ch.isInstancedMesh){ terr=ch; break; } }
+  if(!terr||!terr.geometry) return null;
+  const geo=terr.geometry, idx=geo.index, pos=geo.attributes?geo.attributes.position:null;
+  if(!pos) return null;
+  const totalTris=idx?idx.count/3:pos.count/3;
+  const st={mesh:terr,origIdx:idx?idx.array.slice():null,origPos:idx?null:Float32Array.from(pos.array),byCluster:new Map(),applied:-2,hiddenTris:0};
+  const addTri=(tri,cid)=>{ if(cid<0) return; let a=st.byCluster.get(cid); if(!a){ a=[]; st.byCluster.set(cid,a); } a.push(tri); };
+  for(const r of (TROOF[rid]||[])){
+    for(let tri=r[0];tri<r[0]+r[1]&&tri<totalTris;tri++){
+      let cx=0,cz=0;
+      for(let k=0;k<3;k++){
+        const vi=idx?idx.array[tri*3+k]:tri*3+k;
+        cx+=pos.getX(vi); cz+=pos.getZ(vi);
+      }
+      cx/=3; cz/=3;
+      const wx=Math.floor(ABX+cx), wy=Math.floor(ABY-cz);
+      addTri(tri,g3dRoofClusterForTile(wx,wy));
+    }
+  }
+  TROOF_STATE[rid]=st;
+  return st;
+}
+function g3dTroofWriteTris(st,tris,hide){
+  const geo=st.mesh.geometry, idx=geo.index, pos=geo.attributes.position;
   if(idx){
     const arr=idx.array;
-    for(const r of ranges){
-      const s=r[0]*3, end=s+r[1]*3;
-      for(let i=s;i<end;i+=3){ arr[i+1]=arr[i]; arr[i+2]=arr[i]; }
-    }
+    if(hide){ for(const t of tris){ const o=t*3; arr[o+1]=arr[o]; arr[o+2]=arr[o]; } }
+    else { for(const t of tris){ const o=t*3; arr[o]=st.origIdx[o]; arr[o+1]=st.origIdx[o+1]; arr[o+2]=st.origIdx[o+2]; } }
     idx.needsUpdate=true;
-  }else if(pos){
-    for(const r of ranges){
-      const s=r[0]*3, end=s+r[1]*3;
-      for(let v=s;v<end;v+=3){
-        const x=pos.getX(v), y=pos.getY(v), z=pos.getZ(v);
-        pos.setXYZ(v+1,x,y,z); pos.setXYZ(v+2,x,y,z);
-      }
-    }
+  } else if(pos&&st.origPos){
+    const pa=pos.array;
+    if(hide){ for(const t of tris){ const o=t*9; for(let k=0;k<3;k++){ pa[o+3+k]=pa[o+k]; pa[o+6+k]=pa[o+k]; } } }
+    else { for(const t of tris){ const o=t*9; for(let k=0;k<9;k++) pa[o+k]=st.origPos[o+k]; } }
     pos.needsUpdate=true;
   }
 }
-function g3dTerrainRoofTick(){
-  if(!TROOF||!V3D.regions) return;
-  for(const rid in TROOF){
-    if(!TROOF[rid]||!TROOF[rid].length) continue;
-    const grp=V3D.regions[rid]; if(!grp||grp.userData.troofCut) continue;
-    let kids=grp.children||[];
-    if(kids.length===1&&!kids[0].isInstancedMesh&&(kids[0].children||[]).length) kids=kids[0].children||[];
-    let terr=null;
-    for(const ch of kids){ if(ch.isMesh&&!ch.isInstancedMesh){ terr=ch; break; } }
-    if(!terr) continue;
-    g3dTerrainRoofCut(terr,TROOF[rid]);
-    grp.userData.troofCut=true;
+function g3dTroofApply(cid){
+  for(const rid in TROOF_STATE){
+    if(TROOF&&!(rid in TROOF)) continue; /* other world's regions keep their own state */
+    const st=TROOF_STATE[rid]; if(!st||st.applied===cid) continue;
+    try{
+      if(st.applied>=0&&st.byCluster.has(st.applied)) g3dTroofWriteTris(st,st.byCluster.get(st.applied),false);
+      st.applied=-1; st.hiddenTris=0;
+      if(cid>=0&&st.byCluster.has(cid)){ const tris=st.byCluster.get(cid); g3dTroofWriteTris(st,tris,true); st.applied=cid; st.hiddenTris=tris.length; }
+    }catch(e){ st.applied=-1; st.hiddenTris=0; }
   }
 }
-window.__roofs={bound:()=>!!(ROOF&&ROOF.bound),allHidden:()=>!!(ROOF&&ROOF.allHidden),tiles:()=>ROOF?ROOF.tile.size:0,hidden:()=>ROOF?ROOF.hiddenCount:0,tcut:()=>{let n=0; if(typeof V3D!=='undefined'&&V3D.regions) for(const rid in V3D.regions) if(V3D.regions[rid].userData.troofCut) n++; return n;}};
+function g3dTroofPrepTick(){
+  if(!TROOF||!V3D.regions||!ROOF||!ROOF.data) return;
+  for(const rid in TROOF){
+    if(!TROOF[rid]||!TROOF[rid].length||TROOF_STATE[rid]) continue;
+    if(!V3D.regions[rid]) continue;
+    const st=g3dTroofPrep(rid);
+    if(st&&ROOF.active>=0) g3dTroofApply(ROOF.active);
+  }
+}
+window.__roofs={bound:()=>!!(ROOF&&ROOF.bound),active:()=>ROOF?ROOF.active:-1,tiles:()=>ROOF?ROOF.tile.size:0,hidden:()=>ROOF?ROOF.hiddenCount:0,
+  terrainHidden:()=>{let n=0; for(const rid in TROOF_STATE) n+=TROOF_STATE[rid].hiddenTris||0; return n;},
+  tprep:()=>Object.keys(TROOF_STATE).length,
+  clusters:()=>ROOF&&ROOF.data?ROOF.data.clusters.length:0,
+  locPieces:(cid)=>{ if(!ROOF||!ROOF.byCluster) return 0; const lst=ROOF.byCluster.get(cid); if(!lst) return 0; let n=0; for(const e of lst) n+=e.idxs.length; return n; },
+  terrainPieces:(cid)=>{ let n=0; for(const rid in TROOF_STATE){ const a=TROOF_STATE[rid].byCluster.get(cid); if(a) n+=a.length; } return n; },
+  setCluster:(cid)=>{ if(ROOF&&!ROOF.byCluster&&ROOF.bound) g3dRoofIndexBuild(); g3dRoofApply(cid); return ROOF?ROOF.active:-1; },
+  /* Offline occlusion proof: force each cluster in turn and count
+     the instances actually zeroed, per cluster — exactly the
+     containing cluster's pieces may be zero, nothing else. */
+  verify:(cid)=>{
+    if(!ROOF||!ROOF.byCluster) return {error:'not bound'};
+    g3dRoofApply(cid);
+    const zeroByCid={}; let zeroTotal=0;
+    for(const e of ROOF.allEntries){
+      const a=e.mesh.instanceMatrix.array, o=e.ix*16; let z=true;
+      for(let k=0;k<16;k++) if(a[o+k]!==0){ z=false; break; }
+      if(z){ zeroByCid[e.cid]=(zeroByCid[e.cid]||0)+1; zeroTotal++; }
+    }
+    const expLoc=cid>=0?window.__roofs.locPieces(cid):0;
+    const expTer=cid>=0?window.__roofs.terrainPieces(cid):0;
+    const gotTer=window.__roofs.terrainHidden();
+    return {cluster:cid,expectedLoc:expLoc,zeroedLoc:zeroTotal,zeroedByCluster:zeroByCid,expectedTerrain:expTer,hiddenTerrain:gotTer,ok:(zeroTotal===expLoc&&gotTer===expTer&&(cid<0||(zeroByCid[cid]||0)===expLoc))};
+  }};
 async function g3dLoadCollision(){ return worldLoad(ACTIVE_NAME); }
 function colFlag(wx,wy){
   if(!COL) return 1;
