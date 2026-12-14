@@ -228,9 +228,16 @@
   /* ---------- 3D Varrock gameplay (stage 2b) ---------- */
   #play3d{position:absolute;inset:0;background:#0b0f14;z-index:2;}
   #play3dWrap{position:absolute;inset:0;}
-  #play3dWrap canvas{display:block;}
+  #play3dWrap canvas{display:block;width:100%;height:100%;}
   #play3dMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:Georgia,serif;font-size:19px;color:var(--gold);text-shadow:2px 2px 0 #000;pointer-events:none;z-index:4;}
   #play3dBack{position:absolute;top:10px;left:10px;z-index:6;margin:0;}
+  /* OSRS mouse-over text: top-left of the game view, white action verb,
+     cyan object name (yellow for an NPC), black drop shadow — the
+     client's own treatment, shown only while the pointer/tap is on the
+     genuine object itself. No marker is drawn in the world. */
+  #hubHover{position:absolute;top:6px;left:8px;z-index:7;pointer-events:none;font-size:15px;font-weight:700;color:#fff;text-shadow:1px 1px 0 #000;display:none;}
+  #hubHover .hubHoverObj{color:#00ffff;}
+  #hubHover .hubHoverNpc{color:#ffff00;}
   #hud{z-index:15;}
   .btn.armed{color:var(--yellow);filter:brightness(1.25) drop-shadow(0 0 9px rgba(255,215,94,.8));}
 
@@ -521,6 +528,7 @@
 
   <div id="play3d" class="hidden">
     <div id="play3dWrap" role="button" aria-label="Varrock — tap the ground to walk there"></div>
+    <div id="hubHover"></div>
     <div id="play3dMsg" style="display:none"></div>
     <button class="btn small hidden" id="play3dBack">← Back</button>
   </div>
@@ -2621,7 +2629,13 @@ function loadScreenTick(){
 function v3dResize(){
   if(!V3D.renderer||!V3D.camera) return;
   const w=$('play3dWrap'); if(!w) return; const W=w.clientWidth||2, H=w.clientHeight||2;
-  V3D.renderer.setSize(W,H,false);
+  /* updateStyle MUST stay on: with it off, the canvas CSS size falls
+     back to its drawing-buffer size, so at pixelRatio 1.5 (the hub on
+     a phone) the scene displays 1.5x too large and shifted — taps
+     raycast against the wrap rect while the player sees a different
+     framing, clicks land in the wrong area and the click X appears
+     nowhere near the tap. That was the phone click defect. */
+  V3D.renderer.setSize(W,H,true);
   V3D.camera.aspect=W/H; V3D.camera.updateProjectionMatrix();
 }
 /* On-demand rendering via a coalescing frame scheduler — and the freeze
@@ -3478,11 +3492,42 @@ function g3dTapToGround(clientX,clientY){
   if(!G3D.raycaster) G3D.raycaster=new THREE.Raycaster();
   const rc=G3D.raycaster;
   rc.setFromCamera(new THREE.Vector2((lx/W)*2-1, 1-(ly/H)*2), V3D.camera);
+  /* Castle Wars hub: the tap ray is tested against the genuine objects
+     themselves first (portal/Lanthus models, bank chest and scoreboard
+     instances in the region geometry). A hit is an OSRS interact click:
+     red cross on the object, walk to interaction range, then trigger.
+     A miss falls through to the plain ground walk below — there are no
+     drawn zones or markers in the hub. */
+  if(G.hub&&typeof hubPickRay==='function'){
+    const spot=hubPickRay(rc);
+    if(spot){
+      hubInteract(spot);
+      const c=hubSpotCenterSim(spot);
+      g3dShowMarker(c.x,c.y,'act');
+      hubShowHover(spot,1600);
+      return;
+    }
+    hubShowHover(null);
+  }
   const o=rc.ray.origin, d=rc.ray.direction;
   if(Math.abs(d.y)<1e-6) return;
-  const t=(MAP3D.groundY-o.y)/d.y; if(t<0) return;
-  const gx=clamp((o.x+d.x*t-MAP3D.ox)/MAP3D.s, 26, WORLD.w-26);
-  const gy=clamp((o.z+d.z*t-MAP3D.oz)/MAP3D.s, 26, WORLD.h-26);
+  /* Intersect the ray with the TRUE terrain surface, not a flat
+     plane: start at the world ground level, then re-intersect at
+     the cache height of the tile hit, a few iterations to converge.
+     A flat plane at the wrong height shifts the clicked tile by
+     parallax — the tap must land on the tile the player tapped. */
+  let t=(MAP3D.groundY-o.y)/d.y; if(t<0) return;
+  let gx=0, gy=0;
+  for(let i=0;i<4;i++){
+    gx=clamp((o.x+d.x*t-MAP3D.ox)/MAP3D.s, 26, WORLD.w-26);
+    gy=clamp((o.z+d.z*t-MAP3D.oz)/MAP3D.s, 26, WORLD.h-26);
+    const h=(typeof groundH==='function')?groundH(w2sx(gx),w2sz(gy)):MAP3D.groundY;
+    const nt=(h-o.y)/d.y; if(!(nt>0)) break;
+    if(Math.abs(nt-t)<0.001){ t=nt; break; }
+    t=nt;
+  }
+  gx=clamp((o.x+d.x*t-MAP3D.ox)/MAP3D.s, 26, WORLD.w-26);
+  gy=clamp((o.z+d.z*t-MAP3D.oz)/MAP3D.s, 26, WORLD.h-26);
   // OSRS click semantics: a click that lands on a target — an enemy
   // (attack) or a ground item (pick up) — is a select/interact click
   // and gets the RED cross on that target; a plain ground click is a
@@ -3532,7 +3577,7 @@ function g3dShowMarker(x,y,kind){
   el.addEventListener('click',e=>{
     if(performance.now()-(G3D.lastTapT||0)<120) return;
     if(e.target&&e.target.closest&&e.target.closest('#play3dBack')) return;
-    if(G3D.active&&G&&G.mode==='3d'&&G.state==='playing') g3dTapToGround(e.clientX,e.clientY);
+    if(G3D.active&&G&&G.mode==='3d'&&(G.state==='playing'||G.state==='hub')) g3dTapToGround(e.clientX,e.clientY);
   });
   el.addEventListener('wheel',e=>{ if(G3D.active){ e.preventDefault(); G3D.zoom=clamp((G3D.zoom||1)*(1-Math.sign(e.deltaY)*0.09),0.55,1.7); } },{passive:false});
 })();
@@ -3668,8 +3713,8 @@ function entSeq(id){
    of one frame and type 0 recomputes it from the CURRENT vertices. */
 function entApplyFrame(inst,seq,fi,out){
   out.set(inst.base);
-  const fr=seq.frames[fi]; if(!fr) return;
-  let ox=0, oy=0, oz=0;
+  const fr=seq.frames[fi]; if(!fr) return 0;
+  let ox=0, oy=0, oz=0, alphaOff=0;
   for(let ti=0;ti<fr.trs.length;ti++){
     const tr=fr.trs[ti];
     if(tr.type===0){
@@ -3700,8 +3745,17 @@ function entApplyFrame(inst,seq,fi,out){
           out[v*3+2]=Math.trunc((out[v*3+2]-oz)*tr.z/128)+oz;
         } }
     }
-    /* type 5 = alpha only: no vertex effect */
+    else if(tr.type===5){
+      /* alpha translator: x is added to the face transparency
+         (0 = opaque, 255 = invisible) for this frame, exactly as
+         the client's animate() applies it to its working copy.
+         The offset is returned and applied by entPose for instances
+         that opt in (the Castle Wars portals), per face where the
+         bundle carries faceAlpha. */
+      alphaOff+=tr.x;
+    }
   }
+  return alphaOff;
 }
 function entWritePose(inst,wa,wb,frac){
   const pos=inst.geo.getAttribute('position').array;
@@ -3721,44 +3775,73 @@ function entPose(inst,seqId,t,loop){
   while(fi<seq.frames.length-1&&acc+seq.frames[fi].len<=cyc){ acc+=seq.frames[fi].len; fi++; }
   const fl=seq.frames[fi].len||1;
   const frac=Math.max(0,Math.min(1,(cyc-acc)/fl));
-  entApplyFrame(inst,seq,fi,inst.work);
+  const a0=entApplyFrame(inst,seq,fi,inst.work)||0;
   let fj=fi+1; if(fj>=seq.frames.length) fj=loop?0:fi;
-  if(fj!==fi) entApplyFrame(inst,seq,fj,inst.workB); else inst.workB.set(inst.work);
+  let a1=a0;
+  if(fj!==fi) a1=entApplyFrame(inst,seq,fj,inst.workB)||0; else inst.workB.set(inst.work);
   entWritePose(inst,inst.work,inst.workB,frac);
+  if(inst.useAlpha&&inst.mat){
+    /* Type-5 translators add to face transparency (0 opaque, 255
+       invisible), so opacity falls by off/255 from each face's genuine
+       cache alpha — applied per face through the RGBA colour attribute
+       when the bundle carries faceAlpha (the portals), else at material
+       level as before. */
+    const off=a0+(a1-a0)*frac;
+    inst.alphaOff=off;
+    if(inst.alphaBase){
+      const colAttr=inst.geo.getAttribute('color'), arr=colAttr.array;
+      for(let i=0;i<inst.tv;i++) arr[i*4+3]=Math.max(0,Math.min(1,inst.alphaBase[i]-off/255));
+      colAttr.needsUpdate=true;
+      inst.mat.opacity=1;
+    } else {
+      inst.mat.opacity=Math.max(0.35,Math.min(1,0.82-off/255));
+    }
+  }
 }
 /* Merge a part list ([{g: geoOffset, c: colorOffset}]) into ONE model:
    corner-expanded geometry (per-face colours/uvs stay exact), per-vertex
    group ids carried into merged group tables. */
-function entBuild(parts,sx,sy){
+function entBuild(parts,sx,sy,faceAlpha){
   let tf=0; const gs=[];
   for(let pi=0;pi<parts.length;pi++){ const g=entGeo(parts[pi].g); if(!g) return null; gs.push(g); tf+=g.f; }
   const tv=tf*3;
+  /* Per-face transparency from the cache (portal model 2318: every face
+     carries faceTransparencies 96..208). When supplied, colour becomes
+     RGBA and each face's base opacity is (255-transparency)/255, exactly
+     the client's alpha; sequence type-5 translators then pulse it. */
+  const hasAlpha=!!(faceAlpha&&faceAlpha.length>=tf);
   const base=new Int32Array(tv*3), grp=new Uint16Array(tv);
-  const pos=new Float32Array(tv*3), col=new Float32Array(tv*3), uvA=new Float32Array(tv*2);
-  let co=0;
+  const pos=new Float32Array(tv*3), col=new Float32Array(tv*(hasAlpha?4:3)), uvA=new Float32Array(tv*2);
+  const alphaBase=hasAlpha?new Float32Array(tv):null;
+  let co=0, fo=0;
   for(let pi=0;pi<parts.length;pi++){
     const g=gs[pi]; const cols=new Uint8Array(ENT.bin,parts[pi].c,g.f*3);
     for(let f=0;f<g.f;f++) for(let k=0;k<3;k++){
       const src=g.idx[f*3+k], ci=co+f*3+k;
       base[ci*3]=g.verts[src*3]; base[ci*3+1]=g.verts[src*3+1]; base[ci*3+2]=g.verts[src*3+2];
       grp[ci]=g.groups[src];
-      col[ci*3]=cols[f*3]/255; col[ci*3+1]=cols[f*3+1]/255; col[ci*3+2]=cols[f*3+2]/255;
+      if(hasAlpha){
+        col[ci*4]=cols[f*3]/255; col[ci*4+1]=cols[f*3+1]/255; col[ci*4+2]=cols[f*3+2]/255;
+        alphaBase[ci]=(255-faceAlpha[fo+f])/255; col[ci*4+3]=alphaBase[ci];
+      } else {
+        col[ci*3]=cols[f*3]/255; col[ci*3+1]=cols[f*3+1]/255; col[ci*3+2]=cols[f*3+2]/255;
+      }
       uvA[ci*2]=g.uv[f*6+k*2]/65535; uvA[ci*2+1]=g.uv[f*6+k*2+1]/65535;
     }
-    co+=g.f*3;
+    co+=g.f*3; fo+=g.f;
   }
   const gt=new Map();
   for(let i=0;i<tv;i++){ const gr=grp[i]; let a=gt.get(gr); if(!a){ a=[]; gt.set(gr,a); } a.push(i); }
   const geo=new THREE.BufferGeometry();
   const posAttr=new THREE.BufferAttribute(pos,3); posAttr.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('position',posAttr);
-  geo.setAttribute('color',new THREE.BufferAttribute(col,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(col,hasAlpha?4:3));
   geo.setAttribute('uv',new THREE.BufferAttribute(uvA,2));
   const mat=new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide});
   if(ENT.tex) mat.map=ENT.tex;
   const mesh=new THREE.Mesh(geo,mat); mesh.frustumCulled=false;
   const obj=new THREE.Group(); obj.add(mesh); obj.scale.set(sx,sy,sx); G3D.group.add(obj);
-  const inst={obj,mesh,geo,mat,base,grp,gt,tv,work:new Int32Array(tv*3),workB:new Int32Array(tv*3),cur:-2,seqT:0,atkT:0,attacking:false,lastPulse:-9,yaw:0,sm:0,dying:0,lx:0,lz:0,gy:0,esc:1,sx,sy,clips:null,key:''};
+  const inst={obj,mesh,geo,mat,base,grp,gt,tv,alphaBase,work:new Int32Array(tv*3),workB:new Int32Array(tv*3),cur:-2,seqT:0,atkT:0,attacking:false,lastPulse:-9,yaw:0,sm:0,dying:0,lx:0,lz:0,gy:0,esc:1,sx,sy,clips:null,key:''};
   entWritePose(inst,base,base,0);
   return inst;
 }
@@ -6902,17 +6985,24 @@ function closeShop(){ $('shopScreen').classList.add('hidden'); }
 const TILE_SIM_HUB=5200/136;
 const HUB_SIM=64*TILE_SIM_HUB;
 const HUB_SPAWN={tx:2443,ty:3090}; // inside the east doors, facing the Guthix portal
+/* The interactables themselves — no drawn circles, rings, zones or
+   floating labels anywhere in the hub. Each spot is a genuine cache
+   object/NPC: `action`+`label` are its own cache ops and name (the
+   mouse-over text), `tile`+`fw`/`fh` its real footprint, `stand` a
+   verified reachable adjacent tile the hero paths to before the
+   interaction triggers (OSRS walk-to-interact). Taps are raycast
+   against the object's own geometry (see hubPickRay). */
 const HUB_SPOTS=[
-  {id:'portalZam',  label:'Zamorak Portal',   tile:{tx:2436,ty:3082}, stand:{tx:2438,ty:3083}},
-  {id:'heroes',     label:'Guthix Portal',   tile:{tx:2436,ty:3089}, stand:{tx:2438,ty:3090}},
-  {id:'portalSara', label:'Saradomin Portal', tile:{tx:2436,ty:3096}, stand:{tx:2438,ty:3096}},
-  {id:'scores',     label:'Scoreboard',               tile:{tx:2437,ty:3086}, stand:{tx:2438,ty:3086}},
-  {id:'scores',     label:'Scoreboard',               tile:{tx:2437,ty:3093}, stand:{tx:2438,ty:3093}},
-  {id:'shop',       label:'Lanthus',           tile:{tx:2443,ty:3086}, stand:{tx:2443,ty:3088}},
-  {id:'bank',       label:'Bank chest',               tile:{tx:2444,ty:3083}, stand:{tx:2443,ty:3083}}
+  {key:'portalZam',  id:'portalZam',  action:'Enter',      label:'Zamorak Portal',   tile:{tx:2436,ty:3082}, fw:2, fh:2, stand:{tx:2438,ty:3083}},
+  {key:'heroes',     id:'heroes',     action:'Enter',      label:'Guthix Portal',    tile:{tx:2436,ty:3089}, fw:2, fh:2, stand:{tx:2438,ty:3090}},
+  {key:'portalSara', id:'portalSara', action:'Enter',      label:'Saradomin Portal', tile:{tx:2436,ty:3096}, fw:2, fh:2, stand:{tx:2438,ty:3096}},
+  {key:'scoresS',    id:'scores',     action:'View Stats', label:'Scoreboard',       tile:{tx:2437,ty:3086}, fw:1, fh:1, stand:{tx:2438,ty:3086}},
+  {key:'scoresN',    id:'scores',     action:'View Stats', label:'Scoreboard',       tile:{tx:2437,ty:3093}, fw:1, fh:1, stand:{tx:2438,ty:3093}},
+  {key:'shop',       id:'shop',       action:'Trade',      label:'Lanthus', npc:true, tile:{tx:2443,ty:3086}, fw:1, fh:1, stand:{tx:2443,ty:3087}},
+  {key:'bank',       id:'bank',       action:'Use',        label:'Bank chest',       tile:{tx:2444,ty:3083}, fw:1, fh:1, stand:{tx:2443,ty:3083}}
 ];
 const HUB={in:false};
-const HUB3D={group:null,actors:null,lanthus:null,portals:{},glbPortalsHidden:false,t0:0};
+const HUB3D={actors:null,lanthus:null,portals:{},glbPortalsHidden:false,t0:0,pickInst:null,hoverKey:null,hoverTimer:0};
 function hubHero(){ return heroById(META.heroId); }
 
 function buildHubPlayer(){
@@ -6939,28 +7029,123 @@ function buildHubPlayer(){
   G3D.camPos=null; G3D.camTgt=null; G3D.lastSync=0; G3D.markerShowT=0; G3D.markerPos=null;
   updateEquipUI(); invRender();
 }
-function buildHubLabels(){
-  if(HUB3D.group){ HUB3D.group.visible=true; return; }
-  if(!window.THREE||!V3D.scene) return;
-  const grp=new THREE.Group();
-  for(const sp of HUB_SPOTS){
-    const c=tileCenterSim(sp.stand.tx,sp.stand.ty);
-    const sx=w2sx(c.x), sz=w2sz(c.y), gy=groundH(sx,sz);
-    const cnv=document.createElement('canvas'); cnv.width=256; cnv.height=48;
-    const g=cnv.getContext('2d');
-    g.font='700 25px "RogueScape UF",Arial,sans-serif'; g.textAlign='center';
-    g.lineWidth=6; g.strokeStyle='#000'; g.strokeText(sp.label,128,32);
-    g.fillStyle='#ffd75e'; g.fillText(sp.label,128,32);
-    const tex=new THREE.CanvasTexture(cnv);
-    const spr=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
-    spr.scale.set(3.6,0.68,1); spr.position.set(sx,gy+2.7,sz); grp.add(spr);
-    if(G3D.geoRing){
-      const ring=new THREE.Mesh(G3D.geoRing,new THREE.MeshBasicMaterial({color:0xffd75e,transparent:true,opacity:0.45,depthWrite:false,side:THREE.DoubleSide}));
-      ring.position.set(sx,gy+0.07,sz); ring.scale.set(1.25,1.25,1.25); grp.add(ring);
+/* ---- hub interaction: tap the object itself ----
+   Picking raycasts the genuine geometry: the animated portal and
+   Lanthus models (their own meshes), and the bank chest / scoreboard
+   instances inside the region GLB (identified by their exact instance
+   translation at the object's cache tile, the same matching that
+   suppresses the static portal copies). If the exact triangles miss,
+   the object's own bounding volume is the fallback — the client's
+   clickbox idea — never a drawn zone. Nothing is rendered for any of
+   this; the only click feedback is the OSRS red/yellow X. */
+function hubSpotCenterSim(sp){
+  return tileCenterSim(sp.tile.tx+(sp.fw-1)/2, sp.tile.ty+(sp.fh-1)/2);
+}
+function hubPickInstances(){
+  /* bank chest + scoreboards live in the region geometry as instanced
+     meshes; find the one instance standing on each object's tile */
+  if(HUB3D.pickInst) return HUB3D.pickInst;
+  const out=[];
+  const grp=V3D.regions&&V3D.regions['9776'];
+  if(!grp||!window.THREE) return out;
+  const wanted=HUB_SPOTS.filter(sp=>sp.key==='bank'||sp.id==='scores').map(sp=>({
+    sp, x:(sp.tile.tx+0.5)-2432, z:-((sp.tile.ty+0.5)-3072)
+  }));
+  const meshes=[];
+  grp.traverse(m=>{ if(m.isInstancedMesh) meshes.push(m); });
+  const mat=new THREE.Matrix4(), pos=new THREE.Vector3();
+  for(const mesh of meshes){
+    if(!mesh.geometry) continue;
+    if(!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+    const bb=mesh.geometry.boundingBox;
+    if(!bb||(bb.max.y-bb.min.y)<0.4) continue; // floor decor is not an interactable
+    for(let i=0;i<mesh.count;i++){
+      mesh.getMatrixAt(i,mat); pos.setFromMatrixPosition(mat);
+      if(Math.abs(pos.y-3.375)>0.15) continue; // ground plane only, not roof pieces
+      for(const w of wanted){
+        if(Math.abs(pos.x-w.x)<0.01&&Math.abs(pos.z-w.z)<0.01)
+          out.push({sp:w.sp,mesh:mesh,instanceId:i});
+      }
     }
   }
-  V3D.scene.add(grp);
-  HUB3D.group=grp;
+  if(out.length) HUB3D.pickInst=out;
+  return out;
+}
+function hubPickRay(rc){
+  if(!window.THREE||!rc) return null;
+  let best=null, bestD=1e18;
+  const consider=(sp,d)=>{ if(d<bestD){ bestD=d; best=sp; } };
+  // exact geometry: portal + Lanthus models
+  const actorSpots=[
+    [HUB3D.portals.zamorak,'portalZam'],[HUB3D.portals.guthix,'heroes'],
+    [HUB3D.portals.saradomin,'portalSara'],[HUB3D.lanthus,'shop']
+  ];
+  for(const pair of actorSpots){
+    const inst=pair[0]; if(!inst||!inst.obj||!inst.obj.visible) continue;
+    const hits=rc.intersectObject(inst.obj,true);
+    if(hits.length) consider(HUB_SPOTS.find(s=>s.key===pair[1]),hits[0].distance);
+  }
+  // exact geometry: bank chest + scoreboard instances in the region GLB
+  for(const t of hubPickInstances()){
+    const hits=rc.intersectObject(t.mesh,false);
+    for(const h of hits) if(h.instanceId===t.instanceId){ consider(t.sp,h.distance); break; }
+  }
+  if(best) return best;
+  // bounding-volume fallback (the object's own extents, lightly padded
+  // for touch): portals/Lanthus from their model bounds, chest and
+  // scoreboards from their genuine instance bounds
+  const box=new THREE.Box3(), hitP=new THREE.Vector3();
+  const testBox=(sp,b)=>{
+    b.expandByScalar(0.12);
+    if(rc.ray.intersectBox(b,hitP)) consider(sp,rc.ray.origin.distanceTo(hitP));
+  };
+  for(const pair of actorSpots){
+    const inst=pair[0]; if(!inst||!inst.obj||!inst.obj.visible) continue;
+    box.setFromObject(inst.obj);
+    if(!box.isEmpty()) testBox(HUB_SPOTS.find(s=>s.key===pair[1]),box.clone());
+  }
+  const mat=new THREE.Matrix4();
+  for(const t of hubPickInstances()){
+    if(!t.mesh.geometry.boundingBox) t.mesh.geometry.computeBoundingBox();
+    t.mesh.getMatrixAt(t.instanceId,mat);
+    const b=t.mesh.geometry.boundingBox.clone().applyMatrix4(mat);
+    // instance matrices are translation-only in this export, but the
+    // mesh itself sits under the region group — apply its world matrix
+    t.mesh.updateWorldMatrix(true,false);
+    b.applyMatrix4(t.mesh.matrixWorld);
+    testBox(t.sp,b);
+  }
+  return best;
+}
+/* OSRS mouse-over text, top-left: white verb, cyan object / yellow NPC */
+function hubShowHover(sp,holdMs){
+  const el=$('hubHover'); if(!el) return;
+  if(HUB3D.hoverTimer){ clearTimeout(HUB3D.hoverTimer); HUB3D.hoverTimer=0; }
+  if(!sp){ el.style.display='none'; HUB3D.hoverKey=null; return; }
+  if(HUB3D.hoverKey!==sp.key){
+    HUB3D.hoverKey=sp.key;
+    el.innerHTML='';
+    el.appendChild(document.createTextNode(sp.action+' '));
+    const nm=document.createElement('span');
+    nm.className=sp.npc?'hubHoverNpc':'hubHoverObj';
+    nm.textContent=sp.label;
+    el.appendChild(nm);
+  }
+  el.style.display='block';
+  if(holdMs) HUB3D.hoverTimer=setTimeout(()=>hubShowHover(null),holdMs);
+}
+/* walk to interaction range, then trigger (hubUpdate watches arrival) */
+function hubInteract(sp){
+  if(!G||!G.hub) return;
+  G.hubPending=sp.key;
+  const c=tileCenterSim(sp.stand.tx,sp.stand.ty);
+  _g3dSetDestBase(c.x,c.y);
+}
+function hubAdjacent(sp){
+  if(!G||!G.P) return false;
+  const t=simToTile(G.P.x,G.P.y);
+  return t.tx>=sp.tile.tx-1&&t.tx<=sp.tile.tx+sp.fw&&
+         t.ty>=sp.tile.ty-1&&t.ty<=sp.tile.ty+sp.fh;
 }
 
 /* ---- hub actors: Lanthus + the three portals, genuine cache models ----
@@ -6968,47 +7153,24 @@ function buildHubLabels(){
    (entBuild + the animate() port): Lanthus is NPC 11650's own model
    set idling on sequence 808; each portal is object 4387/4388/4408's
    model 2318 with its genuine recolour, turning on sequence 504.
-   The portal instances baked into the region GLB are zero-scaled
-   (matched by their exact instance translations) so the animated
-   model is the only copy that draws. Named limitation: sequence
-   504's type-5 alpha translators are ignored by the animate() port,
-   so the portal has no alpha pulse — not faked. */
+   The static portal locations are excluded from the region GLB
+   (entity-owned), so the animated model is the only copy that draws,
+   at the definition's modelSize scale (200/128 = 1.5625, carried as
+   sx/sy in ent.json and applied exactly once). Sequence 504 drives
+   it whole: type-3 height pulse, type-2 sway, and type-5 alpha
+   translators pulsing each face's genuine cache transparency. */
 const HUB_PORTALS=[
   {key:'zamorak',   tx:2436, ty:3082},
   {key:'guthix',    tx:2436, ty:3089},
   {key:'saradomin', tx:2436, ty:3096}
 ];
 function hubHideGlbPortals(){
-  if(HUB3D.glbPortalsHidden||!V3D.regions||!V3D.regions['9776']) return;
-  const grp=V3D.regions['9776'];
-  let kids=grp.children||[];
-  if(kids.length===1&&!kids[0].isInstancedMesh&&(kids[0].children||[]).length) kids=kids[0].children||[];
-  const units=[];
-  for(const ch of kids){
-    if(ch.isInstancedMesh) units.push([ch]);
-    else if(ch.children&&ch.children.length){ const ms=[]; ch.traverse(m=>{ if(m.isInstancedMesh) ms.push(m); }); if(ms.length) units.push(ms); }
-  }
-  // portal instance translations: 2x2 footprint centre, scene frame
-  // origin = world (2432,3072): (tx+1-2432, *, -(ty+1-3072))
-  const targets=HUB_PORTALS.map(pt=>({x:pt.tx+1-2432, z:-(pt.ty+1-3072)}));
-  let hidden=0;
-  const zero=new THREE.Matrix4().makeScale(0,0,0);
-  for(const unit of units){
-    const m0=unit[0], arr=m0.instanceMatrix?m0.instanceMatrix.array:null;
-    if(!arr) continue;
-    for(let i=0;i<m0.count;i++){
-      const x=arr[i*16+12], z=arr[i*16+14];
-      for(const t of targets){
-        if(Math.abs(x-t.x)<0.01&&Math.abs(z-t.z)<0.01){
-          for(const mesh of unit){ mesh.setMatrixAt(i,zero); mesh.instanceMatrix.needsUpdate=true; }
-          hidden++;
-        }
-      }
-    }
-  }
-  HUB3D.glbPortalsHidden=hidden>0;
-  HUB3D.glbPortalsHiddenCount=hidden;
-  if(window.console) console.info('[hub] static GLB portal instances suppressed: '+hidden+' (animated cache models draw instead)');
+  /* The static portal locations (4387/4388/4408) are excluded from the
+     Castle Wars GLB at export — the animated entity portals are the
+     only copies. Nothing to suppress; matching instances by x/z here
+     would zero unrelated geometry standing on the portal tiles. */
+  HUB3D.glbPortalsHidden=true;
+  HUB3D.glbPortalsHiddenCount=0;
 }
 function buildHubActors(){
   if(HUB3D.actors){ HUB3D.actors.visible=true; hubHideGlbPortals(); return; }
@@ -7034,12 +7196,24 @@ function buildHubActors(){
   for(const pt of HUB_PORTALS){
     const def=ENT.json.portals&&ENT.json.portals[pt.key];
     if(!def) continue;
-    const inst=adopt(entBuild(def.parts,1,1));
+    /* The portal object definition carries modelSize 200 (x/height/y):
+       the client resizes model 2318 by 200/128 when placing it, which
+       is exactly the 1.5625x the static GLB copy is baked at (raw model
+       1.0 tile wide -> 1.5625 placed, 0.52 tall -> 0.81). The entity
+       bundle carries the raw model, so apply the definition's scale
+       here or the portals render as small blobs. */
+    const inst=adopt(entBuild(def.parts,def.sx||200/128,def.sy||200/128,def.faceAlpha));
     if(!inst) continue;
     const sx=pt.tx+1-2432, sz=-(pt.ty+1-3072);
     inst.obj.position.set(sx,groundH(sx,sz),sz);
     inst.obj.rotation.y=0; // cache orientation 0, exactly as placed in the GLB
     inst.key='portal:'+pt.key;
+    /* sequence 504's type-5 alpha translators drive the portal's
+       transparency pulse (see entPose); the model has genuinely
+       transparent faces, so the material blends */
+    inst.useAlpha=true;
+    inst.mat.transparent=true;
+    inst.mat.depthWrite=false;
     HUB3D.portals[pt.key]=inst;
   }
   V3D.scene.add(grp);
@@ -7085,8 +7259,8 @@ async function enterHub(){
   try{ resize(); }catch(e){}
   v3dResize();
   buildHubPlayer();
-  buildHubLabels();
   buildHubActors();
+  hubShowHover(null);
   shopGenStock(); // Lanthus's stock rotates on every return to Castle Wars
   HUB.in=true; G3D.active=true;
   loadScreenShow(false);
@@ -7113,7 +7287,7 @@ function openHubSpot(id){
   else if(id==='scores'){ $('scoresScreen').classList.remove('hidden'); }
   else if(id==='portalZam'||id==='portalSara'){
     document.body.classList.remove('inHub');
-    if(HUB3D.group) HUB3D.group.visible=false;
+    hubShowHover(null);
     if(HUB3D.actors) HUB3D.actors.visible=false;
     HUB.in=false;
     chat(id==='portalZam'?'You enter the Zamorak Portal.':'You enter the Saradomin Portal.','');
@@ -7151,31 +7325,59 @@ function hubUpdate(dt){
   for(const l of G.loots){ l.t+=dt; if(Math.hypot(P.x-l.x,P.y-l.y)<34){ if(pickupGear(l.item)) l.got=true; } }
   G.loots=G.loots.filter(l=>!l.got);
   if(G.hubPending){
-    const sp=HUB_SPOTS.find(s=>s.id===G.hubPending);
-    if(sp){ const c=tileCenterSim(sp.stand.tx,sp.stand.ty);
-      if(Math.hypot(P.x-c.x,P.y-c.y)<TILE_SIM_HUB*1.5){ G.hubPending=null; G.walkTarget=null; G.walkPath=null; openHubSpot(sp.id); } }
+    const sp=HUB_SPOTS.find(s=>s.key===G.hubPending);
+    if(!sp) G.hubPending=null;
+    else if(hubAdjacent(sp)){
+      /* in interaction range of the object itself — trigger, OSRS-style */
+      G.hubPending=null; G.walkTarget=null; G.walkPath=null; openHubSpot(sp.id);
+    }
+    else if((!G.walkPath||!G.walkPath.length)&&!G.walkTarget){
+      /* path exhausted: if we arrived at the stand tile, trigger;
+         otherwise drop the pending interaction rather than firing
+         it later by accident */
+      const c=tileCenterSim(sp.stand.tx,sp.stand.ty);
+      G.hubPending=null;
+      if(Math.hypot(P.x-c.x,P.y-c.y)<TILE_SIM_HUB*0.75) openHubSpot(sp.id);
+    }
   }
 }
-/* taps near a hub interactable route to its stand tile and open it on
-   arrival — OSRS object-click behaviour */
+/* A plain ground click in the hub is just a walk click — it cancels
+   any pending interaction. Interacting happens only by tapping the
+   object itself (hubPickRay in g3dTapToGround → hubInteract). */
 const _g3dSetDestBase=g3dSetDest;
 g3dSetDest=function(gx,gy){
-  if(G&&G.hub){
-    const t=simToTile(gx,gy);
-    for(const sp of HUB_SPOTS){
-      if(Math.abs(t.tx-sp.tile.tx)<=2&&Math.abs(t.ty-sp.tile.ty)<=2){
-        G.hubPending=sp.id;
-        const c=tileCenterSim(sp.stand.tx,sp.stand.ty);
-        _g3dSetDestBase(c.x,c.y);
-        return;
-      }
-    }
-    G.hubPending=null;
-    _g3dSetDestBase(gx,gy);
-    return;
-  }
+  if(G&&G.hub) G.hubPending=null;
   _g3dSetDestBase(gx,gy);
 };
+/* mouse-over text follows the pointer over the hub objects (desktop);
+   touch taps flash it via g3dTapToGround instead */
+(function(){
+  const el=$('play3d'); if(!el) return;
+  let queued=false, lastX=0, lastY=0;
+  el.addEventListener('pointermove',e=>{
+    if(e.pointerType==='touch') return;
+    if(!HUB.in||!G||!G.hub){ if(!HUB3D.hoverTimer) hubShowHover(null); return; }
+    lastX=e.clientX; lastY=e.clientY;
+    if(queued) return; queued=true;
+    requestAnimationFrame(()=>{
+      queued=false;
+      if(!HUB.in||!G||!G.hub||!V3D.camera){ if(!HUB3D.hoverTimer) hubShowHover(null); return; }
+      const wrap=$('play3dWrap'); if(!wrap) return;
+      const r=wrap.getBoundingClientRect();
+      let lx,ly,W,H;
+      if(document.body.classList.contains('cssRotated')){
+        const sx=lastX-(r.left+r.width/2), sy=lastY-(r.top+r.height/2);
+        lx=r.height/2+sy; ly=r.width/2-sx; W=r.height; H=r.width;
+      } else { lx=lastX-r.left; ly=lastY-r.top; W=r.width; H=r.height; }
+      if(!(W>0&&H>0)) return;
+      if(!G3D.raycaster) G3D.raycaster=new THREE.Raycaster();
+      G3D.raycaster.setFromCamera(new THREE.Vector2((lx/W)*2-1,1-(ly/H)*2),V3D.camera);
+      const sp=hubPickRay(G3D.raycaster);
+      if(sp||!HUB3D.hoverTimer) hubShowHover(sp); // a tap's flash-hold wins over stray pointermoves
+    });
+  });
+  el.addEventListener('pointerleave',()=>{ if(!HUB3D.hoverTimer) hubShowHover(null); });
+})();
 
 /* ---------- hero pick at the Guthix portal ---------- */
 const HUB_CARD_CV={};
@@ -7250,7 +7452,7 @@ setInterval(()=>{
   const div=document.createElement('div');
   div.innerHTML=
   '<h3>Castle Wars — the hub</h3>'+
-  '<p>You begin in the <b>Castle Wars lobby</b>. Enter the <b>Zamorak Portal</b> (south) or the <b>Saradomin Portal</b> (north) on the west wall to start the Varrock run; when a run ends, you return here with your inventory, gold and bank intact. The <b>Guthix Portal</b> between them is where you change hero. <b>Lanthus</b> runs the shop: he buys anything in your inventory at the stated price, and his stock — which rotates every time you return to Castle Wars — includes rare <b>unique</b> items. The <b>bank chest</b> opens your stash: deposit loot there and it persists between visits, for any hero. The <b>scoreboards</b> show the hiscores.</p>'+
+  '<p>You begin in the <b>Castle Wars lobby</b>. Tap the objects themselves to use them, exactly as in the old game — the mouse-over text names the action, you walk into range, and it triggers. Enter the <b>Zamorak Portal</b> (south) or the <b>Saradomin Portal</b> (north) on the west wall to start the Varrock run; when a run ends, you return here with your inventory, gold and bank intact. The <b>Guthix Portal</b> between them is where you change hero. <b>Lanthus</b> runs the shop: he buys anything in your inventory at the stated price, and his stock — which rotates every time you return to Castle Wars — includes rare <b>unique</b> items. The <b>bank chest</b> opens your stash: deposit loot there and it persists between visits, for any hero. The <b>scoreboards</b> show the hiscores.</p>'+
   '<h4>Class-locked weapons</h4>'+
   '<p>Any weapon can drop on any run — a scimitar <i>can</i> fall into a Mage\u2019s hands. But equipping is locked by class: the <b>Warrior</b> wields melee only, the <b>Ranger</b> ranged only, the <b>Mage</b> magic only. An off-class weapon stays in your inventory, to be banked for the right hero or sold to Lanthus. The lock applies everywhere equipping can happen. Non-weapon gear is not class-locked.</p>'+
   '<h4>The inventory</h4>'+
@@ -7259,22 +7461,39 @@ setInterval(()=>{
   '<p>Varrock and the Castle Wars lobby are decoded from the <b>revision 242 game cache</b>: terrain, buildings, roofs, models, animations, sprites and sounds are the game\u2019s own files, exported offline and bundled. Roofs hide the client\u2019s way — roof groups are flood-filled from the cache\u2019s under-roof tile flag, and entering a building suppresses the upper planes over it (bridge decks are floors and never hide) until you step out. The MENU tab\u2019s <b>Hide roofs</b> setting offers the client\u2019s two modes: Selectively, or Always.</p>'+
   '<h4>Named exceptions</h4>'+
   '<p>Anything that cannot come from the game files is named here, never silently substituted:</p>'+
-  '<p>1. Sound effects are synthesized (the cache stores synthesis recipes, not recordings).<br>'+
+  '<p>1. Sound effects are synthesized (the cache stores synthesis recipes, not recordings). The portals\u2019 ambient sound is not exported.<br>'+
   '2. The general UI font is a community recreation; the genuine bitmap font covers hitsplat digits.<br>'+
   '3. The rat has no attack animation in the game data.<br>'+
   '4. The Greater Demon Champion does not exist in the game; it is the genuine greater demon at boss scale.<br>'+
   '5. Four drawn pickup icons (Magnet, Mineral Spring, Obelisk, Stone of Collecting) have no game equivalents.<br>'+
-  '6. Seven UI images have no exact cache-sprite source (renders of genuine art; their constituents exist in the cache): the three orbs, compass, skills icon, combat icon, world-map icon.<br>'+
-  '7. Portal alpha pulse: the portal sequence\u2019s alpha translators are ignored, so portals render without the pulse — not faked.<br>'+
+  '6. The compass is static north-up; the client\u2019s rotation of it by camera heading is client code, not cache data. Its art is recomposed exactly from cache sprites, as are the three orbs and the skills, combat and world-map icons.<br>'+
+  '7. Portal alpha: each face renders at its genuine cache transparency, pulsed by sequence 504\u2019s type-5 translators; the pulse sign follows the client convention and is phone-checked rather than cache-proven.<br>'+
   '8. Lanthus\u2019s standing tile is ours (NPC spawns are server-side, not in the cache); his model, animations and Trade option are the game\u2019s. Portal Enter behaviour is RogueScape logic; the portal objects, models and animation are genuine.<br>'+
   '9. Morph destination state: where the cache toggles an object by varbit, the first non-hidden destination is shown; every model rendered is genuine, the state choice is ours.<br>'+
-  '10. 314 wall-decoration locations whose definition carries only a differently-seated model remain unrendered, as in earlier builds.<br>'+
-  '11. The RogueScape logo is supplied branding.</p>'+
+  '10. Diagonal wall decorations (43 locations): their models are genuine; the exact corner seating formula is client code, derived here from cache geometry.<br>'+
+  '11. Overlay tile shapes (paths and the like) are painted full-tile — the shape table is client code, not cache data; overlay colours and textures are genuine.<br>'+
+  '12. Entity colour shading uses the exporter\u2019s generic lighting rather than the client\u2019s ambient/contrast shading.<br>'+
+  '13. The RogueScape logo is supplied branding.<br>'+
+  '14. Roguelike effect visuals with no game equivalent are drawn primitives, named here rather than hidden: the frost-blessing ring, the divine-shield bubble, loot beams and floating loot names, bonus-pickup discs, XP gems, projectile and particle shapes, and orbiting blades. They mark spell and drop effects only — never interaction areas; every interactable in the world is the genuine object itself, tapped directly.</p>'+
   '<p>254 of the 257 uniques carry their real inventory icon. Sack, Toy horse and Ardougne diary have no genuine inventory icon, so they keep a letter fallback rather than a substitute.</p>';
   card.insertBefore(div, back||null);
 })();
 /* audit/debug hooks */
 window.__hub={enter:enterHub, leave:returnToHub, spots:HUB_SPOTS, open:openHubSpot,
+  interact:(key)=>{ const sp=HUB_SPOTS.find(s=>s.key===key); if(sp) hubInteract(sp); return !!sp; },
+  pickAt:(x,y)=>{ /* screen coords → spot key, the same ray a tap uses */
+    if(!V3D.camera) return null;
+    const wrap=$('play3dWrap'), r=wrap.getBoundingClientRect();
+    let lx,ly,W,H;
+    if(document.body.classList.contains('cssRotated')){
+      const sx=x-(r.left+r.width/2), sy=y-(r.top+r.height/2);
+      lx=r.height/2+sy; ly=r.width/2-sx; W=r.height; H=r.width;
+    } else { lx=x-r.left; ly=y-r.top; W=r.width; H=r.height; }
+    if(!G3D.raycaster) G3D.raycaster=new THREE.Raycaster();
+    G3D.raycaster.setFromCamera(new THREE.Vector2((lx/W)*2-1,1-(ly/H)*2),V3D.camera);
+    const sp=hubPickRay(G3D.raycaster); return sp?sp.key:null; },
+  pickTargets:()=>hubPickInstances().map(t=>({key:t.sp.key,instanceId:t.instanceId,count:t.mesh.count})),
+  hover:()=>HUB3D.hoverKey,
   actors:()=>({lanthus:!!HUB3D.lanthus, portals:Object.keys(HUB3D.portals), glbPortalsHidden:HUB3D.glbPortalsHiddenCount||0,
     lanthusPos:HUB3D.lanthus?HUB3D.lanthus.obj.position.toArray():null,
     portalPos:Object.fromEntries(Object.entries(HUB3D.portals).map(([k,v])=>[k,v.obj.position.toArray()]))}),
