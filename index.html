@@ -1045,7 +1045,7 @@ function beep(f,d,type,g,slide){
 }
 const SFX={
   hit(){ sfxPlay('sword_hit',0.8,0,70); }, // genuine cache sound 2510 sword_hit
-  arrow(){ sfxPlay('arrow_launch',0.7,0,70); sfxPlay('crossbow',0.65,0.06,90); }, // genuine 2692 arrow_launch + 2695 crossbow
+  arrow(wclass){ sfxPlay(wclass==='crossbow'?'crossbow':'arrow_launch',0.7,0,70); }, // genuine 2692 arrow_launch / 2695 crossbow, by weapon — never layered
   cast(){ if(!sfxPlay('fireblast_cast_and_fire',0.75,0,90)) playFile('fireblast',0.45); }, // genuine 155 fireblast_cast_and_fire
   hurt(){ const n=1+Math.floor(Math.random()*5); sfxPlay('human_hit'+(n>1?n:''),0.8,0,140); }, // genuine 513-517 human_hit variants
   gem(){ if(!sndReady('gem',45)) return; beep(rand(980,1300),0.05,'sine',0.03,1600); },       // gem pop
@@ -2099,7 +2099,7 @@ function updateAllies(dt){
     if(best&&bd<600*600){
       const d=Math.sqrt(bd), dx=(best.x-a.x)/d, dy=(best.y-a.y)/d;
       if(d>best.r+a.r+2){ a.x+=dx*a.spd*dt; a.y+=dy*a.spd*dt; }
-      else if(a.atkT<=0){ a.atkT=0.7;
+      else if(a.atkT<=0){ a.atkT=0.7; a.atkPulse=G.time; a.atkTarget=best; /* attack pulse: genuine attack sequence plays, ally faces its target through it */
         const mul=1+P.stats.summon/100;
         damageEnemy(best, a.dmg*mul*rand(.9,1.1), {col:'#bfe3ff'}); if(a.kind==='skeleton'||a.kind==='wolf') monSfx({type:a.kind,x:a.x,y:a.y},'attack');
         if(best.dead&&a.kind==='terracotta') magnetizeRoll(a.x,a.y); /* Magnetize infusion: a Terracotta kill can leave a Magnet */
@@ -2222,9 +2222,9 @@ function update(dt){
     e.wx+=dt*3;
     if(e.final){ // KBD dragonfire
       e.shootT-=dt;
-      if(e.shootT<=0){ e.shootT=1.6;
+      if(e.shootT<=0){ e.shootT=1.6; e.atkPulse=G.time; /* attack pulse: genuine seq 91 plays and the dragon faces the hero through it */
         for(let i=-1;i<=1;i++){ const a=Math.atan2(P.y-e.y,P.x-e.x)+i*0.22;
-          G.projs.push({x:e.x,y:e.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,spd:300,dmg:e.dmg*0.7,from:'dragonfire',life:2.2,r:9,col:'#ff6a2a',enemy:true}); }
+          G.projs.push({x:e.x,y:e.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,spd:300,dmg:e.dmg*0.7,from:'dragonfire',life:2.2,r:9,col:'#ff6a2a',enemy:true,spot:54,born:performance.now()/1000}); }
         splat(e.x,e.y-70,'Dragonfire!','#ff8c3a',14); monSfx(e,'attack'); }
     }
     // touch damage
@@ -2235,6 +2235,35 @@ function update(dt){
   });
   // projectiles
   sysGuard('projectiles', ()=>{
+  /* Pending weapon shots (bow/staff): loosed only once the hero's
+     facing has turned to the target's 8-direction sector (within
+     ~23°), or after a 0.35s cap so a shot can never hang. Aim and
+     origin are taken at launch: from the hero's centre, at the
+     target's current position — the projectile leaves in the
+     direction the hero is visibly facing, as in OSRS. */
+  if(G.pendingShots&&G.pendingShots.length){
+    const keep=[];
+    for(const ps of G.pendingShots){
+      let tgt=ps.target;
+      if(!tgt||tgt.dead||tgt.hp<=0){ tgt=null; let bd=1e18;
+        for(const e of G.enemies){ if(e.dead) continue; const d=dist2(P,e); if(d<bd){bd=d;tgt=e;} }
+        if(bd>340*340) tgt=null; }
+      if(!tgt) continue; /* nothing left to shoot: the shot is never loosed */
+      const want=Math.round(Math.atan2(w2sx(tgt.x)-w2sx(P.x),w2sz(tgt.y)-w2sz(P.y))/(Math.PI/4))*(Math.PI/4);
+      const yaw=(typeof ENT!=='undefined'&&ENT.playerInst)?ENT.playerInst.yaw:want;
+      let dd=want-yaw; while(dd>Math.PI)dd-=Math.PI*2; while(dd<-Math.PI)dd+=Math.PI*2;
+      if(Math.abs(dd)>0.4&&G.time-ps.t0<0.35){ keep.push(ps); continue; }
+      /* genuine travel spotanim by weapon: crossbow bolt 27, rune dart
+         231 (blowpipe), rune arrow 15; sanguinesti 1539, else the
+         fireblast set the cast/impact sounds already belong to (130) */
+      const sang=/sanguinesti/i.test(ps.wname||'');
+      const spot=ps.arch==='bow'?(ps.wclass==='crossbow'?27:(/blowpipe/i.test(ps.wname||'')?231:15)):(sang?1539:130);
+      for(let i=0;i<ps.n;i++){ const a=Math.atan2(tgt.y-P.y,tgt.x-P.x)+(i-(ps.n-1)/2)*0.07;
+        G.projs.push({x:P.x,y:P.y,vx:Math.cos(a)*ps.spd,vy:Math.sin(a)*ps.spd,spd:ps.spd,dmg:ps.dmg,from:ps.arch==='bow'?'arrow':'magic',life:0.7,r:5,col:ps.arch==='bow'?'#e8e4d8':'#7db3ff',target:tgt,kb:ps.kb,spot:spot,impactSpot:ps.arch==='bow'?0:(sang?1541:131),born:performance.now()/1000}); }
+      if(ps.arch==='bow') sfxPlay(ps.wclass==='crossbow'?'crossbow':'arrow_launch',0.7,0,70); /* genuine release sound at launch, bow vs crossbow by weapon */
+    }
+    G.pendingShots=keep;
+  }
   for(const pr of G.projs){
     pr.life-=dt;
     if(pr.from==='phantom'||pr.from==='fireball'){
@@ -2256,6 +2285,8 @@ function update(dt){
           for(const e2 of G.enemies) if(Math.hypot(e2.x-pr.x,e2.y-pr.y)<R+e2.r){ e2.burn=2*(1+P.stats.duration/100); e2.burnT=0; damageEnemy(e2,pr.dmg,{col:'#ff8c3a'}); }
         } else {
           const kb=pr.kb||1;
+          if(pr.from==='magic'){ sfxPlay('fireblast_hit',0.7,0,90); /* genuine impact sound, on impact with the hitsplat */
+            if(pr.impactSpot&&typeof spotFx==='function') spotFx(pr.impactSpot,e.x,e.y,{yaw:Math.atan2(-pr.vx,-pr.vy)}); }
           damageEnemy(e,pr.dmg,{kb:{x:pr.vx*0.012*kb,y:pr.vy*0.012*kb},fromPhantom:pr.from==='phantom'});
           if(Math.random()*100<10*Bmult('wrath')) wrathStrike(e);
         }
@@ -3758,11 +3789,24 @@ function g3dSyncAll(cam){
     }
     if(G3D.pickRecs) for(const entry of Array.from(G3D.pickRecs)){ if(!seenPk.has(entry[0])){ entry[1].grp.visible=false; G3D.pickRecs.delete(entry[0]); (G3D.freePicks=G3D.freePicks||[]).push(entry[1]); } }
   } else if(G3D.pickRecs&&G3D.pickRecs.size){ for(const entry of Array.from(G3D.pickRecs)){ entry[1].grp.visible=false; (G3D.freePicks=G3D.freePicks||[]).push(entry[1]); } G3D.pickRecs.clear(); }
-  // projectiles
+  // projectiles: weapon shots and dragonfire are the genuine cache
+  // spotanim models, flown tip-first along their velocity; blessing
+  // projectiles (phantom/fireball — no game equivalent, Codex 17)
+  // keep the drawn sphere.
+  G3D.projSpots=G3D.projSpots||[];
   for(let i=0;i<G.projs.length;i++){
+    const pr=G.projs[i];
+    let slot=G3D.projSpots[i];
+    if(pr.spot&&spotDef(pr.spot)){
+      if(G3D.projPool[i]) G3D.projPool[i].visible=false;
+      if(!slot||slot.id!==pr.spot){ if(slot) spotRelease(slot.id,slot.inst); slot=G3D.projSpots[i]={id:pr.spot,inst:spotClaim(pr.spot)}; }
+      if(slot.inst) spotPlace(slot.inst,pr.spot,pr.x,pr.y,1.1,Math.atan2(pr.vx,pr.vy),(performance.now()/1000)-(pr.born||0),true);
+      continue;
+    }
+    if(slot){ spotRelease(slot.id,slot.inst); G3D.projSpots[i]=null; }
     let m=G3D.projPool[i];
     if(!m){ m=new THREE.Mesh(G3D.geoSphere,new THREE.MeshBasicMaterial({color:0xffffff})); G3D.group.add(m); G3D.projPool[i]=m; }
-    const pr=G.projs[i]; m.visible=true;
+    m.visible=true;
     m.position.set(w2sx(pr.x),groundH(w2sx(pr.x),w2sz(pr.y))+1.1,w2sz(pr.y));
     if(pr.from==='arrow'){ m.material.color.set(0xe8e4d8); m.scale.set(0.3,0.07,0.07); m.rotation.set(0,Math.atan2(-pr.vy,pr.vx),0); }
     else if(pr.from==='magic'){ m.material.color.set(0x7db3ff); m.scale.set(0.13,0.13,0.13); }
@@ -3770,6 +3814,8 @@ function g3dSyncAll(cam){
     else { m.material.color.set(0xff8c3a); const r=(pr.r||9)*MAP3D.s*1.6; m.scale.set(r,r,r); }
   }
   for(let i=G.projs.length;i<G3D.projPool.length;i++) if(G3D.projPool[i]) G3D.projPool[i].visible=false;
+  for(let i=G.projs.length;i<G3D.projSpots.length;i++){ const slot=G3D.projSpots[i]; if(slot){ spotRelease(slot.id,slot.inst); G3D.projSpots[i]=null; } }
+  spotFxSync();
   // particles
   for(let i=0;i<G.parts.length;i++){
     let m=G3D.partPool[i];
@@ -4175,7 +4221,12 @@ window.__g3d={start:startRun3D,exit:exit3DRun,tap:(x,y)=>g3dTapToGround(x,y),set
    NPC clips are each definition's own stand/walk ids from the cache,
    with the attack found by the documented same-framemap search (the
    demons' family attack is 64; the rat has NO attack sequence in the
-   game data — the one named exception, as before). */
+   game data — the one named exception, as before). Two bindings the
+   search got wrong were corrected against frame renders of the cache
+   data (2026-12-14): the spider's attack is 6249 (the search landed
+   on 6251, its death animation — final frame held 200 cycles), and
+   the hill giant's attack is 4657, shared with the moss giant (the
+   search landed on 4656, the moss giant's own stand). */
 const ENT={ready:false,loading:false,failed:false,json:null,bin:null,tex:null,geoCache:{},seqCache:{},pools:{},active:new Map(),playerInst:null,covered:new Set(),lastT:0,heroSig:'',warned:{}};
 const ENT_ENEMY={chicken:'chicken',rat:'rat',goblin:'goblin',cow:'cow',spider:'spider',skeleton:'skeleton',zombie:'zombie',wolf:'wolf',hillgiant:'hillgiant',mossgiant:'mossgiant',blackknight:'blackknight',lesserdemon:'lesserdemon',greaterdemon:'greaterdemon',kbd:'kbd',skeletonAlly:'skeleton',wolfAlly:'wolf'};
 const ENT_YAW={}; // no per-type yaw offset: entWritePose maps cache space honestly, rest pose faces south as in the client
@@ -4406,6 +4457,62 @@ function entDispose(inst){
   try{ G3D.group.remove(inst.obj); }catch(e){}
   try{ inst.geo.dispose(); inst.mat.dispose(); }catch(e){}
 }
+/* ---- genuine attack spotanims (cache defs, GAMEVALS-8 names) ----
+   rune_arrow_travel 15, crossbowbolt_travel 27, rune_dart_travel 231,
+   fireblast casting/travel/impact 129/130/131, sanguinesti
+   casting/travel/impact 1540/1539/1541, firebreath_travel 54 (KBD).
+   Model, animation sequence, resize, rotation and recolors are the
+   def's own, exported into the entity bundle; the model points
+   cache -Z, which the honest (x,-y,-z) write maps to scene +Z, so
+   rotation.y = atan2(vx,vy) flies it tip-first, the same convention
+   as entity facing. Pooled per spotanim id; posing is the shared
+   posed-frame cache, so a volley costs no extra animate() work. */
+function spotDef(id){ return (typeof ENT!=='undefined'&&ENT.json&&ENT.json.spotanims)?ENT.json.spotanims[id]:null; }
+function spotClaim(id){
+  const def=spotDef(id); if(!def) return null;
+  G3D.spotPools=G3D.spotPools||{};
+  const pool=G3D.spotPools[id]||(G3D.spotPools[id]=[]);
+  let inst=pool.pop();
+  if(!inst){ inst=entBuild(def.parts,def.sx,def.sy); if(!inst) return null; inst.key='spot'+id; inst.poseKey='spot'+id; }
+  inst.obj.visible=true;
+  return inst;
+}
+function spotRelease(id,inst){ if(!inst) return; inst.obj.visible=false; G3D.spotPools=G3D.spotPools||{}; (G3D.spotPools[id]||(G3D.spotPools[id]=[])).push(inst); }
+function spotPlace(inst,id,x,y,h,yaw,t,loop){
+  const def=spotDef(id); if(!def||!inst) return;
+  const centerOff=-((def.miny+def.maxy)/2)/128*def.sy; /* cache Y is down: model centre height above its origin */
+  const gx=w2sx(x), gz=w2sz(y);
+  inst.obj.position.set(gx,groundH(gx,gz)+h-centerOff,gz);
+  inst.obj.rotation.set(0,yaw+(def.rot||0)*Math.PI/1024,0); /* def rotation is in 2048-step units */
+  if(def.seq>0) entPose(inst,def.seq,t,loop); else entWritePose(inst,inst.base,inst.base,0);
+}
+/* Transient spotanim effects: casting on the hero (follow, origin at
+   his feet — the model offset is designed from the ground), impact on
+   the target. Played once at the sequence's own duration. */
+function spotFx(id,x,y,opts){
+  opts=opts||{}; G3D.spotFx=G3D.spotFx||[];
+  if(opts.follow){ for(const fx of G3D.spotFx) if(fx.follow&&fx.inst) spotRelease(fx.id,fx.inst);
+    G3D.spotFx=G3D.spotFx.filter(fx=>!fx.follow); }
+  if(G3D.spotFx.length>24){ const old=G3D.spotFx.shift(); if(old.inst) spotRelease(old.id,old.inst); }
+  G3D.spotFx.push({id:id,x:x,y:y,t0:performance.now()/1000,follow:!!opts.follow,yaw:opts.yaw||0,h:opts.h!==undefined?opts.h:1.1,inst:null});
+}
+function spotFxSync(){
+  if(!G3D.spotFx||!G3D.spotFx.length) return;
+  const now=performance.now()/1000, P=G.P, keep=[];
+  for(const fx of G3D.spotFx){
+    const def=spotDef(fx.id); if(!def) continue;
+    const dur=def.seq>0?((entSeq(def.seq)||{}).secs||0.6):0.6;
+    const t=now-fx.t0;
+    if(t>dur){ if(fx.inst) spotRelease(fx.id,fx.inst); continue; }
+    if(!fx.inst) fx.inst=spotClaim(fx.id);
+    if(!fx.inst) continue;
+    const h=fx.h==='ground'?(-((def.miny+def.maxy)/2)/128*def.sy):fx.h;
+    spotPlace(fx.inst,fx.id,fx.follow?P.x:fx.x,fx.follow?P.y:fx.y,h,
+      fx.follow&&ENT.playerInst?ENT.playerInst.yaw:fx.yaw,t,false);
+    keep.push(fx);
+  }
+  G3D.spotFx=keep;
+}
 /* ---- the player model, composed the client's way ----
    Appearance truthfulness (owner, 2026-12-14): no gear equipped shows
    no gear. The base body is the genuine default identity kit — kits
@@ -4509,24 +4616,49 @@ function entDrive(inst,o,isPlayer,dt){
      the cache to compose from — the named exception, as before) */
   const esc=isPlayer?1:((o.type==='champion')?1.9:1);
   if(inst.esc!==esc){ inst.esc=esc; inst.obj.scale.set(inst.sx*esc,inst.sy*esc,inst.sx*esc); }
-  /* Facing, OSRS-style: while travelling, the target facing is the
-     movement direction snapped to the client's 8 directions, and the
-     model turns toward it at a capped rate — it never snaps. The
-     target is only re-derived from a REAL movement delta: a frame
-     with no delta (waypoint pop, collision slide, arrival) keeps the
-     previous target. The old code derived atan2(0,0)=0 on those
-     frames, yanking the hero toward south once per tile and then
-     snapping back — the reported turn/jitter. Idle: the hero holds
-     his last facing (or faces his attack target); monsters face the
-     hero. */
-  if(dist>0.0035){
-    inst.tyaw=Math.round(Math.atan2(dx,dz)/(Math.PI/4))*(Math.PI/4);
-  } else if(!moving){
-    if(!isPlayer) inst.tyaw=Math.atan2(w2sx(P.x)-gx,w2sz(P.y)-gz);
-    else if(P.atkTarget&&!P.atkTarget.dead&&G.time-(P.atkPulse||-9)<0.6)
-      inst.tyaw=Math.atan2(w2sx(P.atkTarget.x)-gx,w2sz(P.atkTarget.y)-gz);
-    /* else: hold inst.tyaw — idle facing is the last travel facing */
+  /* Attack pulse first: a fresh combat pulse starts the attack
+     sequence this frame, and the facing decision below needs to know
+     the actor is attacking NOW, not next frame. */
+  const pulse=isPlayer?P.atkPulse:o.atkPulse;
+  const atkSeq=isPlayer?entPlayerAttackSeq():(inst.clips&&inst.clips.attack?inst.clips.attack:-1);
+  if(pulse!==undefined&&pulse!==inst.lastPulse){
+    inst.lastPulse=pulse;
+    if(atkSeq>0){ inst.cur=atkSeq; inst.atkT=0; inst.attacking=true; }
   }
+  /* Facing, OSRS-style, in priority order:
+     1. ATTACKING: face the attack target — the hero his target,
+        monsters the hero, allies their target — snapped to the
+        client's 8 directions, held for the whole attack animation.
+        This outranks movement: the old code only faced the target
+        while standing still, so a mage/ranger auto-attacking a
+        monster behind him while moving kept facing his travel
+        direction and the shot left over his shoulder.
+     2. TRAVELLING: face the movement direction, 8-direction snapped,
+        re-derived only from a REAL movement delta (a zero-delta frame
+        keeps the previous target; deriving atan2(0,0)=0 on those
+        frames was the once-per-tile south yank/jitter).
+     3. IDLE: monsters/allies face the hero; the hero holds his last
+        facing.
+     The model always turns toward the target facing at a capped
+     rate — it never snaps. */
+  const atkDur=atkSeq>0?((entSeq(atkSeq)||{}).secs||0.6):0.6; /* rat: no attack seq in the data, still faces its target */
+  const atkHold=pulse!==undefined&&(G.time-pulse)<Math.min(atkDur,1.7);
+  const q8=(ax,az)=>Math.round(Math.atan2(ax,az)/(Math.PI/4))*(Math.PI/4);
+  if(atkHold){
+    const tgt=isPlayer?P.atkTarget:(o.atkTarget||P);
+    if(tgt&&tgt!==P&&(tgt.dead||tgt.hp<=0)){
+      /* target died mid-swing: hold the swing facing through the
+         animation instead of whipping back to travel direction */
+      if(inst.tyaw===undefined&&dist>0.0035) inst.tyaw=q8(dx,dz);
+    } else if(tgt){
+      inst.tyaw=q8(w2sx(tgt.x)-gx,w2sz(tgt.y)-gz);
+    }
+  } else if(dist>0.0035){
+    inst.tyaw=q8(dx,dz);
+  } else if(!moving&&!isPlayer){
+    inst.tyaw=q8(w2sx(P.x)-gx,w2sz(P.y)-gz);
+  }
+  /* else: hold inst.tyaw — idle facing is the last travel facing */
   if(inst.tyaw!==undefined){
     let d=inst.tyaw-inst.yaw;
     while(d>Math.PI) d-=Math.PI*2; while(d<-Math.PI) d+=Math.PI*2;
@@ -4537,14 +4669,6 @@ function entDrive(inst,o,isPlayer,dt){
     inst.obj.rotation.y=inst.yaw+(ENT_YAW[inst.key]||0);
   }
   inst.lx=gx; inst.lz=gz;
-  /* attack: a fresh combat pulse plays the attack sequence once, timed
-     so the swing lands with the sim's hitsplat (same frame as before) */
-  const pulse=isPlayer?P.atkPulse:o.atkPulse;
-  const atkSeq=isPlayer?entPlayerAttackSeq():(inst.clips&&inst.clips.attack?inst.clips.attack:-1);
-  if(pulse!==undefined&&pulse!==inst.lastPulse){
-    inst.lastPulse=pulse;
-    if(atkSeq>0){ inst.cur=atkSeq; inst.atkT=0; inst.attacking=true; }
-  }
   if(inst.attacking){
     const s=entSeq(inst.cur); const dur=s?s.secs:0.5;
     inst.atkT+=dt;
@@ -6428,9 +6552,21 @@ function playerAttack(dt){
   if(A.proj){
     let n=1+Math.floor((s.projAtk||0)+(w.projBase?w.projBase-1:0)+(S.geminiArm?1:0)); S.geminiArm=false;
     const spd=560*(1+(s.projVel||0)/100);
-    for(let i=0;i<n;i++){ const a=Math.atan2(best.y-P.y,best.x-P.x)+(i-(n-1)/2)*0.07;
-      G.projs.push({x:P.x,y:P.y-8,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,spd,dmg:dmgBase,from:arch==='bow'?'arrow':'magic',life:0.7,r:5,col:arch==='bow'?'#e8e4d8':'#7db3ff',target:best,kb:kbMul}); }
-    if(arch==='bow') SFX.arrow(); else SFX.cast();
+    /* The shot is loosed from the pending queue (projectile system,
+       main update) once the hero has actually turned to face the
+       target — OSRS turns you to your target before the projectile
+       leaves; it never flies over your shoulder while you face away.
+       Already facing the target: loosed the same frame. The cast
+       sound starts with the cast animation; the arrow/crossbow
+       release sound plays at launch, with the projectile. */
+    const pend=G.pendingShots||(G.pendingShots=[]);
+    pend.push({t0:G.time,arch:arch,n:n,spd:spd,dmg:dmgBase,kb:kbMul,target:best,wclass:entWeaponClass(w),wname:w.baseName||w.name||''});
+    if(pend.length>3) pend.shift();
+    if(arch!=='bow'){ SFX.cast();
+      /* genuine casting spotanim on the hero, with the cast animation:
+         sanguinesti 1540, else fireblast_casting 129 */
+      if(typeof spotFx==='function') spotFx(/sanguinesti/i.test(w.baseName||w.name||'')?1540:129,P.x,P.y,{follow:true,h:'ground'});
+    }
   } else {
     damageEnemy(best,dmgBase,{fromAttack:true,type:'attack',kb:{x:(best.x-P.x)*2.4*kbMul,y:(best.y-P.y)*2.4*kbMul}});
     const cleaveR=range*0.72;
@@ -8384,7 +8520,8 @@ setInterval(()=>{
   '18. Script-created interface layout: in OSRS the bank/shop/inventory item grids, bank tabs, shop title and prices, chat line positions and scrollbar thumbs are created by clientscripts at runtime \u2014 the cache definitions give the containers (bank item area 6,77 460\u00d7209 with 16px scrollbar gutter; inventory 190\u00d7261; chatbox tab bar y=142). Those grids are reproduced at the client\u2019s pitches (bank/shop 8 per row at 48\u00d740, inventory 4\u00d77 at 42\u00d736, chat buttons 56\u00d722 at pitch 62) with genuine sprites and fonts; the exact pitches are script values, not definition data.<br>'+
   '19. RogueScape-only controls \u2014 dash, pause, blessing choices, the run timer, Equip/Drop mode, the waist/jewel/relic slots, the chatbox hide arrow (in the Trade tab slot; OSRS has no chatbox-hide), the long-press item examine/compare panel and the 25-second boss-loot grace banner (remaining monsters despawn, no new spawns, Finish claims victory early) \u2014 have no OSRS interface equivalent. They are built from genuine button sprites (170, 3051, 3057), the genuine scrollbar arrows and genuine fonts where they appear, and are RogueScape controls in OSRS materials, never presented as OSRS UI.<br>'+
   '21. The hero\u2019s unarmoured body is the genuine default identity kit (kits 0/10/18/26/33/36/42: bald, goatee, khaki shirt, green trousers, brown shoes); which kit parts an item hides follows the cache wearPos rules for all 202 worn items. Default kit selection and colour index 0 are character-creation defaults, not stored in the cache. One anomaly followed as the cache def says: Desert robe is a legs item in OSRS (wearPos 7) though RogueScape slots it as torso, so it hides the trousers kit and leaves the shirt visible.<br>'+
-  '20. World geometry renders double-sided. The client culls back faces, but the exported triangle winding is not uniform, so single-sided culling opens checkerboard holes in walls and roofs; double-sided shows every genuine face until the export winding is made uniform. Distant textures are mipmapped against shimmer; close-up magnification stays nearest, as the client.</p>'+
+  '20. World geometry renders double-sided. The client culls back faces, but the exported triangle winding is not uniform, so single-sided culling opens checkerboard holes in walls and roofs; double-sided shows every genuine face until the export winding is made uniform. Distant textures are mipmapped against shimmer; close-up magnification stays nearest, as the client.<br>'+
+  '22. Attacks: every attack animation is the genuine cache sequence (hero by weapon class — sword 390, knife 386, axe 393, greatsword 1665, bow 426, crossbow 4230, staff cast 1162, fist 422, whip 1658, godsword 7054, halberd 407, rapier 7618, scythe 8056; monsters their own family sequences, spider 6249 and hill giant 4657 corrected from death/stand mis-bindings), and attacker and target facing follows the client\\u2019s 8 directions with a smooth capped turn, held through the animation; a bow/staff shot is loosed only once the hero has turned to the target. Named deviations: attack rates are the roguelike\\u2019s, faster than OSRS weapon speeds, so a long sequence (bow, crossbow, staff) is restarted by the next swing before it finishes, as the client restarts it per attack; the hero auto-attacks while moving, where OSRS stops to attack; melee and monster touch damage with its hitsplat lands at the start of the swing while the genuine attack sound\\u2019s audible part is timed to the impact frame; arrow, bolt, dart, spell and dragonfire projectiles are the cache\\u2019s genuine spotanim models and sequences (rune arrow 15, crossbow bolt 27, rune dart 231, fireblast casting/travel/impact 129/130/131, sanguinesti 1540/1539/1541, firebreath 54 — GAMEVALS names in the cache), flown tip-first along their velocity, with casting graphics on the hero and impact graphics on the target; which graphic a weapon uses is server-side in OSRS, so the binding follows those names — every bow looses the rune arrow (RogueScape has no ammunition) and every staff but the sanguinesti casts the fireblast set its sounds belong to; blessing projectiles (phantom, fireball) have no game equivalent and remain drawn shapes (exception 17); which sequence is a monster\\u2019s attack is server-side in OSRS, so those bindings come from the same-framemap search over the cache, frame-render verified. The rat still has no attack animation (exception 3).</p>'+
   '<p>254 of the 257 uniques carry their real inventory icon. Sack, Toy horse and Ardougne diary have no genuine inventory icon, so they keep a letter fallback rather than a substitute.</p>';
   card.insertBefore(div, back||null);
 })();
