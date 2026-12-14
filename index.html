@@ -581,10 +581,46 @@
   #chatLines{position:absolute;left:7px;top:4px;width:488px;height:112px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;}
   #chatLines canvas{flex:none;margin:0;}
   #chatInput{position:absolute;left:7px;top:120px;width:488px;height:16px;border-top:1px solid #7a6a4f;padding-top:2px;}
-  .chatTabBtn{position:absolute;top:143px;width:56px;height:22px;background:url(assets/ui/if-btn.png) left top/56px 22px no-repeat;border:0;padding:0;cursor:pointer;}
+  #chatTabs{position:absolute;left:0;top:142px;width:519px;height:23px;}
+  .chatTabBtn{position:absolute;top:1px;width:56px;height:22px;background:url(assets/ui/if-btn.png) left top/56px 22px no-repeat;border:0;padding:0;cursor:pointer;}
   .chatTabBtn .bf{margin:0 auto;}
-  #chatReport{position:absolute;top:143px;left:437px;width:79px;height:22px;background:url(assets/ui/if-btn-red.png) left top/79px 22px no-repeat;border:0;padding:0;cursor:pointer;}
+  #reviveTxt{color:#4dff6a;font-weight:800;}
+  /* long-press item examine/compare: OSRS interface treatment —
+     stone panel, genuine close sprite, bitmap-font text */
+  #itemCompare{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);}
+  #itemCompare.hidden{display:none;}
+  #icPanel{position:relative;width:min(430px,94%);max-height:92%;display:flex;flex-direction:column;background:#3e3529;box-shadow:inset 0 0 0 1px #574c3a,inset 0 0 0 2px #2e2b23,0 8px 30px rgba(0,0,0,.7);padding:10px 12px 12px;}
+  #icClose{position:absolute;top:6px;right:6px;width:26px;height:23px;background:url(assets/ui/if-close.png) left top/26px 23px no-repeat;border:0;padding:0;cursor:pointer;z-index:2;}
+  #icClose:hover{background-image:url(assets/ui/if-close-hover.png);}
+  #icHead{display:flex;gap:10px;align-items:center;padding-right:30px;}
+  #icIcon{width:44px;height:40px;flex:none;background:url(assets/ui/if-slot.png) left top/44px 40px no-repeat;display:flex;align-items:center;justify-content:center;}
+  #icIcon img{width:36px;height:32px;object-fit:contain;image-rendering:pixelated;}
+  #icRows{margin-top:8px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:thin;}
+  .icRow{display:grid;grid-template-columns:1fr 74px 74px 64px;gap:6px;align-items:center;padding:2px 2px;border-bottom:1px solid rgba(0,0,0,.35);}
+  .icRow.head{border-bottom:1px solid #574c3a;padding-bottom:4px;}
+  .icRow .bf{margin:0;}
+  .icRow .r .bf{margin-left:auto;}
+  .icFx{padding:5px 2px 1px;}
+  .ifItem.pressing{filter:brightness(1.45);outline:1px solid #ffd75e;outline-offset:-1px;}
+  /* chatbox hide toggle: the Trade tab slot (pitch 62, left 375)
+     carries a down-arrow instead — genuine scrollbar arrow sprite
+     on the genuine tab button. Collapsed, only the tab bar remains
+     and the arrow flips up; it can never get stuck hidden. */
+  #chatHideBtn{pointer-events:auto;display:flex;align-items:center;justify-content:center;}
+  #chatHideBtn img{width:16px;height:16px;image-rendering:pixelated;pointer-events:none;}
+  #chatbox.chatHidden{height:23px;}
+  #chatbox.chatHidden #chatBg,#chatbox.chatHidden #chatLines,#chatbox.chatHidden #chatInput{display:none;}
+  #chatbox.chatHidden #chatBtnsBg{top:0;}
+  #chatbox.chatHidden #chatTabs{top:0;}
+  #chatReport{position:absolute;top:1px;left:437px;width:79px;height:22px;background:url(assets/ui/if-btn-red.png) left top/79px 22px no-repeat;border:0;padding:0;cursor:pointer;}
   #chatReport .bf{margin:4px auto 0;}
+  /* boss loot grace banner */
+  #lootGrace{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:40;display:none;
+    align-items:center;gap:12px;background:#3e3529;box-shadow:inset 0 0 0 1px #574c3a,inset 0 0 0 2px #2e2b23;
+    padding:8px 12px;pointer-events:auto;}
+  #lootGrace.on{display:flex;}
+  #lootGraceFinish{width:86px;height:26px;background:url(assets/ui/if-btn.png) left top/86px 26px no-repeat;
+    border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;}
   @media (max-width:900px){ #chatbox{font-size:13px;max-height:none;} #sidebar{width:198px;} }
 </style>
 </head>
@@ -616,10 +652,16 @@
       <div class="hudStat"><img class="wic" data-wfile="Coins 10000.png" alt="Coins"> <b id="coinTxt">0</b> gp</div>
     </div>
   </div>
+  <div id="lootGrace"><span id="lootGraceTxt"></span><button id="lootGraceFinish" type="button" aria-label="Finish and claim victory"></button></div>
   <div id="bossBar"><div id="bossName">KING BLACK DRAGON</div><div class="bar barHp"><i id="bossFill" style="width:100%"></i></div></div>
   <div id="toasts"></div>
   <div id="lvlBanner"><div class="big">Level up!</div><div class="sub" id="lvlSub">You are now level 2</div></div>
 
+  <div id="itemCompare" class="hidden" role="dialog" aria-label="Item stats"><div id="icPanel">
+    <button id="icClose" aria-label="Close"></button>
+    <div id="icHead"><div id="icIcon"></div><div id="icTitle"></div></div>
+    <div id="icRows"></div>
+  </div></div>
   <div id="chatbox"><img id="chatBg" src="assets/ui/if-chat-bg.png" alt=""><div id="chatLines"></div><div id="chatInput"></div><img id="chatBtnsBg" src="assets/ui/if-chat-btns.png" alt=""><div id="chatTabs"></div></div>
 
   <div id="joyLayer">
@@ -976,12 +1018,10 @@ function fmtTime(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+Stri
 /* ---------------- audio: genuine OSRS sound files (bundled) + labeled synth cues ----------------
    The music and the named one-shot files under assets/audio are the game's
    own sounds (cache tracks/effects, rendered files — see AUD_URLS).
-   EXCEPTION, stated plainly: the cache stores its short sound effects as
-   synthesis definitions, and the RuneLite cache API used by this project
-   loads those definitions but ships no PCM renderer, so a handful of tiny
-   cues (hit thock, hurt grunt, coin, gem, click, dash, monster deaths)
-   are still WebAudio synth approximations, labeled as such at each SFX
-   entry. They are placeholders, not passed off as game files. */
+   Combat effects are the cache's synthesis recipes rendered with the
+   client synth maths (see MON_SFX below). Remaining WebAudio synth
+   placeholders, labeled at each entry and in the Codex: coin, gem,
+   click, dash, pickup and loot chimes. */
 let AC=null, muted=false;
 const AUD={ musVol:0.5, sfxVol:0.85, musicOn:true, unlocked:false, track:null, els:{} };
 const _sndT={};
@@ -1004,31 +1044,80 @@ function beep(f,d,type,g,slide){
   }catch(e){}
 }
 const SFX={
-  hit(){ if(!sndReady('hit',70)) return; if(!playFile('monsterMelee',0.5)) beep(rand(160,220),0.05,'square',0.03); }, // SYNTH placeholder: no genuine melee-hit file extracted yet (see audio header note)
-  arrow(){ if(!sndReady('arrow',70)) return; beep(900,0.06,'square',0.022,300); },           // ranged thwip
-  cast(){ if(!sndReady('cast',90)) return; if(!playFile('fireblast',0.45)) beep(340,0.09,'sawtooth',0.03,720); }, // magic zap
-  hurt(){ if(!sndReady('hurt',120)) return; beep(110,0.1,'sawtooth',0.05,60); }, // SYNTH placeholder: the genuine player-hit sound is a cache synthesis definition with no renderer in this pipeline (see audio header note)
+  hit(){ sfxPlay('sword_hit',0.8,0,70); }, // genuine cache sound 2510 sword_hit
+  arrow(){ sfxPlay('arrow_launch',0.7,0,70); sfxPlay('crossbow',0.65,0.06,90); }, // genuine 2692 arrow_launch + 2695 crossbow
+  cast(){ if(!sfxPlay('fireblast_cast_and_fire',0.75,0,90)) playFile('fireblast',0.45); }, // genuine 155 fireblast_cast_and_fire
+  hurt(){ const n=1+Math.floor(Math.random()*5); sfxPlay('human_hit'+(n>1?n:''),0.8,0,140); }, // genuine 513-517 human_hit variants
   gem(){ if(!sndReady('gem',45)) return; beep(rand(980,1300),0.05,'sine',0.03,1600); },       // gem pop
   coin(){ if(!sndReady('coin',80)) return; beep(1560,0.07,'square',0.03,2100); setTimeout(()=>beep(2090,0.06,'square',0.02),40); },
   lvl(){ if(playFile('levelup',0.9)) return; [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.14,'triangle',0.06),i*80)); },
   loot(r){ beep(r>=3?980:660,0.12,'triangle',0.05, r>=3?1500:900); if(r>=4) playFile('teleport',0.35); },
   pickup(){ if(!sndReady('pickup',60)) return; beep(520,0.06,'triangle',0.04,760); },
   dash(){ beep(300,0.09,'sine',0.04,700); },
-  boss(){ if(!sndReady('boss',400)) return; beep(70,0.55,'sawtooth',0.085,42); setTimeout(()=>beep(55,0.5,'sawtooth',0.07,38),140); },
+  boss(type){ const rec=MON_SFX[type||'champion']; if(rec) sfxPlay(rec.attack[0],1,0,400); },
   click(){ if(!sndReady('click',40)) return; beep(1250,0.03,'square',0.018,900); },
   bless(){ if(!playFile('teleport',0.5)){ beep(660,0.16,'sine',0.05,990); setTimeout(()=>beep(990,0.18,'sine',0.045,1320),90); } },
-  death(kind){
-    if(!sndReady('death',110)) return;
-    if(kind==='rat') beep(1400,0.14,'sine',0.035,500);                                        // squeak
-    else if(kind==='goblin') beep(210,0.13,'square',0.045,90);                                // grunt
-    else if(kind==='undead'){ beep(300,0.05,'sawtooth',0.04,180); setTimeout(()=>beep(240,0.05,'sawtooth',0.04,120),55); setTimeout(()=>beep(170,0.07,'sawtooth',0.035,80),110); } // rattle
-    else if(kind==='demon'){ beep(120,0.4,'sawtooth',0.07,45); setTimeout(()=>beep(90,0.35,'sawtooth',0.05,36),90); } // roar
-    else if(kind==='beast') beep(500,0.16,'triangle',0.04,140);
-    else beep(220,0.1,'triangle',0.04,90);
-  },
-  deathJingle(){ [392,330,262,196].forEach((f,i)=>setTimeout(()=>beep(f,0.22,'triangle',0.06),i*170)); },
+  /* monster/hero death sounds are genuine cache recipes — see monSfx below */
   victory(){ if(playFile('quest',0.9)) return; [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,0.2,'triangle',0.06),i*110)); }
 };
+
+/* ---- genuine monster/hero combat SFX (rev242 cache) ----
+   The cache stores sound effects as synthesis recipes (SOUNDEFFECTS
+   index 4), not recordings; these files are those recipes rendered
+   with the client's synth maths at 22,050Hz. Which sound belongs to
+   which creature is server-side in OSRS (combat definitions send the
+   id), so the mapping uses Jagex's own GAMEVALS names from the cache
+   (355=chicken_attack, 469=goblin_attack, ...) — the strongest
+   client-side evidence, named as such in the Codex. Attack recipes
+   carry 0.3-0.5s of lead silence so the audible part lands on the
+   impact frame; the files are trimmed and the lead is re-added as a
+   start delay at animation start — OSRS-faithful timing. No volume
+   is stored in the cache (the server sends it), so gain is distance
+   attenuation over ~16 tiles times the master SFX volume. Playback
+   is pooled WebAudio buffers decoded once at unlock: no per-play
+   decode, no allocation beyond the source node, throttled per sound
+   with a voice cap so a 50-monster pile-up cannot clip or churn. */
+const MON_SFX={"chicken":{"attack":["chicken_attack",0],"death":["chicken_death",0],"hit":["chicken_hit",0]},"rat":{"attack":["rat_attack",347],"death":["rat_death",0],"hit":["rat_hit",0]},"goblin":{"attack":["goblin_attack",445],"death":["goblin_death",0],"hit":["goblin_hit",0]},"cow":{"attack":["cow_attack",0],"death":["cow_death",0],"hit":["cow_hit",0]},"spider":{"attack":["small_spider_attack",36],"death":["small_spider_death",0],"hit":["small_spider_hit",0]},"skeleton":{"attack":["skeleton_attack",445],"death":["skeleton_death",0],"hit":["skelly_hit",0]},"zombie":{"attack":["zombie_attack",0],"death":["zombie_death",0],"hit":["zombie_hit",0]},"wolf":{"attack":["wolf_attack",296],"death":["wolf_death",0],"hit":["wolf_hit",0]},"hillgiant":{"attack":["giant_attack",345],"death":["giant_death",0],"hit":["giant_hit",0]},"mossgiant":{"attack":["moss_giant_attack",0],"death":["giant_death",0],"hit":["giant_hit",0]},"blackknight":{"attack":["sword_hit",0],"death":["human_death",0],"hit":["human_hit",0]},"lesserdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"greaterdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"champion":{"attack":["demon_champion_attack",0],"death":["demon_champion_death",0],"hit":["demon_champion_hit",0]},"kbd":{"attack":["dragon_attack",345],"death":["dragon_death",0],"hit":["dragon_hit",0]}};
+const SFXB={bufs:{},loading:false,voices:0,counts:{},last:{}};
+function sfxLoad(){
+  if(SFXB.loading) return; SFXB.loading=true;
+  const names=new Set(['sword_hit','crossbow','arrow_launch','fireblast_cast_and_fire','fireblast_hit','human_death','human_hit','human_hit2','human_hit3','human_hit4','human_hit5']);
+  for(const t in MON_SFX) for(const k in MON_SFX[t]) names.add(MON_SFX[t][k][0]);
+  names.forEach(n=>{
+    fetch('assets/audio/sfx/'+n+'.ogg').then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(ab=>{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); return AC.decodeAudioData(ab); })
+      .then(buf=>{ SFXB.bufs[n]=buf; }).catch(()=>{});
+  });
+}
+function sfxPlay(name,vol,delaySec,throttleMs){
+  if(muted||!AUD.unlocked||!AC) return false;
+  const buf=SFXB.bufs[name]; if(!buf) return false;
+  const now=performance.now();
+  if(throttleMs&&SFXB.last[name]&&now-SFXB.last[name]<throttleMs) return false;
+  if(SFXB.voices>=14) return false;
+  SFXB.last[name]=now;
+  try{
+    const src=AC.createBufferSource(); src.buffer=buf;
+    const gn=AC.createGain(); gn.gain.value=clamp(vol*AUD.sfxVol,0,1);
+    src.connect(gn); gn.connect(AC.destination);
+    SFXB.voices++; src.onended=()=>{ SFXB.voices--; };
+    src.start(AC.currentTime+(delaySec||0));
+    SFXB.counts[name]=(SFXB.counts[name]||0)+1;
+    return true;
+  }catch(e){ return false; }
+}
+/* monster attack/death/hit at the creature's position */
+function monSfx(e,kind){
+  if(!e||!G||!G.P) return;
+  const rec=MON_SFX[e.type]; if(!rec||!rec[kind]) return;
+  const tiles=Math.hypot(e.x-G.P.x,e.y-G.P.y)/38.24;
+  const gain=Math.max(0,1-tiles/16);
+  if(gain<=0.02&&!e.boss) return;
+  const delay=(kind==='attack')?rec[kind][1]/1000:0;
+  const throttle=kind==='hit'?170:(kind==='attack'?90:70);
+  sfxPlay(rec[kind][0],0.95*Math.max(gain,e.boss?0.55:0),delay,throttle);
+}
+window.__sfx={counts:()=>Object.assign({},SFXB.counts),loaded:()=>Object.keys(SFXB.bufs).length,voices:()=>SFXB.voices};
 /* music: two genuine cache tracks (menu = Scape Main, game = Harmony —
    the Varrock track, the full 3:36 file, verified at the byte level).
    Playback runs through ONE persistent WebAudio graph: the track is
@@ -1132,6 +1221,7 @@ window.__mus={pos:()=>musPos(),dur:()=>musDur(),key:()=>MUS.key,playing:()=>!!MU
 function unlockAudio(){
   if(AUD.unlocked) return; AUD.unlocked=true;
   try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){}
+  try{ sfxLoad(); }catch(e){}
   setMusic(AUD.track||'menu');
 }
 window.addEventListener('pointerdown',unlockAudio);
@@ -1562,9 +1652,9 @@ const BLESSINGS=[
 
 /* ================= GAME STATE ================= */
 const HEROES=[
- {id:'warrior', name:'Warrior', desc:"In Dharok's plate, greataxe on his shoulder. High life, hits like a truck.", wname:'Rune scimitar', style:'m', hp:130, dmg:13, spd:212, start:{slot:'weapon',name:'Rune scimitar',rar:2,style:'m',dmg:24,stats:{dmg:8},score:0}},
- {id:'ranger',  name:'Ranger',  desc:"In Karil's leathers, crossbow ready. Kites the horde — fast and fragile.", wname:'Magic shortbow', style:'r', hp:95, dmg:11, spd:236, start:{slot:'weapon',name:'Magic shortbow',rar:2,style:'r',dmg:22,stats:{aspd:8},score:0}},
- {id:'mage',    name:'Mage',    desc:'In Ancestral robes, ancient magicks from range. Devastating spells, paper armour.', wname:'Trident of the seas', style:'s', hp:100, dmg:14, spd:218, start:{slot:'weapon',name:'Trident of the seas',rar:3,style:'s',dmg:34,stats:{spell:10},score:0}},
+ {id:'warrior', name:'Warrior', desc:"Rune scimitar in hand, no armour but what he loots. High life, hits like a truck.", wname:'Rune scimitar', style:'m', hp:130, dmg:13, spd:212, start:{slot:'weapon',name:'Rune scimitar',rar:2,style:'m',dmg:24,stats:{dmg:8},score:0}},
+ {id:'ranger',  name:'Ranger',  desc:"Magic shortbow ready, no armour but what he loots. Kites the horde — fast and fragile.", wname:'Magic shortbow', style:'r', hp:95, dmg:11, spd:236, start:{slot:'weapon',name:'Magic shortbow',rar:2,style:'r',dmg:22,stats:{aspd:8},score:0}},
+ {id:'mage',    name:'Mage',    desc:'Trident of the seas in hand, ancient magicks from range. Devastating spells, paper armour.', wname:'Trident of the seas', style:'s', hp:100, dmg:14, spd:218, start:{slot:'weapon',name:'Trident of the seas',rar:3,style:'s',dmg:34,stats:{spell:10},score:0}},
 ];
 HEROES.forEach(h=>h.start.score=gearScore(h.start));
 
@@ -1784,9 +1874,21 @@ function chat(msg,col){
   }
   chatFit();
 }
+let CHAT_HIDDEN=false;
+try{ CHAT_HIDDEN=localStorage.getItem('rs-chat-hidden')==='1'; }catch(e){}
+function chatSetHidden(h){
+  CHAT_HIDDEN=!!h;
+  const box=document.getElementById('chatbox');
+  if(box) box.classList.toggle('chatHidden',CHAT_HIDDEN);
+  const img=document.getElementById('chatHideArrow');
+  if(img) img.src=CHAT_HIDDEN?'assets/ui/if-scroll-up.png':'assets/ui/if-scroll-down.png';
+  const btn=document.getElementById('chatHideBtn');
+  if(btn) btn.title=CHAT_HIDDEN?'Show chatbox':'Hide chatbox';
+  try{ localStorage.setItem('rs-chat-hidden',CHAT_HIDDEN?'1':'0'); }catch(e){}
+}
 (function chatInit(){
   const tabs=document.getElementById('chatTabs'); if(!tabs) return;
-  const names=['All','Game','Public','Private','Channel','Clan','Trade'];
+  const names=['All','Game','Public','Private','Channel','Clan'];
   names.forEach((n,i)=>{
     const b=document.createElement('div'); b.className='chatTabBtn';
     b.style.left=(3+i*62)+'px'; b.title=n;
@@ -1797,11 +1899,22 @@ function chat(msg,col){
     else lab.firstChild.style.marginTop='5px'; lab.style.overflow='hidden'; lab.style.height='22px'; lab.style.marginTop='-1px';
     b.appendChild(lab); tabs.appendChild(b);
   });
+  /* Trade slot -> hide/show arrow (RogueScape control, genuine sprites) */
+  const hideBtn=document.createElement('div');
+  hideBtn.className='chatTabBtn'; hideBtn.id='chatHideBtn';
+  hideBtn.style.left=(3+6*62)+'px';
+  hideBtn.setAttribute('role','button'); hideBtn.setAttribute('aria-label','Hide or show chatbox');
+  const arrow=document.createElement('img'); arrow.id='chatHideArrow'; arrow.alt='';
+  arrow.src='assets/ui/if-scroll-down.png';
+  hideBtn.appendChild(arrow);
+  hideBtn.addEventListener('click',()=>{ chatSetHidden(!CHAT_HIDDEN); try{ SFX.click(); }catch(e){} });
+  tabs.appendChild(hideBtn);
   const rep=document.createElement('div'); rep.id='chatReport'; rep.title='Report';
   const rl=bfCanvas('Report',494,'#ffffff',true); rl.style.margin='5px auto 0'; rep.appendChild(rl);
   tabs.appendChild(rep);
   const inp=document.getElementById('chatInput');
   if(inp) inp.appendChild(bfCanvas('Hero: ',495,'#000000',false));
+  if(CHAT_HIDDEN) chatSetHidden(true);
 })();
 
 /* ================= SPAWNING ================= */
@@ -1818,12 +1931,13 @@ function spawnEnemy(type,elite,x,y){
     spd:b.spd*rand(.85,1.15), xp:b.xp, elite:!!elite, boss:!!b.boss, final:!!b.final,
     hitT:0, touchT:0, slow:0, burn:0, burnT:0, kbx:0, kby:0, flash:0, shootT:rand(1,3), wx:rand(0,6.29)};
   e.maxHp=e.hp; G.enemies.push(e);
-  if(e.final){ G.boss=e; document.getElementById('bossBar').style.display='block'; SFX.boss();
+  if(e.final){ G.boss=e; document.getElementById('bossBar').style.display='block'; SFX.boss('kbd');
     toast('The King Black Dragon has come for you!','#ff6b6b'); }
   if(elite) toast('An Elite '+b.name+' approaches!','#c05cff');
   return e;
 }
 function spawnTick(dt){
+  if(G.lootGrace>0) return; /* boss dead: no new spawns during loot grace */
   const t=G.time;
   G.spawnT-=dt;
   const interval=Math.max(0.32, 1.5 - t*0.0032);
@@ -1838,7 +1952,7 @@ function spawnTick(dt){
   }
   G.eliteT-=dt;
   if(G.eliteT<=0){ G.eliteT=rand(48,68); spawnEnemy(pick(['lesserdemon','greaterdemon','blackknight','mossgiant']),true); }
-  if(!G.miniDone && t>=295){ G.miniDone=true; const e=spawnEnemy('champion'); if(e) toast('MINI-BOSS: Greater Demon Champion!','#ff4040'), SFX.boss(); }
+  if(!G.miniDone && t>=295){ G.miniDone=true; const e=spawnEnemy('champion'); if(e) toast('MINI-BOSS: Greater Demon Champion!','#ff4040'), SFX.boss('champion'); }
   if(!G.bossSpawned && t>=420){ G.bossSpawned=true; spawnEnemy('kbd'); }
 }
 
@@ -1868,7 +1982,7 @@ function damageEnemy(e,amount,opts){
 }
 function killEnemy(e){
   const P=G.P; P.kills++;
-  SFX.death(e.snd);
+  monSfx(e,'death');
   burst(e.x,e.y, e.boss?'#ff4040':'#d8c491', e.boss?40:9, 160, 3);
   if(e.final){ victory(); }
   // XP gems (sapphire shards)
@@ -1913,7 +2027,8 @@ function hurtPlayer(amount,srcx,srcy){
     if(P.revivals>0){ P.revivals--; P.hp=P.stats.maxHp*0.5; P.invuln=2;
       burst(P.x,P.y,'#4dff6a',30,200,4); toast('The Ring of Life saves you!','#4dff6a'); SFX.lvl();
       G.enemies.forEach(en=>{ const d=Math.hypot(en.x-P.x,en.y-P.y); if(d<190){ en.kbx+=(en.x-P.x)*4; en.kby+=(en.y-P.y)*4; } });
-    } else gameOver(false);
+    } else if(G.lootGrace>0){ P.hp=1; } /* victory already won: grace cannot kill */
+    else gameOver(false);
   }
 }
 function playerAttack(dt){
@@ -1926,7 +2041,7 @@ function playerAttack(dt){
   let best=null,bd=1e18; const range=st==='m'?78:330;
   for(const e of G.enemies){ const d=dist2(P,e); if(d<bd){bd=d;best=e;} }
   if(!best||bd>range*range) return;
-  P.atkT=rate; P.swingT=0.14; P.atkMoveT=0.3; P.face=best.x>=P.x?1:-1; P.atkPulse=G.time;
+  P.atkT=rate; P.swingT=0.14; P.atkMoveT=0.3; P.face=best.x>=P.x?1:-1; P.atkPulse=G.time; P.atkTarget=best;
   const base=(w?w.dmg:P.baseDmg);
   let dmg=base*playerDamageMul()*rand(.9,1.12);
   const kbMul=1+Bmult('rampage')*0.35;
@@ -1986,7 +2101,7 @@ function updateAllies(dt){
       if(d>best.r+a.r+2){ a.x+=dx*a.spd*dt; a.y+=dy*a.spd*dt; }
       else if(a.atkT<=0){ a.atkT=0.7;
         const mul=1+P.stats.summon/100;
-        damageEnemy(best, a.dmg*mul*rand(.9,1.1), {col:'#bfe3ff'});
+        damageEnemy(best, a.dmg*mul*rand(.9,1.1), {col:'#bfe3ff'}); if(a.kind==='skeleton'||a.kind==='wolf') monSfx({type:a.kind,x:a.x,y:a.y},'attack');
         if(best.dead&&a.kind==='terracotta') magnetizeRoll(a.x,a.y); /* Magnetize infusion: a Terracotta kill can leave a Magnet */
         if(best.dead&&a.kind==='lynx'&&s4Inf('energy')>0){ const rec=P.bless?P.bless['lightninglynx']:null, rar=rec?(rec.rar||0):0, ch=LYNX_WING_CH[Math.min(5,s4Inf('energy'))-1][rar]; if(Math.random()*100<ch) spawnPickup('wing',best.x,best.y); } /* It's All Energy: the lynx drops Wings at the published chances */ }
     } else { // drift back to player
@@ -2021,6 +2136,16 @@ function sysGuard(name, fn){
 function update(dt){
   const P=G.P;
   G.time+=dt;
+  if(G.lootGrace>0){
+    G.lootGrace-=dt;
+    const secs=Math.max(0,Math.ceil(G.lootGrace));
+    if(secs!==G._graceShown){
+      G._graceShown=secs;
+      const tx=document.getElementById('lootGraceTxt');
+      if(tx){ tx.innerHTML=''; tx.appendChild(bfCanvas('Collect the loot! '+secs+'s',495,'#ffff00',true)); }
+    }
+    if(G.lootGrace<=0) lootGraceFinish();
+  }
   // movement
   sysGuard('movement', ()=>{
   const oldPx=P.x, oldPy=P.y;
@@ -2032,16 +2157,25 @@ function update(dt){
     // target (OSRS-style pathing over the cache collision grid).
     if(mx||my){ if(G.walkTarget||G.walkPath){ G.walkTarget=null; G.walkPath=null; } }
     else if(G.walkPath&&G.walkPath.length){
-      const wp=G.walkPath[0], dx=wp.x-P.x, dy=wp.y-P.y, d=Math.hypot(dx,dy);
-      if(d<9){ G.walkPath.shift(); if(!G.walkPath.length){ G.walkTarget=null; } }
-      else { mx=dx/d; my=dy/d; }
+      /* Pop every reached waypoint and steer to the next one IN THE
+         SAME FRAME. The old code spent the pop frame standing still
+         (mx=my=0): a one-frame halt every tile, and the zero movement
+         delta made the facing code derive atan2(0,0)=0 — the hero
+         yanked toward south and snapped back once per tile. */
+      let wp=G.walkPath[0], dx=wp.x-P.x, dy=wp.y-P.y, d=Math.hypot(dx,dy);
+      while(d<9&&G.walkPath.length){
+        G.walkPath.shift();
+        if(!G.walkPath.length){ G.walkTarget=null; break; }
+        wp=G.walkPath[0]; dx=wp.x-P.x; dy=wp.y-P.y; d=Math.hypot(dx,dy);
+      }
+      if(G.walkPath.length&&d>0.01){ mx=dx/d; my=dy/d; }
     }
     else if(G.walkTarget){
       const dx=G.walkTarget.x-P.x, dy=G.walkTarget.y-P.y, d=Math.hypot(dx,dy);
       if(d<10){ G.walkTarget=null; }
       else { mx=dx/d; my=dy/d; }
     }
-    if(mx||my){ const m2=Math.hypot(mx,my)||1; G.walkDir={x:mx/m2,y:my/m2}; }
+    if(mx||my){ const m2=Math.hypot(mx,my)||1; if(G.walkDir){ G.walkDir.x=mx/m2; G.walkDir.y=my/m2; } else G.walkDir={x:mx/m2,y:my/m2}; }
   }
   const mm=Math.hypot(mx,my); if(mm>1){mx/=mm;my/=mm;}
   if(mx) P.face=mx>0?1:-1;
@@ -2091,11 +2225,11 @@ function update(dt){
       if(e.shootT<=0){ e.shootT=1.6;
         for(let i=-1;i<=1;i++){ const a=Math.atan2(P.y-e.y,P.x-e.x)+i*0.22;
           G.projs.push({x:e.x,y:e.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,spd:300,dmg:e.dmg*0.7,from:'dragonfire',life:2.2,r:9,col:'#ff6a2a',enemy:true}); }
-        splat(e.x,e.y-70,'Dragonfire!','#ff8c3a',14); }
+        splat(e.x,e.y-70,'Dragonfire!','#ff8c3a',14); monSfx(e,'attack'); }
     }
     // touch damage
     e.touchT-=dt;
-    if(d<e.r+P.r && e.touchT<=0){ e.touchT=0.7; e.atkPulse=G.time; G.lastHitBy=HS_ENEMY_NAMES[e.spr]||null; hurtPlayer(e.dmg,e.x,e.y); }
+    if(d<e.r+P.r && e.touchT<=0){ e.touchT=0.7; e.atkPulse=G.time; G.lastHitBy=HS_ENEMY_NAMES[e.spr]||null; monSfx(e,'attack'); hurtPlayer(e.dmg,e.x,e.y); }
   }
   G.enemies=G.enemies.filter(e=>!e.dead);
   });
@@ -2599,12 +2733,36 @@ function gameOver(victory){
   try{ hsRecord(victory); }catch(e){} /* every finished run joins the Hiscores board */
   $('endScreen').classList.remove('hidden');
   stopMusic();
-  if(victory) SFX.victory(); else SFX.deathJingle();
+  if(victory) SFX.victory(); else sfxPlay('human_death',0.95,0,0); /* genuine 512 human_death */
+}
+/* Final-boss loot grace: the dragon's drops must be collectible, so
+   victory waits 25 seconds. The player keeps moving and picking up;
+   no new monsters spawn and the remaining horde despawns (the entity
+   sweep fades them out). Tap Finish to claim victory early. */
+function lootGraceFinish(){
+  if(!G||!(G.lootGrace>0)) return;
+  G.lootGrace=0;
+  const el=document.getElementById('lootGrace'); if(el) el.classList.remove('on');
+  gameOver(true);
 }
 function victory(){
+  if(!G||G.over||G.lootGrace>0) return;
   const P=G.P; P.coins+=1000;
   burst(P.x,P.y,'#4dff6a',40,220,4);
-  setTimeout(()=>gameOver(true), 600);
+  G.lootGrace=25; G._graceShown=-1;
+  G.enemies.length=0; /* horde despawns; boss loot stays on the ground */
+  const bb=document.getElementById('bossBar'); if(bb) bb.style.display='none';
+  try{ chat('The King Black Dragon falls! Collect its loot \u2014 25 seconds.','#4dff6a'); }catch(e){}
+  toast('Collect the dragon\u2019s loot!','#4dff6a');
+  const el=document.getElementById('lootGrace');
+  if(el){
+    el.classList.add('on');
+    const fin=document.getElementById('lootGraceFinish');
+    if(fin&&!fin._wired){ fin._wired=true;
+      fin.appendChild(bfCanvas('Finish',494,'#ffffff',true));
+      fin.addEventListener('click',()=>{ try{ SFX.click(); }catch(e){} lootGraceFinish(); });
+    }
+  }
 }
 
 /* ================= HISCORES (stage 5) =================
@@ -2983,6 +3141,40 @@ function v3dShareAtlas(root,worldKey){
     }
   });
 }
+/* Region prep for per-frame cost: the exported world is static, so
+   node matrices never recompose; and every mesh gets a world-space
+   AABB of its instance translations for draw-distance culling in
+   render3D. Without culling the whole city drew every frame —
+   measured 1,578 draw calls / 1.8M triangles / 7,173 scene nodes
+   from Varrock Square, on PC and phone alike. Instance splitting
+   was rejected: roof occlusion addresses instances by (mesh, index)
+   and must keep that mapping exact. */
+function v3dPrepRegion(root,rid){
+  root.updateMatrixWorld(true);
+  const list=[];
+  root.traverse(o=>{
+    o.matrixAutoUpdate=false; o.updateMatrix();
+    if(!o.isMesh) return;
+    const e=o.matrixWorld.elements;
+    let minx=1e9,maxx=-1e9,minz=1e9,maxz=-1e9;
+    if(o.isInstancedMesh&&o.instanceMatrix&&o.count>0){
+      const arr=o.instanceMatrix.array;
+      for(let ii=0;ii<o.count;ii++){
+        const x=arr[ii*16+12],y=arr[ii*16+13],z=arr[ii*16+14];
+        const wx=e[0]*x+e[4]*y+e[8]*z+e[12], wz=e[2]*x+e[6]*y+e[10]*z+e[14];
+        if(wx<minx)minx=wx; if(wx>maxx)maxx=wx; if(wz<minz)minz=wz; if(wz>maxz)maxz=wz;
+      }
+      const pad=2; minx-=pad; maxx+=pad; minz-=pad; maxz+=pad;
+    } else {
+      if(!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const bb=o.geometry.boundingBox;
+      if(bb){ minx=bb.min.x+e[12]; maxx=bb.max.x+e[12]; minz=bb.min.z+e[14]; maxz=bb.max.z+e[14]; }
+    }
+    o.userData.cullBox={minx,maxx,minz,maxz};
+    list.push(o);
+  });
+  (V3D.regionMeshes=V3D.regionMeshes||{})[rid]=list;
+}
 async function v3dInit(){
   if(V3D.ready||V3D.loading) return;
   V3D.loading=true;
@@ -3020,7 +3212,7 @@ async function v3dInit(){
     scene.background=new THREE.Color(0x87a8c8);
     scene.fog=new THREE.Fog(0x87a8c8,170,620);
     V3D.scene=scene;
-    const camera=new THREE.PerspectiveCamera(50,1,0.1,1200);
+    const camera=new THREE.PerspectiveCamera(50,1,0.1,240); /* far plane just past the fog: nothing beyond it can be seen */
     camera.position.set(91,15,-83); camera.lookAt(76.5,1.2,-100.5);
     V3D.camera=camera;
     V3D.controls=null; // no spectator orbit controls — the game follow camera drives
@@ -3053,7 +3245,7 @@ async function v3dInit(){
       v3dShareAtlas(cgltf.scene,'castlewars');
       cgltf.scene.visible=(ACTIVE_NAME==='castlewars');
       scene.add(cgltf.scene);
-      (V3D.regions=V3D.regions||{})['9776']=cgltf.scene;
+      (V3D.regions=V3D.regions||{})['9776']=cgltf.scene; v3dPrepRegion(cgltf.scene,'9776');
       (V3D.regionCenter=V3D.regionCenter||{})['9776']={x:32,z:-32};
       areasIn++;
       V3D.loadFrac=areasIn/10; loadScreenTick();
@@ -3094,7 +3286,7 @@ async function v3dInit(){
       v3dShareAtlas(gltf.scene,'varrock');
       gltf.scene.visible=(ACTIVE_NAME==='varrock');
       scene.add(gltf.scene);
-      (V3D.regions=V3D.regions||{})[id]=gltf.scene; // stage 2b: per-region visibility control during play
+      (V3D.regions=V3D.regions||{})[id]=gltf.scene; v3dPrepRegion(gltf.scene,id); // stage 2b: per-region visibility control during play
       (V3D.regionCenter=V3D.regionCenter||{})[id]={x:(id>>8)*64+32-3136, z:-(((id&255)*64+32)-3328)};
       areasIn++;
       V3D.loadFrac=areasIn/10; loadScreenTick();
@@ -3178,6 +3370,8 @@ function setActiveWorld(name){
   const W=WD[name];
   COL=W.col; HGT=W.hgt; ROOF=W.roof; TROOF=W.troofs;
   window.__colReady=!!W.col;
+  try{ if(typeof FLOW!=='undefined'){ FLOW.key=''; FLOW.dist=null; } }catch(e){}
+  try{ if(typeof G3D!=='undefined') G3D._cullKey=null; }catch(e){}
   if(V3D.regions){ for(const rid in V3D.regions) V3D.regions[rid].visible = def.ids.indexOf(rid)>=0; }
   if(V3D.scene){ const hub=name==='castlewars';
     V3D.scene.background=new THREE.Color(0x87a8c8);
@@ -3655,18 +3849,68 @@ function render3D(){
      top-down. FOV is 50° (set at camera creation). */
   const cz=G3D.zoom||1, camB=15.5*cz, camH=1.15+camB;
   if(!G3D.camPos){ G3D.camPos=new THREE.Vector3(px,gy+camH,pz+camB); G3D.camTgt=new THREE.Vector3(px,gy+1.15,pz); }
-  const k=1-Math.exp(-dt*5.5);
+  /* Follow rate 12/s: the OSRS camera is locked to the player; the old
+     5.5/s smoothing trailed ~0.3 tile behind at walk speed and read
+     as input lag. */
+  const k=1-Math.exp(-dt*12);
   G3D.camPos.x+=(px-G3D.camPos.x)*k; G3D.camPos.z+=(pz+camB-G3D.camPos.z)*k; G3D.camPos.y+=(gy+camH-G3D.camPos.y)*k;
   G3D.camTgt.x+=(px-G3D.camTgt.x)*k; G3D.camTgt.z+=(pz-G3D.camTgt.z)*k; G3D.camTgt.y+=(gy+1.15-G3D.camTgt.y)*k;
   cam.position.copy(G3D.camPos); cam.lookAt(G3D.camTgt);
   // District distance culling: regions far beyond the fog line never draw.
   // Scoped to the ACTIVE world — the other world's regions share this
   // scene (and overlapping scene coordinates) and must stay hidden.
-  if(V3D.regions&&V3D.regionCenter){ const ids=WORLD_DEFS[ACTIVE_NAME].ids; for(const rid in V3D.regions){ if(ids.indexOf(rid)<0){ V3D.regions[rid].visible=false; continue; } const c=V3D.regionCenter[rid]; if(c) V3D.regions[rid].visible=Math.hypot(c.x-px,c.z-pz)<175; } }
+  if(V3D.regions&&V3D.regionCenter){ const ids=WORLD_DEFS[ACTIVE_NAME].ids; for(const rid in V3D.regions){ if(ids.indexOf(rid)<0){ V3D.regions[rid].visible=false; continue; } const c=V3D.regionCenter[rid]; if(c) V3D.regions[rid].visible=Math.hypot(c.x-px,c.z-pz)<118; } }
+  /* Per-mesh culling against the camera frustum AND draw distance,
+     tested on each mesh's instance AABB. three.js frustum-tests a
+     bounding sphere that spans every instance of a variant across
+     its region, so nearly everything passed: 1,523 draw calls /
+     1.77M triangles from Varrock Square. The AABB test is exact for
+     "could any instance be on screen" and the 78-tile distance cap
+     sits inside the fog (visible ground reaches ~50 tiles at
+     default zoom). Runs every frame — the camera moves every frame
+     — with scratch objects reused and visible only written on
+     change. */
+  if(V3D.regionMeshes){
+    if(!G3D._frustum){ G3D._frustum=new THREE.Frustum(); G3D._pm=new THREE.Matrix4(); }
+    cam.updateMatrixWorld();
+    G3D._pm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+    G3D._frustum.setFromProjectionMatrix(G3D._pm);
+    const planes=G3D._frustum.planes, R2=78*78, ids=WORLD_DEFS[ACTIVE_NAME].ids;
+    for(const rid of ids){
+      const list=V3D.regionMeshes[rid]; if(!list) continue;
+      const regionOn=V3D.regions[rid]&&V3D.regions[rid].visible;
+      for(let i=0;i<list.length;i++){
+        const m=list[i], b=m.userData.cullBox;
+        let vis=false;
+        if(regionOn&&b){
+          const dx=px<b.minx?b.minx-px:(px>b.maxx?px-b.maxx:0);
+          const dz=pz<b.minz?b.minz-pz:(pz>b.maxz?pz-b.maxz:0);
+          if(dx*dx+dz*dz<R2){
+            vis=true;
+            for(let pi=0;pi<6;pi++){
+              const pl=planes[pi], n=pl.normal;
+              const vx=n.x>=0?b.maxx:b.minx, vz=n.z>=0?b.maxz:b.minz;
+              /* y extent unknown (instance heights vary): test with a
+                 generous 0..24 band so tall roofs never cull early */
+              const vy=n.y>=0?24:0;
+              if(n.x*vx+n.y*vy+n.z*vz+pl.constant<0){ vis=false; break; }
+            }
+          }
+        }
+        if(m.visible!==vis) m.visible=vis;
+      }
+    }
+  }
   g3dSyncAll(cam);
   sysGuard('roofs', g3dRoofTick);
-  if(!G.hub) sysGuard('minimap',drawMinimap);
-  v3dRenderOnce();
+  /* Minimap at 10Hz: a full canvas redraw every frame for dots that
+     move a pixel a second is pure churn. */
+  if(!G.hub&&now-(G3D._mmT||0)>100){ G3D._mmT=now; sysGuard('minimap',drawMinimap); }
+  /* Draw NOW, in the same frame as the update. The old path queued
+     the draw into the NEXT rAF — a full frame of input latency on
+     every tap and step. The coalescing scheduler remains for
+     non-play rendering (loading, resize). */
+  v3dDraw();
 }
 /* ---- run lifecycle ---- */
 function ensureCity3D(){
@@ -3684,7 +3928,7 @@ function setupPlayScene(){
   V3D.playMode=true;
   $('play3dWrap').appendChild(V3D.renderer.domElement);
   if(V3D.regions){ for(const id in V3D.regions) V3D.regions[id].visible=true; } // every district is reachable now — nothing hides
-  if(V3D.scene&&V3D.scene.fog){ if(!G3D.savedFog) G3D.savedFog={near:V3D.scene.fog.near,far:V3D.scene.fog.far}; V3D.scene.fog.near=65; V3D.scene.fog.far=210; }
+  if(V3D.scene&&V3D.scene.fog){ if(!G3D.savedFog) G3D.savedFog={near:V3D.scene.fog.near,far:V3D.scene.fog.far}; V3D.scene.fog.near=48; V3D.scene.fog.far=118; /* OSRS-scale draw distance: the client fogs out well inside the 78-tile cull radius */ }
   V3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5)); // same density as the hub — at 1 the city upscales blurry on a phone
   if(!G3D.group){ G3D.group=new THREE.Group(); V3D.scene.add(G3D.group); g3dBuildStatics(); }
   G3D.group.visible=true;
@@ -4051,14 +4295,34 @@ function entWritePose(inst,wa,wb,frac){
      hand facing the camera) — the same Z-sign flaw the world
      exporter had. animate() above stays in cache space, exactly as
      the client runs it; only this write converts. */
-  const pos=inst.geo.getAttribute('position').array;
-  for(let i=0;i<inst.tv;i++){
-    const a3=i*3;
-    pos[a3]=(wa[a3]+(wb[a3]-wa[a3])*frac)/128;
-    pos[a3+1]=-(wa[a3+1]+(wb[a3+1]-wa[a3+1])*frac)/128;
-    pos[a3+2]=-(wa[a3+2]+(wb[a3+2]-wa[a3+2])*frac)/128;
+  const pos=inst.geo.getAttribute('position').array, n=inst.tv*3, INV=0.0078125;
+  for(let a3=0;a3<n;a3+=3){
+    pos[a3]=(wa[a3]+(wb[a3]-wa[a3])*frac)*INV;
+    pos[a3+1]=-(wa[a3+1]+(wb[a3+1]-wa[a3+1])*frac)*INV;
+    pos[a3+2]=-(wa[a3+2]+(wb[a3+2]-wa[a3+2])*frac)*INV;
   }
   inst.geo.getAttribute('position').needsUpdate=true;
+}
+/* Posed-frame cache. A sequence frame applied to a merged model is
+   deterministic: every goblin's walk frame 3 is the same vertex set.
+   The old code re-ran the client's animate() twice per entity per
+   frame (~0.28ms each — 50 monsters ≈ 28ms of JS per frame, the
+   systemic lag the owner saw on PC and phone alike). Now each
+   (composition, sequence, frame) is posed once and shared; the
+   per-frame cost per entity is only the interpolation write into
+   its own geometry. Composition key: enemy type, or the hero's
+   equipment signature — a gear change re-merges and re-poses. */
+const _poseCache=new Map();
+function entPosedFrame(inst,seq,seqId,fi){
+  const key=(inst.poseKey||inst.key||'')+'|'+seqId+'|'+fi;
+  let rec=_poseCache.get(key);
+  if(rec&&rec.arr.length===inst.tv*3) return rec;
+  const arr=new Int32Array(inst.tv*3);
+  const alpha=entApplyFrame(inst,seq,fi,arr)||0;
+  rec={arr,alpha};
+  if(_poseCache.size>600) _poseCache.clear();
+  _poseCache.set(key,rec);
+  return rec;
 }
 function entPose(inst,seqId,t,loop){
   const seq=seqId>0?entSeq(seqId):null;
@@ -4068,11 +4332,11 @@ function entPose(inst,seqId,t,loop){
   while(fi<seq.frames.length-1&&acc+seq.frames[fi].len<=cyc){ acc+=seq.frames[fi].len; fi++; }
   const fl=seq.frames[fi].len||1;
   const frac=Math.max(0,Math.min(1,(cyc-acc)/fl));
-  const a0=entApplyFrame(inst,seq,fi,inst.work)||0;
+  const pa=entPosedFrame(inst,seq,seqId,fi);
   let fj=fi+1; if(fj>=seq.frames.length) fj=loop?0:fi;
-  let a1=a0;
-  if(fj!==fi) a1=entApplyFrame(inst,seq,fj,inst.workB)||0; else inst.workB.set(inst.work);
-  entWritePose(inst,inst.work,inst.workB,frac);
+  const pb=(fj!==fi)?entPosedFrame(inst,seq,seqId,fj):pa;
+  const a0=pa.alpha, a1=pb.alpha;
+  entWritePose(inst,pa.arr,pb.arr,frac);
   if(inst.useAlpha&&inst.mat){
     /* Type-5 translators add to face transparency (0 opaque, 255
        invisible), so opacity falls by off/255 from each face's genuine
@@ -4142,8 +4406,22 @@ function entDispose(inst){
   try{ G3D.group.remove(inst.obj); }catch(e){}
   try{ inst.geo.dispose(); inst.mat.dispose(); }catch(e){}
 }
-/* ---- the player model, composed the client's way ---- */
-const HERO_BASE_MODELS={warrior:{helm:"Dharok's helm",torso:"Dharok's platebody",legs:"Dharok's platelegs"},ranger:{helm:"Karil's coif",torso:"Karil's leathertop",legs:"Karil's leatherskirt"},mage:{helm:"Ancestral hat",torso:"Ancestral robe top",legs:"Ancestral robe bottom"}};
+/* ---- the player model, composed the client's way ----
+   Appearance truthfulness (owner, 2026-12-14): no gear equipped shows
+   no gear. The base body is the genuine default identity kit — kits
+   0/10/18/26/33/36/42 (bald head, goatee jaw, khaki shirt, sleeves,
+   wristwear hands, green trousers, brown shoes: the classic bot).
+   Class sets (Dharok/Karil/Ancestral) are equipment, never baked in.
+   Composition follows the cache wearPos1/2/3 rules for all 202 worn
+   items (ENT_HIDES, from the rev242 item definitions): start with
+   all 7 kit parts, remove kit parts an equipped item claims, add the
+   item's worn models. Hats hide nothing; full helms hide head+jaw;
+   medium helms and Dharok's helm hide head only (goatee shows);
+   platebodies hide torso+arms; d'hide bodies torso only. One
+   anomaly, followed as the cache def says: Desert robe is a legs
+   item in OSRS (wearPos 7) though RogueScape slots it as torso, so
+   wearing it hides the trousers kit and leaves the shirt visible. */
+const ENT_HIDES={"3rd age platebody":["torso","arms"],"Adamant boots":["feet"],"Adamant full helm":["head","jaw"],"Adamant gloves":["hands"],"Adamant platebody":["torso","arms"],"Ahrim?s robetop":["torso","arms"],"Ancestral hat":["head"],"Ancestral robe bottom":["legs"],"Ancestral robe top":["torso","arms"],"Ancient platebody":["torso","arms"],"Bandos boots":["feet"],"Bandos chestplate":["torso","arms"],"Barrows gloves":["hands"],"Blue d?hide body":["torso"],"Boots of brimstone":["feet"],"Boots of lightness":["feet"],"Bronze full helm":["head","jaw"],"Bronze platebody":["torso","arms"],"Chaos gauntlets":["hands"],"Climbing boots":["feet"],"Combat bracelet":["hands"],"Cooking gauntlets":["hands"],"Desert robe":["legs"],"Dharok's helm":["head"],"Dharok's platebody":["torso","arms"],"Dharok's platelegs":["legs"],"Dharok?s platebody":["torso","arms"],"Dragon boots":["feet"],"Dragon chainbody":["torso","arms"],"Dragon full helm":["head","jaw"],"Dragon gloves":["hands"],"Dragon med helm":["head"],"Dragon platebody":["torso","arms"],"Elite void top":["torso","arms"],"Ferocious gloves":["hands"],"Fighter torso":["torso","arms"],"Ghostly robe top":["torso","arms"],"Granite body":["torso","arms"],"Granite gloves":["hands"],"Guardian boots":["feet"],"Guthan?s platebody":["torso","arms"],"Hardleather body":["torso"],"Helm of Neitiznot":["head"],"Holy sandals":["feet"],"Ice gloves":["hands"],"Initiate sallet":["head","jaw"],"Iron boots":["feet"],"Iron full helm":["head","jaw"],"Iron gloves":["hands"],"Iron platebody":["torso","arms"],"Justiciar chestguard":["torso","arms"],"Karil's coif":["head","jaw"],"Karil's leatherskirt":["legs"],"Karil's leathertop":["torso","arms"],"Karil?s leathertop":["torso","arms"],"Leather boots":["feet"],"Leather gloves":["hands"],"Lederhosen top":["torso","arms"],"Mithril boots":["feet"],"Mithril full helm":["head","jaw"],"Mithril gloves":["hands"],"Mithril platebody":["torso","arms"],"Monk?s robe top":["torso","arms"],"Mystic gloves":["hands"],"Neitiznot faceguard":["head"],"Obsidian platebody":["torso","arms"],"Pegasian boots":["feet"],"Primordial boots":["feet"],"Ranger boots":["feet"],"Red halloween mask":["head","jaw"],"Regen bracelet":["hands"],"Rogue top":["torso","arms"],"Rune boots":["feet"],"Rune full helm":["head","jaw"],"Rune gloves":["hands"],"Rune platebody":["torso","arms"],"Serpentine helm":["head"],"Slayer helmet":["head","jaw"],"Steel boots":["feet"],"Steel full helm":["head","jaw"],"Steel gauntlets":["hands"],"Steel gloves":["hands"],"Steel platebody":["torso","arms"],"Tormented bracelet":["hands"],"Torva full helm":["head","jaw"],"Torva platebody":["torso","arms"],"Verac?s brassard":["torso","arms"],"Void knight top":["torso","arms"],"White boots":["feet"],"Wizard boots":["feet"],"Zamorak d?hide body":["torso","arms"]};
 function entItemParts(name){
   if(!name||!ENT.json) return null;
   let it=ENT.json.items[name];
@@ -4152,28 +4430,21 @@ function entItemParts(name){
 }
 function entHeroParts(){
   const P=G.P, gear=P.gear||{};
-  const base=HERO_BASE_MODELS[P.hero.id]||{};
-  const parts=[];
+  const kit=ENT.json.kit;
   const worn=(it)=>it?(it.baseName||it.name||null):null;
+  const equipped=[gear.helm,gear.torso,gear.gloves,gear.boots,gear.amulet,gear.weapon];
+  const hidden={};
+  for(const it of equipped){
+    const nm=worn(it); if(!nm) continue;
+    const h=ENT_HIDES[nm]||ENT_HIDES[typeof swordAlias==='function'?swordAlias(nm):nm];
+    if(h) for(const p of h) hidden[p]=true;
+  }
+  const parts=[];
+  for(const p of ['head','jaw','torso','arms','hands','legs','feet']){
+    if(!hidden[p]&&kit[p]) parts.push(kit[p]);
+  }
   const add=(name)=>{ const ps=entItemParts(name); if(ps){ for(let i=0;i<ps.length;i++) parts.push(ps[i]); return true; } return false; };
-  /* head: equipped helm's worn models, else the hero set's helm, else the kit head */
-  if(!add(worn(gear.helm))&&!add(base.helm)) parts.push(ENT.json.kit.head);
-  /* torso: an equipped/set torso item's models cover torso AND arms (that
-     is how the cache item models are authored); the bare kit torso needs
-     the kit arms alongside */
-  const torsoName=worn(gear.torso)||base.torso;
-  if(!add(torsoName)){ parts.push(ENT.json.kit.torso); parts.push(ENT.json.kit.arms); }
-  /* hands: equipped gloves, else kit hands */
-  if(!add(worn(gear.gloves))) parts.push(ENT.json.kit.hands);
-  /* legs: the game has no legs equipment slot — the hero set's legs, else kit legs */
-  if(!add(base.legs)) parts.push(ENT.json.kit.legs);
-  /* feet: equipped boots, else kit feet */
-  if(!add(worn(gear.boots))) parts.push(ENT.json.kit.feet);
-  /* amulet and weapon ride additively on the merged model — the weapon's
-     vertices belong to the hand's vertex groups, so the animation frames
-     carry it exactly as the client carries it */
-  add(worn(gear.amulet));
-  add(worn(gear.weapon));
+  for(const it of equipped) add(worn(it));
   return parts;
 }
 function entHeroSig(){
@@ -4238,14 +4509,31 @@ function entDrive(inst,o,isPlayer,dt){
      the cache to compose from — the named exception, as before) */
   const esc=isPlayer?1:((o.type==='champion')?1.9:1);
   if(inst.esc!==esc){ inst.esc=esc; inst.obj.scale.set(inst.sx*esc,inst.sy*esc,inst.sx*esc); }
-  let tyaw=null;
-  if(moving) tyaw=Math.atan2(dx,dz);
-  else if(!isPlayer) tyaw=Math.atan2(w2sx(P.x)-gx,w2sz(P.y)-gz);
-  else if(G.walkDir) tyaw=Math.atan2(G.walkDir.x,G.walkDir.y);
-  if(tyaw!==null){
-    let d=tyaw-inst.yaw;
+  /* Facing, OSRS-style: while travelling, the target facing is the
+     movement direction snapped to the client's 8 directions, and the
+     model turns toward it at a capped rate — it never snaps. The
+     target is only re-derived from a REAL movement delta: a frame
+     with no delta (waypoint pop, collision slide, arrival) keeps the
+     previous target. The old code derived atan2(0,0)=0 on those
+     frames, yanking the hero toward south once per tile and then
+     snapping back — the reported turn/jitter. Idle: the hero holds
+     his last facing (or faces his attack target); monsters face the
+     hero. */
+  if(dist>0.0035){
+    inst.tyaw=Math.round(Math.atan2(dx,dz)/(Math.PI/4))*(Math.PI/4);
+  } else if(!moving){
+    if(!isPlayer) inst.tyaw=Math.atan2(w2sx(P.x)-gx,w2sz(P.y)-gz);
+    else if(P.atkTarget&&!P.atkTarget.dead&&G.time-(P.atkPulse||-9)<0.6)
+      inst.tyaw=Math.atan2(w2sx(P.atkTarget.x)-gx,w2sz(P.atkTarget.y)-gz);
+    /* else: hold inst.tyaw — idle facing is the last travel facing */
+  }
+  if(inst.tyaw!==undefined){
+    let d=inst.tyaw-inst.yaw;
     while(d>Math.PI) d-=Math.PI*2; while(d<-Math.PI) d+=Math.PI*2;
-    inst.yaw+=d*Math.min(1,dt*11);
+    const maxStep=11*dt; /* ~630°/s turn cap: 45° in ~70ms, 180° in ~0.29s */
+    let step=d*Math.min(1,dt*14);
+    if(step>maxStep) step=maxStep; else if(step<-maxStep) step=-maxStep;
+    inst.yaw+=step;
     inst.obj.rotation.y=inst.yaw+(ENT_YAW[inst.key]||0);
   }
   inst.lx=gx; inst.lz=gz;
@@ -4276,10 +4564,11 @@ function entDrive(inst,o,isPlayer,dt){
   }
   if(inst.cur!==want){ inst.cur=want; inst.seqT=0; }
   inst.seqT+=dt*ts;
-  entPose(inst,inst.cur,inst.seqT,true);
+  if(!inst._poseSkip) entPose(inst,inst.cur,inst.seqT,true);
 }
 function entSyncModels(cam){
   entEnsureTex();
+  ENT.frameN=(ENT.frameN||0)+1;
   const now=performance.now();
   const dt=Math.min(0.06,ENT.lastT?(now-ENT.lastT)/1000:0.016); ENT.lastT=now;
   const P=G.P;
@@ -4293,6 +4582,7 @@ function entSyncModels(cam){
     ENT.playerInst=entBuild(entHeroParts(),1,1);
     if(ENT.playerInst){
       ENT.playerInst.key=P.hero.id;
+      ENT.playerInst.poseKey='hero:'+sig; /* posed-frame cache key: composition-exact */
       ENT.playerInst.clips={idle:ENT.json.heroClips.idle,walk:ENT.json.heroClips.walk};
       ENT.playerInst.lx=w2sx(P.x); ENT.playerInst.lz=w2sz(P.y);
       ENT.heroSig=sig;
@@ -4312,6 +4602,12 @@ function entSyncModels(cam){
       inst.lx=w2sx(o.x); inst.lz=w2sz(o.y); ENT.active.set(o,inst);
     }
     seen.add(o); ENT.covered.add(o);
+    /* Distant monsters pose on alternate frames: at 14+ tiles the
+       30Hz pose is indistinguishable, and posing is the largest
+       remaining per-monster JS cost in a 50-monster wave. Position
+       and facing still update every frame. */
+    const ddx=o.x-P.x, ddy=o.y-P.y;
+    inst._poseSkip=(ddx*ddx+ddy*ddy>286000)&&(((ENT.frameN||0)+(inst._par||(inst._par=1+Math.floor(Math.random()*2))))&1)===0;
     entDrive(inst,o,false,dt);
   };
   for(const e of G.enemies) drive(e);
@@ -4704,7 +5000,7 @@ window.__roofs={
     const isZero=(eid,ix)=>{
       for(const mesh of ROOF.entryMeshes.get(eid)){
         const a=mesh.instanceMatrix.array, o=ix*16;
-        for(let k=0;k<16;k++) if(a[o+k]!==0) return false;
+        for(let k=0;k<15;k++) if(a[o+k]!==0) return false; /* [15] stays 1 in a zero-scale matrix */
       }
       return true;
     };
@@ -4759,22 +5055,42 @@ function colStep(tx,ty,dx,dy){
   return colCard(tx,ty,dx,dy);
 }
 const COL_DIRS=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,1*-1]];
-function colBFS(sx,sy){
+/* BFS over the cache collision grid. Scratch buffers are reused
+   (two sets: the enemy flow-field must survive a click-path BFS and
+   vice versa) — the old version allocated three 36,864-entry arrays
+   and walked the whole city on every call: ~8-14ms a call, fired on
+   every click, every tile the hero crossed, and every 600ms even
+   standing still. opts.maxDist caps the flood (the flow-field only
+   needs local distances; far monsters steer directly, as before);
+   opts.tx/ty stops the flood the moment the clicked tile is reached
+   (BFS discovery order is shortest-first, so the path is unchanged). */
+const _bfsBuf=[null,null];
+function colBFS(sx,sy,opts){
   const W=COL.w,H=COL.h,N=W*H;
-  const dist=new Int32Array(N).fill(-1), prev=new Int32Array(N).fill(-1), q=new Int32Array(N);
+  const slot=(opts&&opts.buf)||0;
+  let B=_bfsBuf[slot];
+  if(!B||B.dist.length!==N){ B=_bfsBuf[slot]={dist:new Int32Array(N),prev:new Int32Array(N),q:new Int32Array(N)}; }
+  const dist=B.dist, prev=B.prev, q=B.q;
+  dist.fill(-1); prev.fill(-1);
   let qh=0,qt=0;
   const si=(sy-COL.y0)*W+(sx-COL.x0);
   if(si<0||si>=N) return {dist,prev};
+  const maxDist=(opts&&opts.maxDist)||1e9;
+  const ti=(opts&&opts.tx!==undefined)?(opts.ty-COL.y0)*W+(opts.tx-COL.x0):-1;
   dist[si]=0; q[qt++]=si;
   while(qh<qt){
-    const cur=q[qh++], cx=COL.x0+(cur%W), cy=COL.y0+((cur/W)|0);
+    const cur=q[qh++], cd=dist[cur];
+    if(cur===ti) break;
+    if(cd>=maxDist) continue;
+    const cx=COL.x0+(cur%W), cy=COL.y0+((cur/W)|0);
     for(const d of COL_DIRS){
       const nx=cx+d[0], ny=cy+d[1];
       if(nx<COL.x0||ny<COL.y0||nx>=COL.x0+W||ny>=COL.y0+H) continue;
       const ni=(ny-COL.y0)*W+(nx-COL.x0);
       if(dist[ni]!==-1) continue;
       if(!colStep(cx,cy,d[0],d[1])) continue;
-      dist[ni]=dist[cur]+1; prev[ni]=cur; q[qt++]=ni;
+      dist[ni]=cd+1; prev[ni]=cur; q[qt++]=ni;
+      if(ni===ti) return {dist,prev}; /* clicked tile reached: prev chain is final */
     }
   }
   return {dist,prev};
@@ -4783,7 +5099,7 @@ function g3dSetDest(gx,gy){
   if(!COL||!G){ G.walkTarget={x:gx,y:gy}; return; }
   const P=G.P;
   const pt=simToTile(P.x,P.y), tt=simToTile(gx,gy);
-  const bfs=colBFS(pt.tx,pt.ty);
+  const bfs=colBFS(pt.tx,pt.ty,{tx:tt.tx,ty:tt.ty});
   const W=COL.w;
   let destT=tt;
   const ti=(tt.ty-COL.y0)*W+(tt.tx-COL.x0);
@@ -4815,10 +5131,17 @@ function g3dSetDest(gx,gy){
 const FLOW={dist:null,key:'',t:0};
 function g3dFlowTick(){
   if(!COL||!G||G.mode!=='3d') return;
-  const pt=simToTile(G.P.x,G.P.y), key=pt.tx+','+pt.ty, now=performance.now();
-  if(FLOW.key===key&&now-FLOW.t<600) return;
-  FLOW.key=key; FLOW.t=now;
-  FLOW.dist=colBFS(pt.tx,pt.ty).dist;
+  const pt=simToTile(G.P.x,G.P.y), key=pt.tx+','+pt.ty;
+  /* Recompute ONLY when the hero crosses into a new tile. The old
+     600ms timer re-flooded the whole city forever, even standing
+     still — a ~8ms hitch twice a second with monsters approaching.
+     Depth-capped at 36 tiles: beyond that monsters steer directly
+     (g3dEnemyNav's existing fallback), so behaviour is unchanged
+     where it matters and the flood is a fraction of the city. */
+  if(!G.enemies||!G.enemies.length) return; /* nobody to steer: no flood */
+  if(FLOW.key===key&&FLOW.dist) return;
+  FLOW.key=key; FLOW.t=performance.now();
+  FLOW.dist=colBFS(pt.tx,pt.ty,{buf:1,maxDist:36}).dist;
 }
 function g3dEnemyNav(e){
   if(!COL||!FLOW.dist) return null;
@@ -5999,6 +6322,7 @@ function damageEnemy(e,amount,opts){
     if(Math.random()*100<cc){ crit=true; amount*=3; } // wiki: critical hits deal 300%
   }
   e.hp-=amount; e.flash=0.09; e.consec=(e.consec||0)+1;
+  if(e.hp>0&&amount>0&&!opts.silent) monSfx(e,'hit'); /* genuine per-creature hit sound, throttled in monSfx */
   if(opts.kb){ e.kbx+=opts.kb.x; e.kby+=opts.kb.y; if(e.st.rupt>0) e.ruptAcc+=Math.hypot(opts.kb.x,opts.kb.y)*0.25; }
   if(!opts.silent){ splat(e.x,e.y-e.r,Math.round(amount),opts.col||(crit?'#ffe83d':'#fff'),crit?17:13); if(crit) burst(e.x,e.y,'#ffe83d',4,90,2); }
   const isAttackHit = opts.fromAttack || (!opts.type&&!opts.fromPhantom&&!opts.allyHit);
@@ -6098,7 +6422,7 @@ function playerAttack(dt){
   const range=A.proj?340:60+(w.warea||100)*0.3;
   let best=null,bd=1e18; for(const e of G.enemies){ const d=dist2(P,e); if(d<bd){bd=d;best=e;} }
   if(!best||bd>range*range) return;
-  P.atkT=rate; P.swingT=0.14; P.atkMoveT=0.3; P.face=best.x>=P.x?1:-1; P.atkPulse=G.time;
+  P.atkT=rate; P.swingT=0.14; P.atkMoveT=0.3; P.face=best.x>=P.x?1:-1; P.atkPulse=G.time; P.atkTarget=best;
   const dmgBase=w.dmg*playerDamageMul()*rand(.9,1.12);
   const kbMul=1+(s.kb||0)/100;
   if(A.proj){
@@ -6155,7 +6479,8 @@ function hurtPlayer(amount,srcx,srcy){
     if(P.revivals>0){ P.revivals--; P.hp=P.stats.maxHp*0.5; P.invuln=2;
       burst(P.x,P.y,'#4dff6a',30,200,4); toast('A Revival saves you!','#4dff6a'); SFX.lvl();
       G.enemies.forEach(en=>{ const d=Math.hypot(en.x-P.x,en.y-P.y); if(d<190){ en.kbx+=(en.x-P.x)*4; en.kby+=(en.y-P.y)*4; } });
-    } else gameOver(false);
+    } else if(G.lootGrace>0){ P.hp=1; } /* victory already won: grace cannot kill */
+    else gameOver(false);
   }
 }
 /* ================= KILLS & LOOT (uniques at the wiki's 10% spawn chance) ================= */
@@ -6175,7 +6500,7 @@ function s4DropBeam(minRar){
 }
 function killEnemy(e){
   const P=G.P, S=s4P(); P.kills++;
-  SFX.death(e.snd);
+  monSfx(e,'death');
   burst(e.x,e.y,e.boss?'#ff4040':'#d8c491',e.boss?40:9,160,3);
   if(e.final){ victory(); }
   let xpLeft=e.xp;
@@ -6840,36 +7165,48 @@ function updateEquipUI(){
     `<span style="color:#b3a077">Full affix breakdown \u2014 Stats tab.</span>`;
 }
 /* updateHUD override: original readouts + dice + affix panel */
+/* HUD writes are change-gated: this ran ~35 DOM writes plus three
+   innerHTML rebuilds EVERY frame (~0.5ms/frame of layout churn).
+   Bars/text update only when their rendered value changes; the
+   stats/blessing panel refreshes at 4Hz. */
+const _hudEls={};
+function _hudEl(id){ return _hudEls[id]||(_hudEls[id]=$(id)); }
+function _hudText(id,v){ const el=_hudEl(id); if(el&&el._hv!==v){ el._hv=v; el.textContent=v; } }
+function _hudHtml(id,v){ const el=_hudEl(id); if(el&&el._hv!==v){ el._hv=v; el.innerHTML=v; } }
+function _hudWidth(id,pct){ const el=_hudEl(id); const v=Math.round(pct*2)/2; if(el&&el._hv!==v){ el._hv=v; el.style.width=v+'%'; } }
+let _hudStatsT=0;
 function updateHUD(){
   if(!G) return; const P=G.P;
-  $('hpFill').style.width=clamp(P.hp/P.stats.maxHp*100,0,100)+'%';
-  $('hpTxt').textContent=Math.ceil(Math.max(0,P.hp))+' / '+Math.round(P.stats.maxHp);
-  $('xpFill').style.width=clamp(P.xp/P.xpNext*100,0,100)+'%';
-  $('xpTxt').textContent='Level '+P.lvl;
-  $('dashFill').style.width=clamp((1-P.dashCd/P.stats.dashCdMax)*100,0,100)+'%';
-  $('reviveTxt').textContent=P.revivals>0?' ♥×'+P.revivals:'';
-  $('reviveTxt').style.color='#4dff6a'; $('reviveTxt').style.fontWeight='800';
-  $('timer').textContent=fmtTime(G.time);
-  $('waveNote').textContent= !G.bossSpawned ? (G.time<420?'King Black Dragon at 7:00':'') : (G.boss&&!G.boss.dead?'SLAY THE KING BLACK DRAGON':'');
-  $('xpDrop').innerHTML='Total XP: <b>'+fmt(P.totalXp)+'</b>';
-  $('lvlTxt').textContent=P.lvl; $('killTxt').textContent=fmt(P.kills); $('coinTxt').textContent=fmt(P.coins);
-  const hpPct=P.stats.maxHp?P.hp/P.stats.maxHp:0;
-  const oh=$('orbHp'); oh.textContent=Math.max(0,Math.ceil(P.hp)); oh.className=hpPct<0.25?'low':(hpPct<0.55?'mid':'');
-  $('orbLvl').textContent=P.lvl;
+  _hudWidth('hpFill',clamp(P.hp/P.stats.maxHp*100,0,100));
+  _hudText('hpTxt',Math.ceil(Math.max(0,P.hp))+' / '+Math.round(P.stats.maxHp));
+  _hudWidth('xpFill',clamp(P.xp/P.xpNext*100,0,100));
+  _hudText('xpTxt','Level '+P.lvl);
   const dp=clamp((1-P.dashCd/P.stats.dashCdMax)*100,0,100);
-  const od=$('orbDash'); od.textContent=Math.round(dp); od.className=dp>=100?'':(dp<35?'low':'mid');
+  _hudWidth('dashFill',dp);
+  _hudText('reviveTxt',P.revivals>0?' \u2665\u00d7'+P.revivals:'');
+  _hudText('timer',fmtTime(G.time));
+  _hudText('waveNote',!G.bossSpawned ? (G.time<420?'King Black Dragon at 7:00':'') : (G.boss&&!G.boss.dead?'SLAY THE KING BLACK DRAGON':''));
+  _hudHtml('xpDrop','Total XP: <b>'+fmt(P.totalXp)+'</b>');
+  _hudText('lvlTxt',String(P.lvl)); _hudText('killTxt',fmt(P.kills)); _hudText('coinTxt',fmt(P.coins));
+  const hpPct=P.stats.maxHp?P.hp/P.stats.maxHp:0;
+  const oh=$('orbHp'); if(oh){ _hudText('orbHp',String(Math.max(0,Math.ceil(P.hp)))); const c=hpPct<0.25?'low':(hpPct<0.55?'mid':''); if(oh._hc!==c){ oh._hc=c; oh.className=c; } }
+  _hudText('orbLvl',String(P.lvl));
+  const od=$('orbDash'); if(od){ _hudText('orbDash',String(Math.round(dp))); const c=dp>=100?'':(dp<35?'low':'mid'); if(od._hc!==c){ od._hc=c; od.className=c; } }
   const xr=$('xpRing'); if(xr){ const xpct=Math.round(clamp(P.xp/P.xpNext*100,0,100)); const xb='conic-gradient(#3fa7ff '+xpct+'%, rgba(10,8,4,.55) '+xpct+'%)'; if(xr._b!==xb){ xr._b=xb; xr.style.background=xb; } }
   const dr=$('dashRing'); if(dr){ const dpct=Math.round(dp); const db='conic-gradient('+(dp>=100?'#7dff6a':'#ffd75e')+' '+dpct+'%, rgba(10,8,4,.55) '+dpct+'%)'; if(dr._b!==db){ dr._b=db; dr.style.background=db; } }
-  const rlT=$('rlTime'); if(rlT){ rlT.textContent=fmtTime(G.time); $('rlKills').textContent=fmt(P.kills);
-    $('rlNote').textContent= !G.bossSpawned ? 'King Black Dragon at 7:00' : ((G.boss&&!G.boss.dead)?'SLAY THE KING BLACK DRAGON!':'The dragon has fallen'); }
+  const now=performance.now();
+  if(now-_hudStatsT<250) return;
+  _hudStatsT=now;
+  const rlT=$('rlTime'); if(rlT){ _hudText('rlTime',fmtTime(G.time)); _hudText('rlKills',fmt(P.kills));
+    _hudText('rlNote',!G.bossSpawned ? 'King Black Dragon at 7:00' : ((G.boss&&!G.boss.dead)?'SLAY THE KING BLACK DRAGON!':'The dragon has fallen')); }
   const bi=$('blessIcons'); if(bi){ const bk2=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]).map(id=>id+'x'+P.bless[id].lvl).join(',');
     if(bi._k!==bk2){ bi._k=bk2; bi.innerHTML=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]).map(id=>{ const b=S4_BLESS_BY_ID[id]; const gi=(typeof GOD_ICON!=='undefined'&&b)?GOD_ICON[b.god]:null; return gi?'<img data-wfile="'+gi+'" alt="'+b.name+'" title="'+b.name+' lvl '+P.bless[id].lvl+'">':''; }).join(''); if(typeof applyWikiImages==='function') applyWikiImages(); } }
-  $('stTime').textContent=fmtTime(G.time); $('stLvl').textContent=P.lvl;
-  $('stKills').textContent=fmt(P.kills); $('stXp').textContent=fmt(P.totalXp); $('stCoins').textContent=fmt(P.coins);
-  $('stBoss').innerHTML= G.bossSpawned ? ((G.boss&&!G.boss.dead)?'The King Black Dragon is here — <b>slay it!</b>':'The dragon has fallen!') : 'King Black Dragon at <b>7:00</b>';
+  _hudText('stTime',fmtTime(G.time)); _hudText('stLvl',String(P.lvl));
+  _hudText('stKills',fmt(P.kills)); _hudText('stXp',fmt(P.totalXp)); _hudText('stCoins',fmt(P.coins));
+  _hudHtml('stBoss',G.bossSpawned ? ((G.boss&&!G.boss.dead)?'The King Black Dragon is here \u2014 <b>slay it!</b>':'The dragon has fallen!') : 'King Black Dragon at <b>7:00</b>');
   const bk=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]);
-  $('stBless').innerHTML= (bk.length? 'Blessings: '+bk.map(id=>{ const b=S4_BLESS_BY_ID[id]; return '<span style="color:'+b.col+'">'+b.name+' L'+P.bless[id].lvl+'</span>'; }).join(', ') : 'Blessings: none yet — level up!')+
-    '<br>Dice — Rerolls <b>'+(P.dice?P.dice.reroll:0)+'</b> · Banishes <b>'+(P.dice?P.dice.banish:0)+'</b> · Alterations <b>'+(P.dice?P.dice.alter:0)+'</b>';
+  _hudHtml('stBless',(bk.length? 'Blessings: '+bk.map(id=>{ const b=S4_BLESS_BY_ID[id]; return '<span style="color:'+b.col+'">'+b.name+' L'+P.bless[id].lvl+'</span>'; }).join(', ') : 'Blessings: none yet \u2014 level up!')+
+    '<br>Dice \u2014 Rerolls <b>'+(P.dice?P.dice.reroll:0)+'</b> \u00b7 Banishes <b>'+(P.dice?P.dice.banish:0)+'</b> \u00b7 Alterations <b>'+(P.dice?P.dice.alter:0)+'</b>');
   s4RenderAffixPanel();
 }
 /* ================= CODEX: the roguelike systems + hooks ================= */
@@ -7079,6 +7416,7 @@ function invSlotEl(it, onClick, price){
     if(price!=null){ const c=bfCanvas(fmt(price),494,'#ffff00',true); c.className='bf ifCount'; d.appendChild(c); }
     d.title=itemDisplayName(it)+' ('+(it.unique?'Unique':RARITY_NAMES[it.rar])+(it.tier?', Realm Tier '+it.tier:'')+')\n'+statLines(it).join('\n');
     if(onClick){ d.onclick=()=>onClick(); d.setAttribute('role','button'); d.setAttribute('aria-label',itemDisplayName(it)); }
+    invLongPress(d,it); /* hold / right-click: stats vs equipped */
   }
   return d;
 }
@@ -7094,6 +7432,117 @@ function renderInvGrid(box, onClick, priceFn){
     el.style.top=(8+Math.floor(i/4)*36)+'px';
     box.appendChild(el);
   });
+}
+/* ---------- long-press examine: item stats vs equipped ----------
+   Mobile: hold an inventory item ~450ms (cancelled by moving the
+   finger); desktop: right-click or hold. Short tap behaviour is
+   untouched — the click after a long-press is suppressed once.
+   Stats are the item's real rolled values (affixes + preset merged
+   in it.stats, weapon base damage/time alongside); deltas are
+   candidate minus equipped, green for gain, red for loss, in the
+   genuine bitmap font on the interface stone panel. */
+const IC_SLOT_LABEL={weapon:'Weapon',helm:'Head',torso:'Body',gloves:'Hands',boots:'Feet',amulet:'Neck',ring:'Ring',waist:'Waist',jewel:'Jewel',relic:'Relic'};
+function icStatMap(it){
+  const m={};
+  if(it.slot==='weapon'&&it.dmg){ m._wdmg=it.dmg; if(it.wtime) m._wtime=it.wtime; }
+  for(const k in (it.stats||{})) m[k]=(m[k]||0)+it.stats[k];
+  return m;
+}
+function icFmt(k,v){
+  if(k==='_wdmg') return String(Math.round(v));
+  if(k==='_wtime') return v.toFixed(2)+'s';
+  const a=S4AFF_BYK[k];
+  if(a) return s4FmtVal(a,v).replace(/^\+/,'') ;
+  const r=Math.round(v*100)/100;
+  return String(r);
+}
+function icDelta(k,d){
+  if(Math.abs(d)<0.005) return {txt:'-',col:'#9d968a'};
+  const a=S4AFF_BYK[k];
+  const dec=a?(a.dec||0):(k==='_wtime'?2:0);
+  const mag=Math.abs(d).toFixed(dec).replace(/\.0+$/,'').replace(/(\.\d)0$/,'$1');
+  const better=(k==='_wtime')?d<0:d>0;
+  return {txt:(d>0?'+':'-')+mag+((a&&a.pct)?'%':(k==='_wtime'?'s':'')),col:better?'#00ff00':'#ff4040'};
+}
+function icRow(cells,head){
+  const r=document.createElement('div'); r.className='icRow'+(head?' head':'');
+  cells.forEach((c,i)=>{
+    const d=document.createElement('div'); if(i>0) d.className='r';
+    d.appendChild(bfCanvas(c.txt,head?494:495,c.col||'#ffffff',true));
+    r.appendChild(d);
+  });
+  return r;
+}
+function openItemCompare(it){
+  if(!it) return;
+  const wrap=$('itemCompare'), rows=$('icRows'), title=$('icTitle'), icon=$('icIcon');
+  if(!wrap||!rows) return;
+  const eq=(G&&G.P&&G.P.gear)?(G.P.gear[it.slot]||null):null;
+  const img=ITEM_IMGS[itemBaseName(it)];
+  icon.innerHTML=img&&img.src?'<img src="'+img.src+'" alt="">':'<span class="invInit" style="color:'+getRarColor(it.rar)+'">'+itemDisplayName(it).charAt(0)+'</span>';
+  title.innerHTML='';
+  title.appendChild(bfCanvas(itemDisplayName(it),496,getRarColor(it.unique?5:it.rar),true));
+  const sub=(it.unique?'Unique':RARITY_NAMES[it.rar])+' · '+(IC_SLOT_LABEL[it.slot]||it.slot)+(it.tier?' · Realm Tier '+it.tier:'')+
+    (it.slot==='weapon'&&weaponStyleOf(it)?' · '+FAM_NAME[weaponStyleOf(it)]:'');
+  title.appendChild(bfCanvas(sub,494,'#c8b88a',true));
+  rows.innerHTML='';
+  const cand=icStatMap(it), worn=eq?icStatMap(eq):{};
+  const keys=[];
+  const push=k=>{ if(keys.indexOf(k)<0) keys.push(k); };
+  if(cand._wdmg!==undefined||worn._wdmg!==undefined){ push('_wdmg'); push('_wtime'); }
+  for(const a of S4AFF){ if(cand[a.k]!==undefined||worn[a.k]!==undefined) push(a.k); }
+  for(const k in cand) push(k);
+  for(const k in worn) push(k);
+  const label=k=>k==='_wdmg'?'Weapon damage':k==='_wtime'?'Attack time':(S4_LABELS[k]||k);
+  if(eq){
+    rows.appendChild(icRow([{txt:'Stat',col:'#ffd75e'},{txt:'This item',col:'#ffd75e'},{txt:'Equipped',col:'#ffd75e'},{txt:'Change',col:'#ffd75e'}],true));
+    for(const k of keys){
+      const cv=cand[k]||0, ev=worn[k]||0, d=icDelta(k,cv-ev);
+      rows.appendChild(icRow([{txt:label(k)},{txt:icFmt(k,cv)},{txt:icFmt(k,ev)},{txt:d.txt,col:d.col}]));
+    }
+    const eqLine=document.createElement('div'); eqLine.className='icFx';
+    eqLine.appendChild(bfCanvas('Equipped: '+itemDisplayName(eq)+' ('+(eq.unique?'Unique':RARITY_NAMES[eq.rar])+')',494,'#c8b88a',true));
+    rows.appendChild(eqLine);
+  } else {
+    rows.appendChild(icRow([{txt:'Stat',col:'#ffd75e'},{txt:'This item',col:'#ffd75e'},{txt:'',col:'#ffd75e'},{txt:'',col:'#ffd75e'}],true));
+    for(const k of keys) rows.appendChild(icRow([{txt:label(k)},{txt:icFmt(k,cand[k]||0)},{txt:''},{txt:''}]));
+    const none=document.createElement('div'); none.className='icFx';
+    none.appendChild(bfCanvas('Nothing equipped in this slot.',495,'#ffffff',true));
+    rows.appendChild(none);
+  }
+  const fxLine=(txt,col)=>{ const d=document.createElement('div'); d.className='icFx'; d.appendChild(bfCanvas(txt,494,col,true)); rows.appendChild(d); };
+  if(it.fx) fxLine('* '+s4FxText(it.fx),'#ffd75e');
+  if(eq&&eq.fx&&eq.fx!==it.fx) fxLine('Equipped effect: * '+s4FxText(eq.fx),'#9d968a');
+  if(it.broken) fxLine('* The wiki itself lists this one broken — no effect.','#ff9d5c');
+  wrap.classList.remove('hidden');
+  try{ SFX.click(); }catch(e){}
+}
+function closeItemCompare(){ const w=$('itemCompare'); if(w) w.classList.add('hidden'); }
+(function(){
+  const w=$('itemCompare'); if(!w) return;
+  w.addEventListener('pointerdown',e=>{ if(e.target===w) closeItemCompare(); });
+  const c=$('icClose'); if(c) c.onclick=closeItemCompare;
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeItemCompare(); });
+})();
+/* Long-press wiring for one item slot element. Fires openItemCompare
+   after a 450ms hold; movement >10px, release, or leaving cancels.
+   The click that follows a fired long-press is swallowed once, so
+   equip/sell/deposit never trigger from an examine. */
+function invLongPress(el,it){
+  let timer=null,sx=0,sy=0,fired=false;
+  const cancel=()=>{ if(timer){ clearTimeout(timer); timer=null; } el.classList.remove('pressing'); };
+  el.addEventListener('pointerdown',e=>{
+    if(e.button!==undefined&&e.button!==0) return;
+    sx=e.clientX; sy=e.clientY; fired=false;
+    el.classList.add('pressing');
+    timer=setTimeout(()=>{ timer=null; fired=true; el.classList.remove('pressing'); openItemCompare(it); },450);
+  });
+  el.addEventListener('pointermove',e=>{ if(timer&&Math.hypot(e.clientX-sx,e.clientY-sy)>10) cancel(); });
+  el.addEventListener('pointerup',cancel);
+  el.addEventListener('pointercancel',cancel);
+  el.addEventListener('pointerleave',cancel);
+  el.addEventListener('contextmenu',e=>{ e.preventDefault(); cancel(); fired=true; openItemCompare(it); });
+  el.addEventListener('click',e=>{ if(fired){ fired=false; e.stopImmediatePropagation(); e.preventDefault(); } },true);
 }
 function persistWorn(){
   if(!G||!G.P) return;
@@ -7754,15 +8203,21 @@ function hubUpdate(dt){
   let my=(keys['s']||keys['arrowdown']?1:0)-(keys['w']||keys['arrowup']?1:0)+joy.y;
   if(mx||my){ if(G.walkTarget||G.walkPath){ G.walkTarget=null; G.walkPath=null; G.hubPending=null; } }
   else if(G.walkPath&&G.walkPath.length){
-    const wp=G.walkPath[0], dx=wp.x-P.x, dy=wp.y-P.y, d=Math.hypot(dx,dy);
-    if(d<9){ G.walkPath.shift(); if(!G.walkPath.length) G.walkTarget=null; }
-    else { mx=dx/d; my=dy/d; }
+    /* same-frame waypoint pop + steer (see update()): no halt frame,
+       no zero-delta facing yank, once per tile */
+    let wp=G.walkPath[0], dx=wp.x-P.x, dy=wp.y-P.y, d=Math.hypot(dx,dy);
+    while(d<9&&G.walkPath.length){
+      G.walkPath.shift();
+      if(!G.walkPath.length){ G.walkTarget=null; break; }
+      wp=G.walkPath[0]; dx=wp.x-P.x; dy=wp.y-P.y; d=Math.hypot(dx,dy);
+    }
+    if(G.walkPath.length&&d>0.01){ mx=dx/d; my=dy/d; }
   }
   else if(G.walkTarget){
     const dx=G.walkTarget.x-P.x, dy=G.walkTarget.y-P.y, d=Math.hypot(dx,dy);
     if(d<10) G.walkTarget=null; else { mx=dx/d; my=dy/d; }
   }
-  if(mx||my){ const m2=Math.hypot(mx,my)||1; G.walkDir={x:mx/m2,y:my/m2}; }
+  if(mx||my){ const m2=Math.hypot(mx,my)||1; if(G.walkDir){ G.walkDir.x=mx/m2; G.walkDir.y=my/m2; } else G.walkDir={x:mx/m2,y:my/m2}; }
   const mm=Math.hypot(mx,my); if(mm>1){ mx/=mm; my/=mm; }
   if(mx) P.face=mx>0?1:-1;
   const spd=OSRS_WALK_SIM*(1+(P.stats.ms||0)/100);
@@ -7909,7 +8364,7 @@ setInterval(()=>{
   '<p>Varrock and the Castle Wars lobby are decoded from the <b>revision 242 game cache</b>: terrain, buildings, roofs, models, animations, sprites and sounds are the game\u2019s own files, exported offline and bundled. Roofs hide the client\u2019s way — roof groups are flood-filled from the cache\u2019s under-roof tile flag, and entering a building suppresses the upper planes over it (bridge decks are floors and never hide) until you step out. The MENU tab\u2019s <b>Hide roofs</b> setting offers the client\u2019s two modes: Selectively, or Always.</p>'+
   '<h4>Named exceptions</h4>'+
   '<p>Anything that cannot come from the game files is named here, never silently substituted:</p>'+
-  '<p>1. Sound effects are synthesized (the cache stores synthesis recipes, not recordings). The portals\u2019 ambient sound is not exported.<br>'+
+  '<p>1. Combat sound effects are the cache\u2019s own synthesis recipes (SOUNDEFFECTS index) rendered with the client\u2019s synth maths \u2014 the cache holds recipes, not recordings, so rendering is a reimplementation of the client synthesiser. Which sound belongs to which creature is server-side in OSRS and not in the cache; the mapping follows Jagex\u2019s own GAMEVALS names in the cache (355=chicken_attack, 469=goblin_attack, \u2026). Every roster monster has its genuine attack, death and hit sounds; the hero has sword_hit, crossbow/arrow_launch, fireblast and human hit/death. Volume is ours (the server sends it in OSRS): distance attenuation over ~16 tiles. Still synthesized placeholders, named: coin, gem, click, dash, pickup and loot chimes. The portals\u2019 ambient sound is not exported. Lanthus is correctly silent \u2014 no combat sounds exist for him.<br>'+
   '2. The bank, shop, chatbox, inventory and worn-equipment interfaces are rebuilt from the rev242 interface definitions (groups 12, 300, 162, 149, 387) at native coordinates with the cache\u2019s own sprites and genuine bitmap fonts 494\u2013496. Elsewhere the general UI font remains a community recreation; the genuine bitmap font also covers hitsplat digits.<br>'+
   '3. The rat has no attack animation in the game data.<br>'+
   '4. The Greater Demon Champion does not exist in the game; it is the genuine greater demon at boss scale.<br>'+
@@ -7927,7 +8382,8 @@ setInterval(()=>{
   '16. The RogueScape logo is supplied branding.<br>'+
   '17. Roguelike effect visuals with no game equivalent are drawn primitives, named here rather than hidden: the frost-blessing ring, the divine-shield bubble, loot beams and floating loot names, bonus-pickup discs, XP gems, projectile and particle shapes, and orbiting blades. They mark spell and drop effects only — never interaction areas; every interactable in the world is the genuine object itself, tapped directly.<br>'+
   '18. Script-created interface layout: in OSRS the bank/shop/inventory item grids, bank tabs, shop title and prices, chat line positions and scrollbar thumbs are created by clientscripts at runtime \u2014 the cache definitions give the containers (bank item area 6,77 460\u00d7209 with 16px scrollbar gutter; inventory 190\u00d7261; chatbox tab bar y=142). Those grids are reproduced at the client\u2019s pitches (bank/shop 8 per row at 48\u00d740, inventory 4\u00d77 at 42\u00d736, chat buttons 56\u00d722 at pitch 62) with genuine sprites and fonts; the exact pitches are script values, not definition data.<br>'+
-  '19. RogueScape-only controls \u2014 dash, pause, blessing choices, the run timer, Equip/Drop mode and the waist/jewel/relic slots \u2014 have no OSRS interface equivalent. They are built from genuine button sprites (170, 3051, 3057) and genuine fonts where they appear, and are RogueScape controls in OSRS materials, never presented as OSRS UI.<br>'+
+  '19. RogueScape-only controls \u2014 dash, pause, blessing choices, the run timer, Equip/Drop mode, the waist/jewel/relic slots, the chatbox hide arrow (in the Trade tab slot; OSRS has no chatbox-hide), the long-press item examine/compare panel and the 25-second boss-loot grace banner (remaining monsters despawn, no new spawns, Finish claims victory early) \u2014 have no OSRS interface equivalent. They are built from genuine button sprites (170, 3051, 3057), the genuine scrollbar arrows and genuine fonts where they appear, and are RogueScape controls in OSRS materials, never presented as OSRS UI.<br>'+
+  '21. The hero\u2019s unarmoured body is the genuine default identity kit (kits 0/10/18/26/33/36/42: bald, goatee, khaki shirt, green trousers, brown shoes); which kit parts an item hides follows the cache wearPos rules for all 202 worn items. Default kit selection and colour index 0 are character-creation defaults, not stored in the cache. One anomaly followed as the cache def says: Desert robe is a legs item in OSRS (wearPos 7) though RogueScape slots it as torso, so it hides the trousers kit and leaves the shirt visible.<br>'+
   '20. World geometry renders double-sided. The client culls back faces, but the exported triangle winding is not uniform, so single-sided culling opens checkerboard holes in walls and roofs; double-sided shows every genuine face until the export winding is made uniform. Distant textures are mipmapped against shimmer; close-up magnification stays nearest, as the client.</p>'+
   '<p>254 of the 257 uniques carry their real inventory icon. Sack, Toy horse and Ardougne diary have no genuine inventory icon, so they keep a letter fallback rather than a substitute.</p>';
   card.insertBefore(div, back||null);
