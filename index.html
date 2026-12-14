@@ -2680,18 +2680,140 @@ function v3dSettle(){ v3dRenderOnce(); }
    city atlas, and the Castle Wars GLB carries its own — forcing one
    world's atlas onto the other's meshes (the old single sharedTex)
    would scramble every texture in the second world loaded. */
+/* Client texture-repeat, restored at the material. Cache model UVs
+   legitimately run outside [0,1] — the client wraps the texture
+   (repeat), so a canopy face can span the leaf texture more than
+   once. The exporter packs textures into a 2048 atlas (128px cells,
+   4px gutter, 136px pitch, one row) and writes UVs straight through,
+   so out-of-range UVs land in neighbouring/empty atlas space:
+   transparent black. With alphaTest cutout those fragments discard
+   and the dark interior shows — round tree canopies read near-black
+   even though the exported shade x texel product is dark olive
+   (measured 2026-12-14: 40% of a canopy's sampled fragments
+   discarded, 20% with wrap). Fix: per-vertex atlas cell origin
+   (inferred from the triangle's in-row vertices — every textured
+   triangle has at least one) + fragment fract() wrap inside the
+   cell, exactly the client's repeat sampling of the genuine
+   texture. Vertex colours stay final client-lit colours: unlit
+   material, white base, linear atlas, no re-gamma. */
+function v3dWrapGeometry(geo){
+  if(!geo||geo.userData.rsWrapDone) return;
+  const uv=geo.attributes&&geo.attributes.uv;
+  if(!uv) return;
+  const idx=geo.index?geo.index.array:null;
+  const triCount=idx?idx.length/3:uv.count/3;
+  const slotOf=(a,b,c)=>{
+    const cand={};
+    for(const v of [a,b,c]){
+      const x=uv.getX(v)*2048, y=uv.getY(v)*2048;
+      if(y>=0&&y<136&&x>=0&&x<2040){ const s=Math.floor(x/136); cand[s]=(cand[s]||0)+1; }
+    }
+    let best=0,bn=-1;
+    for(const s in cand) if(cand[s]>bn){ bn=cand[s]; best=+s; }
+    return best;
+  };
+  /* Per-vertex slot by majority vote across its triangles. Never
+     de-index: roof binding fingerprints position/color/uv arrays
+     verbatim, and de-indexing broke binding (26/30, 2026-12-14).
+     A vertex shared across slots (rare) wraps to its majority cell. */
+  const votes=new Array(uv.count);
+  for(let t=0;t<triCount;t++){
+    const a=idx?idx[t*3]:t*3, b=idx?idx[t*3+1]:t*3+1, c=idx?idx[t*3+2]:t*3+2;
+    const s=slotOf(a,b,c);
+    for(const v of [a,b,c]){
+      if(!votes[v]) votes[v]={};
+      votes[v][s]=(votes[v][s]||0)+1;
+    }
+  }
+  const cell=new Float32Array(uv.count*2);
+  for(let v=0;v<uv.count;v++){
+    let best=0,bn=-1; const vv=votes[v]||{};
+    for(const s in vv) if(vv[s]>bn){ bn=vv[s]; best=+s; }
+    cell[v*2]=best*136; cell[v*2+1]=0;
+  }
+  geo.setAttribute('aCell',new THREE.BufferAttribute(cell,2));
+  geo.userData.rsWrapDone=true;
+  return geo;
+}
+function v3dWrapMaterial(m){
+  if(!m||m.userData.rsWrap) return;
+  m.userData.rsWrap=true;
+  m.onBeforeCompile=function(shader){
+    shader.vertexShader='attribute vec2 aCell;\nvarying vec2 vCell;\n'+
+      shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n vCell=aCell;');
+    shader.fragmentShader='varying vec2 vCell;\n'+
+      'vec2 rsWrapUv(vec2 uv,vec2 cell){\n'+
+      ' vec2 px=uv*2048.0;\n'+
+      ' vec2 src=(px-(cell+vec2(4.0)))/128.0;\n'+
+      ' return (cell+vec2(4.0)+fract(src)*128.0)/2048.0;\n}\n'+
+      /* onBeforeCompile sees #include directives, not expanded
+         chunks — replace the include itself. */
+      shader.fragmentShader.replace('#include <map_fragment>',
+        '#ifdef USE_MAP\n diffuseColor *= texture2D( map, rsWrapUv(vUv,vCell) );\n#endif');
+  };
+  m.customProgramCacheKey=function(){ return 'rsWrapUv'; };
+  m.needsUpdate=true;
+}
 function v3dShareAtlas(root,worldKey){
   const key=worldKey||'varrock';
   if(!V3D.sharedTexByWorld) V3D.sharedTexByWorld={};
   root.traverse(o=>{
     if(!o.isMesh) return;
+    /* Terrain shares the exported 'objects-textured' MASK material with
+       genuine cutout objects (leaf canopies, shingle edges), but terrain
+       itself is never cutout in the client: its textured overlays
+       (paths, riverbanks, water) are opaque ground, so no terrain
+       fragment may ever be alpha-discarded. Give the terrain mesh its
+       own clone with cutout OFF; object prims keep the client's
+       cutout rule. (Verified 2026-12-14: the pale triangular ground
+       holes at path/riverbank edges are unchanged by this — they are
+       missing partition geometry in the export, not alpha discard.) */
+    const isTerrain=(o.name==='terrain');
+    if(isTerrain&&!Array.isArray(o.material)&&o.material&&o.material.map){
+      o.material=o.material.clone();
+      o.material.alphaTest=0;
+      o.material.transparent=false;
+    }
     const mats=Array.isArray(o.material)?o.material:[o.material];
+    if(!isTerrain&&mats.some(m=>m&&m.map)){
+      const wrapped=v3dWrapGeometry(o.geometry);
+      if(wrapped&&wrapped!==o.geometry) o.geometry=wrapped;
+      for(const m of mats) if(m&&m.map) v3dWrapMaterial(m);
+    }
     for(const m of mats){
       if(!m) continue;
+      /* Genuine-texture presentation, fixed at the material:
+         - The cache atlas pixels and the exported vertex colours are
+           both plain display-space values (the exporter applies no
+           gamma), and the renderer outputs display-space. GLTFLoader
+           nevertheless tags the atlas sRGB, so three.js linearized
+           every textured face and never re-encoded it — roofs, trees,
+           water and carpets rendered ~gamma^2 too dark against the
+           flat-colour walls beside them. The atlas is linear here.
+         - Cache textures carry cutout alpha (leaf canopies, shingle
+           edges); transparent texels would show as solid black without
+           it. alphaTest is the client's own cutout rule — applied to
+           object prims only, never to terrain (see clone above).
+         - Magnification stays nearest (the client's crisp texels);
+           minification is mipmapped so distant roofs/terrain stop
+           shimmering. */
+      if(m.map&&!isTerrain) m.alphaTest=0.5;
+      /* Blend prim (objects-alpha): true per-face opacity in VEC4
+         vertex colours. Draw after opaque, never write depth, or
+         glass/lamp faces punch holes in each other. */
+      if(m.transparent){ m.depthWrite=false; o.renderOrder=1; }
       for(const k in m){
         const t=m[k];
         if(t&&t.isTexture){
-          if(!V3D.sharedTexByWorld[key]){ V3D.sharedTexByWorld[key]=t; if(key==='varrock') V3D.sharedTex=t; }
+          if(!V3D.sharedTexByWorld[key]){
+            t.encoding=THREE.LinearEncoding;
+            t.magFilter=THREE.NearestFilter;
+            t.minFilter=THREE.LinearMipmapLinearFilter;
+            t.generateMipmaps=true;
+            try{ t.anisotropy=Math.min(4,V3D.renderer?V3D.renderer.capabilities.getMaxAnisotropy():1); }catch(e){}
+            t.needsUpdate=true;
+            V3D.sharedTexByWorld[key]=t; if(key==='varrock') V3D.sharedTex=t;
+          }
           else if(t!==V3D.sharedTexByWorld[key]){ m[k]=V3D.sharedTexByWorld[key]; t.dispose(); }
         }
       }
@@ -3399,8 +3521,8 @@ function setupPlayScene(){
   V3D.playMode=true;
   $('play3dWrap').appendChild(V3D.renderer.domElement);
   if(V3D.regions){ for(const id in V3D.regions) V3D.regions[id].visible=true; } // every district is reachable now — nothing hides
-  if(V3D.scene&&V3D.scene.fog){ if(!G3D.savedFog) G3D.savedFog={near:V3D.scene.fog.near,far:V3D.scene.fog.far}; V3D.scene.fog.near=55; V3D.scene.fog.far=200; }
-  V3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1)); // gameplay renders every frame — fill-rate is the budget
+  if(V3D.scene&&V3D.scene.fog){ if(!G3D.savedFog) G3D.savedFog={near:V3D.scene.fog.near,far:V3D.scene.fog.far}; V3D.scene.fog.near=65; V3D.scene.fog.far=210; }
+  V3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5)); // same density as the hub — at 1 the city upscales blurry on a phone
   if(!G3D.group){ G3D.group=new THREE.Group(); V3D.scene.add(G3D.group); g3dBuildStatics(); }
   G3D.group.visible=true;
   try{ entLoad(); g3dLoadCollision(); g3dLoadHeights(); g3dLoadRoofs(); }catch(e){}
@@ -3649,7 +3771,7 @@ window.__g3d={start:startRun3D,exit:exit3DRun,tap:(x,y)=>g3dTapToGround(x,y),set
    game data — the one named exception, as before). */
 const ENT={ready:false,loading:false,failed:false,json:null,bin:null,tex:null,geoCache:{},seqCache:{},pools:{},active:new Map(),playerInst:null,covered:new Set(),lastT:0,heroSig:'',warned:{}};
 const ENT_ENEMY={chicken:'chicken',rat:'rat',goblin:'goblin',cow:'cow',spider:'spider',skeleton:'skeleton',zombie:'zombie',wolf:'wolf',hillgiant:'hillgiant',mossgiant:'mossgiant',blackknight:'blackknight',lesserdemon:'lesserdemon',greaterdemon:'greaterdemon',kbd:'kbd',skeletonAlly:'skeleton',wolfAlly:'wolf'};
-const ENT_YAW={warrior:Math.PI,ranger:Math.PI,mage:Math.PI,chicken:Math.PI,rat:Math.PI,goblin:Math.PI,cow:Math.PI,spider:Math.PI,skeleton:Math.PI,zombie:Math.PI,wolf:Math.PI,hillgiant:Math.PI,mossgiant:Math.PI,blackknight:Math.PI,lesserdemon:Math.PI,greaterdemon:Math.PI,kbd:Math.PI};
+const ENT_YAW={}; // no per-type yaw offset: entWritePose maps cache space honestly, rest pose faces south as in the client
 const ENT_SIN=new Int32Array(2048), ENT_COS=new Int32Array(2048);
 for(let i=0;i<2048;i++){ const a=i/2048*Math.PI*2; ENT_SIN[i]=Math.round(Math.sin(a)*65536); ENT_COS[i]=Math.round(Math.cos(a)*65536); }
 async function entLoad(){
@@ -3758,12 +3880,20 @@ function entApplyFrame(inst,seq,fi,out){
   return alphaOff;
 }
 function entWritePose(inst,wa,wb,frac){
+  /* Cache model space -> scene space. Cache: +x east, +y DOWN, +z
+     NORTH. Scene: +x east, +y up, +z south. The honest map is
+     (x,-y,-z) — a proper rotation. This used to write (x,-y,+z) with
+     a compensating PI yaw: facing read correctly, but every model
+     was mirrored east-west (the hero's scimitar sat in his LEFT
+     hand facing the camera) — the same Z-sign flaw the world
+     exporter had. animate() above stays in cache space, exactly as
+     the client runs it; only this write converts. */
   const pos=inst.geo.getAttribute('position').array;
   for(let i=0;i<inst.tv;i++){
     const a3=i*3;
     pos[a3]=(wa[a3]+(wb[a3]-wa[a3])*frac)/128;
     pos[a3+1]=-(wa[a3+1]+(wb[a3+1]-wa[a3+1])*frac)/128;
-    pos[a3+2]=(wa[a3+2]+(wb[a3+2]-wa[a3+2])*frac)/128;
+    pos[a3+2]=-(wa[a3+2]+(wb[a3+2]-wa[a3+2])*frac)/128;
   }
   inst.geo.getAttribute('position').needsUpdate=true;
 }
@@ -4088,7 +4218,7 @@ function worldLoad(name){
       W.hgt={x0:jh.x0,z0:jh.z0,step:jh.step,w:jh.w,h:jh.h,scale:jh.scale||512,data:new Uint16Array(b64Bytes(jh.data).buffer)};
     }catch(e){ if(window.console) console.warn(name+' heights load failed; flat ground remains:',e); }
     try{
-      const rr=await fetch(dir+'roofs.json'); const jr=await rr.json();
+      const rr=await fetch(dir+'roofs-client.json'); const jr=await rr.json();
       const st=makeRoofState();
       for(const c of jr.clusters) for(const t of c.tiles) st.tile.set(t[0]+','+t[1],c.id);
       st.clusters=jr.clusters; st.meta=jr.meta||null;
@@ -4096,8 +4226,8 @@ function worldLoad(name){
       W.roof=st;
     }catch(e){ if(window.console) console.warn(name+' roofs load failed; roof pieces cannot be identified and will render:',e); }
     try{
-      const rt=await fetch(dir+'terrain-roofs.json'); const jt=await rt.json(); W.troofs=jt.regions||jt; W.troofMeta=jt.meta||null;
-    }catch(e){ if(window.console) console.warn(name+' terrain-roofs load failed; flat tile roofs will render:',e); }
+      const rt=await fetch(dir+'terrain-roofs-client.json'); const jt=await rt.json(); W.troofs=jt.regions||jt; W.troofMeta=jt.meta||null;
+    }catch(e){ if(window.console) console.warn(name+' terrain-roofs-client load failed; flat tile roofs will render:',e); }
     W.loaded=true;
     if(ACTIVE_NAME===name){ COL=W.col; HGT=W.hgt; ROOF=W.roof; TROOF=W.troofs; window.__colReady=!!W.col; window.__hgtReady=!!W.hgt; window.__roofReady=!!W.roof; }
   })();
@@ -7188,7 +7318,7 @@ function buildHubActors(){
     if(inst){
       const c=tileCenterSim(2443,3086);
       inst.obj.position.set(w2sx(c.x),groundH(w2sx(c.x),w2sz(c.y)),w2sz(c.y));
-      inst.obj.rotation.y=0; // facing north, toward the spawn approach
+      inst.obj.rotation.y=Math.PI; // rest pose faces south; PI turns him north, toward the spawn approach
       inst.key='lanthus'; inst.clips=lan.clips;
       HUB3D.lanthus=inst;
     }
@@ -7471,10 +7601,14 @@ setInterval(()=>{
   '8. Lanthus\u2019s standing tile is ours (NPC spawns are server-side, not in the cache); his model, animations and Trade option are the game\u2019s. Portal Enter behaviour is RogueScape logic; the portal objects, models and animation are genuine.<br>'+
   '9. Morph destination state: where the cache toggles an object by varbit, the first non-hidden destination is shown; every model rendered is genuine, the state choice is ours.<br>'+
   '10. Diagonal wall decorations (43 locations): their models are genuine; the exact corner seating formula is client code, derived here from cache geometry.<br>'+
-  '11. Overlay tile shapes (paths and the like) are painted full-tile — the shape table is client code, not cache data; overlay colours and textures are genuine.<br>'+
-  '12. Entity colour shading uses the exporter\u2019s generic lighting rather than the client\u2019s ambient/contrast shading.<br>'+
-  '13. The RogueScape logo is supplied branding.<br>'+
-  '14. Roguelike effect visuals with no game equivalent are drawn primitives, named here rather than hidden: the frost-blessing ring, the divine-shield bubble, loot beams and floating loot names, bonus-pickup discs, XP gems, projectile and particle shapes, and orbiting blades. They mark spell and drop effects only — never interaction areas; every interactable in the world is the genuine object itself, tapped directly.</p>'+
+  '11. Normal sharing across neighbouring locations (the client\\u2019s mergeNormals) is not reproduced — its neighbour algorithm is client code, not cache data; within-model welds are exact, so long wall runs may show faint seams.<br>'+
+  '12. Ground-contoured objects (fences and the like on slopes) use a fade approximation of the client\u2019s draping; the exact weighting is not in the cache files.<br>'+
+  '13. Animated environment objects (the fountain, wheat, mill sails, lamps — 765 in Varrock) stand in their genuine rest pose; their cache animation ids are exported but not yet played.<br>'+
+  '14. Face render priorities and painter sorting are client code; WebGL depth testing approximates them.<br>'+
+  '15. Entity colour shading uses the exporter\u2019s generic lighting rather than the client\u2019s ambient/contrast shading.<br>'+
+  '16. The RogueScape logo is supplied branding.<br>'+
+  '17. Roguelike effect visuals with no game equivalent are drawn primitives, named here rather than hidden: the frost-blessing ring, the divine-shield bubble, loot beams and floating loot names, bonus-pickup discs, XP gems, projectile and particle shapes, and orbiting blades. They mark spell and drop effects only — never interaction areas; every interactable in the world is the genuine object itself, tapped directly.<br>'+
+  '18. World geometry renders double-sided. The client culls back faces, but the exported triangle winding is not uniform, so single-sided culling opens checkerboard holes in walls and roofs; double-sided shows every genuine face until the export winding is made uniform. Distant textures are mipmapped against shimmer; close-up magnification stays nearest, as the client.</p>'+
   '<p>254 of the 257 uniques carry their real inventory icon. Sack, Toy horse and Ardougne diary have no genuine inventory icon, so they keep a letter fallback rather than a substitute.</p>';
   card.insertBefore(div, back||null);
 })();
