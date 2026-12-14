@@ -334,7 +334,7 @@
   /* ---------- touch controls: floating-origin joystick ---------- */
   #joyBase{position:absolute;width:116px;height:116px;border-radius:50%;display:none;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(20,14,6,.18) 58%,rgba(20,14,6,.42) 100%);border:3px solid rgba(20,14,6,.55);box-shadow:inset 0 0 0 2px rgba(216,196,145,.4),0 2px 10px rgba(0,0,0,.35);pointer-events:none;z-index:61;}
   #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 34%,#7d6a49,#52432b 70%);border:2px solid #100c07;box-shadow:inset 1px 1px 0 #9a865f,0 2px 6px rgba(0,0,0,.5);}
-  #dashBtn{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 128px);width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 38% 34%,rgba(111,92,64,.92),rgba(66,50,26,.92) 72%);border:3px solid #100c07;box-shadow:inset 1px 1px 0 #9a865f,0 3px 10px rgba(0,0,0,.5);color:var(--yellow);font-weight:800;font-size:13px;font-family:Arial,Helvetica,sans-serif;text-shadow:1px 1px 0 #000;pointer-events:auto;display:none;z-index:61;touch-action:none;}
+  #dashBtn{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 128px);width:72px;height:72px;background:url(assets/ui/if-slot.png) center/72px 72px no-repeat;border:0;color:var(--yellow);font-weight:800;font-size:13px;pointer-events:auto;display:none;z-index:61;touch-action:none;image-rendering:pixelated;}
   #dashBtn:active{filter:brightness(1.3);}
   body.touch.playing #dashBtn{display:block;}
   #bossBar{position:absolute;top:74px;left:calc(50% - 70px);transform:translateX(-50%);width:min(560px,calc(100% - 300px));display:none;z-index:20;}
@@ -475,6 +475,7 @@
   @media (max-width:640px){ .hubCols{grid-template-columns:1fr;} }
   .hubSecH{font-family:Georgia,serif;color:var(--gold);font-size:15px;margin:4px 0 6px;text-shadow:1px 1px 0 #000;}
   body.inHub #mapCluster, body.inHub #dashBtn, body.inHub #bossBar{display:none !important;}
+  body.inHub #sidebar{margin-top:6px;}
   body.inHub #hud{display:none !important;}
   /* Hiscores (stage 5): the main-page board in the gameframe's own
      stone/parchment treatment and the bundled OSRS font — rank numbers,
@@ -519,6 +520,72 @@
     #pauseScreen .card{padding:12px 16px;}
     #codexCard{font-size:12px;}
   }
+
+  /* ===== OSRS interface rebuild (rev242 cache) =====
+     Bank = interface 12 (488x330), shop = interface 300 (488x300),
+     chatbox = interface 162 (519x165), inventory = interface 149
+     (190x261), worn equipment = interface 387 (190x261). Every
+     component sits at its cache coordinate inside a native-size
+     panel; the whole panel scales uniformly to the frame — nothing
+     reflows. Sprites and bitmap fonts are the cache's own. */
+  .ifPanel{position:relative;flex:none;transform-origin:top left;background:#3e3529;box-shadow:inset 0 0 0 1px #574c3a,inset 0 0 0 2px #2e2b23,0 6px 24px rgba(0,0,0,.6);image-rendering:pixelated;}
+  .ifPanel img{image-rendering:pixelated;-webkit-user-drag:none;user-select:none;}
+  .ifAbs{position:absolute;}
+  .ifBtn{position:absolute;cursor:pointer;padding:0;margin:0;background:none;border:0;}
+  .ifBtn:active{filter:brightness(1.25);}
+  .ifClose{width:26px;height:23px;background:url(assets/ui/if-close.png) left top/26px 23px no-repeat;}
+  .ifClose:hover{background-image:url(assets/ui/if-close-hover.png);}
+  .ifSlotBtn{width:36px;height:36px;background:url(assets/ui/if-slot.png) left top/36px 36px no-repeat;}
+  .ifSlotBtn img{position:absolute;left:3px;top:7px;width:29px;height:22px;pointer-events:none;}
+  .ifDividerV{width:1px;background:#2e2b23;}
+  #bankTabs .ifBtn,#bankBottom .ifBtn,#bankTitle,#bankSpace,#btnBankClose{z-index:3;}
+  #bankGrid{z-index:2;}
+  .ifDividerH{height:1px;background:#2e2b23;}
+  canvas.bf{display:block;pointer-events:none;}
+  .ifItem{position:absolute;width:36px;height:32px;cursor:pointer;}
+  .ifItem img{position:absolute;left:0;top:0;width:36px;height:32px;object-fit:contain;pointer-events:none;}
+  .ifItem .ifCount{position:absolute;left:0;top:0;pointer-events:none;}
+  .ifItem .invInit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;pointer-events:none;}
+  .ifScroll{position:absolute;overflow-y:auto;overflow-x:hidden;touch-action:pan-x pan-y;scrollbar-width:thin;}
+  .ifScroll::-webkit-scrollbar{width:16px;}
+  .ifScroll::-webkit-scrollbar-track{background:url(assets/ui/if-scroll-track.png) left top/16px 5px repeat-y #241c11;}
+  .ifScroll::-webkit-scrollbar-thumb{background:url(assets/ui/if-scroll-thumb.png) center/16px 5px repeat-y #5a4a33;border:1px solid #100c07;}
+  .ifScroll::-webkit-scrollbar-button:vertical:decrement{height:16px;background:url(assets/ui/if-scroll-up.png) left top/16px 16px no-repeat;}
+  .ifScroll::-webkit-scrollbar-button:vertical:increment{height:16px;background:url(assets/ui/if-scroll-down.png) left top/16px 16px no-repeat;}
+  /* bank/shop overlays are transparent: the panel occupies the game
+     view and the sidebar inventory stays live beside it, as in OSRS */
+  #bankScreen,#shopScreen{background:none;padding:0;overflow:visible;pointer-events:none;}
+  #bankScreen .ifPanel,#shopScreen .ifPanel{pointer-events:auto;}
+  #bankWrap,#shopWrap{position:absolute;left:0;top:0;}
+  /* inventory + worn equipment: native 190x261 on sprite 1031 */
+  .ifSide{position:relative;width:190px;height:261px;margin:0 auto;background:url(assets/ui/if-panel.png) left top/190px 261px no-repeat;image-rendering:pixelated;flex:none;}
+  .ifSide .ifItem{width:36px;height:32px;}
+  /* Every worn-equipment slot — doll, bottom button row, and the
+     RogueScape waist/jewel/relic row — is one 36x36 button wearing
+     the genuine slot sprite (171) as its background, with its icon
+     rendered inside that same button at the same coordinates. No
+     icon ever floats loose above a separate empty box. */
+  .dslot2{position:absolute;width:36px;height:36px;cursor:pointer;padding:0;margin:0;border:0;background:url(assets/ui/if-sil-171.png) left top/36px 36px no-repeat;}
+  .dslot2 img{position:absolute;left:0;top:2px;width:36px;height:32px;object-fit:contain;pointer-events:none;}
+  .dslot2 .invInit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;pointer-events:none;}
+  .ifEquipBtn{position:absolute;width:36px;height:36px;cursor:pointer;padding:0;margin:0;border:0;background:url(assets/ui/if-sil-171.png) left top/36px 36px no-repeat;}
+  .ifEquipBtn img{position:absolute;left:2px;top:2px;width:32px;height:32px;pointer-events:none;}
+  .ifEquipBtn:active{filter:brightness(1.25);}
+  .dollExtraLab{position:absolute;top:42px;width:56px;margin-left:-10px;text-align:center;pointer-events:none;}
+  .dollExtraLab canvas{margin:0 auto;}
+  /* chatbox: interface 162 fixed composition, 519x165 */
+  #chatbox{position:absolute;left:0;bottom:0;width:519px;height:165px;max-height:none;background:none;border:0;box-shadow:none;padding:0;overflow:visible;transform-origin:bottom left;z-index:24;}
+  #chatbox::before{display:none;}
+  #chatBg{position:absolute;left:0;top:0;width:519px;height:142px;}
+  #chatBtnsBg{position:absolute;left:0;top:142px;width:519px;height:23px;}
+  #chatLines{position:absolute;left:7px;top:4px;width:488px;height:112px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;}
+  #chatLines canvas{flex:none;margin:0;}
+  #chatInput{position:absolute;left:7px;top:120px;width:488px;height:16px;border-top:1px solid #7a6a4f;padding-top:2px;}
+  .chatTabBtn{position:absolute;top:143px;width:56px;height:22px;background:url(assets/ui/if-btn.png) left top/56px 22px no-repeat;border:0;padding:0;cursor:pointer;}
+  .chatTabBtn .bf{margin:0 auto;}
+  #chatReport{position:absolute;top:143px;left:437px;width:79px;height:22px;background:url(assets/ui/if-btn-red.png) left top/79px 22px no-repeat;border:0;padding:0;cursor:pointer;}
+  #chatReport .bf{margin:4px auto 0;}
+  @media (max-width:900px){ #chatbox{font-size:13px;max-height:none;} #sidebar{width:198px;} }
 </style>
 </head>
 <body class="state-menu">
@@ -553,7 +620,7 @@
   <div id="toasts"></div>
   <div id="lvlBanner"><div class="big">Level up!</div><div class="sub" id="lvlSub">You are now level 2</div></div>
 
-  <div id="chatbox"></div>
+  <div id="chatbox"><img id="chatBg" src="assets/ui/if-chat-bg.png" alt=""><div id="chatLines"></div><div id="chatInput"></div><img id="chatBtnsBg" src="assets/ui/if-chat-btns.png" alt=""><div id="chatTabs"></div></div>
 
   <div id="joyLayer">
     <div id="joyBase"><div id="joyKnob"></div></div>
@@ -571,19 +638,16 @@
   </div>
   <div id="tabBody">
     <div id="equipPanel" class="panel hidden">
-      <h3>EQUIPMENT</h3>
       <div id="slots"></div>
-      <div id="statSummary"></div>
+      <div id="statSummary" class="hidden"></div>
     </div>
     <div id="invPanel" class="panel tabPage hidden">
-      <h3 class="sideH">INVENTORY</h3>
-      <div class="statLine"><img class="wic" data-wfile="Coins 10000.png" alt="Coins"> <b id="invGold">0</b> gp</div>
-      <div id="invGrid"></div>
+      <div class="ifSide" id="invGrid"></div>
+      <div class="statLine" style="text-align:center;margin-top:6px;"><img class="wic" src="assets/ui/if-coins.png" alt="Coins"> <b id="invGold">0</b> gp</div>
       <div class="invModeRow">
         <button class="sbtn on" id="invModeEquip">Equip</button>
         <button class="sbtn" id="invModeDrop">Drop</button>
       </div>
-      <p class="statLine" style="margin-top:6px;">Tap an item to equip it. Each hero wields only their own weapon family — off-class weapons can be banked at Castle Wars or sold to Lanthus.</p>
     </div>
     <div id="statsPage" class="panel tabPage hidden">
       <h3 class="sideH">RUN STATS</h3>
@@ -717,42 +781,31 @@
     </div>
   </div>
 
-  <!-- BANK (Castle Wars bank chest) -->
+  <!-- BANK: interface 12 (488x330) at cache coordinates -->
   <div class="overlay hidden" id="bankScreen">
-    <div class="card hubCard">
-      <h2>Bank chest</h2>
-      <p style="margin-top:0;">Your stash is kept between visits. Tap a bank item to withdraw it; tap an inventory item to deposit it. Any hero may withdraw any weapon — but only the right hero can wield it.</p>
-      <div class="hubCols">
-        <div>
-          <div class="hubSecH">Bank — <span id="bankCount">0</span> items</div>
-          <div class="bankGrid" id="bankGrid"></div>
-        </div>
-        <div>
-          <div class="hubSecH">Inventory</div>
-          <div class="shopGrid" id="bankInvGrid"></div>
-        </div>
-      </div>
-      <div style="text-align:center;margin-top:12px;"><button class="btn" id="btnBankClose">Close</button></div>
-    </div>
+    <div id="bankWrap"><div class="ifPanel" id="bankPanel" style="width:488px;height:330px;">
+      <div class="ifAbs" id="bankSpace" style="left:5px;top:8px;"></div>
+      <div class="ifAbs" id="bankTitle" style="left:6px;top:6px;width:476px;"></div>
+      <button class="ifBtn ifClose" id="btnBankClose" style="left:458px;top:4px;" title="Close" aria-label="Close bank"></button>
+      <div id="bankTabs"></div>
+      <div class="ifAbs" id="bankBg" style="left:5px;top:35px;width:478px;height:290px;background:url(assets/ui/if-bank-bg.png) left top/88px 60px repeat;"></div>
+      <div class="ifAbs ifDividerH" style="left:5px;top:74px;width:478px;"></div>
+      <div class="ifScroll" id="bankGrid" style="left:6px;top:77px;width:476px;height:209px;"></div>
+      <div id="bankBottom"></div>
+    </div></div>
   </div>
 
-  <!-- SHOP (Lanthus, Castle Wars hub) -->
+  <!-- SHOP: interface 300 (488x300) at cache coordinates -->
   <div class="overlay hidden" id="shopScreen">
-    <div class="card hubCard">
-      <h2>Lanthus — Castle Wars Shop</h2>
-      <p style="margin-top:0;">Lanthus buys anything in your inventory at the stated price. His stock rotates every time you return to Castle Wars — and rare <b style="color:#ffb52e">unique</b> items pass through his hands. You have <b id="shopGold" style="color:#ffd75e">0</b> gp.</p>
-      <div class="hubCols">
-        <div>
-          <div class="hubSecH">Lanthus's stock — tap to buy</div>
-          <div class="shopGrid" id="shopStockGrid"></div>
-        </div>
-        <div>
-          <div class="hubSecH">Your inventory — tap to sell</div>
-          <div class="shopGrid" id="shopInvGrid"></div>
-        </div>
-      </div>
-      <div style="text-align:center;margin-top:12px;"><button class="btn" id="btnShopClose">Close</button></div>
-    </div>
+    <div id="shopWrap"><div class="ifPanel" id="shopPanel" style="width:488px;height:320px;background:none;box-shadow:none;">
+      <div class="ifAbs" id="shopFrame" style="left:0;top:20px;width:488px;height:300px;background:#3e3529;box-shadow:inset 0 0 0 1px #574c3a,inset 0 0 0 2px #2e2b23;"></div>
+      <div class="ifAbs" id="shopBg" style="left:5px;top:55px;width:478px;height:260px;background:url(assets/ui/if-bank-bg.png) left top/88px 60px repeat;"></div>
+      <div class="ifAbs" id="shopTitle" style="left:6px;top:26px;width:476px;"></div>
+      <button class="ifBtn ifClose" id="btnShopClose" style="left:458px;top:24px;" title="Close" aria-label="Close shop"></button>
+      <div class="ifAbs ifDividerH" style="left:5px;top:54px;width:478px;"></div>
+      <div class="ifAbs" id="shopStockGrid" style="left:6px;top:60px;width:476px;height:200px;"></div>
+      <div class="ifAbs" id="shopBottom"></div>
+    </div></div>
   </div>
 
   <!-- HERO PICK (Guthix portal, Castle Wars hub) -->
@@ -804,6 +857,82 @@
 </div>
 
 <script>
+
+/* ===== OSRS interface layer (rev242 cache) =====
+   Genuine bitmap fonts 494/495/496: glyph atlases are the cache's own
+   glyph sprites, advances/ascent are the cache font metrics. Text is
+   tinted with the interface def's textColor, +1px black shadow where
+   the def flags textShadowed — the client's own treatment. */
+const BF_META={"494":{"ascent":10,"adv":[3,3,5,9,7,11,7,4,3,3,7,7,4,5,3,4,7,4,7,6,5,6,7,6,7,7,3,4,6,6,6,6,10,7,7,7,7,5,5,7,7,3,6,6,5,8,7,7,7,7,7,7,5,7,7,9,7,5,7,4,4,4,7,7,4,6,6,5,6,6,5,6,6,3,5,5,3,7,6,6,6,6,5,6,4,6,7,7,7,6,6,3,3,3,8,0,9,0,0,9,9,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,7,7,8,7,3,8,5,10,6,7,7,4,10,4,5,7,5,5,5,6,7,3,4,4,5,7,9,9,9,6,7,7,7,7,7,7,9,7,6,6,6,6,3,3,4,3,7,7,7,7,7,7,7,6,7,7,7,7,7,7,5,7,6,6,6,6,6,6,9,5,6,6,6,6,3,3,4,3,6,6,6,6,6,6,6,7,6,6,6,6,6,6,5,6],"cw":11,"ch":12},"495":{"ascent":12,"adv":[3,3,5,13,8,11,11,4,4,4,9,7,4,6,3,6,8,6,8,7,7,7,8,7,8,8,3,4,6,8,6,8,13,8,7,7,7,6,6,8,7,3,7,7,6,9,8,8,7,8,7,7,5,8,7,9,7,7,7,5,6,5,8,9,4,7,7,6,7,7,6,7,7,3,6,6,3,9,7,7,7,7,5,7,5,7,7,7,7,7,7,5,3,5,11,0,10,0,0,9,9,9,0,0,0,0,0,0,12,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,11,0,0,7,0,3,6,10,8,7,3,8,7,11,6,7,8,5,11,5,6,9,6,6,6,7,7,3,5,5,6,7,10,11,10,8,8,8,8,8,8,8,12,7,7,7,7,7,3,3,4,3,7,8,8,8,8,8,8,7,8,8,8,8,8,7,7,7,7,7,7,7,7,7,11,6,7,7,7,7,3,3,4,3,7,7,7,7,7,7,7,9,7,7,7,7,7,7,6,6],"cw":13,"ch":16},"496":{"ascent":12,"adv":[4,4,7,14,9,12,12,4,5,5,10,8,4,8,4,7,9,7,9,8,8,8,9,7,9,9,4,5,7,9,7,9,14,9,8,8,8,7,7,9,8,4,8,8,7,10,9,9,8,9,8,8,6,9,8,10,8,8,8,6,7,6,9,10,5,8,8,7,8,8,7,8,8,4,7,7,4,10,8,8,8,8,6,8,6,8,8,9,8,8,8,6,4,6,12,0,10,0,12,12,12,0,0,0,0,0,0,0,13,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,13,0,0,8,0,4,8,11,8,8,4,8,7,12,6,7,9,5,12,5,6,10,6,6,6,8,8,4,5,5,6,7,11,11,11,9,9,9,9,9,9,9,13,8,8,8,8,8,4,4,5,4,8,9,9,9,9,9,9,8,10,9,9,9,9,8,8,8,8,8,8,8,8,8,13,6,8,8,8,8,4,4,5,4,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8],"cw":14,"ch":16}};
+const BF_IMG={};
+[494,495,496].forEach(id=>{ const im=new Image(); im.src='assets/ui/font-'+id+'.png'; BF_IMG[id]=im; });
+function bfWidth(text,font){ const m=BF_META[font]; let w=0;
+  for(const ch of String(text)){ const c=ch.charCodeAt(0); w+=(c>=32&&m.adv[c-32])?m.adv[c-32]:(m.adv[31]||4); } return w; }
+function bfCanvas(text,font,color,shadow){
+  text=String(text); const m=BF_META[font], w=Math.max(1,bfWidth(text,font)), h=m.ch;
+  const cv=document.createElement('canvas'); cv.width=w+(shadow?1:0); cv.height=h+(shadow?1:0);
+  cv.className='bf'; cv.style.width=cv.width+'px'; cv.style.height=cv.height+'px';
+  const draw=()=>{ const g=cv.getContext('2d'); g.clearRect(0,0,cv.width,cv.height);
+    const tint=document.createElement('canvas'); tint.width=w; tint.height=h;
+    const tg=tint.getContext('2d'); let x=0;
+    for(const ch of text){ const c=ch.charCodeAt(0);
+      if(c>=32&&c<256) tg.drawImage(BF_IMG[font],(c%16)*m.cw,Math.floor(c/16)*m.ch,m.cw,m.ch,x,0,m.cw,m.ch);
+      x+=(c>=32&&m.adv[c-32])?m.adv[c-32]:(m.adv[31]||4); }
+    tg.globalCompositeOperation='source-in'; tg.fillStyle=color; tg.fillRect(0,0,w,h);
+    if(shadow){ const sh=document.createElement('canvas'); sh.width=w; sh.height=h;
+      const sg=sh.getContext('2d'); sg.drawImage(tint,0,0);
+      sg.globalCompositeOperation='source-in'; sg.fillStyle='#000'; sg.fillRect(0,0,w,h);
+      g.drawImage(sh,1,1); }
+    g.drawImage(tint,0,0); };
+  if(BF_IMG[font].complete&&BF_IMG[font].naturalWidth) draw();
+  else BF_IMG[font].addEventListener('load',draw,{once:true});
+  return cv;
+}
+function bfSet(el,text,font,color,shadow,align){
+  if(!el) return; el.innerHTML='';
+  const cv=bfCanvas(text,font,color,shadow);
+  if(align==='center') cv.style.margin='0 auto';
+  el.appendChild(cv);
+}
+/* Uniform whole-interface scaling: native coordinates, never reflow.
+   The panel is fitted into the game view (sidebar stays live beside
+   it, as in OSRS) and centred in that area. */
+function ifFit(wrapId,panelId,w,h){
+  const wrap=document.getElementById(wrapId), panel=document.getElementById(panelId);
+  const view=document.getElementById('view'), frame=document.getElementById('wrap');
+  if(!wrap||!panel||!view||!frame) return;
+  const vr=view.getBoundingClientRect(), fr=frame.getBoundingClientRect();
+  const rot=document.body.classList.contains('cssRotated');
+  const vw=rot?vr.height:vr.width, vh=rot?vr.width:vr.height;
+  const scale=Math.min(vw/w,vh/h,1.35);
+  panel.style.transform='scale('+scale+')';
+  if(rot){
+    /* frame is rotated 90deg: view's local origin maps through the
+       frame centre; position in frame-local coords instead */
+    const side=document.getElementById('sidebar');
+    const sideW=(side&&getComputedStyle(side).display!=='none')?side.offsetWidth:0;
+    const padR=parseFloat(getComputedStyle(frame).paddingRight)||0;
+    wrap.style.left=Math.max(0,(frame.clientWidth-padR-sideW-w*scale)/2)+'px';
+    wrap.style.top=Math.max(0,(frame.offsetHeight-h*scale)/2)+'px';
+  }else{
+    wrap.style.left=(vr.left-fr.left+Math.max(0,(vw-w*scale)/2))+'px';
+    wrap.style.top=(vr.top-fr.top+Math.max(0,(vh-h*scale)/2))+'px';
+  }
+}
+function ifFitAll(){
+  if(!document.getElementById('bankScreen').classList.contains('hidden')) ifFit('bankWrap','bankPanel',488,330);
+  if(!document.getElementById('shopScreen').classList.contains('hidden')) ifFit('shopWrap','shopPanel',488,320);
+  chatFit();
+}
+function chatFit(){
+  const box=document.getElementById('chatbox'), view=document.getElementById('view');
+  if(!box||!view) return;
+  const vr=view.getBoundingClientRect(), rot=document.body.classList.contains('cssRotated');
+  const vw=rot?vr.height:vr.width;
+  const scale=Math.min(1,vw/519);
+  box.style.transform='scale('+scale+')';
+}
+window.addEventListener('resize',()=>{ try{ ifFitAll(); }catch(e){} });
 "use strict";
 /* ============================================================
    ROGUESCAPE — an arena-survivor roguelike in Gielinor
@@ -1625,21 +1754,55 @@ function toast(msg,col){
   while(box.children.length>5) box.firstChild.remove();
   chat(msg,col);
 }
-/* OSRS chatbox log: yellow chat-style lines on translucent black, bottom-left */
+/* Chatbox = interface 162: parchment (sprite 1017), message region
+   7,6 489x114, input line, tab bar y=142 (sprite 1018 + 3051/3057
+   buttons at pitch 62). Lines are font 495; fixed-mode colours:
+   game black, public blue, private red, clan/channel purple/green. */
+const CHAT_LINES=[];
+function chatColor(col){
+  if(!col) return '#000000';
+  const c=String(col).toLowerCase();
+  if(c.includes('ff5147')||c.includes('ff4040')||c.includes('ff6b6b')||c.includes('ff9d5c')) return '#800000';
+  if(c.includes('c05cff')||c.includes('b48ce0')||c.includes('e08cff')) return '#800080';
+  if(c.includes('4dff6a')) return '#008000';
+  if(c.includes('00ffff')||c.includes('6fc2ff')) return '#0000ff';
+  if(c==='#fff'||c==='#ffffff') return '#000000';
+  return '#000000';
+}
 function chat(msg,col){
   const box=document.getElementById('chatbox'); if(!box) return;
   box.style.display='block';
-  const d=document.createElement('div'); d.textContent=msg;
-  if(col){ const c=String(col).toLowerCase();
-    if(c==='#fff'||c==='#ffffff') d.className='cWhite';
-    else if(c.includes('4dff6a')) d.className='cGreen';
-    else if(c.includes('ff5147')||c.includes('ff4040')||c.includes('ff6b6b')) d.className='cRed';
-    else if(c.includes('c05cff')||c.includes('b48ce0')) d.className='cPurp';
-    else if(c.includes('6fc2ff')||c.includes('00ffff')) d.className='cCyan';
+  CHAT_LINES.push({msg:String(msg),col:chatColor(col)});
+  while(CHAT_LINES.length>8) CHAT_LINES.shift();
+  const lines=document.getElementById('chatLines'); if(!lines) return;
+  lines.innerHTML='';
+  for(const l of CHAT_LINES){
+    let t=l.msg;
+    while(t.length>4&&bfWidth(t,495)>486) t=t.slice(0,-2);
+    if(t!==l.msg) t=t.slice(0,-1)+'…';
+    lines.appendChild(bfCanvas(t,495,l.col,false));
   }
-  box.appendChild(d);
-  while(box.children.length>8) box.firstChild.remove();
+  chatFit();
 }
+(function chatInit(){
+  const tabs=document.getElementById('chatTabs'); if(!tabs) return;
+  const names=['All','Game','Public','Private','Channel','Clan','Trade'];
+  names.forEach((n,i)=>{
+    const b=document.createElement('div'); b.className='chatTabBtn';
+    b.style.left=(3+i*62)+'px'; b.title=n;
+    const lab=document.createElement('div');
+    lab.appendChild(bfCanvas(n,494,'#ffffff',true));
+    lab.firstChild.style.margin='0 auto'; lab.firstChild.style.height='11px';
+    if(n!=='All'){ const st=bfCanvas('On',494,'#00ff00',true); st.style.margin='0 auto'; st.style.height='11px'; lab.appendChild(st); }
+    else lab.firstChild.style.marginTop='5px'; lab.style.overflow='hidden'; lab.style.height='22px'; lab.style.marginTop='-1px';
+    b.appendChild(lab); tabs.appendChild(b);
+  });
+  const rep=document.createElement('div'); rep.id='chatReport'; rep.title='Report';
+  const rl=bfCanvas('Report',494,'#ffffff',true); rl.style.margin='5px auto 0'; rep.appendChild(rl);
+  tabs.appendChild(rep);
+  const inp=document.getElementById('chatInput');
+  if(inp) inp.appendChild(bfCanvas('Hero: ',495,'#000000',false));
+})();
 
 /* ================= SPAWNING ================= */
 function spawnPos(){
@@ -6892,28 +7055,45 @@ function invAdd(it){
 }
 function invRender(){
   const g=$('invGold'); if(g) g.textContent=fmt(META.gold);
-  renderInvGrid($('invGrid'), i=>{ if(INV_MODE==='drop') invDropItem(i); else invEquip(i); }, null);
-  if(!$('bankScreen').classList.contains('hidden')) bankRender();
-  if(!$('shopScreen').classList.contains('hidden')) shopRender();
+  const bankOpen=!$('bankScreen').classList.contains('hidden');
+  const shopOpen=!$('shopScreen').classList.contains('hidden');
+  renderInvGrid($('invGrid'), i=>{
+    if(bankOpen) bankDeposit(i);
+    else if(shopOpen) shopSell(i);
+    else if(INV_MODE==='drop') invDropItem(i);
+    else invEquip(i);
+  }, shopOpen?(it=>sellPrice(it)):null);
+  if(bankOpen) bankRender();
+  if(shopOpen) shopRender();
 }
-/* one OSRS-style slot cell; price!=null shows the gp tag (shop/bank) */
+/* One item slot at native size: genuine 36x32 icon, price shown as
+   the client's stack-count text (font 494, yellow, shadowed).
+   No slot boxes, no rarity glow — OSRS draws neither. */
 function invSlotEl(it, onClick, price){
   const d=document.createElement('div');
-  d.className='invSlot'+(it?'':' empty')+(it&&it.rar===5?' rar5':'');
+  d.className='ifItem'+(it?'':' empty');
   if(it){
     const img=ITEM_IMGS[itemBaseName(it)];
     if(img&&img.src) d.innerHTML='<img src="'+img.src+'" alt="">';
     else d.innerHTML='<span class="invInit" style="color:'+getRarColor(it.rar)+'">'+itemDisplayName(it).charAt(0)+'</span>';
-    if(price!=null) d.innerHTML+='<span class="invPrice">'+fmt(price)+' gp</span>';
+    if(price!=null){ const c=bfCanvas(fmt(price),494,'#ffff00',true); c.className='bf ifCount'; d.appendChild(c); }
     d.title=itemDisplayName(it)+' ('+(it.unique?'Unique':RARITY_NAMES[it.rar])+(it.tier?', Realm Tier '+it.tier:'')+')\n'+statLines(it).join('\n');
-    if(onClick) d.onclick=()=>onClick();
+    if(onClick){ d.onclick=()=>onClick(); d.setAttribute('role','button'); d.setAttribute('aria-label',itemDisplayName(it)); }
   }
   return d;
 }
+/* Inventory grid (interface 149): 4x7, pitch 42x36, icon 36x32,
+   origin 15,8 in the 190x261 panel — script-created in OSRS,
+   reproduced at the client's pitch (see Codex). */
 function renderInvGrid(box, onClick, priceFn){
   if(!box) return;
   box.innerHTML='';
-  META.inv.forEach((it,i)=>{ box.appendChild(invSlotEl(it, it?()=>onClick(i):null, (it&&priceFn)?priceFn(it):null)); });
+  META.inv.forEach((it,i)=>{
+    const el=invSlotEl(it, it?()=>onClick(i):null, (it&&priceFn)?priceFn(it):null);
+    el.style.left=(15+(i%4)*42)+'px';
+    el.style.top=(8+Math.floor(i/4)*36)+'px';
+    box.appendChild(el);
+  });
 }
 function persistWorn(){
   if(!G||!G.P) return;
@@ -6959,47 +7139,83 @@ function wornUnequip(slot){
    no cape/shield/legs items; those doll positions are shown empty.
    Tap a worn item to unequip it into the inventory; tap an inventory
    item (Inv tab) to equip it — the hero model re-merges either way. */
-/* Slot positions are interface 387's own worn-item coordinates
-   (x, y of each 36x36 slot in the 190x205 equipment screen). */
+/* Worn equipment = interface 387 at native coordinates: connector
+   sprites 172/173, 36x36 slots, bottom button row y=208
+   (675 equipment stats / 1090 guide prices / 912 items kept on
+   death / 1343 call follower). Waist/jewel/relic are RogueScape
+   slots with no OSRS equivalent — named in the Codex, drawn with
+   the same slot treatment below the panel. */
 const DOLL=[[null,'Cape',36,43],['helm','Head',77,4],['amulet','Neck',77,43],
   ['weapon','Weapon',21,82],['torso','Body',77,82],[null,'Shield',133,82],
   [null,'Legs',77,122],['gloves','Hands',21,162],['boots','Feet',77,162],['ring','Ring',133,162]];
 function dollSlotEl(slot, label, x, y){
-  const d=document.createElement('div');
-  d.className='dslot';
-  if(x!=null){ d.style.left=(x/190*100)+'%'; d.style.top=(y/205*100)+'%'; }
+  const d=document.createElement('button');
+  d.className='dslot2';
+  if(slot) d.setAttribute('data-slot',slot);
+  if(x!=null){ d.style.left=x+'px'; d.style.top=y+'px'; }
   const it=slot&&G&&G.P?G.P.gear[slot]:null;
-  if(!slot){ d.className+=' noSlot'; d.innerHTML='<span class="dslotLab">'+label+'</span>'; d.title=label+' — no such items in RogueScape'; return d; }
+  const SIL={Head:156,Cape:157,Neck:158,Weapon:159,Body:161,Shield:162,Legs:163,Hands:164,Feet:165,Ring:160};
+  /* The 36x36 slot sprite (171) is this button's own background
+     (.dslot2); the item icon below is a child of the same button,
+     so sprite and icon share identical coordinates by construction
+     — including waist/jewel/relic in the extra row. */
+  if(!it&&SIL[label]) d.innerHTML='<img src="assets/ui/if-sil-'+SIL[label]+'.png" alt="" style="left:2px;top:2px;width:32px;height:32px;opacity:.55;">';
+  if(!slot){ d.title=label+' — no such items in RogueScape'; d.style.cursor='default'; return d; }
   if(it){
-    if(it.rar===5) d.className+=' rar5';
     const img=ITEM_IMGS[itemBaseName(it)];
-    if(img&&img.src) d.innerHTML='<img src="'+img.src+'" alt="">';
+    if(img&&img.src) d.innerHTML='<img src="'+img.src+'" alt="" style="left:0;top:2px;width:36px;height:32px;">';
     else d.innerHTML='<span class="invInit" style="color:'+getRarColor(it.rar)+'">'+itemDisplayName(it).charAt(0)+'</span>';
-    d.innerHTML+='<span class="dslotLab">'+label+'</span>';
     d.title=itemDisplayName(it)+' ('+(it.unique?'Unique':RARITY_NAMES[it.rar])+')\n'+statLines(it).join('\n')+'\nTap to unequip.';
     d.onclick=()=>wornUnequip(slot);
-  } else {
-    d.innerHTML='<span class="dslotLab">'+label+'</span>';
-    d.title=label+' — empty';
-  }
+  } else d.title=label+' — empty';
   return d;
 }
 function updateEquipUI(){
   const P=G&&G.P; if(!P) return;
   const box=$('slots'); if(!box) return;
   box.innerHTML='';
-  const doll=document.createElement('div'); doll.className='doll';
+  const doll=document.createElement('div'); doll.className='ifSide';
+  const conn=(src,x,y,w,h)=>{ const im=document.createElement('div');
+    im.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;';
+    im.style.background='url('+src+') left top/36px 36px '+(w===36?'repeat-y':'repeat-x');
+    doll.appendChild(im); };
+  conn('assets/ui/if-doll-v.png',77,39,36,124);
+  conn('assets/ui/if-doll-v.png',21,118,36,45);
+  conn('assets/ui/if-doll-v.png',133,118,36,45);
+  conn('assets/ui/if-doll-h.png',56,81,78,36);
+  conn('assets/ui/if-doll-h.png',71,42,48,36);
   for(const [slot,label,x,y] of DOLL) doll.appendChild(dollSlotEl(slot,label,x,y));
+  const btns=[['if-equip-stats.png',10,'View equipment stats'],['if-coins.png',56,'View guide prices'],
+              ['if-equip-death.png',99,'View items kept on death'],['if-equip-follower.png',145,'Call follower']];
+  for(const [src,x,title] of btns){
+    /* Bottom button row (interface 387, y=208): each 32x32 icon sits
+       inside its own 36x36 slot-sprite button — slot at (x-2,208),
+       icon inset 2px — never loose on the panel stone above the
+       waist/jewel/relic boxes, which is how this row used to read. */
+    const b=document.createElement('button'); b.className='ifEquipBtn'; b.title=title;
+    b.style.cssText='left:'+(x-2)+'px;top:208px;width:36px;height:36px;';
+    b.innerHTML='<img src="assets/ui/'+src+'" alt="" style="position:absolute;left:2px;top:2px;width:32px;height:32px;">';
+    b.onclick=()=>{ toast(title+' — not in RogueScape','#b3a077'); try{ SFX.click(); }catch(e){} };
+    doll.appendChild(b);
+  }
   box.appendChild(doll);
-  const extra=document.createElement('div'); extra.className='dollExtra';
-  for(const slot of ['waist','jewel','relic']) extra.appendChild(dollSlotEl(slot,SLOT_LABEL[slot]||slot));
+  const extra=document.createElement('div');
+  extra.style.cssText='position:relative;width:190px;height:60px;margin:0 auto;background:url(assets/ui/if-panel.png) left bottom/190px 261px no-repeat;';
+  ['waist','jewel','relic'].forEach((slot,i)=>{
+    const el=dollSlotEl(slot,SLOT_LABEL[slot]||slot,21+i*56,4);
+    extra.appendChild(el);
+    const lab=document.createElement('div'); lab.className='dollExtraLab';
+    lab.style.left=(21+i*56)+'px';
+    lab.appendChild(bfCanvas(SLOT_LABEL[slot]||slot,494,'#ff981f',true));
+    extra.appendChild(lab);
+  });
   box.appendChild(extra);
   const s=P.stats;
-  $('statSummary').innerHTML=
+  const ss=$('statSummary');
+  if(ss) ss.innerHTML=
     `Damage <b>${Math.round((P.gear.weapon?P.gear.weapon.dmg:P.baseDmg)*playerDamageMul())}</b> · Atk Spd <b>+${Math.round(s.aspd)}%</b> · Crit <b>${Math.round(s.crit+(s.critAtk||0))}% ×300%</b><br>`+
     `Armor <b>${Math.round(s.armor)}</b> · Evasion <b>${Math.round(s.evasion)}</b> · Regen <b>${(Math.round(s.regen*10)/10)}/s</b><br>`+
-    `Speed <b>+${Math.round(s.ms)}%</b> · XP <b>+${Math.round(s.xp)}%</b> · Luck <b>+${Math.round(s.luck)}%</b> · Pull <b>${Math.round(s.pickupR||0)}px</b><br>`+
-    `<span style="color:#b3a077">Full affix breakdown — Stats tab.</span>`;
+    `Speed <b>+${Math.round(s.ms)}%</b> · XP <b>+${Math.round(s.xp)}%</b> · Luck <b>+${Math.round(s.luck)}%</b> · Pull <b>${Math.round(s.pickupR||0)}px</b>`;
 }
 
 /* ---------- ground pickup: into the inventory, never auto-sold ---------- */
@@ -7020,14 +7236,83 @@ function pickupGear(item){
 }
 
 /* ---------- bank ---------- */
-function bankRender(){
-  const bc=$('bankCount'); if(bc) bc.textContent=META.bank.length;
-  const bg=$('bankGrid');
-  if(bg){ bg.innerHTML='';
-    META.bank.forEach((it,i)=>{ bg.appendChild(invSlotEl(it, ()=>bankWithdraw(i), null)); });
-    if(!META.bank.length) bg.innerHTML='<p class="statLine" style="grid-column:1/-1;">The bank is empty. Deposit loot here and it will be waiting on your next visit.</p>';
+/* Bank = interface 12 (488x330). Title child 3 at 6,6 font 496
+   #ff981f; tab strip 5,35 478x40, separator y=74; item area
+   6,77 460x209 with scrollbar gutter 466,77 16x209; bottom bar
+   y=288 h=36, buttons sprite 170 at def x positions. Item grid
+   and tabs are clientscript-created in OSRS: 8 per row, pitch
+   48x40, icon 36x32 — script-derived, named in the Codex.
+   Deposit is from the sidebar inventory, as in OSRS. */
+let BANK_BUILT=false;
+function bankBuildChrome(){
+  if(BANK_BUILT) return; BANK_BUILT=true;
+  bfSet($('bankTitle'),'The Bank of Gielinor',496,'#ff981f',true,'center');
+  const tabs=$('bankTabs');
+  for(let i=0;i<9;i++){
+    const b=document.createElement('button'); b.className='ifBtn ifSlotBtn';
+    b.style.left=(7+i*40)+'px'; b.style.top='37px';
+    b.title=i===0?'All items':'Tab '+(i+1);
+    if(i===0) b.innerHTML='<img src="assets/ui/if-coins.png" alt="" style="left:2px;top:2px;width:32px;height:32px;">';
+    tabs.appendChild(b);
   }
-  renderInvGrid($('bankInvGrid'), i=>bankDeposit(i), null);
+  const bar=$('bankBottom');
+  const slotBtn=(x,icon,title,fn)=>{
+    const b=document.createElement('button'); b.className='ifBtn ifSlotBtn';
+    b.style.left=x+'px'; b.style.top='288px'; b.title=title;
+    if(icon) b.innerHTML='<img src="assets/ui/'+icon+'" alt="">';
+    if(fn) b.onclick=fn;
+    bar.appendChild(b); return b;
+  };
+  slotBtn(7,'if-bank-note.png','Withdraw as note');
+  slotBtn(44,'if-bank-item.png','Withdraw as item');
+  const div1=document.createElement('div'); div1.className='ifAbs ifDividerV';
+  div1.style.cssText='left:83px;top:292px;height:28px;'; bar.appendChild(div1);
+  ['1','5','10','X','All'].forEach((q,i)=>{
+    const b=slotBtn(87+i*37,null,'Default quantity: '+q);
+    const lab=bfCanvas(q,495,'#ff981f',true);
+    lab.style.cssText='position:absolute;left:50%;top:9px;transform:translateX(-50%);'; b.appendChild(lab);
+  });
+  const div2=document.createElement('div'); div2.className='ifAbs ifDividerV';
+  div2.style.cssText='left:274px;top:292px;height:28px;'; bar.appendChild(div2);
+  const search=document.createElement('button'); search.className='ifBtn';
+  search.style.cssText='left:278px;top:288px;width:46px;height:36px;'; search.title='Search';
+  search.innerHTML='<img src="assets/ui/if-bank-search.png" alt="" style="position:absolute;left:9px;top:7px;width:29px;height:22px;">';
+  bar.appendChild(search);
+  slotBtn(328,'if-bank-lock.png','Always set placeholders');
+  const div3=document.createElement('div'); div3.className='ifAbs ifDividerV';
+  div3.style.cssText='left:367px;top:292px;height:28px;'; bar.appendChild(div3);
+  slotBtn(371,'if-bank-empty.png','Empty containers');
+  slotBtn(408,'if-bank-depinv.png','Deposit inventory',()=>{
+    let n=0;
+    META.inv.forEach((it,i)=>{ if(it){ META.bank.push(it); META.inv[i]=null; n++; } });
+    metaSave(); invRender();
+    toast(n?('Deposited '+n+' item'+(n>1?'s':'')):'Inventory is empty','#b3a077');
+    try{ SFX.click(); }catch(e){}
+  });
+  slotBtn(445,'if-bank-depworn.png','Deposit worn items',()=>{
+    if(!G||!G.P) return;
+    let n=0;
+    for(const slot in G.P.gear){ if(G.P.gear[slot]){ META.bank.push(G.P.gear[slot]); G.P.gear[slot]=null; n++; } }
+    persistWorn(); recalc(); updateEquipUI(); metaSave(); invRender();
+    toast(n?('Deposited '+n+' worn item'+(n>1?'s':'')):'Nothing worn','#b3a077');
+    try{ SFX.click(); }catch(e){}
+  });
+}
+function bankRender(){
+  bankBuildChrome();
+  bfSet($('bankSpace'),META.bank.length+' / 816',494,'#ff981f',true);
+  const bg=$('bankGrid'); if(!bg) return;
+  bg.innerHTML='';
+  const inner=document.createElement('div');
+  const rows=Math.max(5,Math.ceil(META.bank.length/8));
+  inner.style.cssText='position:relative;width:460px;height:'+(rows*40)+'px;';
+  META.bank.forEach((it,i)=>{
+    const el=invSlotEl(it, ()=>bankWithdraw(i), null);
+    el.style.left=(12+(i%8)*48)+'px';
+    el.style.top=(4+Math.floor(i/8)*40)+'px';
+    inner.appendChild(el);
+  });
+  bg.appendChild(inner);
 }
 function bankDeposit(i){
   const it=META.inv[i]; if(!it) return;
@@ -7043,8 +7328,8 @@ function bankWithdraw(i){
   toast('Withdrew: '+itemDisplayName(it),'#b3a077');
   try{ SFX.click(); }catch(e){}
 }
-function openBank(){ bankRender(); $('bankScreen').classList.remove('hidden'); }
-function closeBank(){ $('bankScreen').classList.add('hidden'); }
+function openBank(){ $('bankScreen').classList.remove('hidden'); if(typeof selectTab==='function') selectTab('inv'); bankRender(); invRender(); ifFit('bankWrap','bankPanel',488,330); }
+function closeBank(){ $('bankScreen').classList.add('hidden'); invRender(); }
 
 /* ---------- shop (Lanthus) ---------- */
 function shopGenStock(){
@@ -7061,14 +7346,47 @@ function shopGenStock(){
   }
   META.stock=stock; metaSave();
 }
+/* Shop = interface 300 (488x320, frame at y=20 488x300). Bottom
+   bar is def geometry: divider sprite 314 tiled, "Value check:"
+   font 495 #ff981f with coins button 1090, "Quantity:" and Buy
+   1/5/10/50 text buttons pitch 40. Title/stock/prices are
+   clientscript-created in OSRS: 8 per row pitch 48x40, price as
+   stack-count text — script-derived, named in the Codex.
+   Selling is from the sidebar inventory, as in OSRS. */
+let SHOP_BUILT=false;
+function shopBuildChrome(){
+  if(SHOP_BUILT) return; SHOP_BUILT=true;
+  bfSet($('shopTitle'),"Lanthus's Castle Wars Shop",496,'#ff981f',true,'center');
+  const bar=$('shopBottom');
+  const div=document.createElement('div');
+  div.style.cssText='position:absolute;left:5px;top:262px;width:478px;height:6px;background:url(assets/ui/if-shop-div.png) left top/36px 36px repeat-x;';
+  bar.appendChild(div);
+  const vlab=document.createElement('div'); vlab.style.cssText='position:absolute;left:68px;top:276px;';
+  vlab.appendChild(bfCanvas('Value check:',495,'#ff981f',true)); bar.appendChild(vlab);
+  const vb=document.createElement('button'); vb.className='ifBtn'; vb.title='Value check';
+  vb.style.cssText='left:148px;top:270px;width:32px;height:32px;';
+  vb.innerHTML='<img src="assets/ui/if-coins.png" alt="" style="width:32px;height:32px;">';
+  vb.onclick=()=>{ toast('You have '+fmt(META.gold)+' gp','#ffd75e'); try{ SFX.coin(); }catch(e){} };
+  bar.appendChild(vb);
+  const qlab=document.createElement('div'); qlab.style.cssText='position:absolute;left:258px;top:276px;';
+  qlab.appendChild(bfCanvas('Quantity:',495,'#ff981f',true)); bar.appendChild(qlab);
+  ['1','5','10','50'].forEach((q,i)=>{
+    const b=document.createElement('button'); b.className='ifBtn'; b.title='Buy-'+q;
+    b.style.cssText='left:'+(306+i*40)+'px;top:270px;width:30px;height:30px;';
+    const lab=bfCanvas(q,495,'#ff981f',true); lab.style.margin='6px auto 0'; b.appendChild(lab);
+    bar.appendChild(b);
+  });
+}
 function shopRender(){
-  const sg=$('shopGold'); if(sg) sg.textContent=fmt(META.gold);
-  const st=$('shopStockGrid');
-  if(st){ st.innerHTML='';
-    (META.stock||[]).forEach((e,i)=>{ st.appendChild(invSlotEl(e.item, ()=>shopBuy(i), e.price)); });
-    if(!META.stock||!META.stock.length) st.innerHTML='<p class="statLine" style="grid-column:1/-1;">Sold out — fresh stock arrives when you next return to Castle Wars.</p>';
-  }
-  renderInvGrid($('shopInvGrid'), i=>shopSell(i), it=>sellPrice(it));
+  shopBuildChrome();
+  const st=$('shopStockGrid'); if(!st) return;
+  st.innerHTML='';
+  (META.stock||[]).forEach((e,i)=>{
+    const el=invSlotEl(e.item, ()=>shopBuy(i), e.price);
+    el.style.left=(12+(i%8)*48)+'px';
+    el.style.top=(4+Math.floor(i/8)*40)+'px';
+    st.appendChild(el);
+  });
 }
 function shopSell(i){
   const it=META.inv[i]; if(!it) return;
@@ -7087,8 +7405,8 @@ function shopBuy(i){
   toast('Bought: '+itemDisplayName(e.item), getRarColor(e.item.rar));
   try{ SFX.coin(); }catch(e){}
 }
-function openShop(){ if(!META.stock) shopGenStock(); shopRender(); $('shopScreen').classList.remove('hidden'); }
-function closeShop(){ $('shopScreen').classList.add('hidden'); }
+function openShop(){ if(!META.stock) shopGenStock(); $('shopScreen').classList.remove('hidden'); if(typeof selectTab==='function') selectTab('inv'); shopRender(); invRender(); ifFit('shopWrap','shopPanel',488,320); }
+function closeShop(){ $('shopScreen').classList.add('hidden'); invRender(); }
 </script>
 
 <script>
@@ -7592,7 +7910,7 @@ setInterval(()=>{
   '<h4>Named exceptions</h4>'+
   '<p>Anything that cannot come from the game files is named here, never silently substituted:</p>'+
   '<p>1. Sound effects are synthesized (the cache stores synthesis recipes, not recordings). The portals\u2019 ambient sound is not exported.<br>'+
-  '2. The general UI font is a community recreation; the genuine bitmap font covers hitsplat digits.<br>'+
+  '2. The bank, shop, chatbox, inventory and worn-equipment interfaces are rebuilt from the rev242 interface definitions (groups 12, 300, 162, 149, 387) at native coordinates with the cache\u2019s own sprites and genuine bitmap fonts 494\u2013496. Elsewhere the general UI font remains a community recreation; the genuine bitmap font also covers hitsplat digits.<br>'+
   '3. The rat has no attack animation in the game data.<br>'+
   '4. The Greater Demon Champion does not exist in the game; it is the genuine greater demon at boss scale.<br>'+
   '5. Four drawn pickup icons (Magnet, Mineral Spring, Obelisk, Stone of Collecting) have no game equivalents.<br>'+
@@ -7608,7 +7926,9 @@ setInterval(()=>{
   '15. Entity colour shading uses the exporter\u2019s generic lighting rather than the client\u2019s ambient/contrast shading.<br>'+
   '16. The RogueScape logo is supplied branding.<br>'+
   '17. Roguelike effect visuals with no game equivalent are drawn primitives, named here rather than hidden: the frost-blessing ring, the divine-shield bubble, loot beams and floating loot names, bonus-pickup discs, XP gems, projectile and particle shapes, and orbiting blades. They mark spell and drop effects only — never interaction areas; every interactable in the world is the genuine object itself, tapped directly.<br>'+
-  '18. World geometry renders double-sided. The client culls back faces, but the exported triangle winding is not uniform, so single-sided culling opens checkerboard holes in walls and roofs; double-sided shows every genuine face until the export winding is made uniform. Distant textures are mipmapped against shimmer; close-up magnification stays nearest, as the client.</p>'+
+  '18. Script-created interface layout: in OSRS the bank/shop/inventory item grids, bank tabs, shop title and prices, chat line positions and scrollbar thumbs are created by clientscripts at runtime \u2014 the cache definitions give the containers (bank item area 6,77 460\u00d7209 with 16px scrollbar gutter; inventory 190\u00d7261; chatbox tab bar y=142). Those grids are reproduced at the client\u2019s pitches (bank/shop 8 per row at 48\u00d740, inventory 4\u00d77 at 42\u00d736, chat buttons 56\u00d722 at pitch 62) with genuine sprites and fonts; the exact pitches are script values, not definition data.<br>'+
+  '19. RogueScape-only controls \u2014 dash, pause, blessing choices, the run timer, Equip/Drop mode and the waist/jewel/relic slots \u2014 have no OSRS interface equivalent. They are built from genuine button sprites (170, 3051, 3057) and genuine fonts where they appear, and are RogueScape controls in OSRS materials, never presented as OSRS UI.<br>'+
+  '20. World geometry renders double-sided. The client culls back faces, but the exported triangle winding is not uniform, so single-sided culling opens checkerboard holes in walls and roofs; double-sided shows every genuine face until the export winding is made uniform. Distant textures are mipmapped against shimmer; close-up magnification stays nearest, as the client.</p>'+
   '<p>254 of the 257 uniques carry their real inventory icon. Sack, Toy horse and Ardougne diary have no genuine inventory icon, so they keep a letter fallback rather than a substitute.</p>';
   card.insertBefore(div, back||null);
 })();
