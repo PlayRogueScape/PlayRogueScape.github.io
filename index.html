@@ -50,6 +50,8 @@
   #mmWrap{display:flex;gap:4px;align-items:flex-start;justify-content:center;}
   #orbs{display:flex;flex-direction:column;gap:7px;padding-top:10px;}
   .orb{display:flex;align-items:center;gap:4px;}
+  .orbDisc{position:relative;display:inline-block;line-height:0;flex:none;}
+  .orbDisc .orbIcon{position:absolute;left:50%;top:50%;width:62%;height:62%;transform:translate(-50%,-50%);image-rendering:pixelated;}
   .orb img{width:30px;height:30px;filter:drop-shadow(1px 2px 2px rgba(0,0,0,.6));}
   .orb span{font-weight:800;font-size:15px;color:#3fd93f;text-shadow:1px 1px 0 #000;min-width:24px;}
   .orb span.low{color:#ff5147;} .orb span.mid{color:#ffe83d;}
@@ -622,6 +624,53 @@
   #lootGraceFinish{width:86px;height:26px;background:url(assets/ui/if-btn.png) left top/86px 26px no-repeat;
     border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;}
   @media (max-width:900px){ #chatbox{font-size:13px;max-height:none;} #sidebar{width:198px;} }
+
+  /* ===== right column containment (owner screenshot 2026-12-14) =====
+     The orb+minimap cluster used to be wider than the sidebar below it
+     (orbs ~64 + blessing icons + 172 minimap vs a 236 column; 208 vs
+     198 compact), so the orbs stuck out left over the game view, the
+     cluster floated on a black rectangle, and its width jumped when
+     the first blessing icon appeared or an orb number gained a digit.
+     Now cluster and sidebar are ONE column of one width: the cluster
+     wears the sidebar's own pillar-shaft/panel stone (pattern offset
+     so it runs continuous into the sidebar at the seam), sits flush
+     with the column's top/right edges, and the sidebar starts exactly
+     where the cluster ends — timer/kills line, tab row and panel all
+     share the same left/right edges. Blessing-icon and orb-number
+     space is reserved whether occupied or not, so nothing shifts. */
+  :root{--sideW:278px;--clusterH:198px;}
+  #sidebar{width:var(--sideW);margin-top:var(--clusterH);}
+  #mapCluster{top:0;right:0;width:var(--sideW);height:var(--clusterH);padding:4px 8px 2px;gap:2px;align-items:stretch;overflow:hidden;background-color:#3a3122;background-image:url(assets/ui/gf-pillar-tile-l.png),url(assets/ui/gf-pillar-tile-r.png),url(assets/ui/gf-panel.png);background-position:left calc(-1 * var(--clusterH)),right calc(-1 * var(--clusterH)),center calc(-1 * var(--clusterH));background-repeat:repeat-y,repeat-y,repeat;background-size:31px auto,28px auto,190px 261px;}
+  body.cssRotated #mapCluster{right:max(54px, env(safe-area-inset-bottom, 0px));}
+  #mapCluster #mmWrap{width:100%;gap:2px;justify-content:space-between;}
+  /* ring sprite 1182 carries opaque black corners (it sat on the
+     client's black frame); round the box so no black square corners
+     show against the stone column */
+  #mmBox{border-radius:22px;overflow:hidden;}
+  #compass{top:0;}
+  #orbs{flex:none;width:66px;}
+  .orb>img{margin:3px;} /* hitpoints orb gets the ring's 3px inset too, so all three discs and numbers line up */
+  .orb span{flex:none;width:26px;min-width:26px;}
+  #blessIcons{flex:none;width:18px;align-items:center;padding-top:6px;max-height:150px;overflow:hidden;}
+  #blessIcons img{width:15px;height:15px;}
+  #runLine{width:100%;line-height:1.35;}
+  /* Compact column: narrow viewports AND short landscape phones
+     (width >900 but height ~412 previously got the full-size cluster
+     and the same overflow). Same containment, uniformly smaller. */
+  @media (max-width:900px), (max-height:520px){
+    :root{--sideW:224px;--clusterH:158px;}
+    #sidebar{padding:5px 3px;gap:5px;background-image:url(assets/ui/gf-panel.png);background-position:center top;background-repeat:repeat;background-size:190px 261px;}
+    #mapCluster{background-image:url(assets/ui/gf-panel.png);background-position:center calc(-1 * var(--clusterH));background-repeat:repeat;background-size:190px 261px;}
+    #mmBox{width:129px;height:117px;}
+    #compass{width:26px;height:26px;left:3px;top:0;}
+    #orbs{width:58px;gap:5px;padding-top:6px;}
+    .orb img{width:24px;height:24px;}
+    .orbRing img{width:24px;height:24px;}
+    .orb span{width:24px;min-width:24px;font-size:14px;}
+    #blessIcons{width:15px;gap:1px;padding-top:4px;max-height:112px;}
+    #blessIcons img{width:13px;height:13px;}
+    .tab img{height:22px;}
+  }
 </style>
 </head>
 <body class="state-menu">
@@ -886,12 +935,12 @@
   <div id="mapCluster">
     <div id="mmWrap">
       <div id="orbs">
-        <div class="orb"><img src="assets/ui/hitpoints-orb.png" alt="Hitpoints"><span id="orbHp">—</span></div>
-        <div class="orb"><div class="orbRing" id="xpRing"><img src="assets/ui/prayer-orb.png" alt="Level"></div><span id="orbLvl">—</span></div>
-        <div class="orb"><div class="orbRing" id="dashRing"><img src="assets/ui/run-energy-orb.png" alt="Dash energy"></div><span id="orbDash">—</span></div>
+        <div class="orb"><span class="orbDisc"><img src="assets/ui/orb-hp-native.png" alt="Hitpoints"><img class="orbIcon" src="assets/ui/skill-hitpoints.png" alt=""></span><span id="orbHp">—</span></div>
+        <div class="orb"><div class="orbRing" id="xpRing"><span class="orbDisc"><img src="assets/ui/orb-prayer-native.png" alt="Level"><img class="orbIcon" src="assets/ui/skill-prayer.png" alt=""></span></div><span id="orbLvl">—</span></div>
+        <div class="orb"><div class="orbRing" id="dashRing"><span class="orbDisc"><img src="assets/ui/orb-run-native.png" alt="Dash energy"><img class="orbIcon" src="assets/ui/skill-agility.png" alt=""></span></div><span id="orbDash">—</span></div>
       </div>
       <div id="blessIcons"></div>
-      <div id="mmBox"><img id="mmBack" src="assets/ui/gf-mm-back.png" alt=""><canvas id="minimap" width="146" height="146"></canvas><img id="mmRing" src="assets/ui/gf-mm-ring.png" alt=""><img id="compass" src="assets/ui/compass.png" alt=""></div>
+      <div id="mmBox"><img id="mmBack" src="assets/ui/gf-mm-back.png" alt=""><canvas id="minimap" width="146" height="146"></canvas><img id="mmRing" src="assets/ui/gf-mm-ring.png" alt=""><img id="compass" src="assets/ui/compass-native.png" alt=""></div>
     </div>
     <div id="runLine"><span id="rlTime">0:00</span> | Kills <b id="rlKills">0</b><br><span id="rlNote">King Black Dragon at 7:00</span></div>
   </div>
@@ -906,8 +955,9 @@
    tinted with the interface def's textColor, +1px black shadow where
    the def flags textShadowed — the client's own treatment. */
 const BF_META={"494":{"ascent":10,"adv":[3,3,5,9,7,11,7,4,3,3,7,7,4,5,3,4,7,4,7,6,5,6,7,6,7,7,3,4,6,6,6,6,10,7,7,7,7,5,5,7,7,3,6,6,5,8,7,7,7,7,7,7,5,7,7,9,7,5,7,4,4,4,7,7,4,6,6,5,6,6,5,6,6,3,5,5,3,7,6,6,6,6,5,6,4,6,7,7,7,6,6,3,3,3,8,0,9,0,0,9,9,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,7,7,8,7,3,8,5,10,6,7,7,4,10,4,5,7,5,5,5,6,7,3,4,4,5,7,9,9,9,6,7,7,7,7,7,7,9,7,6,6,6,6,3,3,4,3,7,7,7,7,7,7,7,6,7,7,7,7,7,7,5,7,6,6,6,6,6,6,9,5,6,6,6,6,3,3,4,3,6,6,6,6,6,6,6,7,6,6,6,6,6,6,5,6],"cw":11,"ch":12},"495":{"ascent":12,"adv":[3,3,5,13,8,11,11,4,4,4,9,7,4,6,3,6,8,6,8,7,7,7,8,7,8,8,3,4,6,8,6,8,13,8,7,7,7,6,6,8,7,3,7,7,6,9,8,8,7,8,7,7,5,8,7,9,7,7,7,5,6,5,8,9,4,7,7,6,7,7,6,7,7,3,6,6,3,9,7,7,7,7,5,7,5,7,7,7,7,7,7,5,3,5,11,0,10,0,0,9,9,9,0,0,0,0,0,0,12,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,11,0,0,7,0,3,6,10,8,7,3,8,7,11,6,7,8,5,11,5,6,9,6,6,6,7,7,3,5,5,6,7,10,11,10,8,8,8,8,8,8,8,12,7,7,7,7,7,3,3,4,3,7,8,8,8,8,8,8,7,8,8,8,8,8,7,7,7,7,7,7,7,7,7,11,6,7,7,7,7,3,3,4,3,7,7,7,7,7,7,7,9,7,7,7,7,7,7,6,6],"cw":13,"ch":16},"496":{"ascent":12,"adv":[4,4,7,14,9,12,12,4,5,5,10,8,4,8,4,7,9,7,9,8,8,8,9,7,9,9,4,5,7,9,7,9,14,9,8,8,8,7,7,9,8,4,8,8,7,10,9,9,8,9,8,8,6,9,8,10,8,8,8,6,7,6,9,10,5,8,8,7,8,8,7,8,8,4,7,7,4,10,8,8,8,8,6,8,6,8,8,9,8,8,8,6,4,6,12,0,10,0,12,12,12,0,0,0,0,0,0,0,13,0,0,0,0,0,0,0,0,0,0,10,0,0,0,0,13,0,0,8,0,4,8,11,8,8,4,8,7,12,6,7,9,5,12,5,6,10,6,6,6,8,8,4,5,5,6,7,11,11,11,9,9,9,9,9,9,9,13,8,8,8,8,8,4,4,5,4,8,9,9,9,9,9,9,8,10,9,9,9,9,8,8,8,8,8,8,8,8,8,13,6,8,8,8,8,4,4,5,4,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8,8],"cw":14,"ch":16}};
+BF_META[497]={"ascent":15,"adv":[7,4,6,8,8,14,11,3,4,4,9,7,3,5,4,7,9,6,9,9,8,9,9,8,9,9,4,4,6,6,6,7,14,9,11,10,13,12,10,11,12,7,8,12,9,15,14,12,12,12,12,9,12,11,11,16,12,11,10,4,7,4,5,8,4,7,7,7,8,7,5,8,7,3,4,7,3,12,9,7,7,7,7,6,5,9,7,10,8,9,7,5,3,5,8,0,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,7,10,8,13,3,8,8,11,6,7,13,6,11,7,6,6,6,6,6,7,12,4,5,5,6,7,10,10,10,7,9,9,9,9,9,9,16,10,10,10,10,10,6,6,6,6,13,14,11,11,11,11,12,7,12,10,10,10,11,10,8,7,7,7,7,7,7,7,10,6,7,7,7,7,4,4,5,3,7,7,7,7,7,7,7,7,7,7,7,7,7,8,6,9],"cw":16,"ch":20}; /* genuine large font, 939 interface uses */
 const BF_IMG={};
-[494,495,496].forEach(id=>{ const im=new Image(); im.src='assets/ui/font-'+id+'.png'; BF_IMG[id]=im; });
+[494,495,496,497].forEach(id=>{ const im=new Image(); im.src='assets/ui/font-'+id+'.png'; BF_IMG[id]=im; });
 function bfWidth(text,font){ const m=BF_META[font]; let w=0;
   for(const ch of String(text)){ const c=ch.charCodeAt(0); w+=(c>=32&&m.adv[c-32])?m.adv[c-32]:(m.adv[31]||4); } return w; }
 function bfCanvas(text,font,color,shadow){
@@ -1019,9 +1069,11 @@ function fmtTime(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+Stri
    The music and the named one-shot files under assets/audio are the game's
    own sounds (cache tracks/effects, rendered files — see AUD_URLS).
    Combat effects are the cache's synthesis recipes rendered with the
-   client synth maths (see MON_SFX below). Remaining WebAudio synth
-   placeholders, labeled at each entry and in the Codex: coin, gem,
-   click, dash, pickup and loot chimes. */
+   client synth maths (see MON_SFX below). Coin, gem, click, pickup
+   and loot are genuine cache sounds too (2115 coins, 2655 found_gem,
+   2266 interface_select1, 2739 put_down, 5938 toa_loot_reveal_01).
+   The one remaining synth cue is dash — OSRS has no dash/run whoosh
+   in GAMEVALS; named exception in the Codex. */
 let AC=null, muted=false;
 const AUD={ musVol:0.5, sfxVol:0.85, musicOn:true, unlocked:false, track:null, els:{} };
 const _sndT={};
@@ -1043,22 +1095,70 @@ function beep(f,d,type,g,slide){
     o.connect(gn); gn.connect(AC.destination); o.start(); o.stop(AC.currentTime+(d||0.08));
   }catch(e){}
 }
+/* Per-weapon attack sounds: WEAPON_SFX is keyed by the weapon's OSRS
+   base name (the item the unique/rolled gear actually is), each entry
+   {attack:[soundName,leadMs],cast:[...],impact:[...]} rendered from
+   the cache synthesis recipes like MON_SFX — leadMs is the recipe's
+   trimmed lead silence re-added as a start delay so the audible part
+   lands on the impact frame. CLASS_SFX is the per-weapon-class
+   fallback for weapons with no name entry; UI_SFX holds the genuine
+   coin/gem/click/pickup/loot/block sounds. Which sound a weapon
+   makes is server-side in OSRS,
+   so bindings follow Jagex's GAMEVALS names — named in the Codex. */
+const WEAPON_SFX={"Abyssal bludgeon":{"attack":["warhammer_crush",346]},"Abyssal dagger":{"attack":["stabsword_stab",345]},"Abyssal whip":{"attack":["whip",0]},"Accursed sceptre":{"cast":["shadow_cast",10],"impact":["shadow_barrage_impact",2]},"Adamant 2h sword":{"attack":["2h_slash",346]},"Adamant battleaxe":{"attack":["baxe_slash",495]},"Adamant scimitar":{"attack":["hacksword_slash",346]},"Ancient godsword":{"attack":["godwars_godsword_slash",296]},"Arclight":{"attack":["hacksword_slash",346]},"Armadyl crossbow":{"attack":["crossbow",0]},"Armadyl godsword":{"attack":["godwars_godsword_slash",296]},"Bandos godsword":{"attack":["godwars_godsword_slash",296]},"Barrelchest anchor":{"attack":["brain_anchor_attack",616]},"Blade of Saeldor":{"attack":["crystal_sword_initial_swipe",0]},"Bow of Faerdhinen":{"attack":["crystal_bow",0]},"Bronze sword":{"attack":["stabsword_stab",345]},"Dark bow":{"attack":["darkbow_fire",496]},"Darklight":{"attack":["hacksword_slash",346]},"Dragon 2h sword":{"attack":["2h_slash",346]},"Dragon axe":{"attack":["baxe_slash",495]},"Dragon battleaxe":{"attack":["baxe_slash",495]},"Dragon claws":{"attack":["dragonclaws_normal",345]},"Dragon dagger":{"attack":["stabsword_stab",345]},"Dragon dagger(p++)":{"attack":["stabsword_stab",345]},"Dragon halberd":{"attack":["halberd_swipe",8]},"Dragon hunter lance":{"attack":["bonespear_stab",395]},"Dragon knife":{"attack":["throwingknife",745]},"Dragon longsword":{"attack":["hacksword_slash",346]},"Dragon scimitar":{"attack":["hacksword_slash",346]},"Dragon thrownaxe":{"attack":["throwingaxe",596]},"Dragon warhammer":{"attack":["warhammer_crush",346]},"Elder maul":{"attack":["warhammer_crush",346]},"Eldritch nightmare staff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Ghrazi rapier":{"attack":["stabsword_stab",345]},"Granite maul":{"attack":["granite_maul",0]},"Harmonised nightmare staff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Iron sword":{"attack":["stabsword_stab",345]},"Keris":{"attack":["keris_stab",445]},"Kodai wand":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Leaf-bladed battleaxe":{"attack":["baxe_slash",495]},"Magic longbow":{"attack":["longbow",496]},"Magic shortbow":{"attack":["shortbow",496]},"Mithril scimitar":{"attack":["hacksword_slash",346]},"Mud battlestaff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Mystic fire staff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Oak shortbow":{"attack":["shortbow",496]},"Osmumten’s fang":{"attack":["a_r_osmumtens_fang_sword_stab_01",0]},"Rune 2h sword":{"attack":["2h_slash",346]},"Rune axe":{"attack":["baxe_slash",495]},"Rune battleaxe":{"attack":["baxe_slash",495]},"Rune claws":{"attack":["crabclaw_stab",195]},"Rune crossbow":{"attack":["crossbow",0]},"Rune dagger":{"attack":["stabsword_stab",345]},"Rune knife":{"attack":["throwingknife",745]},"Rune scimitar":{"attack":["hacksword_slash",346]},"Sanguinesti staff":{"cast":["blood_cast",28],"impact":["blood_barrage_impact",0]},"Saradomin godsword":{"attack":["godwars_godsword_slash",296]},"Saradomin sword":{"attack":["hacksword_slash",346]},"Scythe of Vitur":{"attack":["scythe_slash",346]},"Silverlight":{"attack":["hacksword_slash",346]},"Soulreaper axe":{"attack":["baxe_slash",495]},"Staff of air":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Staff of the dead":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Steel sword":{"attack":["stabsword_stab",345]},"Toxic blowpipe":{"attack":["dart",695]},"Toxic staff of the dead":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Training sword":{"attack":["wood_sword_slash",350]},"Trident of the seas":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Trident of the swamp":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Tumeken's shadow":{"cast":["shadow_cast",10],"impact":["shadow_barrage_impact",2]},"Tumeken’s shadow":{"cast":["shadow_cast",10],"impact":["shadow_barrage_impact",2]},"Twisted bow":{"attack":["longbow",496]},"Venator bow":{"attack":["sotn_muspah_venator_bow_fire_01",1]},"Volatile nightmare staff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Warped sceptre":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Webweaver bow":{"attack":["shortbow",496]},"White longsword":{"attack":["hacksword_slash",346]},"Zamorak godsword":{"attack":["godwars_godsword_slash",296]},"Zamorakian hasta":{"attack":["bonespear_stab",395]},"Zaryte crossbow":{"attack":["crossbow",0]},"Knife":{"attack":["stabsword_stab",345]},"Bronze shortsword":{"attack":["stabsword_stab",345]},"Iron shortsword":{"attack":["stabsword_stab",345]},"Steel shortsword":{"attack":["stabsword_stab",345]},"Training shortsword":{"attack":["stabsword_stab",345]}};
+const CLASS_SFX={"sword":{"attack":["hacksword_slash",346]},"knife":{"attack":["stabsword_stab",345]},"axe":{"attack":["baxe_slash",495]},"greatsword":{"attack":["2h_slash",346]},"bow":{"attack":["shortbow",496]},"crossbow":{"attack":["crossbow",0]},"staff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"fist":{"attack":["unarmed_punch",445]},"whip":{"attack":["whip",0]},"godsword":{"attack":["godwars_godsword_slash",296]},"halberd":{"attack":["halberd_swipe",8]},"rapier":{"attack":["stabsword_stab",345]},"scythe":{"attack":["scythe_slash",346]}};
+const UI_SFX={"coin":["coins",0],"gem":["found_gem",0],"click":["interface_select1",0],"pickup":["put_down",28],"loot":["toa_loot_reveal_01",0],"lootRare":["toa_loot_reveal_02",0],"block":["human_block_1",0],
+/* fx bundle (placeholder audit): genuine cache recipes */
+"firework":["firework",0],"fanfare":["fanfare",0],"teleportAll":["teleport_all",0],"redemption":["redemption",0],
+"protectMelee":["protect_from_melee",0],"smiteSfx":["smite",0],"saraStrike":["saradomin_strike",0],
+"flamesZam":["flames_of_zamorak",0],"clawsGuthix":["claws_of_guthix",0],"iceBarrage":["ice_barrage_impact",0],
+"explosion":["explosion",0],"summonNpc":["summon_npc",0],"summonZombie":["summon_zombie",0],
+"summonSkel":["elemental_summon_skeleton",0],"wolfcall":["wolfcall_1",0],"eat":["eat",0],"drink":["drink",0],
+"portalLoop":["portal_loop_1",0],"retribution":["retribution",0]};
+const EQUIP_SFX={"axe":["equip_axe",345],"baxe":["equip_baxe",0],"blunt":["equip_blunt",0],"bolt":["equip_bolt",0],"ranged":["equip_ranged",7],"staff":["equip_staff",0],"elementalStaff":["equip_elemental_staff",0],"sword":["equip_sword",0],"whip":["equip_whip",0],"claw":["100_equip_claw",0]};
+function weaponSfxRec(item,kind){
+  const nm=(typeof item==='string')?item:(item?(item.baseName||item.name||''):'');
+  const byName=WEAPON_SFX[nm]; if(byName&&byName[kind]) return byName[kind];
+  if(item&&typeof item==='object'&&typeof entWeaponClass==='function'){
+    const byClass=CLASS_SFX[entWeaponClass(item)]; if(byClass&&byClass[kind]) return byClass[kind];
+  }
+  return null;
+}
+function playWeaponSfx(item,kind,vol,throttleMs){
+  const rec=weaponSfxRec(item,kind); if(!rec) return false;
+  return sfxPlay(rec[0],vol,(rec[1]||0)/1000,throttleMs);
+}
+function playUiSfx(kind,vol,throttleMs){
+  const rec=UI_SFX[kind]; if(!rec) return false;
+  return sfxPlay(rec[0],vol,(rec[1]||0)/1000,throttleMs);
+}
 const SFX={
-  hit(){ sfxPlay('sword_hit',0.8,0,70); }, // genuine cache sound 2510 sword_hit
-  arrow(wclass){ sfxPlay(wclass==='crossbow'?'crossbow':'arrow_launch',0.7,0,70); }, // genuine 2692 arrow_launch / 2695 crossbow, by weapon — never layered
-  cast(){ if(!sfxPlay('fireblast_cast_and_fire',0.75,0,90)) playFile('fireblast',0.45); }, // genuine 155 fireblast_cast_and_fire
+  hit(item){ if(playWeaponSfx(item,'attack',0.8,70)) return; sfxPlay('sword_hit',0.8,0,70); }, // fallback: genuine cache sound 2510 sword_hit
+  arrow(wclass,wname){ if(wname&&playWeaponSfx(wname,'attack',0.7,70)) return; sfxPlay(wclass==='crossbow'?'crossbow':'arrow_launch',0.7,0,70); }, // genuine 2692 arrow_launch / 2695 crossbow, by weapon — never layered
+  cast(item){ if(playWeaponSfx(item,'cast',0.75,90)) return; if(!sfxPlay('fireblast_cast_and_fire',0.75,0,90)) playFile('fireblast',0.45); }, // genuine 155 fireblast_cast_and_fire
   hurt(){ const n=1+Math.floor(Math.random()*5); sfxPlay('human_hit'+(n>1?n:''),0.8,0,140); }, // genuine 513-517 human_hit variants
-  gem(){ if(!sndReady('gem',45)) return; beep(rand(980,1300),0.05,'sine',0.03,1600); },       // gem pop
-  coin(){ if(!sndReady('coin',80)) return; beep(1560,0.07,'square',0.03,2100); setTimeout(()=>beep(2090,0.06,'square',0.02),40); },
-  lvl(){ if(playFile('levelup',0.9)) return; [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,0.14,'triangle',0.06),i*80)); },
-  loot(r){ beep(r>=3?980:660,0.12,'triangle',0.05, r>=3?1500:900); if(r>=4) playFile('teleport',0.35); },
-  pickup(){ if(!sndReady('pickup',60)) return; beep(520,0.06,'triangle',0.04,760); },
-  dash(){ beep(300,0.09,'sine',0.04,700); },
+  gem(){ if(!sndReady('gem',45)) return; playUiSfx('gem',0.7,45); }, // genuine 2655 found_gem
+  coin(){ if(!sndReady('coin',80)) return; playUiSfx('coin',0.7,80); }, // genuine 2115 coins
+  lvl(){ playFile('levelup',0.9); playUiSfx('firework',0.7,200); }, // + genuine 2396 firework
+  loot(r){ playUiSfx(r>=3?'lootRare':'loot',0.8,60); if(r>=4) playFile('teleport',0.35); }, // genuine 5938/5924 toa_loot_reveal
+  pickup(){ if(!sndReady('pickup',60)) return; playUiSfx('pickup',0.7,60); }, // genuine 2739 put_down
+  dash(){ /* no dash sound exists in the cache (only boss dash sounds, wrong purpose): silent, named Codex exception; visual is spotanim 86 smokepuff */ },
   boss(type){ const rec=MON_SFX[type||'champion']; if(rec) sfxPlay(rec.attack[0],1,0,400); },
-  click(){ if(!sndReady('click',40)) return; beep(1250,0.03,'square',0.018,900); },
-  bless(){ if(!playFile('teleport',0.5)){ beep(660,0.16,'sine',0.05,990); setTimeout(()=>beep(990,0.18,'sine',0.045,1320),90); } },
+  block(){ playUiSfx('block',0.8,120); }, // genuine 511 human_block_1
+  equip(item){ /* genuine equip family 2229-2249 (+1003 claw), by weapon class / armour */
+    let key='blunt';
+    if(item&&item.slot==='weapon'){ const c=(typeof entWeaponClass==='function')?entWeaponClass(item):'sword';
+      key={sword:'sword',knife:'sword',rapier:'sword',axe:'baxe',greatsword:'sword',godsword:'sword',halberd:'sword',scythe:'sword',bow:'ranged',crossbow:'ranged',staff:'staff',whip:'whip',fist:'claw'}[c]||'sword';
+      if(/claw/i.test(item.baseName||item.name||'')) key='claw';
+      if(/battleaxe|warhammer|maul|bludgeon|anchor/i.test(item.baseName||item.name||'')) key='baxe';
+      if(/\baxe\b/i.test(item.baseName||item.name||'')) key='axe';
+    }
+    const rec=EQUIP_SFX[key]; if(rec) sfxPlay(rec[0],0.8,0,60);
+  },
+  click(){ if(!sndReady('click',40)) return; playUiSfx('click',0.6,40); }, // genuine 2266 interface_select1
+  bless(){ playUiSfx('teleportAll',0.7,100); }, // genuine 200 teleport_all
   /* monster/hero death sounds are genuine cache recipes — see monSfx below */
-  victory(){ if(playFile('quest',0.9)) return; [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,0.2,'triangle',0.06),i*110)); }
+  victory(){ playFile('quest',0.9); playUiSfx('fanfare',0.8,200); } // + genuine 2930 fanfare
 };
 
 /* ---- genuine monster/hero combat SFX (rev242 cache) ----
@@ -1077,12 +1177,16 @@ const SFX={
    is pooled WebAudio buffers decoded once at unlock: no per-play
    decode, no allocation beyond the source node, throttled per sound
    with a voice cap so a 50-monster pile-up cannot clip or churn. */
-const MON_SFX={"chicken":{"attack":["chicken_attack",0],"death":["chicken_death",0],"hit":["chicken_hit",0]},"rat":{"attack":["rat_attack",347],"death":["rat_death",0],"hit":["rat_hit",0]},"goblin":{"attack":["goblin_attack",445],"death":["goblin_death",0],"hit":["goblin_hit",0]},"cow":{"attack":["cow_attack",0],"death":["cow_death",0],"hit":["cow_hit",0]},"spider":{"attack":["small_spider_attack",36],"death":["small_spider_death",0],"hit":["small_spider_hit",0]},"skeleton":{"attack":["skeleton_attack",445],"death":["skeleton_death",0],"hit":["skelly_hit",0]},"zombie":{"attack":["zombie_attack",0],"death":["zombie_death",0],"hit":["zombie_hit",0]},"wolf":{"attack":["wolf_attack",296],"death":["wolf_death",0],"hit":["wolf_hit",0]},"hillgiant":{"attack":["giant_attack",345],"death":["giant_death",0],"hit":["giant_hit",0]},"mossgiant":{"attack":["moss_giant_attack",0],"death":["giant_death",0],"hit":["giant_hit",0]},"blackknight":{"attack":["sword_hit",0],"death":["human_death",0],"hit":["human_hit",0]},"lesserdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"greaterdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"champion":{"attack":["demon_champion_attack",0],"death":["demon_champion_death",0],"hit":["demon_champion_hit",0]},"kbd":{"attack":["dragon_attack",345],"death":["dragon_death",0],"hit":["dragon_hit",0]}};
+const MON_SFX={"chicken":{"attack":["chicken_attack",0],"death":["chicken_death",0],"hit":["chicken_hit",0]},"rat":{"attack":["rat_attack",347],"death":["rat_death",0],"hit":["rat_hit",0]},"goblin":{"attack":["goblin_attack",445],"death":["goblin_death",0],"hit":["goblin_hit",0]},"cow":{"attack":["cow_attack",0],"death":["cow_death",0],"hit":["cow_hit",0]},"spider":{"attack":["small_spider_attack",36],"death":["small_spider_death",0],"hit":["small_spider_hit",0]},"skeleton":{"attack":["skeleton_attack",445],"death":["skeleton_death",0],"hit":["skelly_hit",0]},"zombie":{"attack":["zombie_attack",0],"death":["zombie_death",0],"hit":["zombie_hit",0]},"wolf":{"attack":["wolf_attack",296],"death":["wolf_death",0],"hit":["wolf_hit",0]},"hillgiant":{"attack":["giant_attack",345],"death":["giant_death",0],"hit":["giant_hit",0]},"mossgiant":{"attack":["moss_giant_attack",0],"death":["giant_death",0],"hit":["giant_hit",0]},"blackknight":{"attack":["sword_hit",0],"death":["human_death",0],"hit":["human_hit",0]},"lesserdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"greaterdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"champion":{"attack":["demon_champion_attack",0],"death":["demon_champion_death",0],"hit":["demon_champion_hit",0]},"kbd":{"attack":["dragon_attack",345],"death":["dragon_death",0],"hit":["dragon_hit",0],"breath_fire":["dragonbreath",345],"breath_poison":["toxicbreath",345],"breath_freeze":["kingicebreath",345],"breath_shock":["lightningbreath",195],"stomp":["dragonslayer_dragonstomp3",0]}};
 const SFXB={bufs:{},loading:false,voices:0,counts:{},last:{}};
 function sfxLoad(){
   if(SFXB.loading) return; SFXB.loading=true;
   const names=new Set(['sword_hit','crossbow','arrow_launch','fireblast_cast_and_fire','fireblast_hit','human_death','human_hit','human_hit2','human_hit3','human_hit4','human_hit5']);
   for(const t in MON_SFX) for(const k in MON_SFX[t]) names.add(MON_SFX[t][k][0]);
+  for(const t in WEAPON_SFX) for(const k in WEAPON_SFX[t]) names.add(WEAPON_SFX[t][k][0]);
+  for(const t in CLASS_SFX) for(const k in CLASS_SFX[t]) names.add(CLASS_SFX[t][k][0]);
+  for(const k in UI_SFX) names.add(UI_SFX[k][0]);
+  for(const k in EQUIP_SFX) names.add(EQUIP_SFX[k][0]);
   names.forEach(n=>{
     fetch('assets/audio/sfx/'+n+'.ogg').then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(ab=>{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); return AC.decodeAudioData(ab); })
@@ -1109,15 +1213,16 @@ function sfxPlay(name,vol,delaySec,throttleMs){
 /* monster attack/death/hit at the creature's position */
 function monSfx(e,kind){
   if(!e||!G||!G.P) return;
-  const rec=MON_SFX[e.type]; if(!rec||!rec[kind]) return;
+  const rec=MON_SFX[e.type]; if(!rec) return;
+  const entry=rec[kind]||rec.attack; if(!entry) return;
   const tiles=Math.hypot(e.x-G.P.x,e.y-G.P.y)/38.24;
   const gain=Math.max(0,1-tiles/16);
   if(gain<=0.02&&!e.boss) return;
-  const delay=(kind==='attack')?rec[kind][1]/1000:0;
-  const throttle=kind==='hit'?170:(kind==='attack'?90:70);
-  sfxPlay(rec[kind][0],0.95*Math.max(gain,e.boss?0.55:0),delay,throttle);
+  const delay=(kind==='hit'||kind==='death')?0:(entry[1]||0)/1000;
+  const throttle=kind==='hit'?170:(kind==='death'?70:90);
+  sfxPlay(entry[0],0.95*Math.max(gain,e.boss?0.55:0),delay,throttle);
 }
-window.__sfx={counts:()=>Object.assign({},SFXB.counts),loaded:()=>Object.keys(SFXB.bufs).length,voices:()=>SFXB.voices};
+window.__sfx={counts:()=>Object.assign({},SFXB.counts),loaded:()=>Object.keys(SFXB.bufs).length,voices:()=>SFXB.voices,weapon:(name,kind)=>weaponSfxRec(name,kind||'attack'),weaponNames:()=>Object.keys(WEAPON_SFX),ui:()=>Object.keys(UI_SFX)};
 /* music: two genuine cache tracks (menu = Scape Main, game = Harmony —
    the Varrock track, the full 3:36 file, verified at the byte level).
    Playback runs through ONE persistent WebAudio graph: the track is
@@ -1797,7 +1902,7 @@ function tryDash(){
   if(!dx&&!dy){ dx=P.face; dy=0; }
   const m=Math.hypot(dx,dy); P.dashDx=dx/m; P.dashDy=dy/m;
   P.dashT=0.17; P.dashCd=P.stats.dashCdMax; P.invuln=Math.max(P.invuln,0.24);
-  SFX.dash();
+  SFX.dash(); if(typeof spotFx==='function') spotFx(86,P.x,P.y,{h:'ground'}); /* smokepuff trail */
   for(let i=0;i<8;i++) G.parts.push({x:P.x,y:P.y,vx:rand(-30,30),vy:rand(-30,30),life:.3,t:0,col:'#ffe9a8',sz:3});
 }
 
@@ -1967,14 +2072,14 @@ function damageEnemy(e,amount,opts){
   if(e.hp<=0) return;
   let crit=false;
   if(!opts.noCrit && Math.random()*100<G.P.stats.crit){ crit=true; amount*=1+G.P.stats.critd/100; }
-  e.hp-=amount; e.flash=0.09; e.lastHurtT=G.time; G.P.lastDealtT=G.time;
+  e.hp-=amount; e.flash=0.09; if(e.hp>0) e.blockPulse=G.time; e.lastHurtT=G.time; G.P.lastDealtT=G.time;
   if(opts.kb){ e.kbx+=opts.kb.x; e.kby+=opts.kb.y; }
   splat(e.x,e.y-e.r, Math.round(amount), opts.col||(crit?'#ffe83d':'#fff'), crit?17:13, opts.splatKind||'dmg');
   if(crit) burst(e.x,e.y,'#ffe83d',4,90,2);
   // Zamorak: Soulstealers
   const sm=Bmult('soulsteal');
   if(sm && !opts.fromPhantom && Math.random()*100<9*sm)
-    G.projs.push({x:G.P.x,y:G.P.y-10,vx:0,vy:0,spd:330,dmg:amount*0.8+6,from:'phantom',life:1.6,r:7,col:'#c05cff',target:null});
+    G.projs.push({x:G.P.x,y:G.P.y-10,vx:0,vy:0,spd:330,dmg:amount*0.8+6,from:'phantom',spot:1856,life:1.6,r:7,col:'#c05cff',target:null});
   // Amulet of blood fury (Vampire's Tooth)
   const amu=G.P.gear.amulet;
   if(amu&&amu.sig&&amu.sig.vampTooth && Math.random()<0.30) healPlayer(1,true);
@@ -1996,7 +2101,8 @@ function killEnemy(e){
   const nm=Bmult('necro');
   if(nm && Math.random()*100<5*nm){
     const sk=G.allies.filter(a=>a.kind==='skeleton').length;
-    if(sk<3+Math.floor(nm)) G.allies.push({kind:'skeleton',spr:'skeletonAlly',x:e.x,y:e.y,r:13,hp:60,dmg:9,spd:180,atkT:0,life:25});
+    if(sk<3+Math.floor(nm)){ G.allies.push({kind:'skeleton',spr:'skeletonAlly',x:e.x,y:e.y,r:13,hp:60,dmg:9,spd:180,atkT:0,life:25});
+      if(typeof spotFx==='function'){ spotFx(481,e.x,e.y,{h:'ground'}); spotFx(480,e.x,e.y,{h:'ground'}); } playUiSfx('summonSkel',0.8,200); }
   }
   // drops
   if(e.elite||e.boss){
@@ -2018,9 +2124,9 @@ function hurtPlayer(amount,srcx,srcy){
   const P=G.P; if(P.invuln>0||P.dashT>0||G.state!=='playing') return;
   if(Math.random()*100<P.stats.evasion){ splat(P.x,P.y,'Dodged','#6fc2ff',12,'block'); P.lastHurtT=G.time; P.invuln=0.35; return; }
   if(P.shieldUp){ P.shieldUp=false; P.shieldT=Math.max(4,14-1.6*Bmult('shield'));
-    splat(P.x,P.y,'Blocked!','#6fc2ff',14,'block'); burst(P.x,P.y,'#6fc2ff',10,120,3); P.lastHurtT=G.time; P.invuln=0.5; SFX.shield; beep(720,0.12,'sine',0.05); return; }
+    splat(P.x,P.y,'Blocked!','#6fc2ff',14,'block'); P.lastHurtT=G.time; P.invuln=0.5; SFX.block(); playUiSfx('redemption',0.8,150); if(typeof spotFx==='function') spotFx(436,P.x,P.y,{follow:true,h:'ground'}); return; }
   const dmg=Math.max(1, amount*(1 - Math.min(75,P.stats.armor*0.55)/100) * rand(.85,1.15));
-  P.hp-=dmg; P.invuln=0.45; P.lastHurtT=G.time; G.shake=Math.min(9,G.shake+3.5);
+  P.hp-=dmg; P.invuln=0.45; P.lastHurtT=G.time; P.blockPulse=G.time; G.shake=Math.min(9,G.shake+3.5);
   splat(P.x,P.y,Math.round(dmg),'#ff5147',14); SFX.hurt();
   if(srcx!==undefined){ const a=Math.atan2(P.y-srcy,P.x-srcx); P.x+=Math.cos(a)*10; P.y+=Math.sin(a)*10; }
   if(P.hp<=0){
@@ -2049,17 +2155,18 @@ function playerAttack(dt){
     damageEnemy(best,dmg,{kb:{x:(best.x-P.x)*2.4*kbMul,y:(best.y-P.y)*2.4*kbMul}});
     // Armadyl: Wrathful Strike
     if(Math.random()*100<10*Bmult('wrath')) wrathStrike(best);
-    SFX.hit();
+    SFX.hit(w);
   } else {
     const a=Math.atan2(best.y-P.y,best.x-P.x);
     G.projs.push({x:P.x,y:P.y-8,vx:Math.cos(a)*560,vy:Math.sin(a)*560,spd:560,dmg,from:st==='r'?'arrow':'magic',life:0.65,r:5,col:st==='r'?'#e8e4d8':'#7db3ff',target:best, kb:kbMul});
-    if(st==='r') SFX.arrow(); else SFX.cast();
+    if(st==='r') SFX.arrow(entWeaponClass(w),w.baseName||w.name); else SFX.cast(w);
   }
 }
 function wrathStrike(e){
-  splat(e.x,e.y-16,'⚡','#ffe83d',15);
+  /* genuine saradomin_lightning 76 + zap 82, sound 1659 */
+  if(typeof spotFx==='function'){ spotFx(76,e.x,e.y,{h:'ground'}); spotFx(82,e.x,e.y,{h:1.1}); }
+  playUiSfx('saraStrike',0.8,120);
   damageEnemy(e, G.P.gear.weapon.dmg*playerDamageMul()*0.9, {col:'#ffe83d', noCrit:false});
-  G.parts.push({x:e.x,y:e.y-40,vx:0,vy:300,life:.18,t:0,col:'#ffe83d',sz:4});
 }
 function blessingTicks(dt){
   const P=G.P, T=P.timers, B=P.bless;
@@ -2072,19 +2179,22 @@ function blessingTicks(dt){
           damageEnemy(e,(P.gear.weapon.dmg*playerDamageMul())*0.4*B.blades.m,{kb:{x:(e.x-P.x)*1.6,y:(e.y-P.y)*1.6}}); } } }
   }
   if(B.chains){ T.chains-=dt; if(T.chains<=0){ T.chains=4.2;
-    const R=105*(1+P.stats.area/100); burst(P.x,P.y,'#e05252',16,180,3);
+    const R=105*(1+P.stats.area/100); if(typeof spotFx==='function') spotFx(1356,P.x,P.y,{h:'ground'}); /* olm_shockwave slam */
     for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<R+e.r) damageEnemy(e,(P.gear.weapon.dmg*playerDamageMul())*0.45*B.chains.m,{kb:{x:(e.x-P.x)*2,y:(e.y-P.y)*2}}); } }
   if(B.fireball){ T.fireball-=dt; if(T.fireball<=0){ T.fireball=2.6;
     let best=null,bd=1e18; for(const e of G.enemies){const d=dist2(P,e); if(d<bd){bd=d;best=e;}}
-    if(best) G.projs.push({x:P.x,y:P.y-14,vx:0,vy:0,spd:380,dmg:(P.gear.weapon.dmg*playerDamageMul())*0.7*B.fireball.m,from:'fireball',life:2,r:9,col:'#ff8c3a',target:best,aoe:64*(1+P.stats.area/100)}); } }
+    if(best){ if(typeof spotFx==='function') spotFx(646,P.x,P.y,{follow:true,h:'ground'}); playUiSfx('flamesZam',0.8,150);
+      G.projs.push({x:P.x,y:P.y-14,vx:0,vy:0,spd:380,dmg:(P.gear.weapon.dmg*playerDamageMul())*0.7*B.fireball.m,from:'fireball',life:2,r:9,col:'#ff8c3a',target:best,aoe:64*(1+P.stats.area/100),spot:647}); } } }
   if(B.chainlt){ T.chainlt-=dt; if(T.chainlt<=0){ T.chainlt=3.4;
     const inR=G.enemies.filter(e=>Math.hypot(e.x-P.x,e.y-P.y)<250).sort((a,b)=>dist2(P,a)-dist2(P,b));
     const n=Math.min(inR.length, 3+Math.floor(B.chainlt.m));
-    for(let i=0;i<n;i++){ splat(inR[i].x,inR[i].y-16,'⚡','#ffe83d',13);
+    if(n>0) playUiSfx('saraStrike',0.8,150);
+    for(let i=0;i<n;i++){ if(typeof spotFx==='function') spotFx(82,inR[i].x,inR[i].y,{h:1.1});
       damageEnemy(inR[i],(P.gear.weapon.dmg*playerDamageMul())*0.55*B.chainlt.m,{col:'#ffe83d'}); } } }
   if(B.smite){ T.smite-=dt; if(T.smite<=0){ T.smite=3.8;
     let best=null,bh=-1; for(const e of G.enemies){ if(Math.hypot(e.x-P.x,e.y-P.y)<330&&e.hp>bh){bh=e.hp;best=e;} }
-    if(best){ splat(best.x,best.y-20,'SMITE','#bfe3ff',15);
+    if(best){ if(typeof spotFx==='function'){ spotFx(4011,best.x,best.y,{h:'ground'}); spotFx(4013,best.x,best.y,{h:1.1}); }
+      playUiSfx('smiteSfx',0.85,150);
       damageEnemy(best,(P.gear.weapon.dmg*playerDamageMul())*0.9*B.smite.m,{col:'#bfe3ff'}); } } }
   if(B.frost){ T.frost-=dt; const R=92*(1+P.stats.area/100);
     for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<R+e.r){ e.slow=Math.max(e.slow,0.25);
@@ -2113,6 +2223,12 @@ function updateAllies(dt){
   G.allies=G.allies.filter(a=>a.life>0);
 }
 
+const KBD_BREATHS=[
+  {type:'fire',  seq:81,lead:345,spot:393,col:'#ff6a2a',label:'Dragonfire!'},
+  {type:'poison',seq:82,lead:345,spot:394,col:'#7dd35f',label:'Poison breath!'},
+  {type:'freeze',seq:83,lead:345,spot:395,col:'#aee6ff',label:'Freeze breath!'},
+  {type:'shock', seq:84,lead:195,spot:396,col:'#ffe83d',label:'Shock breath!'},
+];
 /* ================= PER-SYSTEM FAULT GUARDS =================
    Every gameplay/render system runs inside sysGuard: if one throws (a bad
    asset entry, a phone-webview quirk, anything), the error is logged to
@@ -2180,13 +2296,16 @@ function update(dt){
   const mm=Math.hypot(mx,my); if(mm>1){mx/=mm;my/=mm;}
   if(mx) P.face=mx>0?1:-1;
   const gemMul=P.gemStacks>0?1+0.005*Bmult('gemhigh')*P.gemStacks:1;
-  const spd=(G.mode==='3d'?OSRS_WALK_SIM:P.baseSpd)*(1+P.stats.ms/100)*gemMul*(P.atkMoveT>0&&pickBuffN('stamina')===0?0.8:1); /* attacking movement penalty 20% — Stone of Stamina sets it to 0% */
+  const spd=(G.mode==='3d'?OSRS_WALK_SIM:P.baseSpd)*(1+P.stats.ms/100)*gemMul*(P.atkMoveT>0&&pickBuffN('stamina')===0?0.8:1)*(P.breathSlowT>0?0.55:1); /* attacking movement penalty 20% — Stone of Stamina sets it to 0% */
   if(P.dashT>0){ P.dashT-=dt; P.x+=P.dashDx*880*dt; P.y+=P.dashDy*880*dt;
     if(Bmult('charge')){ for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<e.r+18&&!e.dashHit){ e.dashHit=true; damageEnemy(e,P.gear.weapon.dmg*0.6*Bmult('charge'),{}); } }
   } else { P.x+=mx*spd*dt; P.y+=my*spd*dt; }
   if(G.mode==='3d'&&window.__colReady) g3dSlideMove(P,oldPx,oldPy);
   if(G.mode==='3d') g3dFlowTick();
   P.x=clamp(P.x,26,WORLD.w-26); P.y=clamp(P.y,26,WORLD.h-26);
+  if(P.breathSlowT>0) P.breathSlowT-=dt;
+  if(P.poisonT>0){ P.poisonT-=dt; P.poisonTick=(P.poisonTick||0)-dt;
+    if(P.poisonTick<=0){ P.poisonTick=1.2; hurtPlayer(4,P.x,P.y); } }
   if(P.dashCd>0) P.dashCd-=dt;
   if(P.invuln>0) P.invuln-=dt;
   if(P.swingT>0) P.swingT-=dt;
@@ -2220,16 +2339,38 @@ function update(dt){
     if(G.mode==='3d'&&window.__colReady) g3dSlideMove(e,eox,eoy);
     e.kbx*=Math.pow(0.0018,dt); e.kby*=Math.pow(0.0018,dt);
     e.wx+=dt*3;
-    if(e.final){ // KBD dragonfire
+    if(e.final){ /* KBD complete attack set (cache NPC 239): melee seq 91 +
+       dragon_attack 408 in touch range; breaths seqs 81-84 (one per head,
+       assignment unlabelled in cache) with genuine breath sounds 585
+       dragonbreath / 587 toxicbreath / 586 kingicebreath / 584
+       lightningbreath, spotanims 393-396 launching at frame 15 with the
+       embedded frameSound stomp 3752, travel spotanim 54, hitsplat on
+       impact. Breath sound triggers at seq start + its lead delay so the
+       audible part lands with the launch. Attack cadence 4 ticks (2.4s),
+       as in OSRS. Breath seq/spotanim models are not yet in the entity
+       bundle: entDrive falls back to seq 91 and spotFx no-ops unknown
+       ids until they are exported — named in the Codex, never faked. */
       e.shootT-=dt;
-      if(e.shootT<=0){ e.shootT=1.6; e.atkPulse=G.time; /* attack pulse: genuine seq 91 plays and the dragon faces the hero through it */
-        for(let i=-1;i<=1;i++){ const a=Math.atan2(P.y-e.y,P.x-e.x)+i*0.22;
-          G.projs.push({x:e.x,y:e.y,vx:Math.cos(a)*300,vy:Math.sin(a)*300,spd:300,dmg:e.dmg*0.7,from:'dragonfire',life:2.2,r:9,col:'#ff6a2a',enemy:true,spot:54,born:performance.now()/1000}); }
-        splat(e.x,e.y-70,'Dragonfire!','#ff8c3a',14); monSfx(e,'attack'); }
+      if(e.breath&&G.time>=e.breath.launchAt){
+        const br=e.breath; e.breath=null;
+        const a=Math.atan2(P.y-e.y,P.x-e.x);
+        G.projs.push({x:e.x,y:e.y,vx:Math.cos(a)*340,vy:Math.sin(a)*340,spd:340,dmg:e.dmg*(br.type==='fire'?0.85:0.7),from:'dragonfire',breath:br.type,life:2.2,r:10,col:br.col,enemy:true,spot:54,born:performance.now()/1000});
+        if(typeof spotFx==='function') spotFx(br.spot,e.x,e.y,{yaw:Math.atan2(-Math.cos(a),-Math.sin(a)),h:2.4});
+        monSfx(e,'stomp'); /* frameSound at frame 15, every breath */
+        splat(e.x,e.y-70,br.label,br.col,14);
+      }
+      if(e.shootT<=0&&!e.breath&&d>e.r+P.r+10){
+        e.shootT=2.4;
+        const roll=Math.random();
+        const br=roll<0.5?KBD_BREATHS[0]:(roll<2/3?KBD_BREATHS[1]:(roll<5/6?KBD_BREATHS[2]:KBD_BREATHS[3]));
+        e.atkPulse=G.time; e.atkSeq=br.seq; e.atkTarget=P;
+        e.breath={type:br.type,spot:br.spot,col:br.col,label:br.label,launchAt:G.time+br.lead/1000};
+        monSfx(e,'breath_'+br.type);
+      }
     }
     // touch damage
     e.touchT-=dt;
-    if(d<e.r+P.r && e.touchT<=0){ e.touchT=0.7; e.atkPulse=G.time; G.lastHitBy=HS_ENEMY_NAMES[e.spr]||null; monSfx(e,'attack'); hurtPlayer(e.dmg,e.x,e.y); }
+    if(d<e.r+P.r && e.touchT<=0){ e.touchT=e.final?2.4:0.7; e.atkPulse=G.time; if(e.final){ e.atkSeq=91; e.shootT=Math.max(e.shootT,2.4); } G.lastHitBy=HS_ENEMY_NAMES[e.spr]||null; monSfx(e,'attack'); hurtPlayer(e.dmg,e.x,e.y); }
   }
   G.enemies=G.enemies.filter(e=>!e.dead);
   });
@@ -2259,8 +2400,8 @@ function update(dt){
       const sang=/sanguinesti/i.test(ps.wname||'');
       const spot=ps.arch==='bow'?(ps.wclass==='crossbow'?27:(/blowpipe/i.test(ps.wname||'')?231:15)):(sang?1539:130);
       for(let i=0;i<ps.n;i++){ const a=Math.atan2(tgt.y-P.y,tgt.x-P.x)+(i-(ps.n-1)/2)*0.07;
-        G.projs.push({x:P.x,y:P.y,vx:Math.cos(a)*ps.spd,vy:Math.sin(a)*ps.spd,spd:ps.spd,dmg:ps.dmg,from:ps.arch==='bow'?'arrow':'magic',life:0.7,r:5,col:ps.arch==='bow'?'#e8e4d8':'#7db3ff',target:tgt,kb:ps.kb,spot:spot,impactSpot:ps.arch==='bow'?0:(sang?1541:131),born:performance.now()/1000}); }
-      if(ps.arch==='bow') sfxPlay(ps.wclass==='crossbow'?'crossbow':'arrow_launch',0.7,0,70); /* genuine release sound at launch, bow vs crossbow by weapon */
+        G.projs.push({x:P.x,y:P.y,vx:Math.cos(a)*ps.spd,vy:Math.sin(a)*ps.spd,spd:ps.spd,dmg:ps.dmg,from:ps.arch==='bow'?'arrow':'magic',life:0.7,r:5,col:ps.arch==='bow'?'#e8e4d8':'#7db3ff',target:tgt,kb:ps.kb,spot:spot,wname:ps.wname,impactSpot:ps.arch==='bow'?0:(sang?1541:131),born:performance.now()/1000}); }
+      if(ps.arch==='bow') SFX.arrow(ps.wclass,ps.wname); /* genuine release sound at launch, by weapon */
     }
     G.pendingShots=keep;
   }
@@ -2274,18 +2415,25 @@ function update(dt){
     }
     pr.x+=pr.vx*dt; pr.y+=pr.vy*dt;
     if(pr.enemy){
-      if(Math.hypot(pr.x-P.x,pr.y-P.y)<P.r+pr.r){ hurtPlayer(pr.dmg,pr.x,pr.y); pr.life=0; }
+      if(Math.hypot(pr.x-P.x,pr.y-P.y)<P.r+pr.r){
+        const hpBefore=P.hp; hurtPlayer(pr.dmg,pr.x,pr.y); pr.life=0;
+        if(P.hp<hpBefore&&pr.breath){ /* KBD special breaths, as in OSRS */
+          if(pr.breath==='poison'){ P.poisonT=6; P.poisonTick=0; splat(P.x,P.y-30,'Poisoned!','#7dd35f',13); }
+          else if(pr.breath==='freeze'){ P.breathSlowT=2.5; splat(P.x,P.y-30,'Frozen!','#aee6ff',13); }
+          else if(pr.breath==='shock'){ P.dashCd=Math.max(P.dashCd,P.stats.dashCdMax); splat(P.x,P.y-30,'Shocked!','#ffe83d',13); }
+        }
+      }
       continue;
     }
     for(const e of G.enemies){
       if(e.dead) continue;
       if(Math.hypot(pr.x-e.x,pr.y-e.y)<e.r+pr.r){
-        if(pr.from==='fireball'){ const R=pr.aoe||60;
+        if(pr.from==='fireball'){ if(typeof spotFx==='function') spotFx(648,pr.x,pr.y,{h:1.1}); playUiSfx('explosion',0.85,120); const R=pr.aoe||60;
           burst(pr.x,pr.y,'#ff8c3a',16,170,4);
           for(const e2 of G.enemies) if(Math.hypot(e2.x-pr.x,e2.y-pr.y)<R+e2.r){ e2.burn=2*(1+P.stats.duration/100); e2.burnT=0; damageEnemy(e2,pr.dmg,{col:'#ff8c3a'}); }
         } else {
           const kb=pr.kb||1;
-          if(pr.from==='magic'){ sfxPlay('fireblast_hit',0.7,0,90); /* genuine impact sound, on impact with the hitsplat */
+          if(pr.from==='magic'){ if(!playWeaponSfx(pr.wname,'impact',0.7,90)) sfxPlay('fireblast_hit',0.7,0,90); /* genuine impact sound, on impact with the hitsplat */
             if(pr.impactSpot&&typeof spotFx==='function') spotFx(pr.impactSpot,e.x,e.y,{yaw:Math.atan2(-pr.vx,-pr.vy)}); }
           damageEnemy(e,pr.dmg,{kb:{x:pr.vx*0.012*kb,y:pr.vy*0.012*kb},fromPhantom:pr.from==='phantom'});
           if(Math.random()*100<10*Bmult('wrath')) wrathStrike(e);
@@ -2349,7 +2497,7 @@ function levelUp(){
   const b=document.getElementById('lvlBanner');
   document.getElementById('lvlSub').textContent='You are now level '+P.lvl+'. A god offers a blessing…';
   b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
-  SFX.lvl(); burst(P.x,P.y,'#ffe83d',26,190,3);
+  SFX.lvl(); if(typeof spotFx==='function') spotFx(199,P.x,P.y,{follow:true,h:'ground'}); /* levelup_anim */
   offerBlessings();
 }
 function rollBlessRarity(){
@@ -2403,7 +2551,10 @@ function takeBlessing(bl,m){
   const P=G.P;
   if(!P.bless[bl.id]) P.bless[bl.id]={m:0,count:0};
   P.bless[bl.id].m+=m; P.bless[bl.id].count++;
-  if(bl.id==='wolves'){ const n=Math.max(1,Math.round(1*m)); for(let i=0;i<n;i++) G.allies.push({kind:'wolf',spr:'wolfAlly',x:P.x+rand(-30,30),y:P.y+rand(-30,30),r:12,hp:9999,dmg:11,spd:240,atkT:0,life:99999}); }
+  if(bl.id==='wolves'){ const n=Math.max(1,Math.round(1*m)); playUiSfx('wolfcall',0.85,200);
+    for(let i=0;i<n;i++){ const wx=P.x+rand(-30,30), wy=P.y+rand(-30,30);
+      G.allies.push({kind:'wolf',spr:'wolfAlly',x:wx,y:wy,r:12,hp:9999,dmg:11,spd:240,atkT:0,life:99999});
+      if(typeof spotFx==='function') spotFx(3355,wx,wy,{h:'ground'}); } }
   if(bl.id==='shield'&&!P.shieldUp) P.shieldUp=true;
   recalc();
   document.getElementById('blessScreen').classList.add('hidden');
@@ -2602,6 +2753,10 @@ function draw(){
 /* ---------------- minimap: player-centred, OSRS gameframe style ---------------- */
 const mmc=document.getElementById('minimap'), mmx=mmc?mmc.getContext('2d'):null;
 let MAPCITY_IMG=null; // genuine top-down Varrock (MapImageDumper, same cache build), loaded with the other assets
+/* Genuine minimap dots: cache sprite 300 'mapdots' (4x5) — f0 red
+   items, f1 yellow NPCs, f2 white player, f3 green friendly. */
+const MAPDOTS=[];
+for(let i=0;i<7;i++){ const im=new Image(); im.src='assets/ui/mapdot-'+i+'.png'; MAPDOTS[i]=im; }
 function drawMinimap(){
   if(!mmx) return;
   const S=146, C=S/2, sc=S/640; // ~320 world units visible in each direction
@@ -2620,14 +2775,14 @@ function drawMinimap(){
     const pwx=3136+w2sx(P.x), pwy=3328-w2sz(P.y);
     mmx.fillStyle='#1c1710'; mmx.fillRect(0,0,S,S);
     mmx.drawImage(img,(pwx-3136)*ppt-sw/2,(3520-pwy)*ppt-sw/2,sw,sw,0,0,S,S);
-    const mdot=(wx,wy,col,wd)=>{ const dx=C+(wx-pwx)/winTiles*S, dy=C-(wy-pwy)/winTiles*S; if(dx<-4||dy<-4||dx>S+4||dy>S+4) return; mmx.fillStyle=col; mmx.fillRect(dx-wd/2,dy-wd/2,wd,wd); };
-    for(const l of G.loots) mdot(3136+w2sx(l.x),3328-w2sz(l.y),'#ffd75e',3);
-    for(const a of G.allies) mdot(3136+w2sx(a.x),3328-w2sz(a.y),'#00e5ff',3);
-    for(const e of G.enemies) mdot(3136+w2sx(e.x),3328-w2sz(e.y),'#ff3524',e.boss?5:3);
-    mmx.fillStyle='#fff'; mmx.beginPath(); mmx.arc(C,C,3,0,7); mmx.fill();
-    mmx.strokeStyle='#fff'; mmx.lineWidth=2; mmx.beginPath(); mmx.moveTo(C,C);
-    if(G.walkDir) mmx.lineTo(C+G.walkDir.x*7,C+G.walkDir.y*7); else mmx.lineTo(C+P.face*7,C);
-    mmx.stroke();
+    const mdot=(wx,wy,frame,big)=>{ const dx=C+(wx-pwx)/winTiles*S, dy=C-(wy-pwy)/winTiles*S; if(dx<-6||dy<-6||dx>S+6||dy>S+6) return;
+      const im=MAPDOTS[frame], sc2=big?2:1;
+      if(im&&im.complete&&im.naturalWidth){ mmx.imageSmoothingEnabled=false; mmx.drawImage(im,Math.round(dx-2*sc2),Math.round(dy-2.5*sc2),4*sc2,5*sc2); }
+      else { mmx.fillStyle=['#ff0000','#ffff00','#ffffff','#00ff00'][frame]||'#fff'; mmx.fillRect(dx-1.5,dy-1.5,3,3); } };
+    for(const l of G.loots) mdot(3136+w2sx(l.x),3328-w2sz(l.y),0); /* ground items: red mapdot */
+    for(const a of G.allies) mdot(3136+w2sx(a.x),3328-w2sz(a.y),3); /* friendly: green mapdot */
+    for(const e of G.enemies) mdot(3136+w2sx(e.x),3328-w2sz(e.y),1,e.boss); /* NPCs/monsters: yellow mapdot */
+    mdot(pwx,pwy,2); /* player: white mapdot (no heading line — client has none) */
     mmx.restore();
     return;
   }
@@ -2647,11 +2802,13 @@ function drawMinimap(){
   mmx.fillStyle='#2e5c1e';
   for(const t of trees){ const x=ox+t.x*sc, y=oy+t.y*sc; if(x<-4||y<-4||x>S+4||y>S+4) continue; mmx.fillRect(x-1.5,y-1.5,3,3); }
   }
-  mmx.fillStyle='#ffd75e'; for(const l of G.loots){ mmx.fillRect(ox+l.x*sc-1.5,oy+l.y*sc-1.5,3,3); }
-  mmx.fillStyle='#00e5ff'; for(const a of G.allies){ mmx.fillRect(ox+a.x*sc-1.5,oy+a.y*sc-1.5,3,3); }
-  mmx.fillStyle='#ff3524'; for(const e of G.enemies){ const w=e.boss?5:3; mmx.fillRect(ox+e.x*sc-w/2,oy+e.y*sc-w/2,w,w); }
-  mmx.fillStyle='#fff'; mmx.beginPath(); mmx.arc(C,C,3,0,7); mmx.fill();
-  mmx.strokeStyle='#fff'; mmx.lineWidth=2; mmx.beginPath(); mmx.moveTo(C,C); mmx.lineTo(C+P.face*7,C); mmx.stroke();
+  const mdot2=(x,y,frame,big)=>{ const im=MAPDOTS[frame], sc2=big?2:1;
+    if(im&&im.complete&&im.naturalWidth){ mmx.imageSmoothingEnabled=false; mmx.drawImage(im,Math.round(x-2*sc2),Math.round(y-2.5*sc2),4*sc2,5*sc2); }
+    else { mmx.fillStyle=['#ff0000','#ffff00','#ffffff','#00ff00'][frame]||'#fff'; mmx.fillRect(x-1.5,y-1.5,3,3); } };
+  for(const l of G.loots) mdot2(ox+l.x*sc,oy+l.y*sc,0);
+  for(const a of G.allies) mdot2(ox+a.x*sc,oy+a.y*sc,3);
+  for(const e of G.enemies) mdot2(ox+e.x*sc,oy+e.y*sc,1,e.boss);
+  mdot2(C,C,2);
   mmx.restore();
 }
 function drawPlayer(){
@@ -2910,7 +3067,7 @@ function paintHeroCards(){
     const info=document.createElement('div');
     info.innerHTML=`<h3>${h.name}</h3><p class="wname"><img class="witem" data-witem="${h.wname}" alt="" style="width:27px;height:27px;vertical-align:-9px"> ${h.wname}</p><p>${h.desc}</p><p>HP ${h.hp} · DMG ${h.dmg} · SPD ${h.spd}</p>`;
     d.appendChild(info);
-    d.onclick=()=>{ beep(660,0.08,'triangle',0.05); startRun3D(h); };
+    d.onclick=()=>{ SFX.click(); startRun3D(h); };
     row.appendChild(d);
   });
 })();
@@ -3457,7 +3614,13 @@ function g3dBuildStatics(){
   G3D.geoBeam=new THREE.PlaneGeometry(0.7,3.6); G3D.geoBeam.translate(0,1.8,0);
   G3D.geoRing=new THREE.RingGeometry(0.92,1,28); G3D.geoRing.rotateX(-Math.PI/2);
   G3D.shadowMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.28,depthWrite:false});
-  G3D.barBgMat=new THREE.MeshBasicMaterial({color:0x2a0000,side:THREE.DoubleSide});
+  G3D.barBgMat=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,transparent:true});
+  { const bt=new THREE.TextureLoader().load('assets/ui/healthbar-back.png');
+    bt.magFilter=THREE.NearestFilter; if(THREE.SRGBColorSpace!==undefined) bt.colorSpace=THREE.SRGBColorSpace;
+    G3D.barBgMat.map=bt; G3D.barBgMat.needsUpdate=true;
+    const ft=new THREE.TextureLoader().load('assets/ui/healthbar-front.png');
+    ft.magFilter=THREE.NearestFilter; if(THREE.SRGBColorSpace!==undefined) ft.colorSpace=THREE.SRGBColorSpace;
+    G3D.barFgTex=ft; } /* healthbar def 0 sprites 2176 front / 2177 back, 30x5 */
   G3D.gemMat=new THREE.MeshBasicMaterial({color:0x2f9dff});
   const gc=document.createElement('canvas'); gc.width=16; gc.height=128;
   const gg=gc.getContext('2d'); const gr=gg.createLinearGradient(0,0,0,128);
@@ -3472,24 +3635,21 @@ function g3dBuildStatics(){
     const b=new THREE.Mesh(G3D.geoPlaneC,new THREE.MeshBasicMaterial({color:0xdfe6ee,side:THREE.DoubleSide}));
     b.scale.set(0.15,0.65,1); b.visible=false; G3D.group.add(b); G3D.bladeMeshes.push(b);
   }
-  // Click crosses, drawn to the client's own form — two diagonal
-  // strokes, flat colour, no cache sprite (the real client draws these
-  // in code too, like the overhead HP bar): YELLOW for a plain ground /
-  // walk-to click, RED for a click that selects a target (an enemy, a
-  // ground item — anything interactive). Flat on the true surface.
-  function crossTex(col){
-    const mc=document.createElement('canvas'); mc.width=64; mc.height=64;
-    const mg=mc.getContext('2d');
-    mg.strokeStyle=col; mg.lineWidth=9; mg.lineCap='round';
-    mg.beginPath(); mg.moveTo(14,14); mg.lineTo(50,50); mg.moveTo(50,14); mg.lineTo(14,50); mg.stroke();
-    return new THREE.CanvasTexture(mc);
+  // Click cross: genuine cache sprite 299 'cross' (GAMEVALS archive
+  // 12; duplicates 515-522 cross_interface, 1430-1437 clickcross) —
+  // 8 frames 16x16: f0-f3 yellow move, f4-f7 red interact, expand
+  // then dissolve. Frame timing is client code (not in cache):
+  // ~100ms/frame derived, named in the Codex. Flat on the surface,
+  // nearest-neighbour.
+  G3D.markerMats=[];
+  for(let i=0;i<8;i++){
+    const tex=new THREE.TextureLoader().load('assets/ui/clickcross-'+i+'.png');
+    tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
+    if(THREE.SRGBColorSpace!==undefined) tex.colorSpace=THREE.SRGBColorSpace;
+    G3D.markerMats.push(new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
   }
   const mgeo=new THREE.PlaneGeometry(1.05,1.05); mgeo.rotateX(-Math.PI/2);
-  G3D.markerMats={
-    move:new THREE.MeshBasicMaterial({map:crossTex('#ffff00'),transparent:true,depthWrite:false,side:THREE.DoubleSide}),
-    act:new THREE.MeshBasicMaterial({map:crossTex('#ff0000'),transparent:true,depthWrite:false,side:THREE.DoubleSide})
-  };
-  G3D.marker=new THREE.Mesh(mgeo,G3D.markerMats.move);
+  G3D.marker=new THREE.Mesh(mgeo,G3D.markerMats[0]);
   G3D.marker.position.y=0.07; G3D.marker.visible=false; G3D.group.add(G3D.marker);
 }
 /* ---- entity billboard records (pooled) ---- */
@@ -3503,7 +3663,7 @@ function g3dMakeEnt(){
   grp.add(mesh);
   const bar=new THREE.Group();
   const bg=new THREE.Mesh(G3D.geoBar,G3D.barBgMat); bg.scale.set(1.0,0.13,1); bar.add(bg);
-  const fg=new THREE.Mesh(G3D.geoBar,new THREE.MeshBasicMaterial({color:0xc62f2f,side:THREE.DoubleSide})); fg.position.z=0.012; bar.add(fg);
+  const fg=new THREE.Mesh(G3D.geoBar,new THREE.MeshBasicMaterial({color:0xffffff,map:G3D.barFgTex||null,side:THREE.DoubleSide,transparent:true})); fg.position.z=0.012; bar.add(fg);
   bar.visible=false; grp.add(bar);
   const rec={grp,mesh,bar,barFg:fg,mapKey:'',h:1,aspect:0.62};
   grp.visible=false; G3D.group.add(grp);
@@ -3559,15 +3719,13 @@ function g3dSyncEnt(rec,o,cam,isPlayer,isAlly){
     const frac=clamp(o.hp/o.maxHp,0,1);
     rec.barFg.scale.set(Math.max(0.02,frac*0.94),0.09,1);
     rec.barFg.position.x=-(1-frac)*0.47;
-    rec.barFg.material.color.set(o.boss?0xff4040:0xc62f2f);
+    rec.barFg.material.color.set(0xffffff);
   } else rec.bar.visible=false;
 }
 /* ---- loot records ---- */
 function g3dMakeLoot(){
   const grp=new THREE.Group();
-  const beamMat=new THREE.MeshBasicMaterial({map:G3D.gradTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,opacity:0.7});
-  const b1=new THREE.Mesh(G3D.geoBeam,beamMat); const b2=new THREE.Mesh(G3D.geoBeam,beamMat); b2.rotation.y=Math.PI/2;
-  grp.add(b1); grp.add(b2);
+  const beamMat={color:{set:function(){}},opacity:1}; /* beam is spotanim 3002 now */
   const icon=new THREE.Mesh(G3D.geoPlaneC,new THREE.MeshBasicMaterial({alphaTest:0.05,side:THREE.DoubleSide,transparent:true}));
   icon.position.y=1.05; icon.scale.set(0.62,0.62,1); grp.add(icon);
   const cnv=document.createElement('canvas'); cnv.width=256; cnv.height=40;
@@ -3587,9 +3745,11 @@ function g3dClaimLoot(l){
   else { rec.icon.material.map=null; rec.icon.material.color.set(col); }
   rec.icon.material.needsUpdate=true;
   const g=rec.cnv.getContext('2d'); g.clearRect(0,0,256,40);
-  g.font='700 23px "RogueScape UF",Arial,sans-serif'; g.textAlign='center';
-  g.lineWidth=5; g.strokeStyle='#000'; const label=(it.unique?'★ ':'')+it.name;
-  g.strokeText(label,128,28); g.fillStyle=col; g.fillText(label,128,28);
+  const label=it.name; /* floating name feature is RogueScape; text is genuine font 495 */
+  if(typeof bfCanvas==='function'){ const tc=bfCanvas(label,495,col,true);
+    g.imageSmoothingEnabled=false;
+    g.drawImage(tc,Math.round(128-tc.width),4,tc.width*2,tc.height*2); }
+  else { g.font='700 23px Arial,sans-serif'; g.textAlign='center'; g.fillStyle=col; g.fillText(label,128,28); }
   rec.tex.needsUpdate=true;
   return rec;
 }
@@ -3603,7 +3763,7 @@ function g3dClaimLoot(l){
    Collecting — so those four are simple canvas glyphs drawn once here
    (named exceptions; nothing else in the interface is hand-drawn).
    The Red Gem reuses the XP-gem mesh in red, grown large. */
-const PICKUP_ICON_SRC={heart:'assets/ui/hitpoints-icon.png',wing:'assets/items/feather.png',shield:'assets/items/granite-shield.png',orbpower:'assets/ui/strength-icon.png',experience:'assets/ui/skills-icon.png',hare:'assets/ui/agility-icon.png'};
+const PICKUP_ICON_SRC={heart:'assets/ui/skill-hitpoints.png',wing:'assets/items/feather.png',shield:'assets/items/granite-shield.png',orbpower:'assets/ui/skill-strength.png',experience:'assets/ui/skills-native.png',hare:'assets/ui/skill-agility.png'};
 const PICKUP_IMGS={};
 for(const pkK in PICKUP_ICON_SRC){ const pkIm=new Image(); pkIm.src=PICKUP_ICON_SRC[pkK]; PICKUP_IMGS[pkK]=pkIm; }
 const PICKUP_GLYPH={};
@@ -3760,34 +3920,48 @@ function g3dSyncAll(cam){
   for(const a of G.allies){ if(covered&&covered.has(a)) continue; seen.add(a); const rec=g3dClaimEnt(a); g3dSetEntTex(rec,a.spr,false,null); g3dSyncEnt(rec,a,cam,false,true); }
   for(const entry of Array.from(G3D.entRecs)){ if(!seen.has(entry[0])){ entry[1].grp.visible=false; G3D.freeRecs.push(entry[1]); G3D.entRecs.delete(entry[0]); } }
   // XP gems
+  G3D.gemInsts=G3D.gemInsts||[];
   for(let i=0;i<G.gems.length;i++){
-    let m=G3D.gemPool[i];
-    if(!m){ m=new THREE.Mesh(G3D.geoGem,G3D.gemMat); G3D.group.add(m); G3D.gemPool[i]=m; }
+    let inst=G3D.gemInsts[i];
+    if(!inst){ inst=fxItemInst('uncut_sapphire',0.55); G3D.gemInsts[i]=inst; }
     const gm=G.gems[i];
-    m.visible=true; m.position.set(w2sx(gm.x),groundH(w2sx(gm.x),w2sz(gm.y))+0.34+Math.sin(gm.t)*0.05,w2sz(gm.y)); m.rotation.y=gm.t*1.4;
+    if(inst){ inst.obj.visible=true;
+      inst.obj.position.set(w2sx(gm.x),groundH(w2sx(gm.x),w2sz(gm.y))+0.34+Math.sin(gm.t)*0.05,w2sz(gm.y));
+      inst.obj.rotation.y=gm.t*1.4; }
+    else { let m=G3D.gemPool[i];
+      if(!m){ m=new THREE.Mesh(G3D.geoGem,G3D.gemMat); G3D.group.add(m); G3D.gemPool[i]=m; }
+      m.visible=true; m.position.set(w2sx(gm.x),groundH(w2sx(gm.x),w2sz(gm.y))+0.34,w2sz(gm.y)); }
   }
+  for(let i=G.gems.length;i<G3D.gemInsts.length;i++) if(G3D.gemInsts[i]) G3D.gemInsts[i].obj.visible=false;
   for(let i=G.gems.length;i<G3D.gemPool.length;i++) if(G3D.gemPool[i]) G3D.gemPool[i].visible=false;
   // loot beams
   const seenLoot=new Set();
   for(const l of G.loots){
     seenLoot.add(l); const rec=g3dClaimLoot(l);
     rec.grp.visible=true; rec.grp.position.set(w2sx(l.x),groundH(w2sx(l.x),w2sz(l.y)),w2sz(l.y));
-    rec.beamMat.opacity=0.55+0.25*Math.sin(l.t*5);
+    loopSpot(rec,'beamSpot',3002,l.x,l.y,'ground',l.t); /* vfx_huey_loot_beam, genuine */
     rec.icon.position.y=1.05+Math.sin(l.t*3)*0.06;
     rec.icon.rotation.y=Math.atan2(cam.position.x-w2sx(l.x),cam.position.z-w2sz(l.y));
   }
-  for(const entry of Array.from(G3D.lootRecs)){ if(!seenLoot.has(entry[0])){ entry[1].grp.visible=false; G3D.lootRecs.delete(entry[0]); (G3D.freeLoots=G3D.freeLoots||[]).push(entry[1]); } }
+  for(const entry of Array.from(G3D.lootRecs)){ if(!seenLoot.has(entry[0])){ entry[1].grp.visible=false; loopSpotRelease(entry[1],'beamSpot'); G3D.lootRecs.delete(entry[0]); (G3D.freeLoots=G3D.freeLoots||[]).push(entry[1]); } }
   // bonus-drop pickups
   if(G.pickups&&G.pickups.length){
     const seenPk=new Set();
     for(const pk of G.pickups){ seenPk.add(pk); const rec=g3dClaimPickup(pk);
       rec.grp.visible=true;
       rec.grp.position.set(w2sx(pk.x),groundH(w2sx(pk.x),w2sz(pk.y)),w2sz(pk.y));
-      rec.disc.material.opacity=0.3+0.13*Math.sin(pk.t*4+pk.bob);
-      if(pk.id==='redgem'){ rec.gem.position.y=0.5+Math.sin(pk.t*3+pk.bob)*0.06; rec.gem.rotation.y=pk.t*1.6; }
+      rec.disc.visible=false;
+      loopSpot(rec,'floorSpot',481,pk.x,pk.y,'ground',pk.t,0.32); /* summon_floor under the pickup */
+      if(pk.id==='obelisk') loopSpot(rec,'glowSpot',2122,pk.x,pk.y,'ground',pk.t,0.5);
+      if(pk.id==='redgem'||pk.id==='magnet'){
+        if(!rec.modelInst){ rec.modelInst=fxItemInst(pk.id==='redgem'?'uncut_ruby':'magnet',0.8); }
+        if(rec.modelInst){ rec.modelInst.obj.visible=true;
+          rec.modelInst.obj.position.set(w2sx(pk.x),groundH(w2sx(pk.x),w2sz(pk.y))+0.5+Math.sin(pk.t*3+pk.bob)*0.06,w2sz(pk.y));
+          rec.modelInst.obj.rotation.y=pk.t*1.6; rec.gem.visible=false; rec.icon.visible=false; }
+      }
       else { rec.icon.position.y=0.62+Math.sin(pk.t*3+pk.bob)*0.07; rec.icon.rotation.y=Math.atan2(cam.position.x-w2sx(pk.x),cam.position.z-w2sz(pk.y)); }
     }
-    if(G3D.pickRecs) for(const entry of Array.from(G3D.pickRecs)){ if(!seenPk.has(entry[0])){ entry[1].grp.visible=false; G3D.pickRecs.delete(entry[0]); (G3D.freePicks=G3D.freePicks||[]).push(entry[1]); } }
+    if(G3D.pickRecs) for(const entry of Array.from(G3D.pickRecs)){ if(!seenPk.has(entry[0])){ entry[1].grp.visible=false; loopSpotRelease(entry[1],'floorSpot'); loopSpotRelease(entry[1],'glowSpot'); if(entry[1].modelInst) entry[1].modelInst.obj.visible=false; G3D.pickRecs.delete(entry[0]); (G3D.freePicks=G3D.freePicks||[]).push(entry[1]); } }
   } else if(G3D.pickRecs&&G3D.pickRecs.size){ for(const entry of Array.from(G3D.pickRecs)){ entry[1].grp.visible=false; (G3D.freePicks=G3D.freePicks||[]).push(entry[1]); } G3D.pickRecs.clear(); }
   // projectiles: weapon shots and dragonfire are the genuine cache
   // spotanim models, flown tip-first along their velocity; blessing
@@ -3840,33 +4014,36 @@ function g3dSyncAll(cam){
   g3dSyncBars(cam);
   // orbiting blades (Bandos)
   const bm=Bmult('blades'), nBlades=bm?Math.min(8,Math.max(1,Math.round(bm))):0;
-  for(let i=0;i<G3D.bladeMeshes.length;i++){
-    const b=G3D.bladeMeshes[i];
+  G3D.bladeSpots=G3D.bladeSpots||[];
+  for(let i=0;i<8;i++){
     if(i<nBlades){
       const a=G.time*4.4+i*(6.283/nBlades);
-      b.visible=true;
-      b.position.set(w2sx(P.x)+Math.cos(a)*58*MAP3D.s, gy+0.9, w2sz(P.y)+Math.sin(a)*58*MAP3D.s);
-      b.rotation.y=Math.atan2(cam.position.x-b.position.x,cam.position.z-b.position.z);
-    } else b.visible=false;
+      const holder=G3D.bladeSpots[i]||(G3D.bladeSpots[i]={});
+      loopSpot(holder,'spot',2659,P.x+Math.cos(a)*58,P.y+Math.sin(a)*58,0.9,G.time); /* coa_blades */
+    } else if(G3D.bladeSpots[i]) loopSpotRelease(G3D.bladeSpots[i],'spot');
   }
   // frost ring + divine shield
-  if(P.bless.frost){ const R=92*MAP3D.s*(1+P.stats.area/100);
-    G3D.frostRing.visible=true; G3D.frostRing.scale.set(R,1,R);
-    G3D.frostRing.position.set(w2sx(P.x),gy+0.06,w2sz(P.y));
-  } else G3D.frostRing.visible=false;
-  // Click cross: the client's brief show-and-fade — it flashes at full
-  // strength on the click, holds ~0.45s, then fades out by ~0.8s,
-  // whether or not the hero is still walking to it.
+  if(P.bless.frost){
+    if(!G3D._frostFxT||G.time-G3D._frostFxT>0.95){ G3D._frostFxT=G.time;
+      spotFx(369,P.x,P.y,{follow:true,h:'ground'}); /* ice_barrage_impact replayed as the aura */
+      if(typeof playUiSfx==='function') playUiSfx('iceBarrage',0.45,900); }
+  }
+  if(G3D.frostRing) G3D.frostRing.visible=false;
+  // Click cross animation: sprite 299 frames f0->f3 (yellow move) or
+  // f4->f7 (red interact), ~100ms/frame (client-code timing, derived).
   if(G3D.marker){
     const fe=G3D.markerShowT?(performance.now()-G3D.markerShowT)/1000:9;
-    if(G3D.markerPos&&fe<0.8){ const mp=G3D.markerPos;
+    if(G3D.markerPos&&fe<0.4){ const mp=G3D.markerPos;
       G3D.marker.visible=true;
       G3D.marker.position.set(w2sx(mp.x),groundH(w2sx(mp.x),w2sz(mp.y))+0.07,w2sz(mp.y));
-      G3D.marker.material.opacity=fe<0.45?1:1-(fe-0.45)/0.35;
+      const fr=Math.min(3,Math.floor(fe/0.1))+(G3D.markerKind==='act'?4:0);
+      if(G3D.markerMats&&G3D.markerMats[fr]) G3D.marker.material=G3D.markerMats[fr];
     } else G3D.marker.visible=false;
   }
-  G3D.shieldMesh.visible=!!P.shieldUp;
-  if(P.shieldUp) G3D.shieldMesh.position.set(w2sx(P.x),gy+1.05+Math.sin(G.time*3)*0.05,w2sz(P.y));
+  if(G3D.shieldMesh) G3D.shieldMesh.visible=false;
+  if(P.shieldUp&&!G3D._shieldWasUp){ spotFx(436,P.x,P.y,{follow:true,h:'ground'}); /* redemption */
+    if(typeof playUiSfx==='function') playUiSfx('protectMelee',0.7,200); }
+  G3D._shieldWasUp=!!P.shieldUp;
 }
 /* Camera: classic OSRS follow — fixed pitch, due south of the player,
    looking north; smoothed so it glides instead of snapping. Drawn through
@@ -4116,7 +4293,8 @@ function g3dTapToGround(clientX,clientY){
 /* Flash the click cross (yellow = walk, red = target) at a sim point. */
 function g3dShowMarker(x,y,kind){
   if(!G3D.marker||!G3D.markerMats) return;
-  G3D.marker.material=(kind==='act')?G3D.markerMats.act:G3D.markerMats.move;
+  G3D.markerKind=kind;
+  G3D.marker.material=G3D.markerMats[kind==='act'?4:0];
   G3D.markerPos={x,y};
   G3D.markerShowT=performance.now();
 }
@@ -4239,6 +4417,28 @@ async function entLoad(){
     const rb=await fetch('assets/entities2/ent.bin');
     if(!rj.ok||!rb.ok) throw new Error('entity data http '+rj.status+'/'+rb.status);
     ENT.json=await rj.json(); ENT.bin=await rb.arrayBuffer();
+    /* fx fragment (rev242 placeholder audit): 52 genuine effect/item
+       models + 102 sequences (54 spotanim seqs, 48 corrected
+       creature/hero attack/death/block seqs incl. KBD breaths
+       81-84 and rat attack 4933). Fragment-local offsets are rebased
+       onto the appended bin; fx seqs/spotanims win on id collision. */
+    try{
+      const fj=await fetch('assets/entities2/fx.json');
+      const fb=await fetch('assets/entities2/fx.bin');
+      if(fj.ok&&fb.ok){
+        const fx=await fj.json(), fxBin=await fb.arrayBuffer(), base=ENT.bin.byteLength;
+        const merged=new Uint8Array(base+fxBin.byteLength);
+        merged.set(new Uint8Array(ENT.bin),0); merged.set(new Uint8Array(fxBin),base);
+        ENT.bin=merged.buffer;
+        const rebaseParts=parts=>{ for(const pt of (parts||[])){ pt.g+=base; pt.c+=base; } };
+        ENT.json.seqs=ENT.json.seqs||{}; ENT.json.spotanims=ENT.json.spotanims||{};
+        for(const id in (fx.seqs||{})){ fx.seqs[id].off+=base; ENT.json.seqs[id]=fx.seqs[id]; }
+        for(const id in (fx.spotanims||{})){ rebaseParts(fx.spotanims[id].parts); ENT.json.spotanims[id]=fx.spotanims[id]; }
+        ENT.json.fxItems=fx.items||{};
+        for(const k in ENT.json.fxItems) rebaseParts(ENT.json.fxItems[k].parts);
+        ENT.fxReady=true;
+      }
+    }catch(e){ if(window.console) console.warn('fx fragment failed to load:',e); }
     ENT.ready=true;
     if(window.console) console.info('ENT ready: client-mechanism entity data ('+Object.keys(ENT.json.npcs).length+' npc types, '+Object.keys(ENT.json.items).length+' worn items, '+Object.keys(ENT.json.seqs).length+' sequences)');
   }catch(e){ ENT.failed=true; if(window.console) console.warn('ENT entity data failed to load - billboard fallback active:',e); }
@@ -4284,6 +4484,9 @@ function entSeq(id){
     }
     frames.push({len,trs});
   }
+  /* death clips carry final-frame holds of 50-20,000 cycles in the
+     cache (the corpse lies there); clamp the hold so playback ends */
+  if(frames.length>1&&frames[frames.length-1].len>100){ total-=frames[frames.length-1].len-50; frames[frames.length-1].len=50; }
   s={frames,total:Math.max(1,total),secs:Math.max(0.05,total*0.02)};
   ENT.seqCache[id]=s; return s;
 }
@@ -4513,6 +4716,27 @@ function spotFxSync(){
   }
   G3D.spotFx=keep;
 }
+/* Looping genuine spotanim pinned to a sim position (loot beam 3002,
+   orbiting blades 2659, pickup summon floor 481, obelisk glow 2122):
+   claimed once per owner record, posed from the shared frame cache. */
+function loopSpot(rec,prop,id,x,y,h,t,scale){
+  if(!spotDef(id)){ if(rec[prop]){ spotRelease(rec[prop].id,rec[prop].inst); rec[prop]=null; } return; }
+  if(!rec[prop]||rec[prop].id!==id){ if(rec[prop]) spotRelease(rec[prop].id,rec[prop].inst); rec[prop]={id:id,inst:spotClaim(id)}; }
+  if(rec[prop].inst){ const def=spotDef(id);
+    const hh=h==='ground'?(-((def.miny+def.maxy)/2)/128*def.sy):h;
+    spotPlace(rec[prop].inst,id,x,y,hh,0,t||0,true);
+    if(scale) rec[prop].inst.obj.scale.set(def.sx*scale,def.sy*scale,def.sx*scale); }
+}
+function loopSpotRelease(rec,prop){ if(rec[prop]){ spotRelease(rec[prop].id,rec[prop].inst); rec[prop]=null; } }
+/* genuine item-model instance from the fx fragment (XP gem = uncut
+   sapphire 1623, Red Gem = uncut ruby, Magnet = item 2410) */
+function fxItemInst(key,scale){
+  const def=ENT.json&&ENT.json.fxItems&&ENT.json.fxItems[key]; if(!def) return null;
+  const inst=entBuild(def.parts,scale||0.6,scale||0.6); if(!inst) return null;
+  inst.key='fxitem:'+key; inst.poseKey='fxitem:'+key;
+  entWritePose(inst,inst.base,inst.base,0);
+  return inst;
+}
 /* ---- the player model, composed the client's way ----
    Appearance truthfulness (owner, 2026-12-14): no gear equipped shows
    no gear. The base body is the genuine default identity kit — kits
@@ -4560,7 +4784,26 @@ function entHeroSig(){
   return P.hero.id+'|'+nm(g.helm)+'|'+nm(g.torso)+'|'+nm(g.gloves)+'|'+nm(g.boots)+'|'+nm(g.amulet)+'|'+nm(g.weapon);
 }
 /* weapon class -> cache attack sequence (measured bindings, see header) */
-const ENT_CLASS_SEQ={sword:390,knife:386,axe:393,greatsword:1665,bow:426,crossbow:4230,staff:1162,fist:422,whip:1658,godsword:7054,halberd:407,rapier:7618,scythe:8056};
+/* rapier 8145 ghrazi_rapier_attack (7618 was chinchompa), greatsword
+   406 human_dhsword_chop (1665 was granite maul); halberd 407 is
+   unverified by name (candidates 428/429 spear, 1203 spec) — kept
+   pending a visual decision, named in the Codex */
+const ENT_CLASS_SEQ={sword:390,knife:386,axe:393,greatsword:406,bow:426,crossbow:4230,staff:1162,fist:422,whip:1658,godsword:7054,halberd:407,rapier:8145,scythe:8056};
+/* Corrected creature clips (rev242 placeholder audit): 8 of 13 shipped
+   attack clips were defend/walk/hellhound/longjump mis-bindings from
+   the same-framemap heuristic; genuine attack/death/block seqs by
+   GAMEVALS name + framemap + priority signature. Rat attack 4933
+   exists (20 frames; the old <=14-frame gate hid it). */
+const ENT_CLIP_FIX={
+ chicken:{attack:5387,death:5389,block:5388}, rat:{attack:4933,death:4935,block:4934},
+ goblin:{attack:6185,death:6182,block:6183}, cow:{attack:5849,death:5851,block:5850},
+ spider:{attack:6249,death:6251,block:6250}, skeleton:{attack:5487,death:5491,block:5489},
+ zombie:{attack:5568,death:5569,block:5567}, wolf:{attack:6559,death:6558,block:6557},
+ hillgiant:{attack:4652,death:4653,block:4651}, mossgiant:{attack:4658,death:4659,block:4657},
+ blackknight:{attack:390,death:836,block:388}, lesserdemon:{attack:64,death:67,block:65},
+ greaterdemon:{attack:4679,death:68,block:65}, kbd:{attack:91,death:92,block:4638}};
+/* hero block seqs by weapon family (388/398/411/416/425 exported) */
+const ENT_HERO_BLOCK={sword:388,knife:388,axe:398,greatsword:411,halberd:411,rapier:388,scythe:416,whip:388,godsword:411,bow:425,crossbow:425,staff:416,fist:388};
 function entWeaponClass(item){
   if(!item) return 'fist';
   const nm=item.baseName||item.name||''; const low=nm.toLowerCase();
@@ -4593,7 +4836,7 @@ function entClaim(key){
   const def=ENT.json.npcs[key]; if(!def) return null;
   inst=entBuild(def.parts,def.sx,def.sy);
   if(!inst) return null;
-  inst.key=key; inst.clips=def.clips;
+  inst.key=key; inst.clips=Object.assign({},def.clips,ENT_CLIP_FIX[key]||{});
   return inst;
 }
 function entRelease(inst){
@@ -4620,7 +4863,7 @@ function entDrive(inst,o,isPlayer,dt){
      sequence this frame, and the facing decision below needs to know
      the actor is attacking NOW, not next frame. */
   const pulse=isPlayer?P.atkPulse:o.atkPulse;
-  const atkSeq=isPlayer?entPlayerAttackSeq():(inst.clips&&inst.clips.attack?inst.clips.attack:-1);
+  const atkSeq=isPlayer?entPlayerAttackSeq():((o.atkSeq&&entSeq(o.atkSeq))?o.atkSeq:(inst.clips&&inst.clips.attack?inst.clips.attack:-1));
   if(pulse!==undefined&&pulse!==inst.lastPulse){
     inst.lastPulse=pulse;
     if(atkSeq>0){ inst.cur=atkSeq; inst.atkT=0; inst.attacking=true; }
@@ -4641,7 +4884,7 @@ function entDrive(inst,o,isPlayer,dt){
         facing.
      The model always turns toward the target facing at a capped
      rate — it never snaps. */
-  const atkDur=atkSeq>0?((entSeq(atkSeq)||{}).secs||0.6):0.6; /* rat: no attack seq in the data, still faces its target */
+  const atkDur=atkSeq>0?((entSeq(atkSeq)||{}).secs||0.6):0.6; /* attack duration from the genuine sequence */
   const atkHold=pulse!==undefined&&(G.time-pulse)<Math.min(atkDur,1.7);
   const q8=(ax,az)=>Math.round(Math.atan2(ax,az)/(Math.PI/4))*(Math.PI/4);
   if(atkHold){
@@ -4675,10 +4918,27 @@ function entDrive(inst,o,isPlayer,dt){
     if(inst.atkT<dur){ entPose(inst,inst.cur,inst.atkT,false); return; }
     inst.attacking=false; inst.cur=-2;
   }
+  /* genuine block animation when hit and not mid-swing (throttled so
+     a swarm does not lock the creature in block) */
+  const blkPulse=isPlayer?P.blockPulse:o.blockPulse;
+  if(blkPulse!==undefined&&blkPulse!==inst.lastBlockPulse){
+    inst.lastBlockPulse=blkPulse;
+    const bSeq=isPlayer?(ENT_HERO_BLOCK[entWeaponClass(P.gear&&P.gear.weapon)]||388):(inst.clips&&inst.clips.block);
+    if(bSeq>0&&entSeq(bSeq)&&(G.time-(inst.lastBlockT||-9))>0.9){
+      inst.lastBlockT=G.time; inst.cur=bSeq; inst.atkT=0; inst.attacking=true;
+      entPose(inst,inst.cur,0,false); return;
+    }
+  }
+  /* hero eat (829 human_eat) on heart/food pickup */
+  if(isPlayer&&P.eatPulse!==undefined&&P.eatPulse!==inst.lastEatPulse){
+    inst.lastEatPulse=P.eatPulse;
+    if(entSeq(829)){ inst.cur=829; inst.atkT=0; inst.attacking=true; entPose(inst,829,0,false); return; }
+  }
   const clips=inst.clips||{idle:808,walk:819};
   let want, ts=1;
   if(moving){
     want=clips.walk>0?clips.walk:clips.idle;
+    if(isPlayer&&inst.sm>2.6&&entSeq(824)) want=824; /* human_run while dashing */
     const ws=want>0?entSeq(want):null; const wc=ws?ws.secs:0.6;
     /* speed-match the walk cycle to the tile rate, driven by the smoothed
        speed so frame jitter never makes the feet stutter or slide */
@@ -4742,14 +5002,15 @@ function entSyncModels(cam){
   for(const entry of Array.from(ENT.active)){
     const o=entry[0], inst=entry[1];
     if(seen.has(o)) continue;
-    if(!inst.dying) inst.dying=0.0001;
+    if(!inst.dying){ inst.dying=0.0001; inst.deathSeq=(inst.clips&&inst.clips.death&&entSeq(inst.clips.death))?inst.clips.death:0;
+      inst.deathDur=inst.deathSeq?Math.min(1.6,Math.max(0.55,entSeq(inst.deathSeq).secs)):0.58; }
     inst.dying+=dt;
-    const k=Math.min(1,inst.dying/0.38);
-    inst.obj.rotation.x=-k*Math.PI*0.46;
-    inst.obj.position.y=(inst.gy||0)-inst.dying*0.25;
-    inst.mat.transparent=true; inst.mat.opacity=Math.max(0,1-inst.dying/0.55);
-    if(inst.dying>0.58){
-      inst.obj.rotation.x=0; inst.mat.opacity=1; inst.mat.transparent=false;
+    if(inst.deathSeq) entPose(inst,inst.deathSeq,inst.dying,false);
+    else { const k=Math.min(1,inst.dying/0.38); inst.obj.rotation.x=-k*Math.PI*0.46; }
+    const fadeAt=Math.max(0.3,inst.deathDur-0.25);
+    if(inst.dying>fadeAt){ inst.mat.transparent=true; inst.mat.opacity=Math.max(0,1-(inst.dying-fadeAt)/0.25); }
+    if(inst.dying>inst.deathDur){
+      inst.obj.rotation.x=0; inst.mat.opacity=1; inst.mat.transparent=false; inst.dying=0;
       ENT.active.delete(o); entRelease(inst);
     }
   }
@@ -5309,9 +5570,9 @@ function g3dSlideMove(ent,ox,oy){
 const ITEM_PATHS={"Abyssal whip": "assets/items/abyssal-whip.png", "Adamant boots": "assets/items/adamant-boots.png", "Adamant full helm": "assets/items/adamant-full-helm.png", "Adamant gloves": "assets/items/adamant-gloves.png", "Adamant platebody": "assets/items/adamant-platebody.png", "Adamant scimitar": "assets/items/adamant-scimitar.png", "Amulet of accuracy": "assets/items/amulet-of-accuracy.png", "Amulet of blood fury": "assets/items/amulet-of-blood-fury.png", "Amulet of fury": "assets/items/amulet-of-fury.png", "Amulet of glory": "assets/items/amulet-of-glory.png", "Amulet of power": "assets/items/amulet-of-power.png", "Amulet of strength": "assets/items/amulet-of-strength.png", "Amulet of torture": "assets/items/amulet-of-torture.png", "Ancestral hat": "assets/items/ancestral-hat.png", "Ancestral robe top": "assets/items/ancestral-robe-top.png", "Ancient statuette": "assets/items/ancient-statuette.png", "Barrows gloves": "assets/items/barrows-gloves.png", "Berserker ring": "assets/items/berserker-ring.png", "Bronze full helm": "assets/items/bronze-full-helm.png", "Bronze platebody": "assets/items/bronze-platebody.png", "Bronze sword": "assets/items/bronze-sword.png", "Dark bow": "assets/items/dark-bow.png", "Dragon boots": "assets/items/dragon-boots.png", "Dragon claws": "assets/items/dragon-claws.png", "Dragon full helm": "assets/items/dragon-full-helm.png", "Dragon gloves": "assets/items/dragon-gloves.png", "Dragon platebody": "assets/items/dragon-platebody.png", "Dragon scimitar": "assets/items/dragon-scimitar.png", "Dragonstone": "assets/items/dragonstone.png", "Ferocious gloves": "assets/items/ferocious-gloves.png", "Helm of Neitiznot": "assets/items/helm-of-neitiznot.png", "Iron boots": "assets/items/iron-boots.png", "Iron full helm": "assets/items/iron-full-helm.png", "Iron gloves": "assets/items/iron-gloves.png", "Iron platebody": "assets/items/iron-platebody.png", "Iron sword": "assets/items/iron-sword.png", "Justiciar chestguard": "assets/items/justiciar-chestguard.png", "Leather boots": "assets/items/leather-boots.png", "Leather gloves": "assets/items/leather-gloves.png", "Magic shortbow": "assets/items/magic-shortbow.png", "Mithril boots": "assets/items/mithril-boots.png", "Mithril full helm": "assets/items/mithril-full-helm.png", "Mithril gloves": "assets/items/mithril-gloves.png", "Mithril platebody": "assets/items/mithril-platebody.png", "Mithril scimitar": "assets/items/mithril-scimitar.png", "Mystic fire staff": "assets/items/mystic-fire-staff.png", "Necklace of anguish": "assets/items/necklace-of-anguish.png", "Oak shortbow": "assets/items/oak-shortbow.png", "Occult necklace": "assets/items/occult-necklace.png", "Pegasian boots": "assets/items/pegasian-boots.png", "Primordial boots": "assets/items/primordial-boots.png", "Ranger boots": "assets/items/ranger-boots.png", "Ring of suffering": "assets/items/ring-of-suffering.png", "Ring of wealth": "assets/items/ring-of-wealth.png", "Rune boots": "assets/items/rune-boots.png", "Rune full helm": "assets/items/rune-full-helm.png", "Rune gloves": "assets/items/rune-gloves.png", "Rune platebody": "assets/items/rune-platebody.png", "Rune scimitar": "assets/items/rune-scimitar.png", "Scythe of Vitur": "assets/items/scythe-of-vitur.png", "Sinister key": "assets/items/sinister-key.png", "Staff of air": "assets/items/staff-of-air.png", "Steel boots": "assets/items/steel-boots.png", "Steel full helm": "assets/items/steel-full-helm.png", "Steel gloves": "assets/items/steel-gloves.png", "Steel platebody": "assets/items/steel-platebody.png", "Steel sword": "assets/items/steel-sword.png", "Torva full helm": "assets/items/torva-full-helm.png", "Torva platebody": "assets/items/torva-platebody.png", "Twisted bow": "assets/items/twisted-bow.png", "Ultor ring": "assets/items/ultor-ring.png", "Warrior ring": "assets/items/warrior-ring.png", "Blue Partyhat": "assets/items/blue-partyhat.png", "Ring of Life": "assets/items/ring-of-life.png", "Trident of the seas": "assets/items/trident-of-the-seas.png", "3rd age amulet": "assets/items/3rd-age-amulet.png", "3rd age platebody": "assets/items/3rd-age-platebody.png", "Abyssal bludgeon": "assets/items/abyssal-bludgeon.png", "Abyssal dagger": "assets/items/abyssal-dagger.png", "Accursed sceptre": "assets/items/accursed-sceptre.png", "Adamant 2h sword": "assets/items/adamant-2h-sword.png", "Adamant battleaxe": "assets/items/adamant-battleaxe.png", "Ahrim's robetop": "assets/items/ahrims-robetop.png", "Amethyst": "assets/items/amethyst.png", "Amulet of defence": "assets/items/amulet-of-defence.png", "Amulet of eternal glory": "assets/items/amulet-of-eternal-glory.png", "Amulet of magic": "assets/items/amulet-of-magic.png", "Amulet of the damned": "assets/items/amulet-of-the-damned.png", "Ancient crystal": "assets/items/ancient-crystal.png", "Ancient emblem": "assets/items/ancient-emblem.png", "Ancient platebody": "assets/items/ancient-platebody.png", "Ancient shard": "assets/items/ancient-shard.png", "Archers ring": "assets/items/archers-ring.png", "Arclight": "assets/items/arclight.png", "Armadyl godsword": "assets/items/armadyl-godsword.png", "Bandos boots": "assets/items/bandos-boots.png", "Bandos chestplate": "assets/items/bandos-chestplate.png", "Bandos godsword": "assets/items/bandos-godsword.png", "Barrelchest anchor": "assets/items/barrelchest-anchor.png", "Basilisk jaw": "assets/items/basilisk-jaw.png", "Basket": "assets/items/basket.png", "Berserker necklace": "assets/items/berserker-necklace.png", "Blade of Saeldor": "assets/items/blade-of-saeldor.png", "Blood shard": "assets/items/blood-shard.png", "Blue d'hide body": "assets/items/blue-dhide-body.png", "Blue dragon scale": "assets/items/blue-dragon-scale.png", "Book of balance": "assets/items/book-of-balance.png", "Boots of lightness": "assets/items/boots-of-lightness.png", "Bow of Faerdhinen": "assets/items/bow-of-faerdhinen.png", "Brass key": "assets/items/brass-key.png", "Brimstone ring": "assets/items/brimstone-ring.png", "Broomstick": "assets/items/broomstick.png", "Bucket of sand": "assets/items/bucket-of-sand.png", "Bullseye lantern": "assets/items/bullseye-lantern.png", "Cactus spine": "assets/items/cactus-spine.png", "Casket": "assets/items/casket.png", "Chaos gauntlets": "assets/items/chaos-gauntlets.png", "Climbing boots": "assets/items/climbing-boots.png", "Coal bag": "assets/items/coal-bag.png", "Combat bracelet": "assets/items/combat-bracelet.png", "Cooking gauntlets": "assets/items/cooking-gauntlets.png", "Crystal ball": "assets/items/crystal-ball.png", "Crystal key": "assets/items/crystal-key.png", "Darklight": "assets/items/darklight.png", "Desert robe": "assets/items/desert-robe.png", "Dharok's platebody": "assets/items/dharoks-platebody.png", "Diamond": "assets/items/diamond.png", "Dragon 2h sword": "assets/items/dragon-2h-sword.png", "Dragon axe": "assets/items/dragon-axe.png", "Dragon battleaxe": "assets/items/dragon-battleaxe.png", "Dragon chainbody": "assets/items/dragon-chainbody.png", "Dragon dagger": "assets/items/dragon-dagger.png", "Dragon dagger(p++)": "assets/items/dragon-dagger-p.png", "Dragon halberd": "assets/items/dragon-halberd.png", "Dragon hunter lance": "assets/items/dragon-hunter-lance.png", "Dragon knife": "assets/items/dragon-knife.png", "Dragon longsword": "assets/items/dragon-longsword.png", "Dragon med helm": "assets/items/dragon-med-helm.png", "Dragon thrownaxe": "assets/items/dragon-thrownaxe.png", "Dragon warhammer": "assets/items/dragon-warhammer.png", "Dragonbone necklace": "assets/items/dragonbone-necklace.png", "Dusty key": "assets/items/dusty-key.png", "Easter egg": "assets/items/easter-egg.png", "Elder maul": "assets/items/elder-maul.png", "Elite void top": "assets/items/elite-void-top.png", "Elysian sigil": "assets/items/elysian-sigil.png", "Emerald": "assets/items/emerald.png", "Enchanted gem": "assets/items/enchanted-gem.png", "Feather": "assets/items/feather.png", "Fez": "assets/items/fez.png", "Fighter torso": "assets/items/fighter-torso.png", "Fish barrel": "assets/items/fish-barrel.png", "Games necklace": "assets/items/games-necklace.png", "Garden pie": "assets/items/garden-pie.png", "Gem bag": "assets/items/gem-bag.png", "Ghrazi rapier": "assets/items/ghrazi-rapier.png", "Giant pouch": "assets/items/giant-pouch.png", "Granite body": "assets/items/granite-body.png", "Granite gloves": "assets/items/granite-gloves.png", "Granite maul": "assets/items/granite-maul.png", "Granite ring": "assets/items/granite-ring.png", "Granite shield": "assets/items/granite-shield.png", "Guardian boots": "assets/items/guardian-boots.png", "Guthan's platebody": "assets/items/guthans-platebody.png", "Guthix stole": "assets/items/guthix-stole.png", "Hammer": "assets/items/hammer.png", "Hardleather body": "assets/items/hardleather-body.png", "Herb sack": "assets/items/herb-sack.png", "Holy book": "assets/items/holy-book.png", "Holy sandals": "assets/items/holy-sandals.png", "Ice gloves": "assets/items/ice-gloves.png", "Infinity hat": "assets/items/infinity-hat.png", "Initiate sallet": "assets/items/initiate-sallet.png", "Jade": "assets/items/jade.png", "Karil's leathertop": "assets/items/karils-leathertop.png", "Keris": "assets/items/keris.png", "Knife": "assets/items/knife.png", "Kodai wand": "assets/items/kodai-wand.png", "Large pouch": "assets/items/large-pouch.png", "Leaf-bladed battleaxe": "assets/items/leaf-bladed-battleaxe.png", "Lederhosen top": "assets/items/lederhosen-top.png", "Log basket": "assets/items/log-basket.png", "Loop half of key": "assets/items/loop-half-of-key.png", "Looting bag": "assets/items/looting-bag.png", "Magic longbow": "assets/items/magic-longbow.png", "Magus ring": "assets/items/magus-ring.png", "Medium pouch": "assets/items/medium-pouch.png", "Monk's robe top": "assets/items/monks-robe-top.png", "Mud battlestaff": "assets/items/mud-battlestaff.png", "Muddy key": "assets/items/muddy-key.png", "Mystic gloves": "assets/items/mystic-gloves.png", "Obsidian platebody": "assets/items/obsidian-platebody.png", "Oil lamp": "assets/items/oil-lamp.png", "Onyx": "assets/items/onyx.png", "Opal": "assets/items/opal.png", "Orange salamander": "assets/items/orange-salamander.png", "Osmumten's fang": "assets/items/osmumtens-fang.png", "Papyrus": "assets/items/papyrus.png", "Pirate hat": "assets/items/pirate-hat.png", "Premade veg batta": "assets/items/premade-veg-batta.png", "Proboscis": "assets/items/proboscis.png", "Rainbow scarf": "assets/items/rainbow-scarf.png", "Red halloween mask": "assets/items/red-halloween-mask.png", "Red topaz": "assets/items/red-topaz.png", "Regen bracelet": "assets/items/regen-bracelet.png", "Ring of charos": "assets/items/ring-of-charos.png", "Ring of dueling": "assets/items/ring-of-dueling.png", "Ring of recoil": "assets/items/ring-of-recoil.png", "Ring of visibility": "assets/items/ring-of-visibility.png", "Rogue top": "assets/items/rogue-top.png", "Rope": "assets/items/rope.png", "Ruby": "assets/items/ruby.png", "Rune 2h sword": "assets/items/rune-2h-sword.png", "Rune axe": "assets/items/rune-axe.png", "Rune battleaxe": "assets/items/rune-battleaxe.png", "Rune claws": "assets/items/rune-claws.png", "Rune crossbow": "assets/items/rune-crossbow.png", "Rune dagger": "assets/items/rune-dagger.png", "Rune knife": "assets/items/rune-knife.png", "Rune pouch": "assets/items/rune-pouch.png", "Salve amulet": "assets/items/salve-amulet.png", "Sanguinesti staff": "assets/items/sanguinesti-staff.png", "Sapphire": "assets/items/sapphire.png", "Saradomin godsword": "assets/items/saradomin-godsword.png", "Saradomin stole": "assets/items/saradomin-stole.png", "Saradomin sword": "assets/items/saradomin-sword.png", "Seed box": "assets/items/seed-box.png", "Seers ring": "assets/items/seers-ring.png", "Seren statuette": "assets/items/seren-statuette.png", "Serpentine helm": "assets/items/serpentine-helm.png", "Silverlight": "assets/items/silverlight.png", "Slayer helmet": "assets/items/slayer-helmet.png", "Small pouch": "assets/items/small-pouch.png", "Soulreaper axe": "assets/items/soulreaper-axe.png", "Staff of the dead": "assets/items/staff-of-the-dead.png", "Steel gauntlets": "assets/items/steel-gauntlets.png", "Tooth half of key": "assets/items/tooth-half-of-key.png", "Tormented bracelet": "assets/items/tormented-bracelet.png", "Toxic blowpipe": "assets/items/toxic-blowpipe.png", "Toxic staff of the dead": "assets/items/toxic-staff-of-the-dead.png", "Training sword": "assets/items/training-sword.png", "Treasonous ring": "assets/items/treasonous-ring.png", "Trident of the swamp": "assets/items/trident-of-the-swamp.png", "Tumeken's shadow": "assets/items/tumekens-shadow.png", "Tyrannical ring": "assets/items/tyrannical-ring.png", "Uncut dragonstone": "assets/items/uncut-dragonstone.png", "Uncut emerald": "assets/items/uncut-emerald.png", "Uncut jade": "assets/items/uncut-jade.png", "Uncut onyx": "assets/items/uncut-onyx.png", "Uncut opal": "assets/items/uncut-opal.png", "Uncut ruby": "assets/items/uncut-ruby.png", "Uncut sapphire": "assets/items/uncut-sapphire.png", "Venator bow": "assets/items/venator-bow.png", "Verac's brassard": "assets/items/veracs-brassard.png", "Void knight top": "assets/items/void-knight-top.png", "Webweaver bow": "assets/items/webweaver-bow.png", "White boots": "assets/items/white-boots.png", "White longsword": "assets/items/white-longsword.png", "Wizard boots": "assets/items/wizard-boots.png", "Wizard hat": "assets/items/wizard-hat.png", "Zamorak d'hide body": "assets/items/zamorak-dhide-body.png", "Zamorak godsword": "assets/items/zamorak-godsword.png", "Zamorak stole": "assets/items/zamorak-stole.png", "Zamorakian hasta": "assets/items/zamorakian-hasta.png", "Zaryte crossbow": "assets/items/zaryte-crossbow.png", "Zenyte": "assets/items/zenyte.png", "Ancient godsword": "assets/items/ancient-godsword.png", "Neitiznot faceguard": "assets/items/neitiznot-faceguard.png", "Saradomin brew": "assets/items/saradomin-brew-4.png", "Tackle box": "assets/items/tackle-box.png", "Warped sceptre": "assets/items/warped-sceptre.png", "Volatile nightmare staff": "assets/items/volatile-nightmare-staff.png", "Harmonised nightmare staff": "assets/items/harmonised-nightmare-staff.png", "Eldritch nightmare staff": "assets/items/eldritch-nightmare-staff.png", "Boots of brimstone": "assets/items/boots-of-brimstone.png", "Bandage": "assets/items/bandage.png", "Eyepatch": "assets/items/eyepatch.png", "Book of the dead": "assets/items/book-of-the-dead.png", "Ghostly robe top": "assets/items/ghostly-robe-top.png", "Amulet of ghostspeak": "assets/items/amulet-of-ghostspeak.png", "Gold nugget": "assets/items/gold-nugget.png",
 /* rev242 sword renames (same item IDs/models): alias entries so
    name-based icon lookup resolves under either name */
-"Training shortsword": "assets/items/training-sword.png", "Bronze shortsword": "assets/items/bronze-sword.png", "Iron shortsword": "assets/items/iron-sword.png", "Steel shortsword": "assets/items/steel-sword.png"};
+"Training shortsword": "assets/items/training-sword.png", "Bronze shortsword": "assets/items/bronze-sword.png", "Iron shortsword": "assets/items/iron-sword.png", "Steel shortsword": "assets/items/steel-sword.png", "Sack": "assets/items/herb-sack.png"};
 const NPC_PATHS={"chicken": "assets/npc/chicken-1.png", "rat": "assets/npc/giant-rat.png", "goblin": "assets/npc/goblin.png", "cow": "assets/npc/cow-1.png", "spider": "assets/npc/spider.png", "skeleton": "assets/npc/skeleton-catacombs-of-kourend.png", "zombie": "assets/npc/zombie-level-13.png", "wolf": "assets/npc/wolf.png", "hillgiant": "assets/npc/hill-giant.png", "mossgiant": "assets/npc/moss-giant.png", "blackknight": "assets/npc/black-knight-male.png", "lesserdemon": "assets/npc/lesser-demon.png", "greaterdemon": "assets/npc/greater-demon.png", "kbd": "assets/npc/king-black-dragon.png", "skeletonAlly": "assets/npc/skeleton-catacombs-of-kourend.png", "wolfAlly": "assets/npc/wolf.png"};
-const UI_PATHS={"Damage hitsplat.png": "assets/ui/damage-hitsplat.png", "Hitpoints icon.png": "assets/ui/hitpoints-icon.png", "Attack icon.png": "assets/ui/attack-icon.png", "Prayer icon.png": "assets/ui/prayer-icon.png", "Magic icon.png": "assets/ui/magic-icon.png", "Ranged icon.png": "assets/ui/ranged-icon.png", "Defence icon.png": "assets/ui/defence-icon.png", "Coins 10000.png": "assets/ui/coins-10000.png", "Uncut sapphire.png": "assets/ui/uncut-sapphire.png", "Agility icon.png": "assets/ui/agility-icon.png", "Strength icon.png": "assets/ui/strength-icon.png", "Skills icon.png": "assets/ui/skills-icon.png", "Combat icon.png": "assets/ui/combat-icon.png", "Poison hitsplat.png": "assets/ui/poison-hitsplat.png", "Venom hitsplat.png": "assets/ui/venom-hitsplat.png", "Blocked hitsplat.png": "assets/ui/blocked-hitsplat.png", "Font digits.png": "assets/ui/font-digits.png", "World map icon.png": "assets/ui/world-map-icon.png", "Compass.png": "assets/ui/compass.png", "Hitpoints orb.png": "assets/ui/hitpoints-orb.png", "Prayer orb.png": "assets/ui/prayer-orb.png", "Run energy orb.png": "assets/ui/run-energy-orb.png"};
+const UI_PATHS={"Damage hitsplat.png": "assets/ui/damage-hitsplat.png", "Hitpoints icon.png": "assets/ui/skill-hitpoints.png", "Attack icon.png": "assets/ui/skill-attack.png", "Prayer icon.png": "assets/ui/skill-prayer.png", "Magic icon.png": "assets/ui/skill-magic.png", "Ranged icon.png": "assets/ui/skill-ranged.png", "Defence icon.png": "assets/ui/skill-defence.png", "Coins 10000.png": "assets/ui/coins-10000.png", "Uncut sapphire.png": "assets/ui/uncut-sapphire.png", "Agility icon.png": "assets/ui/skill-agility.png", "Strength icon.png": "assets/ui/skill-strength.png", "Skills icon.png": "assets/ui/skills-native.png", "Combat icon.png": "assets/ui/combat-native.png", "Poison hitsplat.png": "assets/ui/poison-hitsplat.png", "Venom hitsplat.png": "assets/ui/venom-hitsplat.png", "Blocked hitsplat.png": "assets/ui/blocked-hitsplat.png", "Font digits.png": "assets/ui/font-digits.png", "World map icon.png": "assets/ui/worldmap-native.png", "Compass.png": "assets/ui/compass-native.png", "Hitpoints orb.png": "assets/ui/orb-hp-native.png", "Prayer orb.png": "assets/ui/orb-prayer-native.png", "Run energy orb.png": "assets/ui/orb-run-native.png"};
 const AUD_URLS={"levelup": "assets/audio/level-up-fireworks.ogg", "quest": "assets/audio/quest-complete-1.ogg", "fireblast": "assets/audio/fire-blast.ogg", "teleport": "assets/audio/teleport.ogg", "musGame": "assets/audio/harmony.ogg", "musMenu": "assets/audio/scape-main.ogg"};
 const HERO_PATHS={"warrior": "assets/heroes/warrior.png", "ranger": "assets/heroes/ranger.png", "mage": "assets/heroes/mage.png"};
 const ITEM_IMGS={}, NPC_IMGS={}, NPC_WHITE={}, UI_IMGS={}, HERO_IMGS={};
@@ -6445,7 +6706,7 @@ function damageEnemy(e,amount,opts){
     if(S.guideCrit&&(opts.type==='attack'||!opts.type)){ cc=100; S.guideCrit=false; }
     if(Math.random()*100<cc){ crit=true; amount*=3; } // wiki: critical hits deal 300%
   }
-  e.hp-=amount; e.flash=0.09; e.consec=(e.consec||0)+1;
+  e.hp-=amount; e.flash=0.09; if(e.hp>0) e.blockPulse=G.time; e.consec=(e.consec||0)+1;
   if(e.hp>0&&amount>0&&!opts.silent) monSfx(e,'hit'); /* genuine per-creature hit sound, throttled in monSfx */
   if(opts.kb){ e.kbx+=opts.kb.x; e.kby+=opts.kb.y; if(e.st.rupt>0) e.ruptAcc+=Math.hypot(opts.kb.x,opts.kb.y)*0.25; }
   if(!opts.silent){ splat(e.x,e.y-e.r,Math.round(amount),opts.col||(crit?'#ffe83d':'#fff'),crit?17:13); if(crit) burst(e.x,e.y,'#ffe83d',4,90,2); }
@@ -6481,7 +6742,7 @@ function s4OnAttackHit(e,dmg,crit,opts){
     else if(fx==='refreshStatus'){ for(const k of ['burn','rupt','poison','mark','weak','chrono']) if(e.st[k]>0) e.st[k]=Math.max(e.st[k],3); if(e.chillStacks>0) e.chillT=10; }
     else if(fx==='bloodLinks'&&s4Proc(16)){ damageEnemy(e,dmg*0.4,{type:'strike',noRider:true,col:'#ff6b8a'}); healPlayer(dmg*0.03,true); }
     else if(fx==='bloodwyrms'&&s4Proc(15)){ G.allies.push({kind:'wyrm',spr:'wolfAlly',x:e.x,y:e.y,r:11,hp:40,dmg:dmg*0.25,spd:230,atkT:0,life:6}); }
-    else if(fx==='perHitMissile'){ G.projs.push({x:P.x,y:P.y-12,vx:0,vy:0,spd:360,dmg:dmg*0.5,from:'phantom',life:1.4,r:6,col:'#d6ebff',target:e}); }
+    else if(fx==='perHitMissile'){ G.projs.push({x:P.x,y:P.y-12,vx:0,vy:0,spd:360,dmg:dmg*0.5,from:'phantom',spot:1856,life:1.4,r:6,col:'#d6ebff',target:e}); }
   }
   /* attack-blessing riders */
   for(const id in P.bless){ const rec=P.bless[id], def=rec.def||S4_BLESS_BY_ID[id]; if(!def) continue; const sc=s4Scale(rec), am=def.spec.am; if(!am) continue;
@@ -6517,7 +6778,7 @@ function s4StrikeEff(eff,e,mult,sc,status){
   else if(eff==='chain'){ let targets=[e], cur=e; const hit=new Set([e]);
     for(let i=0;i<4;i++){ if(!cur) break; damageEnemy(cur,base*(i?0.75:1),{type:'strike',noRider:true,col:'#ffe83d'}); splat(cur.x,cur.y-16,'⚡','#ffe83d',13);
       let nx=null,bd=1e12; for(const e2 of G.enemies){ if(hit.has(e2)) continue; const d=dist2(cur,e2); if(d<bd){bd=d;nx=e2;} } hit.add(nx); cur=(nx&&bd<200*200)?nx:null; } }
-  else if(eff==='phantom'){ G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:330,dmg:base,from:'phantom',life:1.6,r:7,col:'#c05cff',target:e}); applyStatus(e,'curse'); e.hp-=e.hp*0.02; }
+  else if(eff==='phantom'){ G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:330,dmg:base,from:'phantom',spot:1856,life:1.6,r:7,col:'#c05cff',target:e}); applyStatus(e,'curse'); e.hp-=e.hp*0.02; }
   else if(eff==='shards'||eff==='sickles'||eff==='missiles'||eff==='shuriken'){ damageEnemy(e,base,{type:'strike',noRider:true,col:eff==='shards'?'#aee6ff':'#d6ebff'}); burst(e.x,e.y,'#aee6ff',5,120,2);
     for(const e2 of G.enemies){ if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<70) damageEnemy(e2,base*0.6,{type:'strike',noRider:true}); } }
   else if(eff==='spike'){ damageEnemy(e,base,{type:'strike',noRider:true,col:'#d8a24a'}); applyStatus(e,'stun'); burst(e.x,e.y,'#d8a24a',8,130,3); }
@@ -6562,7 +6823,7 @@ function playerAttack(dt){
     const pend=G.pendingShots||(G.pendingShots=[]);
     pend.push({t0:G.time,arch:arch,n:n,spd:spd,dmg:dmgBase,kb:kbMul,target:best,wclass:entWeaponClass(w),wname:w.baseName||w.name||''});
     if(pend.length>3) pend.shift();
-    if(arch!=='bow'){ SFX.cast();
+    if(arch!=='bow'){ SFX.cast(w);
       /* genuine casting spotanim on the hero, with the cast animation:
          sanguinesti 1540, else fireblast_casting 129 */
       if(typeof spotFx==='function') spotFx(/sanguinesti/i.test(w.baseName||w.name||'')?1540:129,P.x,P.y,{follow:true,h:'ground'});
@@ -6571,7 +6832,7 @@ function playerAttack(dt){
     damageEnemy(best,dmgBase,{fromAttack:true,type:'attack',kb:{x:(best.x-P.x)*2.4*kbMul,y:(best.y-P.y)*2.4*kbMul}});
     const cleaveR=range*0.72;
     for(const e2 of G.enemies){ if(e2!==best&&!e2.dead&&Math.hypot(e2.x-P.x,e2.y-P.y)<cleaveR+e2.r) damageEnemy(e2,dmgBase*0.5,{fromAttack:true,type:'attack',noRider:true,kb:{x:(e2.x-P.x)*1.4,y:(e2.y-P.y)*1.4}}); }
-    SFX.hit();
+    SFX.hit(w);
   }
   const wr=s4BlessRec('warped');
   if(wr&&(S.hitCount%3===0)) G.gems.push({x:best.x+rand(-12,12),y:best.y+rand(-12,12),v:1,t:rand(0,6),fly:false});
@@ -6585,13 +6846,13 @@ function hurtPlayer(amount,srcx,srcy){
   if(Math.random()*100<Math.min(60,(s.evasion||0)*0.25+(S.evadePowT>0?15:0))){ splat(P.x,P.y,'Dodged','#6fc2ff',12); P.invuln=0.35;
     if(s4HasFx('evadeBuff')){ S.evadePowT=3; } if(s4HasFx('evadeShift')&&Math.random()<0.4){ S.misE=(S.misE||0)+2; S.misA=(S.misA||0)+1; } return; }
   if(s4HasFx('turtleBlock')&&Math.random()*100<(s.armor||0)/100){ splat(P.x,P.y,'Blocked!','#ffd75e',13); P.invuln=0.4; burst(P.x,P.y,'#ffd75e',8,110,3); return; }
-  if(P.shieldUp){ P.shieldUp=false; P.shieldT=12; splat(P.x,P.y,'Blocked!','#6fc2ff',14); burst(P.x,P.y,'#6fc2ff',10,120,3); P.invuln=0.5; beep(720,0.12,'sine',0.05); return; }
+  if(P.shieldUp){ P.shieldUp=false; P.shieldT=12; splat(P.x,P.y,'Blocked!','#6fc2ff',14); P.invuln=0.5; SFX.block(); playUiSfx('redemption',0.8,150); if(typeof spotFx==='function') spotFx(436,P.x,P.y,{follow:true,h:'ground'}); return; }
   let armor=s.armor||0; if(S.catT>0) armor+=30; if(S.iceT>0) armor+=80;
   let dmg=amount*(1-Math.min(75,armor*0.25+(s.dmgTakenDown||0))/100);
   if(s.takenUp) dmg*=1+s.takenUp/100;
   if(s4HasFx('godOfWarLite')) dmg*=1.25; /* Fall of the King: take more, too */
   dmg=Math.max(1,dmg*rand(.85,1.15));
-  P.hp-=dmg; P.invuln=0.45; G.shake=Math.min(9,G.shake+3.5);
+  P.hp-=dmg; P.invuln=0.45; P.blockPulse=G.time; G.shake=Math.min(9,G.shake+3.5);
   splat(P.x,P.y,Math.round(dmg),'#ff5147',14); SFX.hurt();
   if(srcx!==undefined){ const a=Math.atan2(P.y-srcy,P.x-srcx); P.x+=Math.cos(a)*10; P.y+=Math.sin(a)*10; }
   /* on-being-hit effects */
@@ -6738,7 +6999,7 @@ function pickBuffTick(dt){
 function collectPickup(pk){
   const P=G.P, def=PICKUP_DEFS[pk.id]; if(!def) return;
   let applied='';
-  if(pk.id==='heart'){ const before=P.hp; healPlayer(P.stats.maxHp*0.25); applied='healed '+Math.round(P.hp-before)+' HP (25% of max health)'; }
+  if(pk.id==='heart'){ const before=P.hp; healPlayer(P.stats.maxHp*0.25); P.eatPulse=G.time; playUiSfx('eat',0.8,120); applied='healed '+Math.round(P.hp-before)+' HP (25% of max health)'; }
   else if(pk.id==='redgem'){ gainXp(pk.v||0); applied='+'+(pk.v||0)+' stored XP claimed'; splat(P.x,P.y-30,'+'+(pk.v||0)+' XP','#ff5a6a',15); }
   else if(pk.id==='magnet'){ addPickBuff('magnet',10); applied='gem pull radius x6 for 10s'; splat(P.x,P.y-30,'Magnet!','#ff8080',14); }
   else if(pk.id==='shield'){ addPickBuff('shield',5); applied='invulnerable for 5s'; splat(P.x,P.y-30,'Shielded!','#6fc2ff',14); }
@@ -6746,7 +7007,7 @@ function collectPickup(pk){
   else { addPickBuff(pk.id,30); const n=pickBuffN(pk.id);
     applied={spring:'+0.45 XP/s and +0.8 life regen',obelisk:'immune to damage',orbpower:'+100% Power damage',collecting:'UNLIMITED gem pull range',experience:'+60% XP',stamina:'attacking movement penalty 0%',hare:'+1 dash charge (one granted now)'}[pk.id]+' — 30s, stack '+n;
     toast(def.name+' — 30s',def.col); }
-  try{ beep(pk.id==='heart'?660:880,0.09,'sine',0.045); }catch(e){}
+  try{ SFX.pickup(); }catch(e){} if(typeof spotFx==='function') spotFx(480,P.x,P.y,{h:'ground'});
   if(window.__pickupTest) window.__pickupTest.results[pk.id]=applied;
 }
 function rollPickupDrop(e){
@@ -6814,7 +7075,7 @@ function s4CastEff(eff,target,mult,sc){
   const aoe=(x,y,r,d,type)=>{ for(const e of G.enemies){ if(Math.hypot(e.x-x,e.y-y)<r+e.r){ damageEnemy(e,d,{type:type||'cast',noRider:true}); hitList.push(e); } } };
   if(eff==='nova'){ burst(P.x,P.y,'#7fd0ff',18,200,4); aoe(P.x,P.y,135*areaMul,dmg); for(const e of hitList){ e.kbx+=(e.x-P.x)*2.2; e.kby+=(e.y-P.y)*2.2; } }
   else if(eff==='meteors'){ for(let i=0;i<5;i++){ const t=pick(G.enemies.length?G.enemies:[P]); const x=t.x||P.x, y=t.y||P.y; burst(x,y,'#ff8c3a',10,170,4); aoe(x,y,62*areaMul,dmg); s4MakeZone(x,y,44,2,'fire',30,sc); } }
-  else if(eff==='serpents'){ for(let i=0;i<3;i++) G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:340,dmg,from:'phantom',life:1.8,r:7,col:'#4dff6a',target:target||null}); for(const e of hitList) applyStatus(e,'curse'); }
+  else if(eff==='serpents'){ for(let i=0;i<3;i++) G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:340,dmg,from:'phantom',spot:1856,life:1.8,r:7,col:'#4dff6a',target:target||null}); for(const e of hitList) applyStatus(e,'curse'); }
   else if(eff==='suddenDeath'){ for(const e of G.enemies){ if(!e.elite&&!e.boss&&Math.hypot(e.x-P.x,e.y-P.y)<290) damageEnemy(e,1e9,{noCrit:true,type:'cast',noRider:true,col:'#c05cff'}); } burst(P.x,P.y,'#c05cff',20,200,4); }
   else if(eff==='frostzones'){ const near=G.enemies.slice().sort((a,b)=>dist2(P,a)-dist2(P,b)).slice(0,3); for(const e of near) s4MakeZone(e.x,e.y,74*areaMul,3,'frostzone',mult,sc); if(!near.length) s4MakeZone(P.x+P.face*90,P.y,74*areaMul,3,'frostzone',mult,sc); }
   else if(eff==='orbs'){ for(let i=0;i<3;i++) s4MakeZone(P.x+rand(-130,130),P.y+rand(-130,130),58,3.2,'orb',mult,sc); }
@@ -7009,7 +7270,7 @@ function tryDash(){
   const distMul=1+(P.stats.dashDist||0)/100;
   P.dashT=0.17*distMul; P.dashCd=P.stats.dashCdMax; P.invuln=Math.max(P.invuln,0.24);
   if(dashCap()>1) S.dashPool--;
-  SFX.dash();
+  SFX.dash(); if(typeof spotFx==='function') spotFx(86,P.x,P.y,{h:'ground'}); /* smokepuff trail */
   for(let i=0;i<8;i++) G.parts.push({x:P.x,y:P.y,vx:rand(-30,30),vy:rand(-30,30),life:.3,t:0,col:'#ffe9a8',sz:3});
   const sx=P.x, sy=P.y, ex=P.x+P.dashDx*150*distMul, ey=P.y+P.dashDy*150*distMul;
   /* dash blessings */
@@ -7696,7 +7957,7 @@ function invEquip(i){
   G.P.gear[slot]=it;
   persistWorn(); recalc(); updateEquipUI(); invRender();
   toast('Equipped: '+itemDisplayName(it), getRarColor(it.rar));
-  try{ SFX.click(); }catch(e){}
+  try{ SFX.equip(it); }catch(e){}
 }
 function invDropItem(i){
   const it=META.inv[i]; if(!it||!G||!G.P) return;
@@ -8480,7 +8741,14 @@ function wireHubButtons(){
   window.addEventListener('pointerdown',()=>{ try{ unlockAudio(); }catch(e){} },{once:true});
 }
 /* gold: the run purse and the persistent purse are one — sync on change */
+let _portalSrc=null;
 setInterval(()=>{
+  try{ /* Castle Wars portal ambient: genuine 3139 portal_loop_1, hub only */
+    const want=!!(G&&G.hub&&AUD.unlocked&&!muted&&AC&&SFXB.bufs['portal_loop_1']);
+    if(want&&!_portalSrc){ _portalSrc=AC.createBufferSource(); _portalSrc.buffer=SFXB.bufs['portal_loop_1']; _portalSrc.loop=true;
+      const gn=AC.createGain(); gn.gain.value=0.25*AUD.sfxVol; _portalSrc.connect(gn); gn.connect(AC.destination); _portalSrc.start(); }
+    else if(!want&&_portalSrc){ try{_portalSrc.stop();}catch(e){} _portalSrc=null; }
+  }catch(e){}
   if(G&&G.P&&!G.hub&&typeof G.P.coins==='number'&&G.P.coins!==META.gold){ META.gold=G.P.coins|0; metaSave(); }
   const ig=$('invGold'); if(ig&&ig.textContent!==fmt(META.gold)) ig.textContent=fmt(META.gold);
 },600);
@@ -8500,12 +8768,12 @@ setInterval(()=>{
   '<p>Varrock and the Castle Wars lobby are decoded from the <b>revision 242 game cache</b>: terrain, buildings, roofs, models, animations, sprites and sounds are the game\u2019s own files, exported offline and bundled. Roofs hide the client\u2019s way — roof groups are flood-filled from the cache\u2019s under-roof tile flag, and entering a building suppresses the upper planes over it (bridge decks are floors and never hide) until you step out. The MENU tab\u2019s <b>Hide roofs</b> setting offers the client\u2019s two modes: Selectively, or Always.</p>'+
   '<h4>Named exceptions</h4>'+
   '<p>Anything that cannot come from the game files is named here, never silently substituted:</p>'+
-  '<p>1. Combat sound effects are the cache\u2019s own synthesis recipes (SOUNDEFFECTS index) rendered with the client\u2019s synth maths \u2014 the cache holds recipes, not recordings, so rendering is a reimplementation of the client synthesiser. Which sound belongs to which creature is server-side in OSRS and not in the cache; the mapping follows Jagex\u2019s own GAMEVALS names in the cache (355=chicken_attack, 469=goblin_attack, \u2026). Every roster monster has its genuine attack, death and hit sounds; the hero has sword_hit, crossbow/arrow_launch, fireblast and human hit/death. Volume is ours (the server sends it in OSRS): distance attenuation over ~16 tiles. Still synthesized placeholders, named: coin, gem, click, dash, pickup and loot chimes. The portals\u2019 ambient sound is not exported. Lanthus is correctly silent \u2014 no combat sounds exist for him.<br>'+
-  '2. The bank, shop, chatbox, inventory and worn-equipment interfaces are rebuilt from the rev242 interface definitions (groups 12, 300, 162, 149, 387) at native coordinates with the cache\u2019s own sprites and genuine bitmap fonts 494\u2013496. Elsewhere the general UI font remains a community recreation; the genuine bitmap font also covers hitsplat digits.<br>'+
-  '3. The rat has no attack animation in the game data.<br>'+
+  '<p>1. Combat sound effects are the cache\u2019s own synthesis recipes (SOUNDEFFECTS index) rendered with the client\u2019s synth maths \u2014 the cache holds recipes, not recordings, so rendering is a reimplementation of the client synthesiser. Which sound belongs to which creature is server-side in OSRS and not in the cache; the mapping follows Jagex\u2019s own GAMEVALS names in the cache (355=chicken_attack, 469=goblin_attack, \u2026). Every roster monster has its genuine attack, death and hit sounds. Every roster weapon (80 entries) has its attack sound from the same recipes, evidence graded honestly: 6 exact-name (abyssal whip, dragon claws, granite maul, keris, dark bow, Osmumten\u2019s fang), 47 by weapon category (the genuine OSRS weapon-type families 2497\u20132573 \u2014 hacksword for scimitars/longswords, stabsword for daggers/shortswords, baxe, 2h, godsword, bonespear and so on), 10 specific inferences (crystal weapons, sanguinesti blood family, Tumeken\u2019s shadow shadow family, venator bow, barrelchest anchor, training sword wood family, blowpipe dart) and 17 generic inferences \u2014 powered staves and sceptres with no named cast sound in the cache use the genuine fireblast cast/hit pair, not claimed exact. Which sound a weapon makes is likewise server-side; the exact per-weapon server choice cannot be read from the game files, so category mapping is the strongest evidence the files offer. Coin (2115), gem (2655), interface click (2266), pickup (2739), loot reveal (5938), block (511) and equip sounds (2229\u20132249 family) are genuine cache sounds. Volume is ours (the server sends it in OSRS): distance attenuation over ~16 tiles. The one remaining synthesized cue is dash \u2014 OSRS has no dash or run whoosh in GAMEVALS, so no genuine equivalent exists. The portals\u2019 ambient sound is the genuine 3139 portal_loop_1, looped in the hub. Lanthus is correctly silent \u2014 no combat sounds exist for him.<br>'+
+  '2. The bank, shop, chatbox, inventory and worn-equipment interfaces are rebuilt from the rev242 interface definitions (groups 12, 300, 162, 149, 387) at native coordinates with the cache\u2019s own sprites and genuine bitmap fonts 494\u2013497. Compass (169), orb discs (1060/1063/1064), world-map (1439), combat (168), skills (775) and skill icons (197\u2013204) are the native cache sprites. Remaining RogueScape screens (blessing cards, pause, hiscores, toasts) have no cache interface and still use a community recreation font for body text; genuine bitmap fonts cover interfaces, hitsplats and loot names.<br>'+
+  '3. Creature animations corrected 2026-12-14: eight shipped attack clips were defend/walk/hellhound/longjump mis-bindings; genuine attack, death and block sequences now play for every creature (rat attack 4933 exists \u2014 the earlier no-attack claim was wrong), the hero (death 836, run 824, eat 829, per-weapon blocks) and the King Black Dragon (breaths 81\u201384, death 92, block 4638). Binding is server-side in OSRS; evidence is GAMEVALS names plus framemap and priority signature. Halberd 407 remains unverified by name (candidates 428/429/1203), pending a visual decision.<br>'+
   '4. The Greater Demon Champion does not exist in the game; it is the genuine greater demon at boss scale.<br>'+
-  '5. Four drawn pickup icons (Magnet, Mineral Spring, Obelisk, Stone of Collecting) have no game equivalents.<br>'+
-  '6. The compass is static north-up; the client\u2019s rotation of it by camera heading is client code, not cache data. Its art is recomposed exactly from cache sprites, as are the three orbs and the skills, combat and world-map icons.<br>'+
+  '5. Pickup visuals: Magnet is the genuine item 2410 model, Obelisk uses the genuine obelisk glow spotanim 2122, XP gems are the uncut sapphire model and the Red Gem the uncut ruby model, pickups stand on the genuine summon-floor spotanim 481. Mineral Spring, Stone of Collecting and Stone of Stamina have no exact game equivalent (closest genuine: Healer spring object, none, Stamina potion) and keep drawn glyphs, named here.<br>'+
+  '6. The compass is the native sprite 169, static north-up; the client\u2019s rotation of it by camera heading is client code, not cache data. Minimap dots are the genuine mapdots sprite 300 (red items, yellow NPCs, white player, green friendly) and the click cross is the genuine sprite 299 (yellow move frames 0\u20133, red interact frames 4\u20137); its ~100ms frame timing is client code, derived. Blob shadows have no cache asset (proven: zero partial-alpha pixels in the sprite archive) and remain client-drawn geometry where shown.<br>'+
   '7. Portal alpha: each face renders at its genuine cache transparency, pulsed by sequence 504\u2019s type-5 translators; the pulse sign follows the client convention and is phone-checked rather than cache-proven.<br>'+
   '8. Lanthus\u2019s standing tile is ours (NPC spawns are server-side, not in the cache); his model, animations and Trade option are the game\u2019s. Portal Enter behaviour is RogueScape logic; the portal objects, models and animation are genuine.<br>'+
   '9. Morph destination state: where the cache toggles an object by varbit, the first non-hidden destination is shown; every model rendered is genuine, the state choice is ours.<br>'+
@@ -8516,13 +8784,13 @@ setInterval(()=>{
   '14. Face render priorities and painter sorting are client code; WebGL depth testing approximates them.<br>'+
   '15. Entity colour shading uses the exporter\u2019s generic lighting rather than the client\u2019s ambient/contrast shading.<br>'+
   '16. The RogueScape logo is supplied branding.<br>'+
-  '17. Roguelike effect visuals with no game equivalent are drawn primitives, named here rather than hidden: the frost-blessing ring, the divine-shield bubble, loot beams and floating loot names, bonus-pickup discs, XP gems, projectile and particle shapes, and orbiting blades. They mark spell and drop effects only — never interaction areas; every interactable in the world is the genuine object itself, tapped directly.<br>'+
+  '17. Roguelike effect visuals now use genuine cache spotanims: loot beam 3002, chaos fireball 646\u2013648, phantom ghostly grasp 1856, frost ice-barrage impact 369 replayed, divine shield redemption 436, orbiting blades 2659, wrath/chain lightning 76/82, smite 4011/4013, chains slam 1356, curse 108/110, necromancy summon 480/481, wolf spawn 3355, level-up 199, dash smokepuff 86, overhead healthbar sprites 2176/2177. Category mappings (no exact equivalent) are frost, shield, phantom, blades and chains; floating loot names are a RogueScape readability feature in genuine font 495. Generic particle bursts remain drawn squares. They mark spell and drop effects only \u2014 never interaction areas.<br>'+
   '18. Script-created interface layout: in OSRS the bank/shop/inventory item grids, bank tabs, shop title and prices, chat line positions and scrollbar thumbs are created by clientscripts at runtime \u2014 the cache definitions give the containers (bank item area 6,77 460\u00d7209 with 16px scrollbar gutter; inventory 190\u00d7261; chatbox tab bar y=142). Those grids are reproduced at the client\u2019s pitches (bank/shop 8 per row at 48\u00d740, inventory 4\u00d77 at 42\u00d736, chat buttons 56\u00d722 at pitch 62) with genuine sprites and fonts; the exact pitches are script values, not definition data.<br>'+
   '19. RogueScape-only controls \u2014 dash, pause, blessing choices, the run timer, Equip/Drop mode, the waist/jewel/relic slots, the chatbox hide arrow (in the Trade tab slot; OSRS has no chatbox-hide), the long-press item examine/compare panel and the 25-second boss-loot grace banner (remaining monsters despawn, no new spawns, Finish claims victory early) \u2014 have no OSRS interface equivalent. They are built from genuine button sprites (170, 3051, 3057), the genuine scrollbar arrows and genuine fonts where they appear, and are RogueScape controls in OSRS materials, never presented as OSRS UI.<br>'+
   '21. The hero\u2019s unarmoured body is the genuine default identity kit (kits 0/10/18/26/33/36/42: bald, goatee, khaki shirt, green trousers, brown shoes); which kit parts an item hides follows the cache wearPos rules for all 202 worn items. Default kit selection and colour index 0 are character-creation defaults, not stored in the cache. One anomaly followed as the cache def says: Desert robe is a legs item in OSRS (wearPos 7) though RogueScape slots it as torso, so it hides the trousers kit and leaves the shirt visible.<br>'+
   '20. World geometry renders double-sided. The client culls back faces, but the exported triangle winding is not uniform, so single-sided culling opens checkerboard holes in walls and roofs; double-sided shows every genuine face until the export winding is made uniform. Distant textures are mipmapped against shimmer; close-up magnification stays nearest, as the client.<br>'+
-  '22. Attacks: every attack animation is the genuine cache sequence (hero by weapon class — sword 390, knife 386, axe 393, greatsword 1665, bow 426, crossbow 4230, staff cast 1162, fist 422, whip 1658, godsword 7054, halberd 407, rapier 7618, scythe 8056; monsters their own family sequences, spider 6249 and hill giant 4657 corrected from death/stand mis-bindings), and attacker and target facing follows the client\\u2019s 8 directions with a smooth capped turn, held through the animation; a bow/staff shot is loosed only once the hero has turned to the target. Named deviations: attack rates are the roguelike\\u2019s, faster than OSRS weapon speeds, so a long sequence (bow, crossbow, staff) is restarted by the next swing before it finishes, as the client restarts it per attack; the hero auto-attacks while moving, where OSRS stops to attack; melee and monster touch damage with its hitsplat lands at the start of the swing while the genuine attack sound\\u2019s audible part is timed to the impact frame; arrow, bolt, dart, spell and dragonfire projectiles are the cache\\u2019s genuine spotanim models and sequences (rune arrow 15, crossbow bolt 27, rune dart 231, fireblast casting/travel/impact 129/130/131, sanguinesti 1540/1539/1541, firebreath 54 — GAMEVALS names in the cache), flown tip-first along their velocity, with casting graphics on the hero and impact graphics on the target; which graphic a weapon uses is server-side in OSRS, so the binding follows those names — every bow looses the rune arrow (RogueScape has no ammunition) and every staff but the sanguinesti casts the fireblast set its sounds belong to; blessing projectiles (phantom, fireball) have no game equivalent and remain drawn shapes (exception 17); which sequence is a monster\\u2019s attack is server-side in OSRS, so those bindings come from the same-framemap search over the cache, frame-render verified. The rat still has no attack animation (exception 3).</p>'+
-  '<p>254 of the 257 uniques carry their real inventory icon. Sack, Toy horse and Ardougne diary have no genuine inventory icon, so they keep a letter fallback rather than a substitute.</p>';
+  '22. Attacks: every attack animation is the genuine cache sequence (hero by weapon class — sword 390, knife 386, axe 393, greatsword 406, bow 426, crossbow 4230, staff cast 1162, fist 422, whip 1658, godsword 7054, halberd 407, rapier 8145, scythe 8056; monsters their own family sequences, corrected attack/death/block sets per exception 3), and attacker and target facing follows the client\\u2019s 8 directions with a smooth capped turn, held through the animation; a bow/staff shot is loosed only once the hero has turned to the target. Named deviations: attack rates are the roguelike\\u2019s, faster than OSRS weapon speeds, so a long sequence (bow, crossbow, staff) is restarted by the next swing before it finishes, as the client restarts it per attack; the hero auto-attacks while moving, where OSRS stops to attack; melee and monster touch damage with its hitsplat lands at the start of the swing while the genuine attack sound\\u2019s audible part is timed to the impact frame; arrow, bolt, dart, spell and dragonfire projectiles are the cache\\u2019s genuine spotanim models and sequences (rune arrow 15, crossbow bolt 27, rune dart 231, fireblast casting/travel/impact 129/130/131, sanguinesti 1540/1539/1541, firebreath 54 — GAMEVALS names in the cache), flown tip-first along their velocity, with casting graphics on the hero and impact graphics on the target; which graphic a weapon uses is server-side in OSRS, so the binding follows those names — every bow looses the rune arrow (RogueScape has no ammunition) and every staff but the sanguinesti casts the fireblast set its sounds belong to; blessing projectiles use genuine spotanims (phantom ghostly grasp 1856, fireball torcher 646\u2013648); which sequence is a monster\\u2019s attack is server-side in OSRS, so those bindings come from the same-framemap search over the cache, frame-render verified. The King Black Dragon fights with its complete cache attack set: melee sequence 91 with dragon_attack (408) in touch range, and fire/poison/freeze/shock breaths (sequences 81\\u201384, one per head; which sequence is which head is unlabelled in the cache, so the assignment is ours) with their genuine breath sounds (585/587/586/584) triggered at sequence start plus lead delay, spotanims 393\\u2013396 launching at frame 15 with the embedded frameSound stomp (3752), travel spotanim 54 and the hitsplat on impact, on the OSRS 4-tick cadence; poison, freeze and shock apply their effects. Breath sequences 81-84 are exported and play; the breath launch spotanim models 393-396 were not in the export bundle, so that launch graphic alone is still missing - sounds, timing, cadence, travel graphic and effects are the game\u2019s.</p>'+
+  '<p>255 of the 257 uniques carry a genuine inventory icon (Sack uses the Empty sack model 7300 render). Toy horse (Brown toy horsey 2520 exists; its icon render is not yet exported) and Ardougne diary (no such item exists) keep a letter fallback rather than a substitute.</p>';
   card.insertBefore(div, back||null);
 })();
 /* audit/debug hooks */
