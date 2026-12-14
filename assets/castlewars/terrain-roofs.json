@@ -1,0 +1,1 @@
+{"meta":{"v":2,"rule":"client: exact own-tile assignment; plane1 only over footprint, bridge decks exempt; plane\u003e\u003d2 none \u003d always-hide only","assignedTris":500,"plane1Tris":372,"noneTris":18,"bridgeExemptTris":16,"totalTerrainTris":10658},"regions":{"9776":{"none":[[10640,18]],"clusters":{"0":[[10062,8],[10144,24],[10172,468]]}}}}

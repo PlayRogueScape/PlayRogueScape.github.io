@@ -43,7 +43,7 @@
   canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;background:#5d8f3e;touch-action:none;user-select:none;-webkit-user-select:none;}
 
   /* ---------- sidebar gameframe: minimap + orbs + red-stone tabs ---------- */
-  /* Sidebar = the client's own side column, composed from cache 1557
+  /* Sidebar = the client's own side column, composed from the rev242 cache
      interface 548: pillar strips 1033 (left) / 1035 (right) over their
      shaft tiles, panel background sprite 1031 tiled behind everything. */
   #sidebar{width:236px;flex:none;background-color:#3a3122;background-image:url(assets/ui/gf-pillar-l.png),url(assets/ui/gf-pillar-r.png),url(assets/ui/gf-pillar-tile-l.png),url(assets/ui/gf-pillar-tile-r.png),url(assets/ui/gf-panel.png);background-position:left top,right top,left top,right top,center top;background-repeat:no-repeat,no-repeat,repeat-y,repeat-y,repeat;background-size:31px auto,28px auto,31px auto,28px auto,190px 261px;display:flex;flex-direction:column;padding:6px 26px;gap:6px;overflow-y:auto;overflow-x:hidden;}
@@ -435,7 +435,7 @@
   #loadBarFill{height:100%;width:0%;background:linear-gradient(180deg,#e33,#a00 55%,#7d0000);transition:width .18s ease-out;}
   #loadPct{margin-top:8px;color:#cfc4a5;font-family:Georgia,serif;font-size:15px;letter-spacing:2px;text-shadow:1px 1px 0 #000;}
   .menuLogo{width:min(560px,94%);height:auto;display:block;margin:0 auto 4px;}
-  /* ---- hub / inventory / bank / shop (Canifis update) ----
+  /* ---- hub / inventory / bank / shop (Castle Wars hub) ----
      Genuine client treatment: the inventory (interface 149) and the
      worn-equipment screen (interface 387) draw items DIRECTLY on the
      panel stone — no slot boxes anywhere. Inventory pitch is the
@@ -575,7 +575,7 @@
         <button class="sbtn on" id="invModeEquip">Equip</button>
         <button class="sbtn" id="invModeDrop">Drop</button>
       </div>
-      <p class="statLine" style="margin-top:6px;">Tap an item to equip it. Each hero wields only their own weapon family — off-class weapons can be banked in Canifis or sold at the bar.</p>
+      <p class="statLine" style="margin-top:6px;">Tap an item to equip it. Each hero wields only their own weapon family — off-class weapons can be banked at Castle Wars or sold to Lanthus.</p>
     </div>
     <div id="statsPage" class="panel tabPage hidden">
       <h3 class="sideH">RUN STATS</h3>
@@ -588,21 +588,22 @@
     <div id="ctrlPage" class="panel tabPage hidden">
       <h3 class="sideH">MENU</h3>
       <button class="sbtn" id="btnEquip">Equipment [E]</button>
-      <button class="sbtn" id="btnHubBank">Bank (Canifis)</button>
-      <button class="sbtn" id="btnHubShop">Bar shop (Canifis)</button>
+      <button class="sbtn" id="btnHubBank">Bank chest (Castle Wars)</button>
+      <button class="sbtn" id="btnHubShop">Lanthus — shop (Castle Wars)</button>
       <button class="sbtn" id="btnHubHeroes">Choose hero</button>
       <button class="sbtn" id="btnScores">Hiscores</button>
       <button class="sbtn" id="btnCodex">Codex [C]</button>
       <button class="sbtn" id="btnPause">Pause [P]</button>
       <button class="sbtn" id="btnMute">Sound: On</button>
       <button class="sbtn" id="btnMusic">Music: On</button>
+      <button class="sbtn" id="btnRoofs">Hide roofs: Selectively</button>
       <p class="statLine" id="musNow">Music: —</p>
       <p class="statLine" style="margin-top:8px;">Move: <b>tap the ground</b> to walk there — click-to-move, with real Varrock pathing around walls, stalls and the fountain. Or <b>WASD</b> / arrows. Dash: <b>Space</b> / <b>Shift</b> or the DASH button. Attacks are automatic.</p>
     </div>
   </div>
  </div>
 
-  <!-- START (fallback menu — the game boots into the Canifis hub;
+  <!-- START (fallback menu — the game boots into the Castle Wars hub;
        this screen remains as the fallback if the 3D hub cannot load,
        and as the Hiscores host) -->
   <div class="overlay hidden" id="startScreen">
@@ -658,7 +659,7 @@
       <h4>Gear ladders (a few rungs of each)</h4>
       <table>
         <tr><th>Slot</th><th>Simple → Mythic</th></tr>
-        <tr><td>Weapon</td><td>Bronze sword → Iron sword → Steel sword → Mithril scimitar → Adamant scimitar → Rune scimitar → Dragon scimitar → Abyssal whip → Dragon claws → Scythe of Vitur / Twisted bow / Tumeken's shadow</td></tr>
+        <tr><td>Weapon</td><td>Bronze shortsword → Iron shortsword → Steel shortsword → Mithril scimitar → Adamant scimitar → Rune scimitar → Dragon scimitar → Abyssal whip → Dragon claws → Scythe of Vitur / Twisted bow / Tumeken's shadow</td></tr>
         <tr><td>Torso</td><td>Bronze platebody → Iron → Steel → Mithril → Adamant → Rune → Dragon platebody → Justiciar chestguard → Torva platebody</td></tr>
         <tr><td>Helm</td><td>Bronze full helm → … → Dragon full helm → Torva full helm → Blue Partyhat</td></tr>
         <tr><td>Boots</td><td>Leather boots → … → Dragon boots → Primordial boots / Ranger boots</td></tr>
@@ -704,14 +705,14 @@
       <p id="endFlavor"></p>
       <div id="endStats" style="text-align:left;font-size:15px;line-height:1.7;max-width:340px;margin:12px auto;"></div>
       <button class="btn" id="btnRestart">Run it back</button>
-      <button class="btn small" id="btnQuit">Return to Canifis</button>
+      <button class="btn small" id="btnQuit">Return to Castle Wars</button>
     </div>
   </div>
 
-  <!-- BANK (Canifis hub) -->
+  <!-- BANK (Castle Wars bank chest) -->
   <div class="overlay hidden" id="bankScreen">
     <div class="card hubCard">
-      <h2>Bank of Canifis</h2>
+      <h2>Bank chest</h2>
       <p style="margin-top:0;">Your stash is kept between visits. Tap a bank item to withdraw it; tap an inventory item to deposit it. Any hero may withdraw any weapon — but only the right hero can wield it.</p>
       <div class="hubCols">
         <div>
@@ -727,14 +728,14 @@
     </div>
   </div>
 
-  <!-- SHOP (Hair of the Dog, Canifis hub) -->
+  <!-- SHOP (Lanthus, Castle Wars hub) -->
   <div class="overlay hidden" id="shopScreen">
     <div class="card hubCard">
-      <h2>Hair of the Dog — Bar Shop</h2>
-      <p style="margin-top:0;">The barkeep buys anything in your inventory at the stated price. Stock rotates every time you return to Canifis — and rare <b style="color:#ffb52e">unique</b> items pass through his hands. You have <b id="shopGold" style="color:#ffd75e">0</b> gp.</p>
+      <h2>Lanthus — Castle Wars Shop</h2>
+      <p style="margin-top:0;">Lanthus buys anything in your inventory at the stated price. His stock rotates every time you return to Castle Wars — and rare <b style="color:#ffb52e">unique</b> items pass through his hands. You have <b id="shopGold" style="color:#ffd75e">0</b> gp.</p>
       <div class="hubCols">
         <div>
-          <div class="hubSecH">Bar stock — tap to buy</div>
+          <div class="hubSecH">Lanthus's stock — tap to buy</div>
           <div class="shopGrid" id="shopStockGrid"></div>
         </div>
         <div>
@@ -746,11 +747,11 @@
     </div>
   </div>
 
-  <!-- HERO PICK (Canifis hub) -->
+  <!-- HERO PICK (Guthix portal, Castle Wars hub) -->
   <div class="overlay hidden" id="heroPickScreen">
     <div class="card">
       <h2>Choose your hero</h2>
-      <p>The signpost's carved faces watch the square. Pick who walks into Varrock — each hero wields only their own weapon family.</p>
+      <p>The Guthix portal turns on the west wall. Pick who walks into Varrock — each hero wields only their own weapon family.</p>
       <div class="heroRow" id="hubHeroRow"></div>
       <div style="text-align:center;margin-top:10px;"><button class="btn small" id="btnHeroPickClose">Stay as you are</button></div>
     </div>
@@ -1442,7 +1443,7 @@ function newGame(hero){
     stats:{},
   };
   P.gear.weapon=hero.start;
-  /* Canifis meta (hub build): the hero's persistent worn set, chosen in
+  /* Hub meta: the hero's persistent worn set, chosen in
      the hub / earlier runs, overlays the fresh-run defaults; the purse
      is the persistent gold. META is defined by the hub module — guard
      so the classic path still runs if it ever fails to load. */
@@ -2565,7 +2566,7 @@ $('volSfx').addEventListener('input',e=>{ AUD.sfxVol=e.target.value/100; $('volS
 document.addEventListener('click',e=>{ if(e.target.closest('.btn,.sbtn,.heroCard,.blessCard')) SFX.click(); });
 $('btnResume').onclick=()=>resumeGame();
 $('btnRestart2').onclick=()=>{ $('pauseScreen').classList.add('hidden'); if(G&&G.mode==='3d') startRun3D(G.P.hero); else startRun(G.P.hero); };
-/* Leaving a run now returns to the Canifis hub (inventory, gold and
+/* Leaving a run now returns to the Castle Wars hub (inventory, gold and
    bank intact); the old start screen is only the fallback if the hub
    module is unavailable. */
 function quitToHubOrMenu(){
@@ -2582,12 +2583,12 @@ $('btnQuit').onclick=()=>{ quitToHubOrMenu(); };
 
 /* ================= 3D VARROCK VIEWER (stage 2a: full city) =================
    Genuine Varrock geometry decoded OFFLINE from the real OSRS cache
-   (OpenRS2 cache id 1557, build 217) with RuneLite's cache loaders:
+   (OpenRS2 cache id 2757, revision 242) with RuneLite's cache loaders:
    ALL 9 city regions (12596, 12597, 12598, 12852, 12853, 12854, 13108,
    13109, 13110) stitched at their true world offsets — terrain + every
    placed object model, model variants deduplicated city-wide, ONE
    shared texture atlas — exported as one GLB per region under
-   assets/varrock/ (3.3–11.1 MB each, 51.9 MB total). A single merged
+   assets/varrock/ (3.5–11.4 MB each, 54.2 MB total, morph-resolved). A single merged
    32 MB GLB of the same export exists but the artifact serving route
    refuses it (net::ERR_FAILED on load, reproduced in audit 2026-10-21
    01:45 UTC — the fetch dies before three.js ever sees a byte), so the
@@ -2662,7 +2663,7 @@ function v3dSettle(){ v3dRenderOnce(); }
    material is pointed at it and its duplicate disposed, freeing the GPU
    copy. Safe because each file carries exactly one image: the atlas. */
 /* One shared texture atlas PER WORLD: all 9 Varrock GLBs share the
-   city atlas, and the Canifis GLB carries its own — forcing one
+   city atlas, and the Castle Wars GLB carries its own — forcing one
    world's atlas onto the other's meshes (the old single sharedTex)
    would scramble every texture in the second world loaded. */
 function v3dShareAtlas(root,worldKey){
@@ -2725,15 +2726,15 @@ async function v3dInit(){
     V3D.camera=camera;
     V3D.controls=null; // no spectator orbit controls — the game follow camera drives
     v3dResize();
-    v3dSetMsg('Loading Canifis — the hub at the heart of Morytania, decoded from the real game cache…');
+    v3dSetMsg('Loading Castle Wars — the lobby, decoded from the real game cache…');
     // The hub world loads FIRST (one region, ~3 MB) so the game can
-    // boot straight into Canifis; Varrock's 9 regions stream in behind
+    // boot straight into Castle Wars; Varrock's 9 regions stream in behind
     // it and are only required when a run starts. Load fraction counts
     // 10 units: 1 hub + 9 Varrock.
     let areasIn=0;
     V3D.loadFrac=0;
     try{
-      const cgltf=await new THREE.GLTFLoader().loadAsync('assets/canifis/canifis-13878.glb',ev=>{
+      const cgltf=await new THREE.GLTFLoader().loadAsync('assets/castlewars/castlewars-9776.glb',ev=>{
         if(ev&&ev.total>0){ V3D.loadFrac=(ev.loaded/ev.total)/10; loadScreenTick(); }
       });
       cgltf.scene.traverse(o=>{ if(o.isInstancedMesh){ try{
@@ -2750,16 +2751,16 @@ async function v3dInit(){
           o.frustumCulled=true;
         } else o.frustumCulled=false;
       }catch(e){ o.frustumCulled=false; } } });
-      v3dShareAtlas(cgltf.scene,'canifis');
-      cgltf.scene.visible=(ACTIVE_NAME==='canifis');
+      v3dShareAtlas(cgltf.scene,'castlewars');
+      cgltf.scene.visible=(ACTIVE_NAME==='castlewars');
       scene.add(cgltf.scene);
-      (V3D.regions=V3D.regions||{})['13878']=cgltf.scene;
-      (V3D.regionCenter=V3D.regionCenter||{})['13878']={x:32,z:-32};
+      (V3D.regions=V3D.regions||{})['9776']=cgltf.scene;
+      (V3D.regionCenter=V3D.regionCenter||{})['9776']={x:32,z:-32};
       areasIn++;
       V3D.loadFrac=areasIn/10; loadScreenTick();
-      V3D.hubReady=true; window.__canifis3dReady=true;
+      V3D.hubReady=true; window.__castlewars3dReady=true;
       v3dRenderOnce();
-    }catch(e){ V3D.hubFailed=true; if(window.console) console.warn('Canifis hub load failed (Varrock continues):',e); }
+    }catch(e){ V3D.hubFailed=true; if(window.console) console.warn('Castle Wars hub load failed (Varrock continues):',e); }
     v3dSetMsg('Loading the full city of Varrock — Grand Exchange to palace, decoded from the real game cache…');
     // Stream the 9 region GLBs into the one scene ONE AT A TIME, centre
     // first: parsing ~52 MB of GLB in parallel saturates the main thread,
@@ -2854,7 +2855,7 @@ setTimeout(()=>{ try{ if(!V3D.ready&&!V3D.failed&&!V3D.loading) v3dInit(); }catc
      camera update + one draw per frame, never a standing loop, and every
      sync step runs behind sysGuard like the rest of the game. */
 const MAP3D={ox:4, oz:-192, s:136/5200, groundY:2.0};
-/* ---- multi-world frame (Varrock run / Canifis hub) ----
+/* ---- multi-world frame (Varrock run / Castle Wars hub) ----
    Every tile/coordinate helper reads the ACTIVE world's frame:
    (bx,by) = world tile at the scene frame's origin, (ox,oz,s) = the
    sim->scene mapping exactly as Varrock has always used it. Switching
@@ -2865,9 +2866,9 @@ let ACTIVE_NAME='varrock';
 let ABX=3136, ABY=3328;
 const WORLD_DEFS={
   varrock:{bx:3136, by:3328, ox:4, oz:-192, s:136/5200, groundY:2.0, dir:'assets/varrock/', ids:['12596','12597','12598','12852','12853','12854','13108','13109','13110']},
-  canifis:{bx:3456, by:3456, ox:0, oz:-64, s:1/(5200/136), groundY:1.875, dir:'assets/canifis/', ids:['13878']}
+  castlewars:{bx:2432, by:3072, ox:0, oz:-64, s:1/(5200/136), groundY:3.375, dir:'assets/castlewars/', ids:['9776']}
 };
-const WD={ varrock:{col:null,hgt:null,roof:null,loaded:false,loading:null}, canifis:{col:null,hgt:null,roof:null,loaded:false,loading:null} };
+const WD={ varrock:{col:null,hgt:null,roof:null,loaded:false,loading:null}, castlewars:{col:null,hgt:null,roof:null,loaded:false,loading:null} };
 function setActiveWorld(name){
   const def=WORLD_DEFS[name]; if(!def) return;
   /* leaving a world restores any roof hidden there — each world owns
@@ -2879,9 +2880,9 @@ function setActiveWorld(name){
   COL=W.col; HGT=W.hgt; ROOF=W.roof; TROOF=W.troofs;
   window.__colReady=!!W.col;
   if(V3D.regions){ for(const rid in V3D.regions) V3D.regions[rid].visible = def.ids.indexOf(rid)>=0; }
-  if(V3D.scene){ const hub=name==='canifis';
-    V3D.scene.background=new THREE.Color(hub?0x5d6b52:0x87a8c8);
-    if(V3D.scene.fog){ V3D.scene.fog.color.set(hub?0x5d6b52:0x87a8c8); if(!V3D.playMode){ V3D.scene.fog.near=hub?60:170; V3D.scene.fog.far=hub?240:620; } }
+  if(V3D.scene){ const hub=name==='castlewars';
+    V3D.scene.background=new THREE.Color(0x87a8c8);
+    if(V3D.scene.fog){ V3D.scene.fog.color.set(0x87a8c8); if(!V3D.playMode){ V3D.scene.fog.near=hub?60:170; V3D.scene.fog.far=hub?240:620; } }
   }
 }
 /* OSRS locomotion pacing (stage 6): the real game runs on a 0.6s tick and
@@ -3333,9 +3334,9 @@ function g3dSyncAll(cam){
    the viewer's coalescing scheduler (controls are parked during play). */
 function render3D(){
   if(!G||!V3D.renderer||!G3D.group) return;
-  /* the hub renders as soon as CANIFIS is in — it must not wait for the
+  /* the hub renders as soon as CASTLE WARS is in — it must not wait for the
      whole Varrock stream the way a run does */
-  if(ACTIVE_NAME==='canifis'){ if(!V3D.hubReady) return; }
+  if(ACTIVE_NAME==='castlewars'){ if(!V3D.hubReady) return; }
   else if(!V3D.ready) return;
   // Size watchdog: if the wrap changed size without a resize event the
   // page heard (viewport swaps, foldables, split-screen), re-fit the
@@ -3555,7 +3556,7 @@ window.__g3d={start:startRun3D,exit:exit3DRun,tap:(x,y)=>g3dTapToGround(x,y),set
 
 /* ================= ENT: THE CLIENT'S OWN ENTITY MECHANISM =================
    Rebuilt to work the way the OSRS client itself works, from the same
-   cache files (OpenRS2 cache 1557 via the RuneLite Cache API, exported
+   cache files (OpenRS2 cache 2757, rev242, via the RuneLite Cache API, exported
    offline into assets/entities2/{ent.json, ent.bin, atlas.png}):
 
    COMPOSITION = ONE MODEL. The client has no skeleton-with-attachments:
@@ -3767,7 +3768,12 @@ function entDispose(inst){
 }
 /* ---- the player model, composed the client's way ---- */
 const HERO_BASE_MODELS={warrior:{helm:"Dharok's helm",torso:"Dharok's platebody",legs:"Dharok's platelegs"},ranger:{helm:"Karil's coif",torso:"Karil's leathertop",legs:"Karil's leatherskirt"},mage:{helm:"Ancestral hat",torso:"Ancestral robe top",legs:"Ancestral robe bottom"}};
-function entItemParts(name){ const it=name&&ENT.json?ENT.json.items[name]:null; return it?it.parts:null; }
+function entItemParts(name){
+  if(!name||!ENT.json) return null;
+  let it=ENT.json.items[name];
+  if(!it&&typeof swordAlias==='function'){ const a=swordAlias(name); if(a) it=ENT.json.items[a]; }
+  return it?it.parts:null;
+}
 function entHeroParts(){
   const P=G.P, gear=P.gear||{};
   const base=HERO_BASE_MODELS[P.hero.id]||{};
@@ -3968,9 +3974,9 @@ try{ entLoad(); }catch(e){}
 let COL=null;
 /* ---- terrain heights: per-tile GROUND-FLOOR heights from the cache
    (assets/<world>/heights.json — 0.5-unit grid). Regenerated for the
-   Canifis update by ExportHeights from PLANE 0 only, with the client's
+   the hub update by ExportHeights from PLANE 0 only, with the client's
    bridge rule: a tile whose plane-1 tile carries the bridge flag (the
-   GE's raised stone floor, the Canifis bank's floorboards) stands at
+   GE's raised stone floor, the Castle Wars entrance deck) stands at
    that deck's height. The previous grid was sampled from the stacked
    4-plane terrain meshes and returned the plane-3 height (6.07) inside
    the GE — the hero rendered on the roof while pathing at ground
@@ -3980,7 +3986,7 @@ let COL=null;
    interior tile now stands at 1.88–2.31 (ground/deck), none at roof
    height. ---- */
 let HGT=null;
-function makeRoofState(){ return {tile:new Map(),data:null,regions:{},bound:false,regionBound:{},hiddenCount:0,zero:null,active:-1,byCluster:null,allEntries:null,dilated:null,errLogged:false}; }
+function makeRoofState(){ return {tile:new Map(),clusters:[],meta:null,data:null,regions:{},bound:false,bindFailed:false,regionBound:{},hiddenCount:0,zero:null,activeKey:-1,byCluster:null,allEntries:null,entryMeshes:null,roofNone:[],alwaysList:null,errLogged:false}; }
 function b64Bytes(b64){ const bin=atob(b64); const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i); return bytes; }
 /* Load one world's sidecars (collision / heights / roofs) from its own
    exported files; when it is the active world, swap them in live. */
@@ -4002,11 +4008,12 @@ function worldLoad(name){
       const rr=await fetch(dir+'roofs.json'); const jr=await rr.json();
       const st=makeRoofState();
       for(const c of jr.clusters) for(const t of c.tiles) st.tile.set(t[0]+','+t[1],c.id);
+      st.clusters=jr.clusters; st.meta=jr.meta||null;
       st.data=jr.regions;
       W.roof=st;
     }catch(e){ if(window.console) console.warn(name+' roofs load failed; roof pieces cannot be identified and will render:',e); }
     try{
-      const rt=await fetch(dir+'terrain-roofs.json'); W.troofs=await rt.json();
+      const rt=await fetch(dir+'terrain-roofs.json'); const jt=await rt.json(); W.troofs=jt.regions||jt; W.troofMeta=jt.meta||null;
     }catch(e){ if(window.console) console.warn(name+' terrain-roofs load failed; flat tile roofs will render:',e); }
     W.loaded=true;
     if(ACTIVE_NAME===name){ COL=W.col; HGT=W.hgt; ROOF=W.roof; TROOF=W.troofs; window.__colReady=!!W.col; window.__hgtReady=!!W.hgt; window.__roofReady=!!W.roof; }
@@ -4024,87 +4031,53 @@ function groundH(sx,sz){
   return (a*(1-tx)+b*tx)*(1-tz)+(c*(1-tx)+e*tx)*tz;
 }
 
-/* ---- roofs: RESTORED, hidden per-building by the cache tile flags
-   (the user's written spec, superseding remove-all) ----
-   Every roof renders by default, in both worlds. The exporter derived
-   building footprints from the cache map data exactly as the spec
-   prescribes: plane-0 tiles carrying the roof/interior tile-setting
-   bit (FLAG_ROOF), flood-filled into building clusters — plus, for
-   the raised Canifis stilt houses whose living floor is a plane-1
-   deck, plane-1 FLAG_BRIDGE tiles carrying a floor surface (the
-   bridge rule from the heights fix). FLAG_BRIDGE tiles are walked-on
-   deck FLOORS, never roofs: the deck a cluster stands on is terrain
-   plane 1 / non-roof loc types and is never suppressed — only the
-   cluster's plane 1..3 ROOF pieces are (loc location types 12-19 in
-   roofs.json; terrain triangles on planes >= 2 in terrain-roofs.json,
-   assigned to a cluster below by the footprint tile each triangle
-   covers). A bridge footprint therefore contributes its floor tiles
-   to the cluster lookup but contributes no suppressible geometry of
-   its own.
-   Runtime occlusion is the spec's, with NO raycasting: on the hero's
-   tile change, the cluster whose footprint contains the hero's tile
-   (ROOF.tile, built from roofs.json) has its plane 1..3 nodes'
-   draw suppressed — loc instances zero-scaled, terrain triangles
-   collapsed — and ONLY that one building's; plane 0 always draws;
-   stepping out restores the saved originals exactly. Robustness is
-   the point (two earlier attempts failed on the user's phone): every
-   variant binds independently by content fingerprint, originals are
-   snapshotted before anything is hidden, any failure restores roofs
-   ON for the affected building and logs — never a global disable,
-   never a crash (the tick runs behind sysGuard in render3D, and the
-   apply path is itself try/caught with a restore-all fallback). */
-/* ---- scene-builder audit (the user's location-pipeline spec,
-   measured against the shipped exports, 2026-10-24) ----
-   The exporter (Java/RuneLite over cache 1557) was audited line by
-   line for the four rules, and the GLBs measured directly:
-   (1) NO bounding-box-centre transform exists anywhere in the
-   location path: bake() rotates the cache model's raw vertices
-   about the MODEL ORIGIN (0,0) — never a centroid, never a bounds
-   centre — and buildObjects() places the footprint by translation
-   only. Cache models are origin-authored: measured over all 6,090
-   variant prims in the 10 shipped GLBs, bounds sit about the model
-   origin, and the large offsets are exactly the pieces the spec
-   names — lengthwise walls seated along their tile edge and wall
-   decorations carrying their loc_config seating in model space
-   (e.g. variant v0 spans z -0.578..0.578 with its mass at the edge).
-   The Type 1/2 corner displacement and Type 3 offsetX/offsetY live
-   in the cache model/config data itself and pass through verbatim;
-   re-deriving them in the exporter would DOUBLE-apply them.
-   (2) Rotation is about the tile/model origin in bake(); multi-tile
-   footprints translate by the footprint's own centre computed from
-   the UNROTATED size with def.isRotated() swapping sizeX/sizeY —
-   the anchor the stage-1 fountain check validated to the pixel.
-   (3) Heights: loc vertices carry the model's own Y; the instance
-   seats on its plane's cache tile height, and the cache's upper-
-   plane height fields already track the plane-0 slope (that IS the
-   height-inheritance data, authored in the map) — geometry heights
-   and the separate ground-floor WALK heights stay distinct, as the
-   spec's boundary requires. Verified unchanged by this build:
-   collision BFS from spawn reaches exactly 27,109 tiles and the GE
-   interior still samples at most 2.31 (ground, never roof).
-   (4) Seams: adjacent wall segments are separate instances of
-   edge-seated cache models sharing the tile edge exactly; the
-   renderer's materials are double-sided with no per-instance
-   overlap, so there is no coincident-face pair to z-fight.
-   Placement diff vs the previous export: ZERO locations move — the
-   audit found the shipped placement already origin-based, and the
-   only scene change in this build is roofs restored + per-cluster
-   occlusion above. Any future exporter change must re-run this
-   measurement before it ships. */
+/* ---- roofs: the actual OSRS roof logic, from the game files ----
+   Every roof renders by default, in both worlds. Suppression follows
+   the client's own mechanism, derived from the rev242 cache tile
+   flags and documented client behaviour (spec 6.2/6.4):
+   - Roof groups are flood-filled from plane-0 tiles carrying
+     TILE_FLAG_UNDER_ROOF (bit 4) — the cache's interior flag — in
+     the exporter (RoofClient242), exactly the client's buildRoofs
+     derivation. The hero trigger is standing on a footprint tile.
+   - Assignment is by the location's own origin tile. Measured
+     exception that the data forces: type 18/19 roof rim pieces and
+     upper wall segments sit on perimeter tiles OUTSIDE the bit-4
+     footprint (rev242 Varrock: 1,254 of 4,651 roof pieces, every
+     one type 18/19, no bit 4 on any plane), so a perimeter tile
+     bordering exactly one footprint belongs to that group — own
+     tile within footprint+shell, no best-hit, no footprint overlap
+     scoring. Without the shell, entering a building would leave a
+     floating rim ring and upper shell, which the client never shows.
+   - Interior plane limiting: while the hero is inside a group, ALL
+     plane >= 1 location instances over footprint+shell are
+     suppressed (every type — walls, furniture, roof pieces), plus
+     the assigned upper terrain triangles, so the interior shows
+     instead of a dollhouse cross-section. Plane 0 always draws.
+   - Bridges are floors: plane-1 instances and terrain on
+     TILE_FLAG_BRIDGE (bit 2) deck tiles (the GE deck, the Castle
+     Wars entrance) are never suppressed.
+   - Terrain triangles are assigned in the exporter by exact tile
+     (TerrainRoofClient242): plane 1 only over footprint+shell and
+     never on a bridge deck; plane >= 2 over no group is roof-id
+     none, hidden only in always mode. (The old code assigned
+     terrain by centroid + dilation and read ROOF.data.clusters,
+     which never existed — rim triangles never hid. Gone.)
+   - Modes are the official client's: Hide roofs Selectively
+     (default; the group above the hero) or Always (every group
+     plus roof-id-none pieces), toggled in the MENU tab.
+   - Named gap: the exact client interplay of max render plane vs
+     TILE_FLAG_VIS_BELOW (bit 8) is client code, not cache data;
+     the rule above is the evidenced approximation of its visible
+     result. Bit-8 ceilings get no special treatment.
+   Binding is by content fingerprint per variant (the loader does
+   not preserve GLB child order). Any binding failure is loud
+   (console.error + window.__roofBindError) and leaves roofs ON —
+   never a silent partial hide, never a crash. Originals are
+   snapshotted before anything hides; restore is exact. */
 let ROOF=null;
 let TROOF=null;
+let ROOF_MODE='selectively'; // official client modes: 'selectively' | 'always'
 async function g3dLoadRoofs(){ return worldLoad(ACTIVE_NAME); }
-/* Roof binding, made fault-tolerant: each variant binds independently
-   (strict ordinal first, then any unused unit with the recorded
-   instance count); a variant that cannot be matched is skipped (its
-   roof pieces cannot be identified and stay rendered) without taking
-   the rest of the city down with it. Per-region results are kept so
-   the bind can report them. */
-/* Content fingerprint of one loaded variant unit, computed exactly
-   as the sidecar generator computed it from the cache: hash every
-   vertex position, color and UV float (millimetre-quantized) of
-   every primitive in order, then every instance translation of the
-   unit's first mesh; returns "hash:vertexCount". */
 function g3dUnitFingerprint(unit){
   let h=0, vc=0;
   const fold=a=>{ if(!a) return; const arr=a.array; for(let i=0;i<arr.length;i++){ const q=Math.round(arr[i]*1000); h=(Math.imul(h,31)+q)|0; } };
@@ -4125,25 +4098,8 @@ function g3dRoofBind(){
   if(!ROOF||!ROOF.data||!V3D.regions) return;
   let anyBound=false;
   for(const rid in ROOF.data){
-    if(ROOF.regionBound[rid]) continue;
-    const grp=V3D.regions[rid]; if(!grp) continue;
-    /* One unit per exported variant. The loaded scene wraps the
-       region in a single root node whose children are the merged
-       terrain mesh (not instanced - skipped) followed by one node
-       per variant: an InstancedMesh, or a Group of InstancedMeshes
-       when the variant's model has several primitives. Two loader
-       traps killed earlier binds: the root wrapper node is a plain
-       Object3D, not a Group (an isGroup test never unwrapped, so no
-       unit was ever found); and the scene graph does NOT preserve
-       GLB child order (measured live: unit counts at a position do
-       not match the GLB order), so matching entries to units by
-       ordinal silently hid the WRONG variants' instances while the
-       real roofs rendered. Matching is therefore by CONTENT: each
-       roofs.json entry carries a fingerprint (hash of the variant's
-       vertex positions, colors, UVs and its instance translations,
-       plus vertex count) generated from the same cache data; a unit
-       binds only when fingerprint AND instance count both match -
-       unique per variant in every region (verified at generation). */
+    if(ROOF.regionBound[rid]!==undefined) continue;
+    const grp=V3D.regions[rid]; if(!grp) continue; // region still streaming in
     let kids=grp.children||[];
     if(kids.length===1&&!kids[0].isInstancedMesh&&(kids[0].children||[]).length) kids=kids[0].children||[];
     const units=[];
@@ -4159,37 +4115,48 @@ function g3dRoofBind(){
       const unit=byKey.get(e.g+'@'+e.n);
       if(!unit||used.has(unit)) continue;
       used.add(unit); okCount++;
-      list.push({meshes:unit,roof:e.roof});
+      list.push({meshes:unit,hide:e.hide||{},roof:e.roof||{}});
     }
-    if(okCount>0){ ROOF.regions[rid]=list; ROOF.regionBound[rid]=okCount; anyBound=true; }
+    ROOF.regions[rid]=list;
+    ROOF.regionBound[rid]=okCount;
+    if(okCount>0) anyBound=true;
+    const expected=(ROOF.data[rid]||[]).length;
+    if(okCount!==expected){
+      ROOF.bindFailed=true;
+      const msg='[roofs] BINDING FAILURE region '+rid+': bound '+okCount+' of '+expected+' variants by fingerprint — roofs left ON for this world';
+      window.__roofBindError=msg;
+      if(window.console) console.error(msg);
+    }
   }
   ROOF.bound=anyBound||Object.keys(ROOF.regionBound).length>0;
-  window.__roofBound=ROOF.bound;
+  window.__roofBound=ROOF.bound&&!ROOF.bindFailed;
   window.__roofRegions=Object.assign({},ROOF.regionBound);
 }
-/* Per-cluster index over the bound units, built once after binding:
-   clusterId -> [{mesh, idxs}], plus a flat entry list for audits.
-   Every bound mesh's ORIGINAL instance matrices are snapshotted
-   first (mesh.userData.__roofOrig) — hiding and restoring are both
-   pure writes from/to that snapshot, so a restore is exact and a
-   failure mid-apply can always put every roof back. */
 function g3dRoofIndexBuild(){
-  ROOF.byCluster=new Map(); ROOF.allEntries=[];
+  ROOF.byCluster=new Map(); ROOF.allEntries=[]; ROOF.entryMeshes=new Map(); ROOF.roofNone=[];
+  let eid=0;
   for(const rid in ROOF.regions){
     for(const ent of ROOF.regions[rid]){
+      const id=eid++;
+      ROOF.entryMeshes.set(id,ent.meshes);
       for(const mesh of ent.meshes){
         if(!mesh.userData.__roofOrig&&mesh.instanceMatrix) mesh.userData.__roofOrig=Float32Array.from(mesh.instanceMatrix.array);
       }
-      for(const cid in ent.roof){
+      for(const cid in ent.hide){
         const c=parseInt(cid,10);
         let lst=ROOF.byCluster.get(c); if(!lst){ lst=[]; ROOF.byCluster.set(c,lst); }
-        for(const mesh of ent.meshes){
-          lst.push({mesh:mesh,idxs:ent.roof[cid]});
-          for(const ix of ent.roof[cid]) ROOF.allEntries.push({mesh:mesh,ix:ix,cid:c});
-        }
+        for(const mesh of ent.meshes) lst.push({mesh:mesh,idxs:ent.hide[cid]});
+        for(const ix of ent.hide[cid]) ROOF.allEntries.push({eid:id,ix:ix,cid:c});
       }
+      if(ent.roof&&ent.roof['-1']) for(const ix of ent.roof['-1']) ROOF.roofNone.push({eid:id,ix:ix,cid:-1});
     }
   }
+  // always-hide write list: every group's hide set + roof-id-none pieces
+  ROOF.alwaysList=[];
+  for(const lst of ROOF.byCluster.values()) for(const e of lst) ROOF.alwaysList.push(e);
+  const noneByEid=new Map();
+  for(const e of ROOF.roofNone){ let a=noneByEid.get(e.eid); if(!a){ a=[]; noneByEid.set(e.eid,a); } a.push(e.ix); }
+  for(const [id,idxs] of noneByEid) for(const mesh of ROOF.entryMeshes.get(id)) ROOF.alwaysList.push({mesh:mesh,idxs:idxs});
 }
 function g3dRoofWriteList(lst,hide){
   if(!ROOF.zero) ROOF.zero=new THREE.Matrix4().makeScale(0,0,0);
@@ -4203,78 +4170,57 @@ function g3dRoofWriteList(lst,hide){
   }
   for(const m of touched) m.instanceMatrix.needsUpdate=true;
 }
-/* The occlusion switch: hide exactly cluster cid's plane 1..3 roof
-   nodes (cid -1 = outside every building = all roofs on), restoring
-   the previously hidden cluster first. Loc instances and terrain
-   triangles move together. Any throw restores everything and leaves
-   the system live for the next tick — roofs ON is the failure mode,
-   never roofs stuck off or a dead system. */
-function g3dRoofApply(cid){
+/* The occlusion switch. key: cluster id (selective), -1 (outside /
+   all roofs on), or 'all' (always-hide). Restores the previous set
+   first; loc instances and terrain triangles move together. Any
+   throw restores everything — roofs ON is the failure mode. */
+function g3dRoofApply(key){
   if(!ROOF||!ROOF.byCluster) return;
-  if(ROOF.active===cid){ g3dTroofApply(cid); return; }
-  const prev=ROOF.active;
+  if(ROOF.bindFailed){ key=-1; }
+  if(ROOF.activeKey===key){ g3dTroofApply(key); return; }
+  const prev=ROOF.activeKey;
   try{
-    if(prev>=0&&ROOF.byCluster.has(prev)) g3dRoofWriteList(ROOF.byCluster.get(prev),false);
-    ROOF.active=-1; ROOF.hiddenCount=0;
-    if(cid>=0&&ROOF.byCluster.has(cid)){
-      const lst=ROOF.byCluster.get(cid);
-      g3dRoofWriteList(lst,true);
-      let n=0; for(const e of lst) n+=e.idxs.length;
-      ROOF.active=cid; ROOF.hiddenCount=n;
+    if(prev==='all') g3dRoofWriteList(ROOF.alwaysList,false);
+    else if(prev>=0&&ROOF.byCluster.has(prev)) g3dRoofWriteList(ROOF.byCluster.get(prev),false);
+    ROOF.activeKey=-1; ROOF.hiddenCount=0;
+    if(key==='all'){
+      g3dRoofWriteList(ROOF.alwaysList,true);
+      ROOF.activeKey='all';
+      ROOF.hiddenCount=ROOF.allEntries.length+ROOF.roofNone.length;
+    } else if(key>=0&&ROOF.byCluster.has(key)){
+      g3dRoofWriteList(ROOF.byCluster.get(key),true);
+      ROOF.activeKey=key;
+      ROOF.hiddenCount=ROOF.allEntries.filter(e=>e.cid===key).length;
     }
-    g3dTroofApply(ROOF.active);
-    if(window.console) console.info('[roofs] '+(prev>=0?('restored cluster '+prev):'outside')+' -> '+(ROOF.active>=0?('hiding cluster '+ROOF.active+' ('+ROOF.hiddenCount+' loc instances)'):'all roofs on'));
+    g3dTroofApply(ROOF.activeKey);
+    if(window.console) console.info('[roofs] '+(prev==='all'?'restored all':prev>=0?('restored cluster '+prev):'outside')+' -> '+(ROOF.activeKey==='all'?('hiding ALL ('+ROOF.hiddenCount+' loc instances)'):ROOF.activeKey>=0?('hiding cluster '+ROOF.activeKey+' ('+ROOF.hiddenCount+' loc instances)'):'all roofs on'));
   }catch(err){
-    try{ if(ROOF.byCluster) for(const lst of ROOF.byCluster.values()) g3dRoofWriteList(lst,false); }catch(e2){}
-    ROOF.active=-1; ROOF.hiddenCount=0;
+    try{ if(ROOF.alwaysList) g3dRoofWriteList(ROOF.alwaysList,false); }catch(e2){}
+    ROOF.activeKey=-1; ROOF.hiddenCount=0;
     try{ g3dTroofApply(-1); }catch(e3){}
     if(!ROOF.errLogged){ ROOF.errLogged=true; if(window.console) console.warn('[roofs] occlusion apply failed; roofs left ON, system still live:',err); }
   }
 }
-function g3dRoofResetAll(){ if(ROOF&&ROOF.byCluster&&ROOF.active>=0) g3dRoofApply(-1); else g3dTroofApply(-1); }
+function g3dRoofResetAll(){ if(ROOF&&ROOF.byCluster&&ROOF.activeKey!==-1) g3dRoofApply(-1); else g3dTroofApply(-1); }
 function g3dRoofTick(){
   if(ROOF&&ROOF.data){
-    if(!ROOF.bound) g3dRoofBind();
+    g3dRoofBind();
     if(ROOF.bound){
       if(!ROOF.byCluster) g3dRoofIndexBuild();
-      let cid=-1;
-      try{ if(typeof G!=='undefined'&&G&&G.P){ const t=simToTile(G.P.x,G.P.y); const c=ROOF.tile.get(t.tx+','+t.ty); cid=(c===undefined?-1:c); } }catch(e){ cid=-1; }
-      g3dRoofApply(cid);
+      let key=-1;
+      if(ROOF_MODE==='always') key='all';
+      else {
+        try{ if(typeof G!=='undefined'&&G&&G.P){ const t=simToTile(G.P.x,G.P.y); const c=ROOF.tile.get(t.tx+','+t.ty); key=(c===undefined?-1:c); } }catch(e){ key=-1; }
+      }
+      g3dRoofApply(key);
     }
   }
   g3dTroofPrepTick();
 }
-/* Flat TILE roofs, per-cluster: the exporters bake all four map
-   planes into one merged terrain primitive per region, so a building
-   whose roof is made of map tiles (rather than placed pieces) has
-   its roof inside the terrain geometry itself — the big flat slabs
-   over Canifis and the flat roofs across Varrock. terrain-roofs.json
-   (generated from the cache by replicating the exporter's exact
-   triangle emission order, validated triangle-for-triangle against
-   all ten shipped GLBs) lists the terrain triangle ranges belonging
-   to planes >= 2. Planes 0-1 — ground, floors, the GE deck, bank
-   floorboards, ceilings — are never listed and never touched.
-   Each listed triangle is assigned HERE to the building cluster
-   whose footprint (dilated 1 tile, the exporter's eaves rule) covers
-   the tile the triangle sits on — computed from the triangle's own
-   geometry centroid, so no exporter re-run is needed and a triangle
-   covering no flagged footprint stays untagged and always visible,
-   per the spec. Originals are snapshotted; the active cluster's
-   triangles collapse and restore exactly like the loc instances. */
+/* Upper terrain triangles, assigned in the exporter by exact tile
+   (see header). Ranges per cluster + roof-id-none ranges; originals
+   snapshotted, collapse/restore exactly like the loc instances. */
 const TROOF_STATE={};
-function g3dRoofClusterForTile(wx,wy){
-  if(!ROOF) return -2;
-  const c=ROOF.tile.get(wx+','+wy); if(c!==undefined) return c;
-  if(!ROOF.dilated){
-    ROOF.dilated=new Map();
-    if(ROOF.data&&ROOF.data.clusters) for(const cl of ROOF.data.clusters){
-      for(const t of cl.tiles) for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){
-        const k=(t[0]+dx)+','+(t[1]+dy); if(!ROOF.tile.has(k)&&!ROOF.dilated.has(k)) ROOF.dilated.set(k,cl.id);
-      }
-    }
-  }
-  const d=ROOF.dilated.get(wx+','+wy); return d===undefined?-2:d;
-}
 function g3dTroofPrep(rid){
   if(TROOF_STATE[rid]) return TROOF_STATE[rid];
   const grp=V3D.regions?V3D.regions[rid]:null; if(!grp) return null;
@@ -4286,20 +4232,11 @@ function g3dTroofPrep(rid){
   const geo=terr.geometry, idx=geo.index, pos=geo.attributes?geo.attributes.position:null;
   if(!pos) return null;
   const totalTris=idx?idx.count/3:pos.count/3;
-  const st={mesh:terr,origIdx:idx?idx.array.slice():null,origPos:idx?null:Float32Array.from(pos.array),byCluster:new Map(),applied:-2,hiddenTris:0};
-  const addTri=(tri,cid)=>{ if(cid<0) return; let a=st.byCluster.get(cid); if(!a){ a=[]; st.byCluster.set(cid,a); } a.push(tri); };
-  for(const r of (TROOF[rid]||[])){
-    for(let tri=r[0];tri<r[0]+r[1]&&tri<totalTris;tri++){
-      let cx=0,cz=0;
-      for(let k=0;k<3;k++){
-        const vi=idx?idx.array[tri*3+k]:tri*3+k;
-        cx+=pos.getX(vi); cz+=pos.getZ(vi);
-      }
-      cx/=3; cz/=3;
-      const wx=Math.floor(ABX+cx), wy=Math.floor(ABY-cz);
-      addTri(tri,g3dRoofClusterForTile(wx,wy));
-    }
-  }
+  const st={mesh:terr,origIdx:idx?idx.array.slice():null,origPos:idx?null:Float32Array.from(pos.array),byCluster:new Map(),noneTris:[],applied:-2,hiddenTris:0,totalTris:totalTris};
+  const spec=TROOF[rid]||{};
+  const expand=(ranges)=>{ const out=[]; for(const r of (ranges||[])) for(let tri=r[0];tri<r[0]+r[1]&&tri<totalTris;tri++) out.push(tri); return out; };
+  for(const cid in (spec.clusters||{})) st.byCluster.set(parseInt(cid,10),expand(spec.clusters[cid]));
+  st.noneTris=expand(spec.none);
   TROOF_STATE[rid]=st;
   return st;
 }
@@ -4317,50 +4254,110 @@ function g3dTroofWriteTris(st,tris,hide){
     pos.needsUpdate=true;
   }
 }
-function g3dTroofApply(cid){
+function g3dTroofApply(key){
   for(const rid in TROOF_STATE){
     if(TROOF&&!(rid in TROOF)) continue; /* other world's regions keep their own state */
-    const st=TROOF_STATE[rid]; if(!st||st.applied===cid) continue;
+    const st=TROOF_STATE[rid]; if(!st||st.applied===key) continue;
     try{
-      if(st.applied>=0&&st.byCluster.has(st.applied)) g3dTroofWriteTris(st,st.byCluster.get(st.applied),false);
+      if(st.applied==='all'){ for(const tris of st.byCluster.values()) g3dTroofWriteTris(st,tris,false); g3dTroofWriteTris(st,st.noneTris,false); }
+      else if(st.applied>=0&&st.byCluster.has(st.applied)) g3dTroofWriteTris(st,st.byCluster.get(st.applied),false);
       st.applied=-1; st.hiddenTris=0;
-      if(cid>=0&&st.byCluster.has(cid)){ const tris=st.byCluster.get(cid); g3dTroofWriteTris(st,tris,true); st.applied=cid; st.hiddenTris=tris.length; }
+      if(key==='all'){
+        let n=0;
+        for(const tris of st.byCluster.values()){ g3dTroofWriteTris(st,tris,true); n+=tris.length; }
+        g3dTroofWriteTris(st,st.noneTris,true); n+=st.noneTris.length;
+        st.applied='all'; st.hiddenTris=n;
+      } else if(key>=0&&st.byCluster.has(key)){
+        const tris=st.byCluster.get(key); g3dTroofWriteTris(st,tris,true); st.applied=key; st.hiddenTris=tris.length;
+      }
     }catch(e){ st.applied=-1; st.hiddenTris=0; }
   }
 }
 function g3dTroofPrepTick(){
   if(!TROOF||!V3D.regions||!ROOF||!ROOF.data) return;
   for(const rid in TROOF){
-    if(!TROOF[rid]||!TROOF[rid].length||TROOF_STATE[rid]) continue;
-    if(!V3D.regions[rid]) continue;
+    if(TROOF_STATE[rid]||!V3D.regions[rid]) continue;
     const st=g3dTroofPrep(rid);
-    if(st&&ROOF.active>=0) g3dTroofApply(ROOF.active);
+    if(st&&ROOF.activeKey!==undefined&&ROOF.activeKey!==-2) g3dTroofApply(ROOF.activeKey);
   }
 }
-window.__roofs={bound:()=>!!(ROOF&&ROOF.bound),active:()=>ROOF?ROOF.active:-1,tiles:()=>ROOF?ROOF.tile.size:0,hidden:()=>ROOF?ROOF.hiddenCount:0,
-  terrainHidden:()=>{let n=0; for(const rid in TROOF_STATE) n+=TROOF_STATE[rid].hiddenTris||0; return n;},
-  tprep:()=>Object.keys(TROOF_STATE).length,
-  clusters:()=>ROOF&&ROOF.data?ROOF.data.clusters.length:0,
-  locPieces:(cid)=>{ if(!ROOF||!ROOF.byCluster) return 0; const lst=ROOF.byCluster.get(cid); if(!lst) return 0; let n=0; for(const e of lst) n+=e.idxs.length; return n; },
-  terrainPieces:(cid)=>{ let n=0; for(const rid in TROOF_STATE){ const a=TROOF_STATE[rid].byCluster.get(cid); if(a) n+=a.length; } return n; },
-  setCluster:(cid)=>{ if(ROOF&&!ROOF.byCluster&&ROOF.bound) g3dRoofIndexBuild(); g3dRoofApply(cid); return ROOF?ROOF.active:-1; },
-  /* Offline occlusion proof: force each cluster in turn and count
-     the instances actually zeroed, per cluster — exactly the
-     containing cluster's pieces may be zero, nothing else. */
-  verify:(cid)=>{
+function g3dRoofExpected(cid){
+  // exporter-side loc counts for a cluster (or 'all' / -1), from the sidecar data
+  if(!ROOF||!ROOF.data) return 0;
+  let n=0;
+  for(const rid in ROOF.data) for(const e of ROOF.data[rid]){
+    if(cid==='all'){ for(const k in (e.hide||{})) n+=e.hide[k].length; if(e.roof&&e.roof['-1']) n+=e.roof['-1'].length; }
+    else if(e.hide&&e.hide[cid]) n+=e.hide[cid].length;
+  }
+  return n;
+}
+function g3dTroofExpected(cid){
+  if(!TROOF) return 0;
+  let n=0;
+  for(const rid in TROOF){
+    const spec=TROOF[rid]||{};
+    if(cid==='all'){ for(const k in (spec.clusters||{})) for(const r of spec.clusters[k]) n+=r[1]; for(const r of (spec.none||[])) n+=r[1]; }
+    else if(spec.clusters&&spec.clusters[cid]) for(const r of spec.clusters[cid]) n+=r[1];
+  }
+  return n;
+}
+window.__roofs={
+  bound:()=>!!(ROOF&&ROOF.bound&&!ROOF.bindFailed),
+  bindFailed:()=>!!(ROOF&&ROOF.bindFailed),
+  boundCounts:()=>ROOF?Object.assign({},ROOF.regionBound):{},
+  expectedCounts:()=>{ const o={}; if(ROOF&&ROOF.data) for(const rid in ROOF.data) o[rid]=ROOF.data[rid].length; return o; },
+  meta:()=>ROOF?ROOF.meta:null,
+  mode:()=>ROOF_MODE,
+  setMode:(m)=>{ ROOF_MODE=(m==='always')?'always':'selectively'; const b=$('btnRoofs'); if(b) b.textContent='Hide roofs: '+(ROOF_MODE==='always'?'Always':'Selectively'); g3dRoofTick(); return ROOF_MODE; },
+  active:()=>ROOF?ROOF.activeKey:-1,
+  tiles:()=>ROOF?ROOF.tile.size:0,
+  clusters:()=>ROOF&&ROOF.clusters?ROOF.clusters.length:0,
+  hidden:()=>ROOF?ROOF.hiddenCount:0,
+  terrainHidden:()=>{ let n=0; for(const rid in TROOF_STATE){ if(TROOF&&!(rid in TROOF)) continue; n+=TROOF_STATE[rid].hiddenTris||0; } return n; },
+  tprep:()=>Object.keys(TROOF_STATE).filter(rid=>TROOF&&(rid in TROOF)).length,
+  locPieces:(cid)=>g3dRoofExpected(cid),
+  terrainPieces:(cid)=>g3dTroofExpected(cid),
+  setCluster:(cid)=>{ if(ROOF&&!ROOF.byCluster&&ROOF.bound) g3dRoofIndexBuild(); g3dRoofApply(cid); return ROOF?ROOF.activeKey:-1; },
+  /* Offline occlusion proof: force a key and count the loc instances
+     actually zeroed (every prim of the variant) — exactly the
+     expected set may be zero, nothing else. */
+  verify:(key)=>{
     if(!ROOF||!ROOF.byCluster) return {error:'not bound'};
-    g3dRoofApply(cid);
-    const zeroByCid={}; let zeroTotal=0;
-    for(const e of ROOF.allEntries){
-      const a=e.mesh.instanceMatrix.array, o=e.ix*16; let z=true;
-      for(let k=0;k<16;k++) if(a[o+k]!==0){ z=false; break; }
-      if(z){ zeroByCid[e.cid]=(zeroByCid[e.cid]||0)+1; zeroTotal++; }
-    }
-    const expLoc=cid>=0?window.__roofs.locPieces(cid):0;
-    const expTer=cid>=0?window.__roofs.terrainPieces(cid):0;
+    g3dTroofPrepTick();
+    g3dRoofApply(key);
+    const isZero=(eid,ix)=>{
+      for(const mesh of ROOF.entryMeshes.get(eid)){
+        const a=mesh.instanceMatrix.array, o=ix*16;
+        for(let k=0;k<16;k++) if(a[o+k]!==0) return false;
+      }
+      return true;
+    };
+    let zeroTotal=0; const zeroByCid={};
+    for(const e of ROOF.allEntries) if(isZero(e.eid,e.ix)){ zeroTotal++; zeroByCid[e.cid]=(zeroByCid[e.cid]||0)+1; }
+    let zeroNone=0;
+    for(const e of ROOF.roofNone) if(isZero(e.eid,e.ix)) zeroNone++;
+    const expLoc=g3dRoofExpected(key);
+    const expTer=g3dTroofExpected(key);
     const gotTer=window.__roofs.terrainHidden();
-    return {cluster:cid,expectedLoc:expLoc,zeroedLoc:zeroTotal,zeroedByCluster:zeroByCid,expectedTerrain:expTer,hiddenTerrain:gotTer,ok:(zeroTotal===expLoc&&gotTer===expTer&&(cid<0||(zeroByCid[cid]||0)===expLoc))};
+    const gotLoc=zeroTotal+zeroNone;
+    return {cluster:key,expectedLoc:expLoc,zeroedLoc:gotLoc,zeroedByCluster:zeroByCid,zeroedNone:zeroNone,
+      expectedTerrain:expTer,hiddenTerrain:gotTer,
+      ok:(gotLoc===expLoc&&gotTer===expTer&&(key==='all'||key<0||((zeroByCid[key]||0)===expLoc&&zeroNone===0)))};
+  },
+  verifyAll:()=>{
+    if(!ROOF||!ROOF.clusters) return {error:'not bound'};
+    const results=[];
+    for(const c of ROOF.clusters) results.push(window.__roofs.verify(c.id));
+    results.push(window.__roofs.verify(-1));
+    results.push(window.__roofs.verify('all'));
+    g3dRoofApply(-1);
+    return {clusters:ROOF.clusters.length,pass:results.filter(r=>r.ok).length,total:results.length,
+      failures:results.filter(r=>!r.ok)};
   }};
+(function(){
+  const b=$('btnRoofs');
+  if(b) b.onclick=()=>{ window.__roofs.setMode(ROOF_MODE==='always'?'selectively':'always'); try{ SFX.click(); }catch(e){} };
+})();
 async function g3dLoadCollision(){ return worldLoad(ACTIVE_NAME); }
 function colFlag(wx,wy){
   if(!COL) return 1;
@@ -4486,7 +4483,10 @@ function g3dSlideMove(ent,ox,oy){
    & music — extracted at build time and shipped as local files under
    assets/, so nothing depends on an external CDN at runtime. The hand-drawn
    pixel maps remain only as a safety net if a file ever fails to load. */
-const ITEM_PATHS={"Abyssal whip": "assets/items/abyssal-whip.png", "Adamant boots": "assets/items/adamant-boots.png", "Adamant full helm": "assets/items/adamant-full-helm.png", "Adamant gloves": "assets/items/adamant-gloves.png", "Adamant platebody": "assets/items/adamant-platebody.png", "Adamant scimitar": "assets/items/adamant-scimitar.png", "Amulet of accuracy": "assets/items/amulet-of-accuracy.png", "Amulet of blood fury": "assets/items/amulet-of-blood-fury.png", "Amulet of fury": "assets/items/amulet-of-fury.png", "Amulet of glory": "assets/items/amulet-of-glory.png", "Amulet of power": "assets/items/amulet-of-power.png", "Amulet of strength": "assets/items/amulet-of-strength.png", "Amulet of torture": "assets/items/amulet-of-torture.png", "Ancestral hat": "assets/items/ancestral-hat.png", "Ancestral robe top": "assets/items/ancestral-robe-top.png", "Ancient statuette": "assets/items/ancient-statuette.png", "Barrows gloves": "assets/items/barrows-gloves.png", "Berserker ring": "assets/items/berserker-ring.png", "Bronze full helm": "assets/items/bronze-full-helm.png", "Bronze platebody": "assets/items/bronze-platebody.png", "Bronze sword": "assets/items/bronze-sword.png", "Dark bow": "assets/items/dark-bow.png", "Dragon boots": "assets/items/dragon-boots.png", "Dragon claws": "assets/items/dragon-claws.png", "Dragon full helm": "assets/items/dragon-full-helm.png", "Dragon gloves": "assets/items/dragon-gloves.png", "Dragon platebody": "assets/items/dragon-platebody.png", "Dragon scimitar": "assets/items/dragon-scimitar.png", "Dragonstone": "assets/items/dragonstone.png", "Ferocious gloves": "assets/items/ferocious-gloves.png", "Helm of Neitiznot": "assets/items/helm-of-neitiznot.png", "Iron boots": "assets/items/iron-boots.png", "Iron full helm": "assets/items/iron-full-helm.png", "Iron gloves": "assets/items/iron-gloves.png", "Iron platebody": "assets/items/iron-platebody.png", "Iron sword": "assets/items/iron-sword.png", "Justiciar chestguard": "assets/items/justiciar-chestguard.png", "Leather boots": "assets/items/leather-boots.png", "Leather gloves": "assets/items/leather-gloves.png", "Magic shortbow": "assets/items/magic-shortbow.png", "Mithril boots": "assets/items/mithril-boots.png", "Mithril full helm": "assets/items/mithril-full-helm.png", "Mithril gloves": "assets/items/mithril-gloves.png", "Mithril platebody": "assets/items/mithril-platebody.png", "Mithril scimitar": "assets/items/mithril-scimitar.png", "Mystic fire staff": "assets/items/mystic-fire-staff.png", "Necklace of anguish": "assets/items/necklace-of-anguish.png", "Oak shortbow": "assets/items/oak-shortbow.png", "Occult necklace": "assets/items/occult-necklace.png", "Pegasian boots": "assets/items/pegasian-boots.png", "Primordial boots": "assets/items/primordial-boots.png", "Ranger boots": "assets/items/ranger-boots.png", "Ring of suffering": "assets/items/ring-of-suffering.png", "Ring of wealth": "assets/items/ring-of-wealth.png", "Rune boots": "assets/items/rune-boots.png", "Rune full helm": "assets/items/rune-full-helm.png", "Rune gloves": "assets/items/rune-gloves.png", "Rune platebody": "assets/items/rune-platebody.png", "Rune scimitar": "assets/items/rune-scimitar.png", "Scythe of Vitur": "assets/items/scythe-of-vitur.png", "Sinister key": "assets/items/sinister-key.png", "Staff of air": "assets/items/staff-of-air.png", "Steel boots": "assets/items/steel-boots.png", "Steel full helm": "assets/items/steel-full-helm.png", "Steel gloves": "assets/items/steel-gloves.png", "Steel platebody": "assets/items/steel-platebody.png", "Steel sword": "assets/items/steel-sword.png", "Torva full helm": "assets/items/torva-full-helm.png", "Torva platebody": "assets/items/torva-platebody.png", "Twisted bow": "assets/items/twisted-bow.png", "Ultor ring": "assets/items/ultor-ring.png", "Warrior ring": "assets/items/warrior-ring.png", "Blue Partyhat": "assets/items/blue-partyhat.png", "Ring of Life": "assets/items/ring-of-life.png", "Trident of the seas": "assets/items/trident-of-the-seas.png", "3rd age amulet": "assets/items/3rd-age-amulet.png", "3rd age platebody": "assets/items/3rd-age-platebody.png", "Abyssal bludgeon": "assets/items/abyssal-bludgeon.png", "Abyssal dagger": "assets/items/abyssal-dagger.png", "Accursed sceptre": "assets/items/accursed-sceptre.png", "Adamant 2h sword": "assets/items/adamant-2h-sword.png", "Adamant battleaxe": "assets/items/adamant-battleaxe.png", "Ahrim's robetop": "assets/items/ahrims-robetop.png", "Amethyst": "assets/items/amethyst.png", "Amulet of defence": "assets/items/amulet-of-defence.png", "Amulet of eternal glory": "assets/items/amulet-of-eternal-glory.png", "Amulet of magic": "assets/items/amulet-of-magic.png", "Amulet of the damned": "assets/items/amulet-of-the-damned.png", "Ancient crystal": "assets/items/ancient-crystal.png", "Ancient emblem": "assets/items/ancient-emblem.png", "Ancient platebody": "assets/items/ancient-platebody.png", "Ancient shard": "assets/items/ancient-shard.png", "Archers ring": "assets/items/archers-ring.png", "Arclight": "assets/items/arclight.png", "Armadyl godsword": "assets/items/armadyl-godsword.png", "Bandos boots": "assets/items/bandos-boots.png", "Bandos chestplate": "assets/items/bandos-chestplate.png", "Bandos godsword": "assets/items/bandos-godsword.png", "Barrelchest anchor": "assets/items/barrelchest-anchor.png", "Basilisk jaw": "assets/items/basilisk-jaw.png", "Basket": "assets/items/basket.png", "Berserker necklace": "assets/items/berserker-necklace.png", "Blade of Saeldor": "assets/items/blade-of-saeldor.png", "Blood shard": "assets/items/blood-shard.png", "Blue d'hide body": "assets/items/blue-dhide-body.png", "Blue dragon scale": "assets/items/blue-dragon-scale.png", "Book of balance": "assets/items/book-of-balance.png", "Boots of lightness": "assets/items/boots-of-lightness.png", "Bow of Faerdhinen": "assets/items/bow-of-faerdhinen.png", "Brass key": "assets/items/brass-key.png", "Brimstone ring": "assets/items/brimstone-ring.png", "Broomstick": "assets/items/broomstick.png", "Bucket of sand": "assets/items/bucket-of-sand.png", "Bullseye lantern": "assets/items/bullseye-lantern.png", "Cactus spine": "assets/items/cactus-spine.png", "Casket": "assets/items/casket.png", "Chaos gauntlets": "assets/items/chaos-gauntlets.png", "Climbing boots": "assets/items/climbing-boots.png", "Coal bag": "assets/items/coal-bag.png", "Combat bracelet": "assets/items/combat-bracelet.png", "Cooking gauntlets": "assets/items/cooking-gauntlets.png", "Crystal ball": "assets/items/crystal-ball.png", "Crystal key": "assets/items/crystal-key.png", "Darklight": "assets/items/darklight.png", "Desert robe": "assets/items/desert-robe.png", "Dharok's platebody": "assets/items/dharoks-platebody.png", "Diamond": "assets/items/diamond.png", "Dragon 2h sword": "assets/items/dragon-2h-sword.png", "Dragon axe": "assets/items/dragon-axe.png", "Dragon battleaxe": "assets/items/dragon-battleaxe.png", "Dragon chainbody": "assets/items/dragon-chainbody.png", "Dragon dagger": "assets/items/dragon-dagger.png", "Dragon dagger(p++)": "assets/items/dragon-dagger-p.png", "Dragon halberd": "assets/items/dragon-halberd.png", "Dragon hunter lance": "assets/items/dragon-hunter-lance.png", "Dragon knife": "assets/items/dragon-knife.png", "Dragon longsword": "assets/items/dragon-longsword.png", "Dragon med helm": "assets/items/dragon-med-helm.png", "Dragon thrownaxe": "assets/items/dragon-thrownaxe.png", "Dragon warhammer": "assets/items/dragon-warhammer.png", "Dragonbone necklace": "assets/items/dragonbone-necklace.png", "Dusty key": "assets/items/dusty-key.png", "Easter egg": "assets/items/easter-egg.png", "Elder maul": "assets/items/elder-maul.png", "Elite void top": "assets/items/elite-void-top.png", "Elysian sigil": "assets/items/elysian-sigil.png", "Emerald": "assets/items/emerald.png", "Enchanted gem": "assets/items/enchanted-gem.png", "Feather": "assets/items/feather.png", "Fez": "assets/items/fez.png", "Fighter torso": "assets/items/fighter-torso.png", "Fish barrel": "assets/items/fish-barrel.png", "Games necklace": "assets/items/games-necklace.png", "Garden pie": "assets/items/garden-pie.png", "Gem bag": "assets/items/gem-bag.png", "Ghrazi rapier": "assets/items/ghrazi-rapier.png", "Giant pouch": "assets/items/giant-pouch.png", "Granite body": "assets/items/granite-body.png", "Granite gloves": "assets/items/granite-gloves.png", "Granite maul": "assets/items/granite-maul.png", "Granite ring": "assets/items/granite-ring.png", "Granite shield": "assets/items/granite-shield.png", "Guardian boots": "assets/items/guardian-boots.png", "Guthan's platebody": "assets/items/guthans-platebody.png", "Guthix stole": "assets/items/guthix-stole.png", "Hammer": "assets/items/hammer.png", "Hardleather body": "assets/items/hardleather-body.png", "Herb sack": "assets/items/herb-sack.png", "Holy book": "assets/items/holy-book.png", "Holy sandals": "assets/items/holy-sandals.png", "Ice gloves": "assets/items/ice-gloves.png", "Infinity hat": "assets/items/infinity-hat.png", "Initiate sallet": "assets/items/initiate-sallet.png", "Jade": "assets/items/jade.png", "Karil's leathertop": "assets/items/karils-leathertop.png", "Keris": "assets/items/keris.png", "Knife": "assets/items/knife.png", "Kodai wand": "assets/items/kodai-wand.png", "Large pouch": "assets/items/large-pouch.png", "Leaf-bladed battleaxe": "assets/items/leaf-bladed-battleaxe.png", "Lederhosen top": "assets/items/lederhosen-top.png", "Log basket": "assets/items/log-basket.png", "Loop half of key": "assets/items/loop-half-of-key.png", "Looting bag": "assets/items/looting-bag.png", "Magic longbow": "assets/items/magic-longbow.png", "Magus ring": "assets/items/magus-ring.png", "Medium pouch": "assets/items/medium-pouch.png", "Monk's robe top": "assets/items/monks-robe-top.png", "Mud battlestaff": "assets/items/mud-battlestaff.png", "Muddy key": "assets/items/muddy-key.png", "Mystic gloves": "assets/items/mystic-gloves.png", "Obsidian platebody": "assets/items/obsidian-platebody.png", "Oil lamp": "assets/items/oil-lamp.png", "Onyx": "assets/items/onyx.png", "Opal": "assets/items/opal.png", "Orange salamander": "assets/items/orange-salamander.png", "Osmumten's fang": "assets/items/osmumtens-fang.png", "Papyrus": "assets/items/papyrus.png", "Pirate hat": "assets/items/pirate-hat.png", "Premade veg batta": "assets/items/premade-veg-batta.png", "Proboscis": "assets/items/proboscis.png", "Rainbow scarf": "assets/items/rainbow-scarf.png", "Red halloween mask": "assets/items/red-halloween-mask.png", "Red topaz": "assets/items/red-topaz.png", "Regen bracelet": "assets/items/regen-bracelet.png", "Ring of charos": "assets/items/ring-of-charos.png", "Ring of dueling": "assets/items/ring-of-dueling.png", "Ring of recoil": "assets/items/ring-of-recoil.png", "Ring of visibility": "assets/items/ring-of-visibility.png", "Rogue top": "assets/items/rogue-top.png", "Rope": "assets/items/rope.png", "Ruby": "assets/items/ruby.png", "Rune 2h sword": "assets/items/rune-2h-sword.png", "Rune axe": "assets/items/rune-axe.png", "Rune battleaxe": "assets/items/rune-battleaxe.png", "Rune claws": "assets/items/rune-claws.png", "Rune crossbow": "assets/items/rune-crossbow.png", "Rune dagger": "assets/items/rune-dagger.png", "Rune knife": "assets/items/rune-knife.png", "Rune pouch": "assets/items/rune-pouch.png", "Salve amulet": "assets/items/salve-amulet.png", "Sanguinesti staff": "assets/items/sanguinesti-staff.png", "Sapphire": "assets/items/sapphire.png", "Saradomin godsword": "assets/items/saradomin-godsword.png", "Saradomin stole": "assets/items/saradomin-stole.png", "Saradomin sword": "assets/items/saradomin-sword.png", "Seed box": "assets/items/seed-box.png", "Seers ring": "assets/items/seers-ring.png", "Seren statuette": "assets/items/seren-statuette.png", "Serpentine helm": "assets/items/serpentine-helm.png", "Silverlight": "assets/items/silverlight.png", "Slayer helmet": "assets/items/slayer-helmet.png", "Small pouch": "assets/items/small-pouch.png", "Soulreaper axe": "assets/items/soulreaper-axe.png", "Staff of the dead": "assets/items/staff-of-the-dead.png", "Steel gauntlets": "assets/items/steel-gauntlets.png", "Tooth half of key": "assets/items/tooth-half-of-key.png", "Tormented bracelet": "assets/items/tormented-bracelet.png", "Toxic blowpipe": "assets/items/toxic-blowpipe.png", "Toxic staff of the dead": "assets/items/toxic-staff-of-the-dead.png", "Training sword": "assets/items/training-sword.png", "Treasonous ring": "assets/items/treasonous-ring.png", "Trident of the swamp": "assets/items/trident-of-the-swamp.png", "Tumeken's shadow": "assets/items/tumekens-shadow.png", "Tyrannical ring": "assets/items/tyrannical-ring.png", "Uncut dragonstone": "assets/items/uncut-dragonstone.png", "Uncut emerald": "assets/items/uncut-emerald.png", "Uncut jade": "assets/items/uncut-jade.png", "Uncut onyx": "assets/items/uncut-onyx.png", "Uncut opal": "assets/items/uncut-opal.png", "Uncut ruby": "assets/items/uncut-ruby.png", "Uncut sapphire": "assets/items/uncut-sapphire.png", "Venator bow": "assets/items/venator-bow.png", "Verac's brassard": "assets/items/veracs-brassard.png", "Void knight top": "assets/items/void-knight-top.png", "Webweaver bow": "assets/items/webweaver-bow.png", "White boots": "assets/items/white-boots.png", "White longsword": "assets/items/white-longsword.png", "Wizard boots": "assets/items/wizard-boots.png", "Wizard hat": "assets/items/wizard-hat.png", "Zamorak d'hide body": "assets/items/zamorak-dhide-body.png", "Zamorak godsword": "assets/items/zamorak-godsword.png", "Zamorak stole": "assets/items/zamorak-stole.png", "Zamorakian hasta": "assets/items/zamorakian-hasta.png", "Zaryte crossbow": "assets/items/zaryte-crossbow.png", "Zenyte": "assets/items/zenyte.png"};
+const ITEM_PATHS={"Abyssal whip": "assets/items/abyssal-whip.png", "Adamant boots": "assets/items/adamant-boots.png", "Adamant full helm": "assets/items/adamant-full-helm.png", "Adamant gloves": "assets/items/adamant-gloves.png", "Adamant platebody": "assets/items/adamant-platebody.png", "Adamant scimitar": "assets/items/adamant-scimitar.png", "Amulet of accuracy": "assets/items/amulet-of-accuracy.png", "Amulet of blood fury": "assets/items/amulet-of-blood-fury.png", "Amulet of fury": "assets/items/amulet-of-fury.png", "Amulet of glory": "assets/items/amulet-of-glory.png", "Amulet of power": "assets/items/amulet-of-power.png", "Amulet of strength": "assets/items/amulet-of-strength.png", "Amulet of torture": "assets/items/amulet-of-torture.png", "Ancestral hat": "assets/items/ancestral-hat.png", "Ancestral robe top": "assets/items/ancestral-robe-top.png", "Ancient statuette": "assets/items/ancient-statuette.png", "Barrows gloves": "assets/items/barrows-gloves.png", "Berserker ring": "assets/items/berserker-ring.png", "Bronze full helm": "assets/items/bronze-full-helm.png", "Bronze platebody": "assets/items/bronze-platebody.png", "Bronze sword": "assets/items/bronze-sword.png", "Dark bow": "assets/items/dark-bow.png", "Dragon boots": "assets/items/dragon-boots.png", "Dragon claws": "assets/items/dragon-claws.png", "Dragon full helm": "assets/items/dragon-full-helm.png", "Dragon gloves": "assets/items/dragon-gloves.png", "Dragon platebody": "assets/items/dragon-platebody.png", "Dragon scimitar": "assets/items/dragon-scimitar.png", "Dragonstone": "assets/items/dragonstone.png", "Ferocious gloves": "assets/items/ferocious-gloves.png", "Helm of Neitiznot": "assets/items/helm-of-neitiznot.png", "Iron boots": "assets/items/iron-boots.png", "Iron full helm": "assets/items/iron-full-helm.png", "Iron gloves": "assets/items/iron-gloves.png", "Iron platebody": "assets/items/iron-platebody.png", "Iron sword": "assets/items/iron-sword.png", "Justiciar chestguard": "assets/items/justiciar-chestguard.png", "Leather boots": "assets/items/leather-boots.png", "Leather gloves": "assets/items/leather-gloves.png", "Magic shortbow": "assets/items/magic-shortbow.png", "Mithril boots": "assets/items/mithril-boots.png", "Mithril full helm": "assets/items/mithril-full-helm.png", "Mithril gloves": "assets/items/mithril-gloves.png", "Mithril platebody": "assets/items/mithril-platebody.png", "Mithril scimitar": "assets/items/mithril-scimitar.png", "Mystic fire staff": "assets/items/mystic-fire-staff.png", "Necklace of anguish": "assets/items/necklace-of-anguish.png", "Oak shortbow": "assets/items/oak-shortbow.png", "Occult necklace": "assets/items/occult-necklace.png", "Pegasian boots": "assets/items/pegasian-boots.png", "Primordial boots": "assets/items/primordial-boots.png", "Ranger boots": "assets/items/ranger-boots.png", "Ring of suffering": "assets/items/ring-of-suffering.png", "Ring of wealth": "assets/items/ring-of-wealth.png", "Rune boots": "assets/items/rune-boots.png", "Rune full helm": "assets/items/rune-full-helm.png", "Rune gloves": "assets/items/rune-gloves.png", "Rune platebody": "assets/items/rune-platebody.png", "Rune scimitar": "assets/items/rune-scimitar.png", "Scythe of Vitur": "assets/items/scythe-of-vitur.png", "Sinister key": "assets/items/sinister-key.png", "Staff of air": "assets/items/staff-of-air.png", "Steel boots": "assets/items/steel-boots.png", "Steel full helm": "assets/items/steel-full-helm.png", "Steel gloves": "assets/items/steel-gloves.png", "Steel platebody": "assets/items/steel-platebody.png", "Steel sword": "assets/items/steel-sword.png", "Torva full helm": "assets/items/torva-full-helm.png", "Torva platebody": "assets/items/torva-platebody.png", "Twisted bow": "assets/items/twisted-bow.png", "Ultor ring": "assets/items/ultor-ring.png", "Warrior ring": "assets/items/warrior-ring.png", "Blue Partyhat": "assets/items/blue-partyhat.png", "Ring of Life": "assets/items/ring-of-life.png", "Trident of the seas": "assets/items/trident-of-the-seas.png", "3rd age amulet": "assets/items/3rd-age-amulet.png", "3rd age platebody": "assets/items/3rd-age-platebody.png", "Abyssal bludgeon": "assets/items/abyssal-bludgeon.png", "Abyssal dagger": "assets/items/abyssal-dagger.png", "Accursed sceptre": "assets/items/accursed-sceptre.png", "Adamant 2h sword": "assets/items/adamant-2h-sword.png", "Adamant battleaxe": "assets/items/adamant-battleaxe.png", "Ahrim's robetop": "assets/items/ahrims-robetop.png", "Amethyst": "assets/items/amethyst.png", "Amulet of defence": "assets/items/amulet-of-defence.png", "Amulet of eternal glory": "assets/items/amulet-of-eternal-glory.png", "Amulet of magic": "assets/items/amulet-of-magic.png", "Amulet of the damned": "assets/items/amulet-of-the-damned.png", "Ancient crystal": "assets/items/ancient-crystal.png", "Ancient emblem": "assets/items/ancient-emblem.png", "Ancient platebody": "assets/items/ancient-platebody.png", "Ancient shard": "assets/items/ancient-shard.png", "Archers ring": "assets/items/archers-ring.png", "Arclight": "assets/items/arclight.png", "Armadyl godsword": "assets/items/armadyl-godsword.png", "Bandos boots": "assets/items/bandos-boots.png", "Bandos chestplate": "assets/items/bandos-chestplate.png", "Bandos godsword": "assets/items/bandos-godsword.png", "Barrelchest anchor": "assets/items/barrelchest-anchor.png", "Basilisk jaw": "assets/items/basilisk-jaw.png", "Basket": "assets/items/basket.png", "Berserker necklace": "assets/items/berserker-necklace.png", "Blade of Saeldor": "assets/items/blade-of-saeldor.png", "Blood shard": "assets/items/blood-shard.png", "Blue d'hide body": "assets/items/blue-dhide-body.png", "Blue dragon scale": "assets/items/blue-dragon-scale.png", "Book of balance": "assets/items/book-of-balance.png", "Boots of lightness": "assets/items/boots-of-lightness.png", "Bow of Faerdhinen": "assets/items/bow-of-faerdhinen.png", "Brass key": "assets/items/brass-key.png", "Brimstone ring": "assets/items/brimstone-ring.png", "Broomstick": "assets/items/broomstick.png", "Bucket of sand": "assets/items/bucket-of-sand.png", "Bullseye lantern": "assets/items/bullseye-lantern.png", "Cactus spine": "assets/items/cactus-spine.png", "Casket": "assets/items/casket.png", "Chaos gauntlets": "assets/items/chaos-gauntlets.png", "Climbing boots": "assets/items/climbing-boots.png", "Coal bag": "assets/items/coal-bag.png", "Combat bracelet": "assets/items/combat-bracelet.png", "Cooking gauntlets": "assets/items/cooking-gauntlets.png", "Crystal ball": "assets/items/crystal-ball.png", "Crystal key": "assets/items/crystal-key.png", "Darklight": "assets/items/darklight.png", "Desert robe": "assets/items/desert-robe.png", "Dharok's platebody": "assets/items/dharoks-platebody.png", "Diamond": "assets/items/diamond.png", "Dragon 2h sword": "assets/items/dragon-2h-sword.png", "Dragon axe": "assets/items/dragon-axe.png", "Dragon battleaxe": "assets/items/dragon-battleaxe.png", "Dragon chainbody": "assets/items/dragon-chainbody.png", "Dragon dagger": "assets/items/dragon-dagger.png", "Dragon dagger(p++)": "assets/items/dragon-dagger-p.png", "Dragon halberd": "assets/items/dragon-halberd.png", "Dragon hunter lance": "assets/items/dragon-hunter-lance.png", "Dragon knife": "assets/items/dragon-knife.png", "Dragon longsword": "assets/items/dragon-longsword.png", "Dragon med helm": "assets/items/dragon-med-helm.png", "Dragon thrownaxe": "assets/items/dragon-thrownaxe.png", "Dragon warhammer": "assets/items/dragon-warhammer.png", "Dragonbone necklace": "assets/items/dragonbone-necklace.png", "Dusty key": "assets/items/dusty-key.png", "Easter egg": "assets/items/easter-egg.png", "Elder maul": "assets/items/elder-maul.png", "Elite void top": "assets/items/elite-void-top.png", "Elysian sigil": "assets/items/elysian-sigil.png", "Emerald": "assets/items/emerald.png", "Enchanted gem": "assets/items/enchanted-gem.png", "Feather": "assets/items/feather.png", "Fez": "assets/items/fez.png", "Fighter torso": "assets/items/fighter-torso.png", "Fish barrel": "assets/items/fish-barrel.png", "Games necklace": "assets/items/games-necklace.png", "Garden pie": "assets/items/garden-pie.png", "Gem bag": "assets/items/gem-bag.png", "Ghrazi rapier": "assets/items/ghrazi-rapier.png", "Giant pouch": "assets/items/giant-pouch.png", "Granite body": "assets/items/granite-body.png", "Granite gloves": "assets/items/granite-gloves.png", "Granite maul": "assets/items/granite-maul.png", "Granite ring": "assets/items/granite-ring.png", "Granite shield": "assets/items/granite-shield.png", "Guardian boots": "assets/items/guardian-boots.png", "Guthan's platebody": "assets/items/guthans-platebody.png", "Guthix stole": "assets/items/guthix-stole.png", "Hammer": "assets/items/hammer.png", "Hardleather body": "assets/items/hardleather-body.png", "Herb sack": "assets/items/herb-sack.png", "Holy book": "assets/items/holy-book.png", "Holy sandals": "assets/items/holy-sandals.png", "Ice gloves": "assets/items/ice-gloves.png", "Infinity hat": "assets/items/infinity-hat.png", "Initiate sallet": "assets/items/initiate-sallet.png", "Jade": "assets/items/jade.png", "Karil's leathertop": "assets/items/karils-leathertop.png", "Keris": "assets/items/keris.png", "Knife": "assets/items/knife.png", "Kodai wand": "assets/items/kodai-wand.png", "Large pouch": "assets/items/large-pouch.png", "Leaf-bladed battleaxe": "assets/items/leaf-bladed-battleaxe.png", "Lederhosen top": "assets/items/lederhosen-top.png", "Log basket": "assets/items/log-basket.png", "Loop half of key": "assets/items/loop-half-of-key.png", "Looting bag": "assets/items/looting-bag.png", "Magic longbow": "assets/items/magic-longbow.png", "Magus ring": "assets/items/magus-ring.png", "Medium pouch": "assets/items/medium-pouch.png", "Monk's robe top": "assets/items/monks-robe-top.png", "Mud battlestaff": "assets/items/mud-battlestaff.png", "Muddy key": "assets/items/muddy-key.png", "Mystic gloves": "assets/items/mystic-gloves.png", "Obsidian platebody": "assets/items/obsidian-platebody.png", "Oil lamp": "assets/items/oil-lamp.png", "Onyx": "assets/items/onyx.png", "Opal": "assets/items/opal.png", "Orange salamander": "assets/items/orange-salamander.png", "Osmumten's fang": "assets/items/osmumtens-fang.png", "Papyrus": "assets/items/papyrus.png", "Pirate hat": "assets/items/pirate-hat.png", "Premade veg batta": "assets/items/premade-veg-batta.png", "Proboscis": "assets/items/proboscis.png", "Rainbow scarf": "assets/items/rainbow-scarf.png", "Red halloween mask": "assets/items/red-halloween-mask.png", "Red topaz": "assets/items/red-topaz.png", "Regen bracelet": "assets/items/regen-bracelet.png", "Ring of charos": "assets/items/ring-of-charos.png", "Ring of dueling": "assets/items/ring-of-dueling.png", "Ring of recoil": "assets/items/ring-of-recoil.png", "Ring of visibility": "assets/items/ring-of-visibility.png", "Rogue top": "assets/items/rogue-top.png", "Rope": "assets/items/rope.png", "Ruby": "assets/items/ruby.png", "Rune 2h sword": "assets/items/rune-2h-sword.png", "Rune axe": "assets/items/rune-axe.png", "Rune battleaxe": "assets/items/rune-battleaxe.png", "Rune claws": "assets/items/rune-claws.png", "Rune crossbow": "assets/items/rune-crossbow.png", "Rune dagger": "assets/items/rune-dagger.png", "Rune knife": "assets/items/rune-knife.png", "Rune pouch": "assets/items/rune-pouch.png", "Salve amulet": "assets/items/salve-amulet.png", "Sanguinesti staff": "assets/items/sanguinesti-staff.png", "Sapphire": "assets/items/sapphire.png", "Saradomin godsword": "assets/items/saradomin-godsword.png", "Saradomin stole": "assets/items/saradomin-stole.png", "Saradomin sword": "assets/items/saradomin-sword.png", "Seed box": "assets/items/seed-box.png", "Seers ring": "assets/items/seers-ring.png", "Seren statuette": "assets/items/seren-statuette.png", "Serpentine helm": "assets/items/serpentine-helm.png", "Silverlight": "assets/items/silverlight.png", "Slayer helmet": "assets/items/slayer-helmet.png", "Small pouch": "assets/items/small-pouch.png", "Soulreaper axe": "assets/items/soulreaper-axe.png", "Staff of the dead": "assets/items/staff-of-the-dead.png", "Steel gauntlets": "assets/items/steel-gauntlets.png", "Tooth half of key": "assets/items/tooth-half-of-key.png", "Tormented bracelet": "assets/items/tormented-bracelet.png", "Toxic blowpipe": "assets/items/toxic-blowpipe.png", "Toxic staff of the dead": "assets/items/toxic-staff-of-the-dead.png", "Training sword": "assets/items/training-sword.png", "Treasonous ring": "assets/items/treasonous-ring.png", "Trident of the swamp": "assets/items/trident-of-the-swamp.png", "Tumeken's shadow": "assets/items/tumekens-shadow.png", "Tyrannical ring": "assets/items/tyrannical-ring.png", "Uncut dragonstone": "assets/items/uncut-dragonstone.png", "Uncut emerald": "assets/items/uncut-emerald.png", "Uncut jade": "assets/items/uncut-jade.png", "Uncut onyx": "assets/items/uncut-onyx.png", "Uncut opal": "assets/items/uncut-opal.png", "Uncut ruby": "assets/items/uncut-ruby.png", "Uncut sapphire": "assets/items/uncut-sapphire.png", "Venator bow": "assets/items/venator-bow.png", "Verac's brassard": "assets/items/veracs-brassard.png", "Void knight top": "assets/items/void-knight-top.png", "Webweaver bow": "assets/items/webweaver-bow.png", "White boots": "assets/items/white-boots.png", "White longsword": "assets/items/white-longsword.png", "Wizard boots": "assets/items/wizard-boots.png", "Wizard hat": "assets/items/wizard-hat.png", "Zamorak d'hide body": "assets/items/zamorak-dhide-body.png", "Zamorak godsword": "assets/items/zamorak-godsword.png", "Zamorak stole": "assets/items/zamorak-stole.png", "Zamorakian hasta": "assets/items/zamorakian-hasta.png", "Zaryte crossbow": "assets/items/zaryte-crossbow.png", "Zenyte": "assets/items/zenyte.png", "Ancient godsword": "assets/items/ancient-godsword.png", "Neitiznot faceguard": "assets/items/neitiznot-faceguard.png", "Saradomin brew": "assets/items/saradomin-brew-4.png", "Tackle box": "assets/items/tackle-box.png", "Warped sceptre": "assets/items/warped-sceptre.png", "Volatile nightmare staff": "assets/items/volatile-nightmare-staff.png", "Harmonised nightmare staff": "assets/items/harmonised-nightmare-staff.png", "Eldritch nightmare staff": "assets/items/eldritch-nightmare-staff.png", "Boots of brimstone": "assets/items/boots-of-brimstone.png", "Bandage": "assets/items/bandage.png", "Eyepatch": "assets/items/eyepatch.png", "Book of the dead": "assets/items/book-of-the-dead.png", "Ghostly robe top": "assets/items/ghostly-robe-top.png", "Amulet of ghostspeak": "assets/items/amulet-of-ghostspeak.png", "Gold nugget": "assets/items/gold-nugget.png",
+/* rev242 sword renames (same item IDs/models): alias entries so
+   name-based icon lookup resolves under either name */
+"Training shortsword": "assets/items/training-sword.png", "Bronze shortsword": "assets/items/bronze-sword.png", "Iron shortsword": "assets/items/iron-sword.png", "Steel shortsword": "assets/items/steel-sword.png"};
 const NPC_PATHS={"chicken": "assets/npc/chicken-1.png", "rat": "assets/npc/giant-rat.png", "goblin": "assets/npc/goblin.png", "cow": "assets/npc/cow-1.png", "spider": "assets/npc/spider.png", "skeleton": "assets/npc/skeleton-catacombs-of-kourend.png", "zombie": "assets/npc/zombie-level-13.png", "wolf": "assets/npc/wolf.png", "hillgiant": "assets/npc/hill-giant.png", "mossgiant": "assets/npc/moss-giant.png", "blackknight": "assets/npc/black-knight-male.png", "lesserdemon": "assets/npc/lesser-demon.png", "greaterdemon": "assets/npc/greater-demon.png", "kbd": "assets/npc/king-black-dragon.png", "skeletonAlly": "assets/npc/skeleton-catacombs-of-kourend.png", "wolfAlly": "assets/npc/wolf.png"};
 const UI_PATHS={"Damage hitsplat.png": "assets/ui/damage-hitsplat.png", "Hitpoints icon.png": "assets/ui/hitpoints-icon.png", "Attack icon.png": "assets/ui/attack-icon.png", "Prayer icon.png": "assets/ui/prayer-icon.png", "Magic icon.png": "assets/ui/magic-icon.png", "Ranged icon.png": "assets/ui/ranged-icon.png", "Defence icon.png": "assets/ui/defence-icon.png", "Coins 10000.png": "assets/ui/coins-10000.png", "Uncut sapphire.png": "assets/ui/uncut-sapphire.png", "Agility icon.png": "assets/ui/agility-icon.png", "Strength icon.png": "assets/ui/strength-icon.png", "Skills icon.png": "assets/ui/skills-icon.png", "Combat icon.png": "assets/ui/combat-icon.png", "Poison hitsplat.png": "assets/ui/poison-hitsplat.png", "Venom hitsplat.png": "assets/ui/venom-hitsplat.png", "Blocked hitsplat.png": "assets/ui/blocked-hitsplat.png", "Font digits.png": "assets/ui/font-digits.png", "World map icon.png": "assets/ui/world-map-icon.png", "Compass.png": "assets/ui/compass.png", "Hitpoints orb.png": "assets/ui/hitpoints-orb.png", "Prayer orb.png": "assets/ui/prayer-orb.png", "Run energy orb.png": "assets/ui/run-energy-orb.png"};
 const AUD_URLS={"levelup": "assets/audio/level-up-fireworks.ogg", "quest": "assets/audio/quest-complete-1.ogg", "fireblast": "assets/audio/fire-blast.ogg", "teleport": "assets/audio/teleport.ogg", "musGame": "assets/audio/harmony.ogg", "musMenu": "assets/audio/scape-main.ogg"};
@@ -4665,7 +4665,8 @@ const ARCH={
 };
 /* Which archetype each OSRS weapon name fights as (rolled ladders + hero starts) */
 const WEAPON_ARCH={
-  'Bronze sword':'sword','Iron sword':'sword','Steel sword':'sword','Rune scimitar':'sword',
+  'Bronze sword':'sword','Iron sword':'sword','Steel sword':'sword','Training sword':'sword',
+  'Bronze shortsword':'sword','Iron shortsword':'sword','Steel shortsword':'sword','Training shortsword':'sword','Rune scimitar':'sword',
   'Mithril scimitar':'sword','Adamant scimitar':'sword','Dragon scimitar':'sword','Dragon longsword':'sword',
   'Abyssal whip':'sword','Ghrazi rapier':'sword','Blade of Saeldor':'sword','Osmumten\u2019s fang':'sword',
   'Dragon dagger':'knife','Abyssal dagger':'knife','Dragon claws':'fist','Rune claws':'fist',
@@ -6585,21 +6586,22 @@ window.__s4={ UNIQUES, BLESSINGS, INFUSIONS, genGear:s4GenGear, makeUnique:s4Mak
 <script>
 "use strict";
 /* ============================================================
-   STAGE 7 — CANIFIS HUB · INVENTORY · BANK · SHOP · CLASS LOCKS
-   The game now boots into a hub: Canifis, at the heart of
-   Morytania, decoded from the same cache (region 13878) with the
-   same exporter as Varrock. There the player picks a hero at the
-   town signpost, banks loot at the real bank booths (3513,3478–3483),
-   sells and buys at the bar counter of the Hair of the Dog inn
-   (3491–3498,3468), and takes the inn's trapdoor (3495,3464) down
-   into the Varrock run. Gold, the 28-slot inventory, the bank stash,
-   each hero's worn set and the bar stock persist on this device
-   (localStorage, separate keys from the Hiscores).
+   STAGE 7 — CASTLE WARS HUB · INVENTORY · BANK · SHOP · CLASS LOCKS
+   The game boots into a hub: the Castle Wars lobby, decoded from
+   the rev242 cache (region 9776) with the same exporter as Varrock.
+   There the player changes hero at the Guthix portal (4408), banks
+   loot at the real bank chest (4483), trades with Lanthus (NPC
+   11650, genuine Trade op), reads the hiscores at the scoreboard
+   (4484), and enters the Zamorak (4388) or Saradomin (4387) portal
+   to start the Varrock run. Gold, the 28-slot inventory, the bank
+   stash, each hero's worn set and Lanthus's stock persist on this
+   device (localStorage, separate keys from the Hiscores); item IDs
+   are stable rev217 -> rev242, so existing saves carry over.
    Class lock (user's rule): every weapon family drops on every run;
    the lock is at EQUIP only — Warrior wields melee, Ranger ranged,
    Mage magic. Off-class weapons are refused with feedback wherever
    equipping is attempted, and can be banked for the right hero or
-   sold at the bar. Auto-sell is gone: ground loot goes into the
+   sold to Lanthus. Auto-sell is gone: ground loot goes into the
    28-slot inventory, and a full inventory leaves the item on the
    ground. ============================================================ */
 const META_KEY='roguescape-meta-v1';
@@ -6624,7 +6626,21 @@ function metaSave(){ try{ localStorage.setItem(META_KEY, JSON.stringify(META)); 
 SLOT_LABEL.waist='Waist'; SLOT_LABEL.jewel='Jewel';
 
 /* ---------- item helpers ---------- */
-function itemDisplayName(it){ return it?(it.dispName||it.name||'Item'):'Item'; }
+/* rev242 renamed four swords (same IDs, same models): Training sword
+   -> Training shortsword (9703), Bronze sword -> Bronze shortsword
+   (1277), Iron sword -> Iron shortsword (1279), Steel sword -> Steel
+   shortsword (1281). Internal/save names stay as they were so
+   existing saves carry over; display uses the rev242 name, and every
+   name-based lookup resolves through the alias both ways. */
+const SWORD_ALIASES={'Training sword':'Training shortsword','Bronze sword':'Bronze shortsword','Iron sword':'Iron shortsword','Steel sword':'Steel shortsword'};
+const SWORD_ALIASES_REV={}; for(const k in SWORD_ALIASES) SWORD_ALIASES_REV[SWORD_ALIASES[k]]=k;
+function swordAlias(name){ return SWORD_ALIASES[name]||SWORD_ALIASES_REV[name]||null; }
+function itemDisplayName(it){
+  if(!it) return 'Item';
+  let n=it.dispName||it.name||'Item';
+  for(const k in SWORD_ALIASES) if(n.indexOf(k)>=0) n=n.split(k).join(SWORD_ALIASES[k]);
+  return n;
+}
 function itemBaseName(it){ return it?(it.baseName||it.name||''):'Item'; }
 function sellPrice(it){ if(!it) return 0; return [8,20,55,140,380,900][it.rar]||50; }
 function weaponStyleOf(it){
@@ -6649,7 +6665,7 @@ function canEquipItem(it,hero){
 function classLockFeedback(it,hero){
   const st=weaponStyleOf(it)||'m';
   toast('The '+hero.name+' cannot wield '+itemDisplayName(it),'#ff5147');
-  chat(itemDisplayName(it)+' is a '+FAM_NAME[st]+' weapon — only the '+FAM_HERO[st]+' can wield it. Bank it for them in Canifis, or sell it at the bar.','#ff9d5c');
+  chat(itemDisplayName(it)+' is a '+FAM_NAME[st]+' weapon — only the '+FAM_HERO[st]+' can wield it. Bank it for them at Castle Wars, or sell it to Lanthus.','#ff9d5c');
   try{ SFX.click(); }catch(e){}
 }
 
@@ -6785,7 +6801,7 @@ function pickupGear(item){
   if(!G._invFullT||G.time-G._invFullT>4){
     G._invFullT=G.time;
     toast('Inventory full — '+itemDisplayName(item)+' stays on the ground','#ff5147');
-    chat('Your inventory is too full. Bank or sell something in Canifis.','#ff9d5c');
+    chat('Your inventory is too full. Bank or sell something at Castle Wars.','#ff9d5c');
   }
   return false;
 }
@@ -6817,7 +6833,7 @@ function bankWithdraw(i){
 function openBank(){ bankRender(); $('bankScreen').classList.remove('hidden'); }
 function closeBank(){ $('bankScreen').classList.add('hidden'); }
 
-/* ---------- shop (Hair of the Dog bar) ---------- */
+/* ---------- shop (Lanthus) ---------- */
 function shopGenStock(){
   const stock=[];
   const dmdSlots=['weapon','head','torso','hand','feet','ring','amulet','relic','waist','jewel'];
@@ -6837,7 +6853,7 @@ function shopRender(){
   const st=$('shopStockGrid');
   if(st){ st.innerHTML='';
     (META.stock||[]).forEach((e,i)=>{ st.appendChild(invSlotEl(e.item, ()=>shopBuy(i), e.price)); });
-    if(!META.stock||!META.stock.length) st.innerHTML='<p class="statLine" style="grid-column:1/-1;">Sold out — fresh stock arrives when you next return to Canifis.</p>';
+    if(!META.stock||!META.stock.length) st.innerHTML='<p class="statLine" style="grid-column:1/-1;">Sold out — fresh stock arrives when you next return to Castle Wars.</p>';
   }
   renderInvGrid($('shopInvGrid'), i=>shopSell(i), it=>sellPrice(it));
 }
@@ -6865,30 +6881,38 @@ function closeShop(){ $('shopScreen').classList.add('hidden'); }
 <script>
 "use strict";
 /* ============================================================
-   STAGE 7b — THE CANIFIS HUB WORLD
-   Interactables are the genuine cache features of region 13878
-   (Canifis), from the offline location probe of cache 1557:
-   - Bank booths (object 24347) at (3513,3478–3483), plane 1 deck;
-     the player stands in the booth pocket (3511,3480).
-   - The Hair of the Dog bar counter (objects 24324–24332) along
-     (3491–3498,3468); the shop opens from inside the bar.
-   - The town signpost (object 5164, "Read") at (3488,3485) — hero pick.
-   - The inn's trapdoor (object 5055, "Open") at (3495,3464) — the way
-     down into the Varrock run.
-   Movement, camera, collision, heights and roof-hiding are the same
-   systems as the run, pointed at the Canifis world frame. No combat
-   spawns here. ============================================================ */
+   STAGE 7b — THE CASTLE WARS HUB WORLD (rev242)
+   Interactables are the genuine cache features of region 9776,
+   scouted in the rev242 cache:
+   - Zamorak Portal (4388, "Enter") at (2436,3082) and Saradomin
+     Portal (4387, "Enter") at (2436,3096) — enter to start the run.
+   - Guthix Portal (4408, "Enter") at (2436,3089) — hero change.
+   - Lanthus (NPC 11650, "Trade") standing at (2443,3086) — shop.
+     NPC spawns are server-side, not in the cache; the tile is ours,
+     the model/animations/ops are 100% cache (named exception).
+   - Bank chest (4483, "Use"/"Collect") at (2444,3083) — bank stash.
+   - Scoreboards (4484, "View Stats") at (2437,3086)/(2437,3093) —
+     hiscores.
+   Portals render as their genuine merged model (2318, per-portal
+   recolour) driven by sequence 504 through the animate() port; the
+   static GLB copies of the three portal instances are suppressed so
+   only the animated model draws. Movement, camera, collision,
+   heights and roof-hiding are the same systems as the run, pointed
+   at the Castle Wars world frame. No combat spawns here. ======= */
 const TILE_SIM_HUB=5200/136;
 const HUB_SIM=64*TILE_SIM_HUB;
-const HUB_SPAWN={tx:3488,ty:3482};
+const HUB_SPAWN={tx:2443,ty:3090}; // inside the east doors, facing the Guthix portal
 const HUB_SPOTS=[
-  {id:'bank',   label:'Bank',          tile:{tx:3513,ty:3480}, stand:{tx:3511,ty:3480}},
-  {id:'shop',   label:'Bar — Shop',    tile:{tx:3494,ty:3469}, stand:{tx:3494,ty:3472}},
-  {id:'heroes', label:'Heroes',        tile:{tx:3488,ty:3485}, stand:{tx:3488,ty:3483}},
-  {id:'portal', label:'To Varrock',    tile:{tx:3495,ty:3464}, stand:{tx:3495,ty:3466}}
+  {id:'portalZam',  label:'Zamorak Portal',   tile:{tx:2436,ty:3082}, stand:{tx:2438,ty:3083}},
+  {id:'heroes',     label:'Guthix Portal',   tile:{tx:2436,ty:3089}, stand:{tx:2438,ty:3090}},
+  {id:'portalSara', label:'Saradomin Portal', tile:{tx:2436,ty:3096}, stand:{tx:2438,ty:3096}},
+  {id:'scores',     label:'Scoreboard',               tile:{tx:2437,ty:3086}, stand:{tx:2438,ty:3086}},
+  {id:'scores',     label:'Scoreboard',               tile:{tx:2437,ty:3093}, stand:{tx:2438,ty:3093}},
+  {id:'shop',       label:'Lanthus',           tile:{tx:2443,ty:3086}, stand:{tx:2443,ty:3088}},
+  {id:'bank',       label:'Bank chest',               tile:{tx:2444,ty:3083}, stand:{tx:2443,ty:3083}}
 ];
 const HUB={in:false};
-const HUB3D={group:null};
+const HUB3D={group:null,actors:null,lanthus:null,portals:{},glbPortalsHidden:false,t0:0};
 function hubHero(){ return heroById(META.heroId); }
 
 function buildHubPlayer(){
@@ -6906,9 +6930,9 @@ function buildHubPlayer(){
   G={P, enemies:[], gems:[], loots:[], pickups:[], projs:[], allies:[], splats:[], parts:[], zones:[],
      time:0, spawnT:0, eliteT:99999, miniDone:true, bossSpawned:true, boss:null,
      state:'hub', hub:true, mode:'3d', over:false, victory:false, shake:0, slowmo:0,
-     walkTarget:null, walkPath:null, walkDir:null, hubPending:null, lastHitBy:null};
+     walkTarget:null, walkPath:null, walkDir:{x:-1,y:0}, hubPending:null, lastHitBy:null};
   WORLD.w=HUB_SIM; WORLD.h=HUB_SIM;
-  const sp=tileCenterSim(HUB_SPAWN.tx,HUB_SPAWN.ty); P.x=sp.x; P.y=sp.y;
+  const sp=tileCenterSim(HUB_SPAWN.tx,HUB_SPAWN.ty); P.x=sp.x; P.y=sp.y; P.face=-1;
   P.hp=1; recalc(); P.hp=P.stats.maxHp;
   if(ENT.playerInst){ try{ entDispose(ENT.playerInst); }catch(e){} ENT.playerInst=null; ENT.heroSig=''; }
   if(G3D.playerRec) G3D.playerRec.mapKey='';
@@ -6938,14 +6962,105 @@ function buildHubLabels(){
   V3D.scene.add(grp);
   HUB3D.group=grp;
 }
+
+/* ---- hub actors: Lanthus + the three portals, genuine cache models ----
+   Built through the same merged-model mechanism as every entity
+   (entBuild + the animate() port): Lanthus is NPC 11650's own model
+   set idling on sequence 808; each portal is object 4387/4388/4408's
+   model 2318 with its genuine recolour, turning on sequence 504.
+   The portal instances baked into the region GLB are zero-scaled
+   (matched by their exact instance translations) so the animated
+   model is the only copy that draws. Named limitation: sequence
+   504's type-5 alpha translators are ignored by the animate() port,
+   so the portal has no alpha pulse — not faked. */
+const HUB_PORTALS=[
+  {key:'zamorak',   tx:2436, ty:3082},
+  {key:'guthix',    tx:2436, ty:3089},
+  {key:'saradomin', tx:2436, ty:3096}
+];
+function hubHideGlbPortals(){
+  if(HUB3D.glbPortalsHidden||!V3D.regions||!V3D.regions['9776']) return;
+  const grp=V3D.regions['9776'];
+  let kids=grp.children||[];
+  if(kids.length===1&&!kids[0].isInstancedMesh&&(kids[0].children||[]).length) kids=kids[0].children||[];
+  const units=[];
+  for(const ch of kids){
+    if(ch.isInstancedMesh) units.push([ch]);
+    else if(ch.children&&ch.children.length){ const ms=[]; ch.traverse(m=>{ if(m.isInstancedMesh) ms.push(m); }); if(ms.length) units.push(ms); }
+  }
+  // portal instance translations: 2x2 footprint centre, scene frame
+  // origin = world (2432,3072): (tx+1-2432, *, -(ty+1-3072))
+  const targets=HUB_PORTALS.map(pt=>({x:pt.tx+1-2432, z:-(pt.ty+1-3072)}));
+  let hidden=0;
+  const zero=new THREE.Matrix4().makeScale(0,0,0);
+  for(const unit of units){
+    const m0=unit[0], arr=m0.instanceMatrix?m0.instanceMatrix.array:null;
+    if(!arr) continue;
+    for(let i=0;i<m0.count;i++){
+      const x=arr[i*16+12], z=arr[i*16+14];
+      for(const t of targets){
+        if(Math.abs(x-t.x)<0.01&&Math.abs(z-t.z)<0.01){
+          for(const mesh of unit){ mesh.setMatrixAt(i,zero); mesh.instanceMatrix.needsUpdate=true; }
+          hidden++;
+        }
+      }
+    }
+  }
+  HUB3D.glbPortalsHidden=hidden>0;
+  HUB3D.glbPortalsHiddenCount=hidden;
+  if(window.console) console.info('[hub] static GLB portal instances suppressed: '+hidden+' (animated cache models draw instead)');
+}
+function buildHubActors(){
+  if(HUB3D.actors){ HUB3D.actors.visible=true; hubHideGlbPortals(); return; }
+  if(!window.THREE||!V3D.scene||!G3D.group) return;
+  if(!ENT.ready||!ENT.json) return; // retried from hubUpdate until entity data lands
+  entEnsureTex();
+  const grp=new THREE.Group();
+  HUB3D.actors=grp;
+  // entBuild parents into G3D.group; reparent hub actors under one
+  // toggleable group so leaving the hub hides exactly these.
+  const adopt=(inst)=>{ if(inst&&inst.obj){ G3D.group.remove(inst.obj); grp.add(inst.obj); } return inst; };
+  const lan=ENT.json.npcs&&ENT.json.npcs.lanthus;
+  if(lan){
+    const inst=adopt(entBuild(lan.parts,lan.sx||1,lan.sy||1));
+    if(inst){
+      const c=tileCenterSim(2443,3086);
+      inst.obj.position.set(w2sx(c.x),groundH(w2sx(c.x),w2sz(c.y)),w2sz(c.y));
+      inst.obj.rotation.y=0; // facing north, toward the spawn approach
+      inst.key='lanthus'; inst.clips=lan.clips;
+      HUB3D.lanthus=inst;
+    }
+  }
+  for(const pt of HUB_PORTALS){
+    const def=ENT.json.portals&&ENT.json.portals[pt.key];
+    if(!def) continue;
+    const inst=adopt(entBuild(def.parts,1,1));
+    if(!inst) continue;
+    const sx=pt.tx+1-2432, sz=-(pt.ty+1-3072);
+    inst.obj.position.set(sx,groundH(sx,sz),sz);
+    inst.obj.rotation.y=0; // cache orientation 0, exactly as placed in the GLB
+    inst.key='portal:'+pt.key;
+    HUB3D.portals[pt.key]=inst;
+  }
+  V3D.scene.add(grp);
+  HUB3D.t0=performance.now();
+  hubHideGlbPortals();
+}
+function hubActorsTick(){
+  if(!HUB.in) return;
+  if(!HUB3D.actors){ buildHubActors(); if(!HUB3D.actors) return; }
+  const t=(performance.now()-(HUB3D.t0||0))/1000;
+  if(HUB3D.lanthus) entPose(HUB3D.lanthus,(HUB3D.lanthus.clips&&HUB3D.lanthus.clips.idle)||808,t,true);
+  for(const k in HUB3D.portals) entPose(HUB3D.portals[k],504,t,true);
+}
 async function enterHub(){
-  setActiveWorld('canifis');
-  await worldLoad('canifis');
+  setActiveWorld('castlewars');
+  await worldLoad('castlewars');
   try{ if(!V3D.ready&&!V3D.loading&&!V3D.failed) v3dInit(); }catch(e){}
   if(!V3D.scene||!V3D.renderer){ // 3D engine unavailable: classic fallback menu
     loadScreenShow(false); $('startScreen').classList.remove('hidden'); setPageState(false); return;
   }
-  setActiveWorld('canifis');
+  setActiveWorld('castlewars');
   $('play3d').classList.remove('hidden');
   $('play3dBack').classList.add('hidden');
   const wrap=$('play3dWrap');
@@ -6960,7 +7075,7 @@ async function enterHub(){
      Varrock-ready gate is bypassed for the hub above — put the scene
      in gameplay-render mode with hub fog while we are here */
   V3D.playMode=true;
-  if(V3D.scene&&V3D.scene.fog){ V3D.scene.fog.color.set(0x5d6b52); V3D.scene.fog.near=70; V3D.scene.fog.far=260; }
+  if(V3D.scene&&V3D.scene.fog){ V3D.scene.fog.color.set(0x87a8c8); V3D.scene.fog.near=70; V3D.scene.fog.far=260; }
   cv.style.display='none';
   document.body.classList.add('g3d');
   document.body.classList.add('inHub');
@@ -6971,13 +7086,14 @@ async function enterHub(){
   v3dResize();
   buildHubPlayer();
   buildHubLabels();
-  shopGenStock(); // the bar's stock rotates on every return to Canifis
+  buildHubActors();
+  shopGenStock(); // Lanthus's stock rotates on every return to Castle Wars
   HUB.in=true; G3D.active=true;
   loadScreenShow(false);
   try{ setMusic('menu'); }catch(e){}
   try{
-    chat('Welcome to Canifis — the hub at the heart of Morytania.','');
-    chat('Bank at the booths east, the bar shop south, heroes at the signpost, and the trapdoor below the bar leads to Varrock.','#b3a077');
+    chat('Welcome to Castle Wars.','');
+    chat('Enter the Zamorak or Saradomin portal to fight in Varrock. The Guthix portal changes your hero, Lanthus trades, and the bank chest holds your stash.','#b3a077');
   }catch(e){}
 }
 function returnToHub(){
@@ -6994,10 +7110,13 @@ function openHubSpot(id){
   if(id==='bank') openBank();
   else if(id==='shop') openShop();
   else if(id==='heroes') openHeroPick();
-  else if(id==='portal'){
+  else if(id==='scores'){ $('scoresScreen').classList.remove('hidden'); }
+  else if(id==='portalZam'||id==='portalSara'){
     document.body.classList.remove('inHub');
     if(HUB3D.group) HUB3D.group.visible=false;
+    if(HUB3D.actors) HUB3D.actors.visible=false;
     HUB.in=false;
+    chat(id==='portalZam'?'You enter the Zamorak Portal.':'You enter the Saradomin Portal.','');
     startRun3D(hubHero());
   }
 }
@@ -7006,6 +7125,7 @@ function openHubSpot(id){
    slide, plus loot reclaim and interact arrival) */
 function hubUpdate(dt){
   if(!G||!G.P) return;
+  try{ hubActorsTick(); }catch(e){}
   const P=G.P; G.time+=dt;
   const oldPx=P.x, oldPy=P.y;
   let mx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+joy.x;
@@ -7057,7 +7177,7 @@ g3dSetDest=function(gx,gy){
   _g3dSetDestBase(gx,gy);
 };
 
-/* ---------- hero pick at the signpost ---------- */
+/* ---------- hero pick at the Guthix portal ---------- */
 const HUB_CARD_CV={};
 function hubPaintHeroCards(){
   for(const id in HUB_CARD_CV){
@@ -7103,7 +7223,7 @@ function pickHero(id){
 
 /* ---------- wiring + boot ---------- */
 function wireHubButtons(){
-  const needHub=fn=>()=>{ if(G&&G.hub) fn(); else toast('That is in Canifis — return to the hub to use it.','#ff9d5c'); };
+  const needHub=fn=>()=>{ if(G&&G.hub) fn(); else toast('That is at Castle Wars — return to the hub to use it.','#ff9d5c'); };
   const b1=$('btnHubBank'); if(b1) b1.onclick=needHub(openBank);
   const b2=$('btnHubShop'); if(b2) b2.onclick=needHub(openShop);
   const b3=$('btnHubHeroes'); if(b3) b3.onclick=needHub(openHeroPick);
@@ -7123,23 +7243,42 @@ setInterval(()=>{
   if(G&&G.P&&!G.hub&&typeof G.P.coins==='number'&&G.P.coins!==META.gold){ META.gold=G.P.coins|0; metaSave(); }
   const ig=$('invGold'); if(ig&&ig.textContent!==fmt(META.gold)) ig.textContent=fmt(META.gold);
 },600);
-/* Codex: the hub, the lock, the bank and the bar, in the game's own words */
+/* Codex: the hub, the lock, the bank, the shop, and asset provenance */
 (function(){
   const card=document.getElementById('codexCard'); if(!card) return;
   const back=card.querySelector('div[style*="sticky"]');
   const div=document.createElement('div');
   div.innerHTML=
-  '<h3>Canifis — the hub</h3>'+
-  '<p>You begin in <b>Canifis</b>, at the heart of Morytania. The <b>bank booths</b> on the east side open your stash — deposit loot there and it persists between visits, for any hero. Inside the <b>Hair of the Dog</b> bar, the barkeep runs a shop: he buys anything in your inventory at the stated price, and his stock — which rotates every time you return to Canifis — includes rare <b>unique</b> items. The town <b>signpost</b> is where you choose your hero. The <b>trapdoor</b> below the bar takes your chosen hero down into the Varrock run; when a run ends, you return here with your inventory, gold and bank intact.</p>'+
+  '<h3>Castle Wars — the hub</h3>'+
+  '<p>You begin in the <b>Castle Wars lobby</b>. Enter the <b>Zamorak Portal</b> (south) or the <b>Saradomin Portal</b> (north) on the west wall to start the Varrock run; when a run ends, you return here with your inventory, gold and bank intact. The <b>Guthix Portal</b> between them is where you change hero. <b>Lanthus</b> runs the shop: he buys anything in your inventory at the stated price, and his stock — which rotates every time you return to Castle Wars — includes rare <b>unique</b> items. The <b>bank chest</b> opens your stash: deposit loot there and it persists between visits, for any hero. The <b>scoreboards</b> show the hiscores.</p>'+
   '<h4>Class-locked weapons</h4>'+
-  '<p>Any weapon can drop on any run — a scimitar <i>can</i> fall into a Mage\u2019s hands. But equipping is locked by class: the <b>Warrior</b> wields melee only, the <b>Ranger</b> ranged only, the <b>Mage</b> magic only. An off-class weapon stays in your inventory, to be banked for the right hero or sold at the bar. The lock applies everywhere equipping can happen. Non-weapon gear is not class-locked.</p>'+
+  '<p>Any weapon can drop on any run — a scimitar <i>can</i> fall into a Mage\u2019s hands. But equipping is locked by class: the <b>Warrior</b> wields melee only, the <b>Ranger</b> ranged only, the <b>Mage</b> magic only. An off-class weapon stays in your inventory, to be banked for the right hero or sold to Lanthus. The lock applies everywhere equipping can happen. Non-weapon gear is not class-locked.</p>'+
   '<h4>The inventory</h4>'+
-  '<p>Loot you pick up goes into a 28-slot inventory, exactly as in the old game — nothing is auto-sold any more. If your inventory is full, the item stays on the ground. Tap an inventory item to equip it; tap a worn item on the equipment doll to unequip it; the Drop mode lets you put an item back on the ground.</p>';
+  '<p>Loot you pick up goes into a 28-slot inventory, exactly as in the old game — nothing is auto-sold any more. If your inventory is full, the item stays on the ground. Tap an inventory item to equip it; tap a worn item on the equipment doll to unequip it; the Drop mode lets you put an item back on the ground.</p>'+
+  '<h3>Provenance — where every asset comes from</h3>'+
+  '<p>Varrock and the Castle Wars lobby are decoded from the <b>revision 242 game cache</b>: terrain, buildings, roofs, models, animations, sprites and sounds are the game\u2019s own files, exported offline and bundled. Roofs hide the client\u2019s way — roof groups are flood-filled from the cache\u2019s under-roof tile flag, and entering a building suppresses the upper planes over it (bridge decks are floors and never hide) until you step out. The MENU tab\u2019s <b>Hide roofs</b> setting offers the client\u2019s two modes: Selectively, or Always.</p>'+
+  '<h4>Named exceptions</h4>'+
+  '<p>Anything that cannot come from the game files is named here, never silently substituted:</p>'+
+  '<p>1. Sound effects are synthesized (the cache stores synthesis recipes, not recordings).<br>'+
+  '2. The general UI font is a community recreation; the genuine bitmap font covers hitsplat digits.<br>'+
+  '3. The rat has no attack animation in the game data.<br>'+
+  '4. The Greater Demon Champion does not exist in the game; it is the genuine greater demon at boss scale.<br>'+
+  '5. Four drawn pickup icons (Magnet, Mineral Spring, Obelisk, Stone of Collecting) have no game equivalents.<br>'+
+  '6. Seven UI images have no exact cache-sprite source (renders of genuine art; their constituents exist in the cache): the three orbs, compass, skills icon, combat icon, world-map icon.<br>'+
+  '7. Portal alpha pulse: the portal sequence\u2019s alpha translators are ignored, so portals render without the pulse — not faked.<br>'+
+  '8. Lanthus\u2019s standing tile is ours (NPC spawns are server-side, not in the cache); his model, animations and Trade option are the game\u2019s. Portal Enter behaviour is RogueScape logic; the portal objects, models and animation are genuine.<br>'+
+  '9. Morph destination state: where the cache toggles an object by varbit, the first non-hidden destination is shown; every model rendered is genuine, the state choice is ours.<br>'+
+  '10. 314 wall-decoration locations whose definition carries only a differently-seated model remain unrendered, as in earlier builds.<br>'+
+  '11. The RogueScape logo is supplied branding.</p>'+
+  '<p>254 of the 257 uniques carry their real inventory icon. Sack, Toy horse and Ardougne diary have no genuine inventory icon, so they keep a letter fallback rather than a substitute.</p>';
   card.insertBefore(div, back||null);
 })();
 /* audit/debug hooks */
 window.__hub={enter:enterHub, leave:returnToHub, spots:HUB_SPOTS, open:openHubSpot,
-  state:()=>({in:HUB.in, hero:META.heroId, gold:META.gold, inv:META.inv.filter(Boolean).length, bank:META.bank.length, stock:(META.stock||[]).length, world:ACTIVE_NAME}),
+  actors:()=>({lanthus:!!HUB3D.lanthus, portals:Object.keys(HUB3D.portals), glbPortalsHidden:HUB3D.glbPortalsHiddenCount||0,
+    lanthusPos:HUB3D.lanthus?HUB3D.lanthus.obj.position.toArray():null,
+    portalPos:Object.fromEntries(Object.entries(HUB3D.portals).map(([k,v])=>[k,v.obj.position.toArray()]))}),
+  state:()=>({in:HUB.in, hero:META.heroId, gold:META.gold, inv:META.inv.filter(Boolean).length, bank:META.bank.length, stock:(META.stock||[]).length, world:ACTIVE_NAME, tile:(G&&G.P)?simToTile(G.P.x,G.P.y):null}),
   giveRolled:(slot,minRar)=>{ const it=s4GenGear(slot||'weapon',minRar||0); return invAdd(it)?itemDisplayName(it):null; },
   giveUnique:(dmd)=>{ const u=UNIQUES.find(x=>x.d===dmd); if(!u) return null; const it=s4MakeUnique(u); return invAdd(it)?it.name:null; }};
 window.__meta=META;
@@ -7148,7 +7287,7 @@ window.__meta=META;
 (function bootHub(){
   wireHubButtons();
   try{ const hp=$('hiscorePanel'), host=$('scoresHost'); if(hp&&host) host.appendChild(hp); }catch(e){}
-  setActiveWorld('canifis');
+  setActiveWorld('castlewars');
   invRender();
   loadScreenShow(true);
   try{ if(!V3D.loading&&!V3D.ready&&!V3D.failed) v3dInit(); }catch(e){}
