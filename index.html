@@ -3727,7 +3727,12 @@ function g3dSyncEnt(rec,o,cam,isPlayer,isAlly){
 /* ---- loot records ---- */
 function g3dMakeLoot(){
   const grp=new THREE.Group();
-  const beamMat={color:{set:function(){}},opacity:1}; /* beam is spotanim 3002 now */
+  /* Dropped-item glow: the original rarity-coloured beam (owner
+     preference, 2026-12-14 — reverted from loot-beam spotanim 3002;
+     colour is set per item rarity in g3dClaimLoot). */
+  const beamMat=new THREE.MeshBasicMaterial({map:G3D.gradTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,opacity:0.7});
+  const b1=new THREE.Mesh(G3D.geoBeam,beamMat); const b2=new THREE.Mesh(G3D.geoBeam,beamMat); b2.rotation.y=Math.PI/2;
+  grp.add(b1); grp.add(b2);
   const icon=new THREE.Mesh(G3D.geoPlaneC,new THREE.MeshBasicMaterial({alphaTest:0.05,side:THREE.DoubleSide,transparent:true}));
   icon.position.y=1.05; icon.scale.set(0.62,0.62,1); grp.add(icon);
   const cnv=document.createElement('canvas'); cnv.width=256; cnv.height=40;
@@ -3921,31 +3926,25 @@ function g3dSyncAll(cam){
   for(const e of G.enemies){ if(covered&&covered.has(e)) continue; seen.add(e); const rec=g3dClaimEnt(e); g3dSetEntTex(rec,e.spr,e.flash>0,null); g3dSyncEnt(rec,e,cam,false,false); }
   for(const a of G.allies){ if(covered&&covered.has(a)) continue; seen.add(a); const rec=g3dClaimEnt(a); g3dSetEntTex(rec,a.spr,false,null); g3dSyncEnt(rec,a,cam,false,true); }
   for(const entry of Array.from(G3D.entRecs)){ if(!seen.has(entry[0])){ entry[1].grp.visible=false; G3D.freeRecs.push(entry[1]); G3D.entRecs.delete(entry[0]); } }
-  // XP gems
-  G3D.gemInsts=G3D.gemInsts||[];
+  // XP gems: the original drawn blue gems (owner preference,
+  // 2026-12-14 — reverted from the uncut sapphire model)
   for(let i=0;i<G.gems.length;i++){
-    let inst=G3D.gemInsts[i];
-    if(!inst){ inst=fxItemInst('uncut_sapphire',0.55); G3D.gemInsts[i]=inst; }
+    let m=G3D.gemPool[i];
+    if(!m){ m=new THREE.Mesh(G3D.geoGem,G3D.gemMat); G3D.group.add(m); G3D.gemPool[i]=m; }
     const gm=G.gems[i];
-    if(inst){ inst.obj.visible=true;
-      inst.obj.position.set(w2sx(gm.x),groundH(w2sx(gm.x),w2sz(gm.y))+0.34+Math.sin(gm.t)*0.05,w2sz(gm.y));
-      inst.obj.rotation.y=gm.t*1.4; }
-    else { let m=G3D.gemPool[i];
-      if(!m){ m=new THREE.Mesh(G3D.geoGem,G3D.gemMat); G3D.group.add(m); G3D.gemPool[i]=m; }
-      m.visible=true; m.position.set(w2sx(gm.x),groundH(w2sx(gm.x),w2sz(gm.y))+0.34,w2sz(gm.y)); }
+    m.visible=true; m.position.set(w2sx(gm.x),groundH(w2sx(gm.x),w2sz(gm.y))+0.34+Math.sin(gm.t)*0.05,w2sz(gm.y)); m.rotation.y=gm.t*1.4;
   }
-  for(let i=G.gems.length;i<G3D.gemInsts.length;i++) if(G3D.gemInsts[i]) G3D.gemInsts[i].obj.visible=false;
   for(let i=G.gems.length;i<G3D.gemPool.length;i++) if(G3D.gemPool[i]) G3D.gemPool[i].visible=false;
   // loot beams
   const seenLoot=new Set();
   for(const l of G.loots){
     seenLoot.add(l); const rec=g3dClaimLoot(l);
     rec.grp.visible=true; rec.grp.position.set(w2sx(l.x),groundH(w2sx(l.x),w2sz(l.y)),w2sz(l.y));
-    loopSpot(rec,'beamSpot',3002,l.x,l.y,'ground',l.t); /* vfx_huey_loot_beam, genuine */
+    rec.beamMat.opacity=0.55+0.25*Math.sin(l.t*5);
     rec.icon.position.y=1.05+Math.sin(l.t*3)*0.06;
     rec.icon.rotation.y=Math.atan2(cam.position.x-w2sx(l.x),cam.position.z-w2sz(l.y));
   }
-  for(const entry of Array.from(G3D.lootRecs)){ if(!seenLoot.has(entry[0])){ entry[1].grp.visible=false; loopSpotRelease(entry[1],'beamSpot'); G3D.lootRecs.delete(entry[0]); (G3D.freeLoots=G3D.freeLoots||[]).push(entry[1]); } }
+  for(const entry of Array.from(G3D.lootRecs)){ if(!seenLoot.has(entry[0])){ entry[1].grp.visible=false; G3D.lootRecs.delete(entry[0]); (G3D.freeLoots=G3D.freeLoots||[]).push(entry[1]); } }
   // bonus-drop pickups
   if(G.pickups&&G.pickups.length){
     const seenPk=new Set();
@@ -3955,8 +3954,13 @@ function g3dSyncAll(cam){
       rec.disc.visible=false;
       loopSpot(rec,'floorSpot',481,pk.x,pk.y,'ground',pk.t,0.32); /* summon_floor under the pickup */
       if(pk.id==='obelisk') loopSpot(rec,'glowSpot',2122,pk.x,pk.y,'ground',pk.t,0.5);
-      if(pk.id==='redgem'||pk.id==='magnet'){
-        if(!rec.modelInst){ rec.modelInst=fxItemInst(pk.id==='redgem'?'uncut_ruby':'magnet',0.8); }
+      if(pk.id==='redgem'){ /* original drawn Red Gem (owner preference, 2026-12-14) */
+        if(rec.modelInst) rec.modelInst.obj.visible=false;
+        rec.gem.visible=true; rec.icon.visible=false;
+        rec.gem.position.y=0.5+Math.sin(pk.t*3+pk.bob)*0.06; rec.gem.rotation.y=pk.t*1.6;
+      }
+      else if(pk.id==='magnet'){
+        if(!rec.modelInst){ rec.modelInst=fxItemInst('magnet',0.8); }
         if(rec.modelInst){ rec.modelInst.obj.visible=true;
           rec.modelInst.obj.position.set(w2sx(pk.x),groundH(w2sx(pk.x),w2sz(pk.y))+0.5+Math.sin(pk.t*3+pk.bob)*0.06,w2sz(pk.y));
           rec.modelInst.obj.rotation.y=pk.t*1.6; rec.gem.visible=false; rec.icon.visible=false; }
@@ -4720,8 +4724,8 @@ function spotFxSync(){
   }
   G3D.spotFx=keep;
 }
-/* Looping genuine spotanim pinned to a sim position (loot beam 3002,
-   orbiting blades 2659, pickup summon floor 481, obelisk glow 2122):
+/* Looping genuine spotanim pinned to a sim position (orbiting
+   blades 2659, pickup summon floor 481, obelisk glow 2122):
    claimed once per owner record, posed from the shared frame cache. */
 function loopSpot(rec,prop,id,x,y,h,t,scale){
   if(!spotDef(id)){ if(rec[prop]){ spotRelease(rec[prop].id,rec[prop].inst); rec[prop]=null; } return; }
@@ -4732,8 +4736,9 @@ function loopSpot(rec,prop,id,x,y,h,t,scale){
     if(scale) rec[prop].inst.obj.scale.set(def.sx*scale,def.sy*scale,def.sx*scale); }
 }
 function loopSpotRelease(rec,prop){ if(rec[prop]){ spotRelease(rec[prop].id,rec[prop].inst); rec[prop]=null; } }
-/* genuine item-model instance from the fx fragment (XP gem = uncut
-   sapphire 1623, Red Gem = uncut ruby, Magnet = item 2410) */
+/* genuine item-model instance from the fx fragment (Magnet =
+   item 2410; the uncut sapphire/ruby gem models remain in the
+   bundle but the drawn gems are shown by owner preference) */
 function fxItemInst(key,scale){
   const def=ENT.json&&ENT.json.fxItems&&ENT.json.fxItems[key]; if(!def) return null;
   const inst=entBuild(def.parts,scale||0.6,scale||0.6); if(!inst) return null;
@@ -8776,7 +8781,7 @@ setInterval(()=>{
   '2. The bank, shop, chatbox, inventory and worn-equipment interfaces are rebuilt from the rev242 interface definitions (groups 12, 300, 162, 149, 387) at native coordinates with the cache\u2019s own sprites and genuine bitmap fonts 494\u2013497. Compass (169), orb discs (1060/1063/1064), world-map (1439), combat (168), skills (775) and skill icons (197\u2013204) are the native cache sprites. Remaining RogueScape screens (blessing cards, pause, hiscores, toasts) have no cache interface and still use a community recreation font for body text; genuine bitmap fonts cover interfaces, hitsplats and loot names.<br>'+
   '3. Creature animations corrected 2026-12-14: eight shipped attack clips were defend/walk/hellhound/longjump mis-bindings; genuine attack, death and block sequences now play for every creature (rat attack 4933 exists \u2014 the earlier no-attack claim was wrong), the hero (death 836, run 824, eat 829, per-weapon blocks) and the King Black Dragon (breaths 81\u201384, death 92, block 4638). Binding is server-side in OSRS; evidence is GAMEVALS names plus framemap and priority signature. Halberd 407 remains unverified by name (candidates 428/429/1203), pending a visual decision.<br>'+
   '4. The Greater Demon Champion does not exist in the game; it is the genuine greater demon at boss scale.<br>'+
-  '5. Pickup visuals: Magnet is the genuine item 2410 model, Obelisk uses the genuine obelisk glow spotanim 2122, XP gems are the uncut sapphire model and the Red Gem the uncut ruby model, pickups stand on the genuine summon-floor spotanim 481. Mineral Spring, Stone of Collecting and Stone of Stamina have no exact game equivalent (closest genuine: Healer spring object, none, Stamina potion) and keep drawn glyphs, named here.<br>'+
+  '5. Pickup visuals: Magnet is the genuine item 2410 model, Obelisk uses the genuine obelisk glow spotanim 2122, XP gems and the Red Gem keep their original drawn look by owner decision (the genuine uncut sapphire/ruby models were tried and reverted), pickups stand on the genuine summon-floor spotanim 481. Mineral Spring, Stone of Collecting and Stone of Stamina have no exact game equivalent (closest genuine: Healer spring object, none, Stamina potion) and keep drawn glyphs, named here.<br>'+
   '6. The compass is the native sprite 169, static north-up; the client\u2019s rotation of it by camera heading is client code, not cache data. Minimap dots are the genuine mapdots sprite 300 (red items, yellow NPCs, white player, green friendly) and the click cross is the genuine sprite 299 (yellow move frames 0\u20133, red interact frames 4\u20137); its ~100ms frame timing is client code, derived. Blob shadows have no cache asset (proven: zero partial-alpha pixels in the sprite archive) and remain client-drawn geometry where shown.<br>'+
   '7. Portal alpha: each face renders at its genuine cache transparency, pulsed by sequence 504\u2019s type-5 translators; the pulse sign follows the client convention and is phone-checked rather than cache-proven.<br>'+
   '8. Lanthus\u2019s standing tile is ours (NPC spawns are server-side, not in the cache); his model, animations and Trade option are the game\u2019s. Portal Enter behaviour is RogueScape logic; the portal objects, models and animation are genuine.<br>'+
@@ -8788,7 +8793,7 @@ setInterval(()=>{
   '14. Face render priorities and painter sorting are client code; WebGL depth testing approximates them.<br>'+
   '15. Entity colour shading uses the exporter\u2019s generic lighting rather than the client\u2019s ambient/contrast shading.<br>'+
   '16. The RogueScape logo is supplied branding.<br>'+
-  '17. Roguelike effect visuals now use genuine cache spotanims: loot beam 3002, chaos fireball 646\u2013648, phantom ghostly grasp 1856, frost ice-barrage impact 369 replayed, divine shield redemption 436, orbiting blades 2659, wrath/chain lightning 76/82, smite 4011/4013, chains slam 1356, curse 108/110, necromancy summon 480/481, wolf spawn 3355, level-up 199, dash smokepuff 86, overhead healthbar sprites 2176/2177. Category mappings (no exact equivalent) are frost, shield, phantom, blades and chains; floating loot names are a RogueScape readability feature in genuine font 495. Generic particle bursts remain drawn squares. They mark spell and drop effects only \u2014 never interaction areas.<br>'+
+  '17. Roguelike effect visuals now use genuine cache spotanims: chaos fireball 646\u2013648, phantom ghostly grasp 1856, frost ice-barrage impact 369 replayed, divine shield redemption 436, orbiting blades 2659, wrath/chain lightning 76/82, smite 4011/4013, chains slam 1356, curse 108/110, necromancy summon 480/481, wolf spawn 3355, level-up 199, dash smokepuff 86, overhead healthbar sprites 2176/2177. Category mappings (no exact equivalent) are frost, shield, phantom, blades and chains; floating loot names are a RogueScape readability feature in genuine font 495. The dropped-item glow keeps its original rarity-coloured beam by owner decision (the genuine loot-beam spotanim 3002 was tried and reverted; the beam colour follows the item\u2019s rarity tier). Generic particle bursts remain drawn squares. They mark spell and drop effects only \u2014 never interaction areas.<br>'+
   '18. Script-created interface layout: in OSRS the bank/shop/inventory item grids, bank tabs, shop title and prices, chat line positions and scrollbar thumbs are created by clientscripts at runtime \u2014 the cache definitions give the containers (bank item area 6,77 460\u00d7209 with 16px scrollbar gutter; inventory 190\u00d7261; chatbox tab bar y=142). Those grids are reproduced at the client\u2019s pitches (bank/shop 8 per row at 48\u00d740, inventory 4\u00d77 at 42\u00d736, chat buttons 56\u00d722 at pitch 62) with genuine sprites and fonts; the exact pitches are script values, not definition data.<br>'+
   '19. RogueScape-only controls \u2014 dash, pause, blessing choices, the run timer, Equip/Drop mode, the waist/jewel/relic slots, the chatbox hide arrow (in the Trade tab slot; OSRS has no chatbox-hide), the long-press item examine/compare panel and the 25-second boss-loot grace banner (remaining monsters despawn, no new spawns, Finish claims victory early) \u2014 have no OSRS interface equivalent. They are built from genuine button sprites (170, 3051, 3057), the genuine scrollbar arrows and genuine fonts where they appear, and are RogueScape controls in OSRS materials, never presented as OSRS UI.<br>'+
   '21. The hero\u2019s unarmoured body is the genuine default identity kit (kits 0/10/18/26/33/36/42: bald, goatee, khaki shirt, green trousers, brown shoes); which kit parts an item hides follows the cache wearPos rules for all 202 worn items. Default kit selection and colour index 0 are character-creation defaults, not stored in the cache. One anomaly followed as the cache def says: Desert robe is a legs item in OSRS (wearPos 7) though RogueScape slots it as torso, so it hides the trousers kit and leaves the shirt visible.<br>'+
