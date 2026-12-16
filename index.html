@@ -257,9 +257,11 @@
   .orbRing{border-radius:50%;padding:3px;background:rgba(10,8,4,.55);line-height:0;flex:none;}
   #blessIcons{display:flex;flex-direction:column;gap:2px;padding-top:10px;}
   #blessIcons img{width:18px;height:18px;filter:drop-shadow(1px 1px 1px rgba(0,0,0,.7));}
-  #runLine{text-align:center;font-size:12px;font-weight:700;color:var(--parch);text-shadow:1px 1px 0 #000;line-height:1.5;}
-  #runLine b{color:var(--gold);}
-  #rlNote{color:var(--yellow);font-size:11px;}
+  #runLine{position:absolute;top:42px;left:50%;transform:translateX(-50%);z-index:20;pointer-events:none;text-align:center;line-height:0;}
+  #runLine .bf{display:block;margin:0 auto;image-rendering:pixelated;}
+  #rlMain .bf{transform:scale(1.5);transform-origin:center top;margin-bottom:9px;}
+  #rlNote .bf{transform:scale(1.25);transform-origin:center top;}
+  body.cssRotated #runLine{top:40px;}
   /* Anchored top-centre of the view: in the CSS-rotated phone frame that
      edge is the phone's right edge — clear of the Android gesture bar
      that lives on the frame's right edge (the phone's bottom). */
@@ -401,7 +403,7 @@
      never take them away, and no scrollable ancestor can clip them. */
   #mapCluster{position:absolute;top:6px;right:8px;z-index:14;display:flex;flex-direction:column;align-items:center;gap:3px;pointer-events:none;}
   #mapCluster #mmWrap{display:flex;gap:4px;align-items:flex-start;justify-content:center;}
-  #mapCluster #runLine{pointer-events:none;}
+  /* runLine lives top-centre under the boss bar now (see #runLine) */
   /* Stage 5: the cluster is anchored to the FRAME, so its corner is the
      same with the sidebar shown or hidden; the sidebar drops below it
      with clear margin. In the rotated frame the frame's right edge is
@@ -423,6 +425,7 @@
   body.state-menu #sideToggle,
   body.state-menu #chatbox,
   body.state-menu #bossBar,
+  body.state-menu #runLine,
   body.state-menu #toasts,
   body.state-menu #lvlBanner,
   body.state-menu #joyLayer,
@@ -505,7 +508,7 @@
   .hubCols{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;}
   @media (max-width:640px){ .hubCols{grid-template-columns:1fr;} }
   .hubSecH{font-family:Georgia,serif;color:var(--gold);font-size:15px;margin:4px 0 6px;text-shadow:1px 1px 0 #000;}
-  body.inHub #mapCluster, body.inHub #dashBtn, body.inHub #bossBar{display:none !important;}
+  body.inHub #mapCluster, body.inHub #dashBtn, body.inHub #bossBar, body.inHub #runLine{display:none !important;}
   body.inHub #sidebar{margin-top:6px;}
   body.inHub #hud{display:none !important;}
   /* Hiscores (stage 5): the main-page board in the gameframe's own
@@ -681,7 +684,7 @@
      where the cluster ends — timer/kills line, tab row and panel all
      share the same left/right edges. Blessing-icon and orb-number
      space is reserved whether occupied or not, so nothing shifts. */
-  :root{--sideW:278px;--clusterH:198px;}
+  :root{--sideW:278px;--clusterH:164px;}
   #sidebar{width:var(--sideW);margin-top:var(--clusterH);}
   #mapCluster{top:0;right:0;width:var(--sideW);height:var(--clusterH);padding:4px 8px 2px;gap:2px;align-items:stretch;overflow:hidden;background-color:#3a3122;background-image:url(assets/ui/gf-pillar-tile-l.png),url(assets/ui/gf-pillar-tile-r.png),url(assets/ui/gf-panel.png);background-position:left calc(-1 * var(--clusterH)),right calc(-1 * var(--clusterH)),center calc(-1 * var(--clusterH));background-repeat:repeat-y,repeat-y,repeat;background-size:31px auto,28px auto,190px 261px;}
   body.cssRotated #mapCluster{right:max(54px, env(safe-area-inset-bottom, 0px));}
@@ -696,12 +699,12 @@
   .orb span{flex:none;width:26px;min-width:26px;}
   #blessIcons{flex:none;width:18px;align-items:center;padding-top:6px;max-height:150px;overflow:hidden;}
   #blessIcons img{width:15px;height:15px;}
-  #runLine{width:100%;line-height:1.35;}
+  /* (runLine removed from the cluster: top-centre under the boss bar) */
   /* Compact column: narrow viewports AND short landscape phones
      (width >900 but height ~412 previously got the full-size cluster
      and the same overflow). Same containment, uniformly smaller. */
   @media (max-width:900px), (max-height:520px){
-    :root{--sideW:224px;--clusterH:158px;}
+    :root{--sideW:224px;--clusterH:124px;}
     #sidebar{padding:5px 3px;gap:5px;background-image:url(assets/ui/gf-panel.png);background-position:center top;background-repeat:repeat;background-size:190px 261px;}
     #mapCluster{background-image:url(assets/ui/gf-panel.png);background-position:center calc(-1 * var(--clusterH));background-repeat:repeat;background-size:190px 261px;}
     #mmBox{width:129px;height:117px;}
@@ -713,6 +716,56 @@
     #blessIcons{width:15px;gap:1px;padding-top:4px;max-height:112px;}
     #blessIcons img{width:13px;height:13px;}
     .tab img{height:22px;}
+  }
+
+  /* ===== Minimap + orbs rebuilt exactly per rev242 cache groups 548+160
+     (worldfix minimap-ui bundle): native 249x168 stage (frame 516,0),
+     uniform scale, nearest-neighbour, never reflow. Backing is ONLY
+     stone strips 1037/1038 + cap 1441 + divider 1611 over black —
+     the tiled panel texture behind the old cluster is deleted.
+     Orbs are 57x34 pills (frame 1071) descending diagonally over the
+     cover ring, number inside-left in font 494, circle 26x26 at
+     pill+(27,4): empty filler 1059, coloured filler clipped by
+     proportion, genuine icon (heart 1067 / star 1068 / boot 1069,
+     yellow boot 1070 when dash is full / crossed swords 1610).
+     Map disc 145x151 at (54,9) masked by sprite 1183, cover ring
+     1182 at (29,4), compass rose 169 (51x51) clipped into the
+     32x33 socket at (29,4) under mask 1184, XP orb 1196 at (0,21),
+     world-map ring/icon 1438/1439, wiki 2420. Timer/kills live
+     top-centre under the boss bar, outside this area. ===== */
+  :root{--mmS:1.1165;--clusterH:188px;}
+  #mapCluster{position:absolute;top:0;right:0;width:249px;height:168px;z-index:14;pointer-events:none;background:#000;overflow:hidden;transform:scale(var(--mmS));transform-origin:top right;padding:0;}
+  body.cssRotated #mapCluster{right:max(54px, env(safe-area-inset-bottom, 0px));}
+  #mapCluster img{position:absolute;image-rendering:pixelated;pointer-events:none;}
+  #mmLeft{left:0;top:4px;width:29px;height:156px;}
+  #mmRight{left:201px;top:4px;width:48px;height:156px;}
+  #mmCap{left:201px;top:0;width:48px;height:4px;}
+  #mmBottom{left:0;top:160px;width:249px;height:8px;}
+  #minimap{position:absolute;left:54px;top:9px;width:145px;height:151px;background:#000;display:block;border-radius:0;}
+  #mmMask{left:54px;top:9px;width:145px;height:151px;}
+  #mmCover{left:29px;top:4px;width:172px;height:156px;}
+  #compassBox{position:absolute;left:29px;top:4px;width:32px;height:33px;overflow:hidden;}
+  #compassBox #compass{left:-9.5px;top:-9px;width:51px;height:51px;filter:none;}
+  #compassBox #compassMask{left:0;top:0;width:32px;height:33px;}
+  .orbPill{position:absolute;width:57px;height:34px;}
+  .orbPill .orbFrame{left:0;top:0;width:57px;height:34px;}
+  .orbPill .orbEmpty{left:27px;top:4px;width:26px;height:26px;}
+  .orbPill .orbFillWrap{position:absolute;left:27px;top:4px;width:26px;height:26px;overflow:hidden;}
+  .orbPill .orbFill{left:0;bottom:auto;width:26px;height:26px;}
+  .orbPill .orbIcon{left:27px;top:4px;width:26px;height:26px;}
+  .orbPill .orbNum{position:absolute;left:4px;top:16px;width:23px;height:13px;line-height:0;}
+  .orbPill .orbNum .bf{display:block;margin-left:auto;image-rendering:pixelated;}
+  #orbHpPill{left:0;top:41px;} #orbPrayerPill{left:0;top:75px;}
+  #orbRunPill{left:10px;top:107px;} #orbSpecPill{left:32px;top:132px;}
+  #xpOrb{left:0;top:21px;width:27px;height:27px;}
+  #worldMapRing{left:206px;top:107px;width:30px;height:30px;}
+  #worldMapIcon{left:210px;top:111px;width:22px;height:22px;}
+  #wikiIcon{left:195px;top:143px;width:40px;height:14px;}
+  /* blessing icons ride under the timer/kills line, top-centre */
+  #blessIcons{display:flex;flex-direction:row;gap:2px;justify-content:center;padding-top:14px;max-height:none;width:auto;}
+  #blessIcons img{width:15px;height:15px;filter:drop-shadow(1px 1px 1px rgba(0,0,0,.7));}
+  @media (max-width:900px), (max-height:520px){
+    :root{--mmS:0.8996;--clusterH:152px;}
   }
 </style>
 </head>
@@ -746,6 +799,11 @@
   </div>
   <div id="lootGrace"><span id="lootGraceTxt"></span><button id="lootGraceFinish" type="button" aria-label="Finish and claim victory"></button></div>
   <div id="bossBar"><div id="bossName">KING BLACK DRAGON</div><div class="bar barHp"><i id="bossFill" style="width:100%"></i></div></div>
+  <!-- Run timer + kills: top-centre of the game view, directly under the
+       boss bar — out of the minimap/orb/inventory column entirely.
+       Rendered in the genuine cache bitmap fonts (497/495) by
+       runLineRender(); pointer-events none so taps pass through. -->
+  <div id="runLine"><div id="rlMain"></div><div id="rlNote"></div><div id="blessIcons"></div></div>
   <div id="toasts"></div>
   <div id="lvlBanner"><div class="big">Level up!</div><div class="sub" id="lvlSub">You are now level 2</div></div>
 
@@ -976,20 +1034,24 @@
        NOT the sidebar), so the top-right corner it owns is identical
        whether the sidebar is shown or hidden. The sidebar drops below
        it (see #sidebar margin-top). -->
-  <div id="mapCluster">
-    <div id="mmWrap">
-      <div id="orbs">
-        <div class="orb"><span class="orbDisc"><img src="assets/ui/orb-hp-native.png" alt="Hitpoints"><img class="orbIcon" src="assets/ui/skill-hitpoints.png" alt=""></span><span id="orbHp">—</span></div>
-        <div class="orb"><div class="orbRing" id="xpRing"><span class="orbDisc"><img src="assets/ui/orb-prayer-native.png" alt="Level"><img class="orbIcon" src="assets/ui/skill-prayer.png" alt=""></span></div><span id="orbLvl">—</span></div>
-        <div class="orb"><div class="orbRing" id="dashRing"><span class="orbDisc"><img src="assets/ui/orb-run-native.png" alt="Dash energy"><img class="orbIcon" src="assets/ui/skill-agility.png" alt=""></span></div><span id="orbDash">—</span></div>
-      </div>
-      <div id="blessIcons"></div>
-      <div id="mmBox"><img id="mmBack" src="assets/ui/gf-mm-back.png" alt=""><canvas id="minimap" width="146" height="146"></canvas><img id="mmRing" src="assets/ui/gf-mm-ring.png" alt=""><img id="compass" src="assets/ui/compass-native.png" alt=""></div>
-    </div>
-    <div id="runLine"><span id="rlTime">0:00</span> | Kills <b id="rlKills">0</b><br><span id="rlNote">King Black Dragon at 7:00</span></div>
+  <div id="mapCluster" aria-hidden="true">
+    <img id="mmLeft" src="assets/ui/mm-left-1037.png" alt="">
+    <img id="mmRight" src="assets/ui/mm-right-1038.png" alt="">
+    <img id="mmCap" src="assets/ui/mm-cap-1441.png" alt="">
+    <canvas id="minimap" width="145" height="151"></canvas>
+    <img id="mmMask" src="assets/ui/mm-mask-1183.png" alt="">
+    <img id="mmCover" src="assets/ui/mm-cover-1182.png" alt="">
+    <div id="compassBox"><img id="compass" src="assets/ui/compass-169.png" alt=""><img id="compassMask" src="assets/ui/compass-mask-1184.png" alt=""></div>
+    <img id="xpOrb" src="assets/ui/orb-xp-1196.png" alt="">
+    <div class="orbPill" id="orbHpPill"><img class="orbFrame" src="assets/ui/orb-frame-1071.png" alt=""><img class="orbEmpty" src="assets/ui/orb-filler-empty-1059.png" alt=""><div class="orbFillWrap"><img class="orbFill" id="orbHpFill" src="assets/ui/orb-filler-hp-1060.png" alt=""></div><img class="orbIcon" src="assets/ui/orb-icon-heart-1067.png" alt=""><div class="orbNum" id="orbHp"></div></div>
+    <div class="orbPill" id="orbPrayerPill"><img class="orbFrame" src="assets/ui/orb-frame-1071.png" alt=""><img class="orbEmpty" src="assets/ui/orb-filler-empty-1059.png" alt=""><div class="orbFillWrap"><img class="orbFill" id="orbLvlFill" src="assets/ui/orb-filler-prayer-1063.png" alt=""></div><img class="orbIcon" src="assets/ui/orb-icon-star-1068.png" alt=""><div class="orbNum" id="orbLvl"></div></div>
+    <div class="orbPill" id="orbRunPill"><img class="orbFrame" src="assets/ui/orb-frame-1071.png" alt=""><img class="orbEmpty" src="assets/ui/orb-filler-empty-1059.png" alt=""><div class="orbFillWrap"><img class="orbFill" id="orbDashFill" src="assets/ui/orb-filler-run-1064.png" alt=""></div><img class="orbIcon" id="orbRunIcon" src="assets/ui/orb-icon-boot-1069.png" alt=""><div class="orbNum" id="orbDash"></div></div>
+    <div class="orbPill" id="orbSpecPill"><img class="orbFrame" src="assets/ui/orb-frame-1071.png" alt=""><img class="orbEmpty" src="assets/ui/orb-filler-empty-1059.png" alt=""><div class="orbFillWrap"><img class="orbFill" id="orbSpecFill" src="assets/ui/orb-filler-spec-1607.png" alt=""></div><img class="orbIcon" src="assets/ui/orb-icon-swords-1610.png" alt=""><div class="orbNum" id="orbSpec"></div></div>
+    <img id="worldMapRing" src="assets/ui/worldmap-ring-1438.png" alt="">
+    <img id="worldMapIcon" src="assets/ui/worldmap-icon-1439.png" alt="">
+    <img id="wikiIcon" src="assets/ui/wiki-icon-2420.png" alt="">
+    <img id="mmBottom" src="assets/ui/mm-bottom-1611.png" alt="">
   </div>
-
-</div>
 
 <script>
 
@@ -1029,6 +1091,45 @@ function bfSet(el,text,font,color,shadow,align){
   const cv=bfCanvas(text,font,color,shadow);
   if(align==='center') cv.style.margin='0 auto';
   el.appendChild(cv);
+}
+/* Run timer + kills + boss note, top-centre under the boss bar, in the
+   genuine cache bitmap fonts. Re-rendered only when a string changes
+   (timer ticks once a second), never per frame. */
+function runLineRender(timeTxt,killsTxt,noteTxt){
+  const main=document.getElementById('rlMain'), note=document.getElementById('rlNote');
+  if(!main||!note) return;
+  const m=timeTxt+'  |  Kills '+killsTxt;
+  if(main._t!==m){ main._t=m; bfSet(main,m,497,'#ffffff',true,'center'); }
+  if(note._t!==noteTxt){ note._t=noteTxt; bfSet(note,noteTxt,495,'#ffff00',true,'center'); }
+}
+/* Orb pills (group 160): number inside-left in font 494, coloured
+   filler clipped by proportion over the black empty filler, genuine
+   icons. Prayer pill carries level/XP progress, run pill dash charge
+   (yellow boot 1070 when full, brown boot 1069 otherwise — never the
+   agility skill icon), special pill full at 100 (no special-attack
+   stat in RogueScape; genuine orb in its default state). */
+function orbNum(id,txt,color){
+  const el=document.getElementById(id); if(!el) return;
+  const k=txt+'|'+color;
+  if(el._t!==k){ el._t=k; bfSet(el,String(txt),494,color,true); }
+}
+function orbFill(id,pct){
+  const el=document.getElementById(id); if(!el) return;
+  const top=Math.round((1-Math.max(0,Math.min(1,pct)))*26);
+  if(el._top!==top){ el._top=top; el.style.top=top+'px'; }
+}
+function orbRender(P,hpPct,dp){
+  orbNum('orbHp',Math.max(0,Math.ceil(P.hp)),hpPct<0.25?'#ff0000':(hpPct<0.55?'#ffff00':'#00ff00'));
+  orbFill('orbHpFill',hpPct);
+  orbNum('orbLvl',P.lvl,'#ffff00');
+  orbFill('orbLvlFill',P.xpNext?P.xp/P.xpNext:0);
+  orbNum('orbDash',Math.round(dp),dp>=100?'#00ff00':(dp<35?'#ff0000':'#ffff00'));
+  orbFill('orbDashFill',dp/100);
+  const ri=document.getElementById('orbRunIcon');
+  if(ri){ const src=dp>=100?'assets/ui/orb-icon-boot-on-1070.png':'assets/ui/orb-icon-boot-1069.png';
+    if(ri._s!==src){ ri._s=src; ri.src=src; } }
+  orbNum('orbSpec',100,'#ffff00');
+  orbFill('orbSpecFill',1);
 }
 /* Uniform whole-interface scaling: native coordinates, never reflow.
    The panel is fitted into the game view (sidebar stays live beside
@@ -2292,10 +2393,18 @@ function updateAllies(dt){
     let best=null,bd=1e18; for(const e of G.enemies){ const d=dist2(a,e); if(d<bd){bd=d;best=e;} }
     if(best&&bd<600*600){
       const d=Math.sqrt(bd), dx=(best.x-a.x)/d, dy=(best.y-a.y)/d;
-      if(d>best.r+a.r+2){ a.x+=dx*a.spd*dt; a.y+=dy*a.spd*dt; }
+      /* the Clone fights with the player's own weapon: same reach
+         (bow/staff clones strike from range), same attack sequence
+         (entDrive binds entPlayerAttackSeq for kind 'clone'), same
+         per-weapon sound as the player's own swing */
+      const cloneRange=a.kind==='clone'?((typeof entWeaponClass==='function'&&['bow','crossbow','staff'].indexOf(entWeaponClass(P.gear&&P.gear.weapon))>=0)?300:best.r+a.r+2):best.r+a.r+2;
+      if(d>cloneRange){ a.x+=dx*a.spd*dt; a.y+=dy*a.spd*dt; }
       else if(a.atkT<=0){ a.atkT=0.7; a.atkPulse=G.time; a.lastDealtT=G.time; a.atkTarget=best; /* attack pulse: genuine attack sequence plays, ally faces its target through it */
         const mul=1+P.stats.summon/100;
-        damageEnemy(best, a.dmg*mul*rand(.9,1.1), {col:'#bfe3ff'}); if(a.kind==='skeleton'||a.kind==='wolf') monSfx({type:a.kind,x:a.x,y:a.y},'attack');
+        damageEnemy(best, a.dmg*mul*rand(.9,1.1), {col:'#bfe3ff'});
+        if(a.kind==='clone'){ const w=P.gear&&P.gear.weapon, wc=(typeof entWeaponClass==='function')?entWeaponClass(w):'sword';
+          if(wc==='bow'||wc==='crossbow') SFX.arrow(wc,w&&(w.baseName||w.name)); else if(wc==='staff') SFX.cast(w); else SFX.hit(w); }
+        else if(a.kind==='skeleton'||a.kind==='wolf') monSfx({type:a.kind,x:a.x,y:a.y},'attack');
         if(best.dead&&a.kind==='terracotta') magnetizeRoll(a.x,a.y); /* Magnetize infusion: a Terracotta kill can leave a Magnet */
         if(best.dead&&a.kind==='lynx'&&s4Inf('energy')>0){ const rec=P.bless?P.bless['lightninglynx']:null, rar=rec?(rec.rar||0):0, ch=LYNX_WING_CH[Math.min(5,s4Inf('energy'))-1][rar]; if(Math.random()*100<ch) spawnPickup('wing',best.x,best.y); } /* It's All Energy: the lynx drops Wings at the published chances */ }
     } else { // drift back to player
@@ -2847,11 +2956,13 @@ const MAPDOTS=[];
 for(let i=0;i<7;i++){ const im=new Image(); im.src='assets/ui/mapdot-'+i+'.png'; MAPDOTS[i]=im; }
 function drawMinimap(){
   if(!mmx) return;
-  const S=146, C=S/2, sc=S/640; // ~320 world units visible in each direction
+  /* Genuine disc geometry: mask sprite 1183, 145x151 at frame (570,9).
+     The canvas is exactly the mask box; the mask sprite drawn over it
+     (opaque black outside the disc) shapes the map — no circular clip. */
+  const W=145, H=151, CX=W/2, CY=H/2, S=W, C=CX, sc=S/640;
   mmx.save();
-  mmx.beginPath(); mmx.arc(C,C,C-1,0,7); mmx.clip();
   if(!G){ /* no run yet: plain black disc — no placeholder map, no label */
-    mmx.fillStyle='#000'; mmx.fillRect(0,0,S,S); mmx.restore(); return; }
+    mmx.fillStyle='#000'; mmx.fillRect(0,0,W,H); mmx.restore(); return; }
   const P=G.P;
   if(G.mode==='3d'&&typeof MAPCITY_IMG!=='undefined'&&MAPCITY_IMG&&MAPCITY_IMG.complete&&MAPCITY_IMG.naturalWidth){
     // REAL Varrock minimap: a player-centred window of the genuine top-down
@@ -2859,11 +2970,11 @@ function drawMinimap(){
     // 3D city; covers world tiles (3136,3328)-(3328,3520), north up), with
     // the usual dots on top. Roads, roofs and water are the real city's.
     const img=MAPCITY_IMG, ppt=img.naturalWidth/192;
-    const winTiles=30, sw=winTiles*ppt;
+    const winTiles=30, sw=winTiles*ppt, sh=sw*H/W;
     const pwx=3136+w2sx(P.x), pwy=3328-w2sz(P.y);
-    mmx.fillStyle='#1c1710'; mmx.fillRect(0,0,S,S);
-    mmx.drawImage(img,(pwx-3136)*ppt-sw/2,(3520-pwy)*ppt-sw/2,sw,sw,0,0,S,S);
-    const mdot=(wx,wy,frame,big)=>{ const dx=C+(wx-pwx)/winTiles*S, dy=C-(wy-pwy)/winTiles*S; if(dx<-6||dy<-6||dx>S+6||dy>S+6) return;
+    mmx.fillStyle='#1c1710'; mmx.fillRect(0,0,W,H);
+    mmx.drawImage(img,(pwx-3136)*ppt-sw/2,(3520-pwy)*ppt-sh/2,sw,sh,0,0,W,H);
+    const mdot=(wx,wy,frame,big)=>{ const dx=CX+(wx-pwx)/winTiles*W, dy=CY-(wy-pwy)/winTiles*W; if(dx<-6||dy<-6||dx>W+6||dy>H+6) return;
       const im=MAPDOTS[frame], sc2=big?2:1;
       if(im&&im.complete&&im.naturalWidth){ mmx.imageSmoothingEnabled=false; mmx.drawImage(im,Math.round(dx-2*sc2),Math.round(dy-2.5*sc2),4*sc2,5*sc2); }
       else { mmx.fillStyle=['#ff0000','#ffff00','#ffffff','#00ff00'][frame]||'#fff'; mmx.fillRect(dx-1.5,dy-1.5,3,3); } };
@@ -2874,14 +2985,14 @@ function drawMinimap(){
     mmx.restore();
     return;
   }
-  const ox=C-P.x*sc, oy=C-P.y*sc;
+  const ox=CX-P.x*sc, oy=CY-P.y*sc;
   if(G.mode==='3d'){
     // The genuine Varrock map image is still loading: plain black — no
     // placeholder map, no label. The real map swaps in once it lands.
-    mmx.fillStyle='#000'; mmx.fillRect(0,0,S,S);
+    mmx.fillStyle='#000'; mmx.fillRect(0,0,W,H);
     mmx.restore(); return;
   } else {
-  mmx.fillStyle='#679c40'; mmx.fillRect(0,0,S,S);
+  mmx.fillStyle='#679c40'; mmx.fillRect(0,0,W,H);
   mmx.fillStyle='#b3965e';
   mmx.fillRect(0,oy+(WORLD.h/2-55)*sc,S,Math.max(2,110*sc));
   mmx.fillRect(ox+(WORLD.w/2-55)*sc,0,Math.max(2,110*sc),S);
@@ -2896,7 +3007,7 @@ function drawMinimap(){
   for(const l of G.loots) mdot2(ox+l.x*sc,oy+l.y*sc,0);
   for(const a of G.allies) mdot2(ox+a.x*sc,oy+a.y*sc,3);
   for(const e of G.enemies) mdot2(ox+e.x*sc,oy+e.y*sc,1,e.boss);
-  mdot2(C,C,2);
+  mdot2(CX,CY,2);
   mmx.restore();
 }
 function drawPlayer(){
@@ -2936,17 +3047,11 @@ function updateHUD(){
   $('lvlTxt').textContent=P.lvl; $('killTxt').textContent=fmt(P.kills); $('coinTxt').textContent=fmt(P.coins);
   // gameframe orbs + sidebar stats tab
   const hpPct=P.stats.maxHp?P.hp/P.stats.maxHp:0;
-  const oh=$('orbHp'); oh.textContent=Math.max(0,Math.ceil(P.hp)); oh.className=hpPct<0.25?'low':(hpPct<0.55?'mid':'');
-  $('orbLvl').textContent=P.lvl;
   const dp=clamp((1-P.dashCd/P.stats.dashCdMax)*100,0,100);
-  const od=$('orbDash'); od.textContent=Math.round(dp); od.className=dp>=100?'':(dp<35?'low':'mid');
-  // orb progress rings: prayer-orb slot = level/XP progress, run-orb slot = dash charge
-  const xr=$('xpRing'); if(xr){ const xpct=Math.round(clamp(P.xp/P.xpNext*100,0,100)); const xb='conic-gradient(#3fa7ff '+xpct+'%, rgba(10,8,4,.55) '+xpct+'%)'; if(xr._b!==xb){ xr._b=xb; xr.style.background=xb; } }
-  const dr=$('dashRing'); if(dr){ const dpct=Math.round(dp); const db='conic-gradient('+(dp>=100?'#7dff6a':'#ffd75e')+' '+dpct+'%, rgba(10,8,4,.55) '+dpct+'%)'; if(dr._b!==db){ dr._b=db; dr.style.background=db; } }
+  orbRender(P,hpPct,dp);
   // run line under the minimap cluster: timer + kills + boss note (the
   // top-left overlay that used to carry these is gone by design)
-  const rlT=$('rlTime'); if(rlT){ rlT.textContent=fmtTime(G.time); $('rlKills').textContent=fmt(P.kills);
-    $('rlNote').textContent= !G.bossSpawned ? 'King Black Dragon at 7:00' : ((G.boss&&!G.boss.dead)?'SLAY THE KING BLACK DRAGON!':'The dragon has fallen'); }
+  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? 'King Black Dragon at 7:00' : ((G.boss&&!G.boss.dead)?'SLAY THE KING BLACK DRAGON!':'The dragon has fallen'));
   // active blessings ride as small god icons beside the orbs, only while held
   const bi=$('blessIcons'); if(bi){ const bk2=Object.keys(P.bless).map(id=>id+'x'+P.bless[id].count).join(',');
     if(bi._k!==bk2){ bi._k=bk2; bi.innerHTML=Object.keys(P.bless).map(id=>{ const b=BLESSINGS.find(x=>x.id===id); const gi=(typeof GOD_ICON!=='undefined'&&b)?GOD_ICON[b.god]:null; return gi?'<img data-wfile="'+gi+'" alt="'+b.name+'" title="'+b.name+' x'+P.bless[id].count+'">':''; }).join(''); if(typeof applyWikiImages==='function') applyWikiImages(); } }
@@ -3937,7 +4042,7 @@ function g3dDrawSplat(rec,s){
    what remains, shown while the actor is in combat and fading after.
    Reproduced at those proportions: appears when an actor is hurt or
    fighting, ratio-exact, and fades out ~5s after the last action. */
-const MDL_H={warrior:1.62,ranger:1.57,mage:1.85,chicken:0.62,rat:0.61,goblin:1.23,cow:1.17,spider:0.75,skeleton:1.8,zombie:1.75,wolf:1.04,hillgiant:2.73,mossgiant:2.88,blackknight:1.69,lesserdemon:2.43,greaterdemon:3.71,kbd:3.86};
+const MDL_H={clone:1.62,warrior:1.62,ranger:1.57,mage:1.85,chicken:0.62,rat:0.61,goblin:1.23,cow:1.17,spider:0.75,skeleton:1.8,zombie:1.75,wolf:1.04,hillgiant:2.73,mossgiant:2.88,blackknight:1.69,lesserdemon:2.43,greaterdemon:3.71,kbd:3.86};
 function barVisible(hp,maxHp,lastT,now){
   /* OSRS shows the bar for a few seconds after a hit even at full
      HP (blocked/0 hits included), then it fades. */
@@ -4032,7 +4137,7 @@ function g3dSyncAll(cam){
   // enemies + allies (records swept when their owner leaves the sim)
   const seen=new Set();
   for(const e of G.enemies){ if(covered&&covered.has(e)) continue; seen.add(e); const rec=g3dClaimEnt(e); g3dSetEntTex(rec,e.spr,e.flash>0,null); g3dSyncEnt(rec,e,cam,false,false); }
-  for(const a of G.allies){ if(covered&&covered.has(a)) continue; seen.add(a); const rec=g3dClaimEnt(a); g3dSetEntTex(rec,a.spr,false,null); g3dSyncEnt(rec,a,cam,false,true); }
+  for(const a of G.allies){ if(covered&&covered.has(a)) continue; seen.add(a); const rec=g3dClaimEnt(a); g3dSetEntTex(rec,a.spr,false,a.kind==='clone'?P.hero.id:null); g3dSyncEnt(rec,a,cam,a.kind==='clone',true); }
   for(const entry of Array.from(G3D.entRecs)){ if(!seen.has(entry[0])){ entry[1].grp.visible=false; G3D.freeRecs.push(entry[1]); G3D.entRecs.delete(entry[0]); } }
   // XP gems: the original drawn blue gems (owner preference,
   // 2026-12-14 — reverted from the uncut sapphire model)
@@ -4541,7 +4646,7 @@ window.__g3d={start:startRun3D,exit:exit3DRun,tap:(x,y)=>g3dTapToGround(x,y),set
    the hill giant's attack is 4657, shared with the moss giant (the
    search landed on 4656, the moss giant's own stand). */
 const ENT={ready:false,loading:false,failed:false,json:null,bin:null,tex:null,geoCache:{},seqCache:{},pools:{},active:new Map(),playerInst:null,covered:new Set(),lastT:0,heroSig:'',warned:{}};
-const ENT_ENEMY={chicken:'chicken',rat:'rat',goblin:'goblin',cow:'cow',spider:'spider',skeleton:'skeleton',zombie:'zombie',wolf:'wolf',hillgiant:'hillgiant',mossgiant:'mossgiant',blackknight:'blackknight',lesserdemon:'lesserdemon',greaterdemon:'greaterdemon',kbd:'kbd',skeletonAlly:'skeleton',wolfAlly:'wolf'};
+const ENT_ENEMY={chicken:'chicken',rat:'rat',goblin:'goblin',cow:'cow',spider:'spider',skeleton:'skeleton',zombie:'zombie',wolf:'wolf',hillgiant:'hillgiant',mossgiant:'mossgiant',blackknight:'blackknight',lesserdemon:'lesserdemon',greaterdemon:'greaterdemon',kbd:'kbd',skeletonAlly:'skeleton',wolfAlly:'wolf',clone:'clone'};
 const ENT_YAW={}; // no per-type yaw offset: entWritePose maps cache space honestly, rest pose faces south as in the client
 const ENT_SIN=new Int32Array(2048), ENT_COS=new Int32Array(2048);
 for(let i=0;i<2048;i++){ const a=i/2048*Math.PI*2; ENT_SIN[i]=Math.round(Math.sin(a)*65536); ENT_COS[i]=Math.round(Math.cos(a)*65536); }
@@ -5016,7 +5121,7 @@ function entDrive(inst,o,isPlayer,dt){
      sequence this frame, and the facing decision below needs to know
      the actor is attacking NOW, not next frame. */
   const pulse=isPlayer?P.atkPulse:o.atkPulse;
-  const atkSeq=isPlayer?entPlayerAttackSeq():((o.atkSeq&&entSeq(o.atkSeq))?o.atkSeq:(inst.clips&&inst.clips.attack?inst.clips.attack:-1));
+  const atkSeq=(isPlayer||o.kind==='clone')?entPlayerAttackSeq():((o.atkSeq&&entSeq(o.atkSeq))?o.atkSeq:(inst.clips&&inst.clips.attack?inst.clips.attack:-1));
   if(pulse!==undefined&&pulse!==inst.lastPulse){
     inst.lastPulse=pulse;
     if(atkSeq>0){ inst.cur=atkSeq; inst.atkT=0; inst.attacking=true; }
@@ -5076,7 +5181,7 @@ function entDrive(inst,o,isPlayer,dt){
   const blkPulse=isPlayer?P.blockPulse:o.blockPulse;
   if(blkPulse!==undefined&&blkPulse!==inst.lastBlockPulse){
     inst.lastBlockPulse=blkPulse;
-    const bSeq=isPlayer?(ENT_HERO_BLOCK[entWeaponClass(P.gear&&P.gear.weapon)]||388):(inst.clips&&inst.clips.block);
+    const bSeq=(isPlayer||o.kind==='clone')?(ENT_HERO_BLOCK[entWeaponClass(P.gear&&P.gear.weapon)]||388):(inst.clips&&inst.clips.block);
     if(bSeq>0&&entSeq(bSeq)&&(G.time-(inst.lastBlockT||-9))>0.9){
       inst.lastBlockT=G.time; inst.cur=bSeq; inst.atkT=0; inst.attacking=true;
       entPose(inst,inst.cur,0,false); return;
@@ -5091,7 +5196,7 @@ function entDrive(inst,o,isPlayer,dt){
   let want, ts=1;
   if(moving){
     want=clips.walk>0?clips.walk:clips.idle;
-    if(isPlayer&&inst.sm>2.6&&entSeq(824)) want=824; /* human_run while dashing */
+    if((isPlayer||o.kind==='clone')&&inst.sm>2.6&&entSeq(824)) want=824; /* human_run while dashing */
     const ws=want>0?entSeq(want):null; const wc=ws?ws.secs:0.6;
     /* speed-match the walk cycle to the tile rate, driven by the smoothed
        speed so frame jitter never makes the feet stutter or slide */
@@ -5130,6 +5235,25 @@ function entSyncModels(cam){
   const drive=(o)=>{
     const key=ENT_ENEMY[o.spr]; if(!key) return;
     let inst=ENT.active.get(o);
+    /* Zaros Clone: a true clone of the player — the SAME merged
+       composition as the hero (identity kit + every worn item model,
+       weapon included), rebuilt whenever the hero signature changes
+       (gear swap mid-run re-clones), hero idle/walk/run clips, player
+       weapon attack sequence + sound (see updateAllies/entDrive).
+       Never a skeleton or any other creature body. */
+    if(o.kind==='clone'){
+      if(inst&&inst._sig!==sig){ entDispose(inst); ENT.active.delete(o); inst=null; }
+      if(!inst){
+        inst=entBuild(entHeroParts(),1,1);
+        if(!inst) return;
+        inst.key='clone'; inst._sig=sig; inst.poseKey='hero:'+sig;
+        inst.clips={idle:ENT.json.heroClips.idle,walk:ENT.json.heroClips.walk,death:836,block:388};
+        inst.lx=w2sx(o.x); inst.lz=w2sz(o.y); ENT.active.set(o,inst);
+      }
+      seen.add(o); ENT.covered.add(o);
+      entDrive(inst,o,false,dt);
+      return;
+    }
     if(!inst){
       inst=entClaim(key);
       if(!inst){
@@ -7351,7 +7475,7 @@ function s4PowerTick(dt){
   /* frost trail (Path of Frost) */
   if(s4BlessRec('pathoffrost')&&moved>4&&Math.random()<0.4) s4MakeZone(P.x,P.y,40,1.8,'frostzone',18,1);
 }
-const S4_ALLY_SPR={skeleton:'skeletonAlly',wolf:'wolfAlly',lynx:'wolfAlly',raven:'wolfAlly',deer:'wolfAlly',fox:'wolfAlly',dragon:'greaterdemon',serpent:'lesserdemon',golem:'hillgiant',terracotta:'blackknight',clone:'skeletonAlly',sword:'skeletonAlly',wyrm:'wolfAlly',parrotG:'wolfAlly'};
+const S4_ALLY_SPR={skeleton:'skeletonAlly',wolf:'wolfAlly',lynx:'wolfAlly',raven:'wolfAlly',deer:'wolfAlly',fox:'wolfAlly',dragon:'greaterdemon',serpent:'lesserdemon',golem:'hillgiant',terracotta:'blackknight',clone:'clone',sword:'skeletonAlly',wyrm:'wolfAlly',parrotG:'wolfAlly'};
 function s4SummonTick(dt){
   const P=G.P, S=s4P();
   S.summonT=(S.summonT||0)+dt; if(S.summonT<0.8) return; S.summonT=0;
@@ -7752,16 +7876,11 @@ function updateHUD(){
   _hudHtml('xpDrop','Total XP: <b>'+fmt(P.totalXp)+'</b>');
   _hudText('lvlTxt',String(P.lvl)); _hudText('killTxt',fmt(P.kills)); _hudText('coinTxt',fmt(P.coins));
   const hpPct=P.stats.maxHp?P.hp/P.stats.maxHp:0;
-  const oh=$('orbHp'); if(oh){ _hudText('orbHp',String(Math.max(0,Math.ceil(P.hp)))); const c=hpPct<0.25?'low':(hpPct<0.55?'mid':''); if(oh._hc!==c){ oh._hc=c; oh.className=c; } }
-  _hudText('orbLvl',String(P.lvl));
-  const od=$('orbDash'); if(od){ _hudText('orbDash',String(Math.round(dp))); const c=dp>=100?'':(dp<35?'low':'mid'); if(od._hc!==c){ od._hc=c; od.className=c; } }
-  const xr=$('xpRing'); if(xr){ const xpct=Math.round(clamp(P.xp/P.xpNext*100,0,100)); const xb='conic-gradient(#3fa7ff '+xpct+'%, rgba(10,8,4,.55) '+xpct+'%)'; if(xr._b!==xb){ xr._b=xb; xr.style.background=xb; } }
-  const dr=$('dashRing'); if(dr){ const dpct=Math.round(dp); const db='conic-gradient('+(dp>=100?'#7dff6a':'#ffd75e')+' '+dpct+'%, rgba(10,8,4,.55) '+dpct+'%)'; if(dr._b!==db){ dr._b=db; dr.style.background=db; } }
+  orbRender(P,hpPct,dp);
   const now=performance.now();
   if(now-_hudStatsT<250) return;
   _hudStatsT=now;
-  const rlT=$('rlTime'); if(rlT){ _hudText('rlTime',fmtTime(G.time)); _hudText('rlKills',fmt(P.kills));
-    _hudText('rlNote',!G.bossSpawned ? 'King Black Dragon at 7:00' : ((G.boss&&!G.boss.dead)?'SLAY THE KING BLACK DRAGON!':'The dragon has fallen')); }
+  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? 'King Black Dragon at 7:00' : ((G.boss&&!G.boss.dead)?'SLAY THE KING BLACK DRAGON!':'The dragon has fallen'));
   const bi=$('blessIcons'); if(bi){ const bk2=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]).map(id=>id+'x'+P.bless[id].lvl).join(',');
     if(bi._k!==bk2){ bi._k=bk2; bi.innerHTML=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]).map(id=>{ const b=S4_BLESS_BY_ID[id]; const gi=(typeof GOD_ICON!=='undefined'&&b)?GOD_ICON[b.god]:null; return gi?'<img data-wfile="'+gi+'" alt="'+b.name+'" title="'+b.name+' lvl '+P.bless[id].lvl+'">':''; }).join(''); if(typeof applyWikiImages==='function') applyWikiImages(); } }
   _hudText('stTime',fmtTime(G.time)); _hudText('stLvl',String(P.lvl));
@@ -8952,7 +9071,7 @@ setInterval(()=>{
   '14. Face render priorities and painter sorting are client code; WebGL depth testing approximates them.<br>'+
   '15. Entity colour shading uses the exporter\u2019s generic lighting rather than the client\u2019s ambient/contrast shading.<br>'+
   '16. The RogueScape logo is supplied branding.<br>'+
-  '17. Roguelike effect visuals now use genuine cache spotanims: chaos fireball 646\u2013648, phantom ghostly grasp 1856, frost ice-barrage impact 369 replayed, divine shield redemption 436, orbiting blades 2659, wrath/chain lightning 76/82, smite 4011/4013, chains slam 1356, curse 108/110, necromancy summon 480/481, wolf spawn 3355, level-up 199, dash smokepuff 86, overhead healthbar sprites 2176/2177. Category mappings (no exact equivalent) are frost, shield, phantom, blades and chains; floating loot names are a RogueScape readability feature in genuine font 495. The dropped-item glow keeps its original rarity-coloured beam by owner decision (the genuine loot-beam spotanim 3002 was tried and reverted; the beam colour follows the item\u2019s rarity tier). Items in the inventory, shop and bank are likewise framed in their rarity colour by owner decision, over the genuine icons. Blessing attack visuals use genuine rev242 spotanims per the blessing-FX manifest (144 blessings + 46 Infusions mapped: 20 exact, 60 category, 5 inference, 1 named-none, 51 no-visual). Tornadoes loop Kree\u2019arra\u2019s godwars_armadyl_avatar_wind_attack 1199 (grey ranged; blue magic 1200 alt), whirlpool 59, fire trail flames_of_cerberus 3742, frost ice_barrage_impact 369, lightning orbs snakeboss_orb 1044, light rays legends_lightbeam 353, rock hands xamphur_pursuing_hand 1918/1919, vortex rune_dragon_electovortex 1488, landslide zalcano_rock_fall 1727, meteors yama_meteor 3271/3270, gush tempoross_torrent 1841\u20131843, water wave 162/163, ice shards peng_icelord_icicle 1017/361, earth spike muspah_spike 2324/vardorvis_spike 2508, sudden death shadow_barrage_impact 383, serpents nature_spirit_snake_spawn 3353. Second exhaustive search beyond spotanims (NPC/item/loc/seq/sound archives): ravens = NPC 9192 prif_raven model 38582 (+ crow 2069 fly seq), sickles = silver sickle (b) item 2963 models, celestial wings = evil chicken wings worn model 24037 + Drakan wing spotanims 3849/3882/3885/3931/3932 (seqs load 0-frame in the exporter \u2014 static pose caveat), great wall = loc 436 fai_varrock_poor_wall segment, time field = hourglass item 5610/clockface loc 959 + vortex 2048/2049 + clock-tick sounds; these genuine models are merged into the fx bundle and their sounds play, with entity-model body rendering following the ally-model work. Shurikens are proven absent (zero hits in every archive); the genuine spinning thrown-axe spotanim coa_throwaxe_arrav 3014 is the graded substitute \u2014 never a drawn one. World geometry fixes (2026-12-16): Castle Wars corner banners seated on their diagonal walls (genuine locs, exporter transform corrected); fountain blue slabs removed (plane-1 overlay geometry the client does not draw; genuine basin water remains, fountain animation 6492 still static \u2014 exception 12); castle-wall gap passable (type1/type3 corner locs emit diagonal corner collision only, as in the client; the fountain centre is likewise walkable, exactly as genuine OSRS collision); black mill roofs gone (down-facing ceiling quads culled by client front-side rendering \u2014 world materials are front-side, as in the client).<br>'+
+  '17. Roguelike effect visuals now use genuine cache spotanims: chaos fireball 646\u2013648, phantom ghostly grasp 1856, frost ice-barrage impact 369 replayed, divine shield redemption 436, orbiting blades 2659, wrath/chain lightning 76/82, smite 4011/4013, chains slam 1356, curse 108/110, necromancy summon 480/481, wolf spawn 3355, level-up 199, dash smokepuff 86, overhead healthbar sprites 2176/2177. Category mappings (no exact equivalent) are frost, shield, phantom, blades and chains; floating loot names are a RogueScape readability feature in genuine font 495. The dropped-item glow keeps its original rarity-coloured beam by owner decision (the genuine loot-beam spotanim 3002 was tried and reverted; the beam colour follows the item\u2019s rarity tier). Items in the inventory, shop and bank are likewise framed in their rarity colour by owner decision, over the genuine icons. Blessing attack visuals use genuine rev242 spotanims per the blessing-FX manifest (144 blessings + 46 Infusions mapped: 20 exact, 60 category, 5 inference, 1 named-none, 51 no-visual). Tornadoes loop Kree\u2019arra\u2019s godwars_armadyl_avatar_wind_attack 1199 (grey ranged; blue magic 1200 alt), whirlpool 59, fire trail flames_of_cerberus 3742, frost ice_barrage_impact 369, lightning orbs snakeboss_orb 1044, light rays legends_lightbeam 353, rock hands xamphur_pursuing_hand 1918/1919, vortex rune_dragon_electovortex 1488, landslide zalcano_rock_fall 1727, meteors yama_meteor 3271/3270, gush tempoross_torrent 1841\u20131843, water wave 162/163, ice shards peng_icelord_icicle 1017/361, earth spike muspah_spike 2324/vardorvis_spike 2508, sudden death shadow_barrage_impact 383, serpents nature_spirit_snake_spawn 3353. Second exhaustive search beyond spotanims (NPC/item/loc/seq/sound archives): ravens = NPC 9192 prif_raven model 38582 (+ crow 2069 fly seq), sickles = silver sickle (b) item 2963 models, celestial wings = evil chicken wings worn model 24037 + Drakan wing spotanims 3849/3882/3885/3931/3932 (seqs load 0-frame in the exporter \u2014 static pose caveat), great wall = loc 436 fai_varrock_poor_wall segment, time field = hourglass item 5610/clockface loc 959 + vortex 2048/2049 + clock-tick sounds; these genuine models are merged into the fx bundle and their sounds play, with entity-model body rendering following the ally-model work. Shurikens are proven absent (zero hits in every archive); the genuine spinning thrown-axe spotanim coa_throwaxe_arrav 3014 is the graded substitute \u2014 never a drawn one. World geometry fixes (2026-12-16): Castle Wars corner banners seated on their diagonal walls (genuine locs, exporter transform corrected); fountain blue slabs removed (plane-1 overlay geometry the client does not draw; genuine basin water remains, fountain animation 6492 still static \u2014 exception 12); castle-wall gap passable (type1/type3 corner locs emit diagonal corner collision only, as in the client; the fountain centre is likewise walkable, exactly as genuine OSRS collision); black mill roofs gone (down-facing ceiling quads culled by client front-side rendering \u2014 world materials are front-side, as in the client). Castle Wars battlements restored (2026-12-16): the perimeter-shell hide assignment was hiding 74 genuine battlement locs on non-under-roof tiles; Castle Wars now uses the client own-tile selectively rule (hide 172\u219298), while Varrock keeps the shell for its roof-rim pieces pending its own audit. Varrock fountain pools restored: the genuine basin floor/water faces sat below the pavement terrain and were covered by it; floor/water lifted +16 cache units so all four pools read teal (fountain animation 6492 still static \u2014 exception 12). Minimap/orb cluster rebuilt exactly from interface groups 548+160: 145\u00d7151 mask disc, cover ring, compass rose clipped into its socket, diagonal 57\u00d734 orb pills with genuine heart/star/boot/crossed-swords icons and font-494 numbers inside-left, stone-strip backing only (the tiled panel texture behind the old cluster was invented and is deleted); the prayer pill carries level/XP and the run pill dash charge, the special-attack pill sits full at 100 (no special-attack stat in RogueScape), and the compass is static north-up because the camera heading is fixed. The Zaros Clone blessing now spawns a true clone of the player (2026-12-16): the same merged identity-kit + worn-equipment composition as the hero, weapon included, rebuilt on any gear change, attacking with the player weapon sequence, reach and per-weapon sound \u2014 it previously wore a skeleton body. Other summon blessings audited the same day: skeleton/wolf summons wear their genuine bodies; raven/lynx/deer/fox/wyrm/parrot summons still share the wolf body and dragon/serpent/golem/terracotta summons wear greater-demon/lesser-demon/hill-giant/black-knight bodies, because no genuine merged models for those creatures are in the entity bundle yet \u2014 named stand-ins until a cache export adds them.<br>'+
   '18. Script-created interface layout: in OSRS the bank/shop/inventory item grids, bank tabs, shop title and prices, chat line positions and scrollbar thumbs are created by clientscripts at runtime \u2014 the cache definitions give the containers (bank item area 6,77 460\u00d7209 with 16px scrollbar gutter; inventory 190\u00d7261; chatbox tab bar y=142). Those grids are reproduced at the client\u2019s pitches (bank/shop 8 per row at 48\u00d740, inventory 4\u00d77 at 42\u00d736, chat buttons 56\u00d722 at pitch 62) with genuine sprites and fonts; the exact pitches are script values, not definition data.<br>'+
   '19. RogueScape-only controls \u2014 dash, pause, blessing choices, the run timer, Equip/Drop mode, the waist/jewel/relic slots, the chatbox hide arrow (in the Trade tab slot; OSRS has no chatbox-hide), the long-press item examine/compare panel and the 25-second boss-loot grace banner (remaining monsters despawn, no new spawns, Finish claims victory early) \u2014 have no OSRS interface equivalent. They are built from genuine button sprites (170, 3051, 3057), the genuine scrollbar arrows and genuine fonts where they appear, and are RogueScape controls in OSRS materials, never presented as OSRS UI.<br>'+
   '21. The hero\u2019s unarmoured body is the genuine default identity kit (kits 0/10/18/26/33/36/42: bald, goatee, khaki shirt, green trousers, brown shoes); which kit parts an item hides follows the cache wearPos rules for all 202 worn items. Default kit selection and colour index 0 are character-creation defaults, not stored in the cache. One anomaly followed as the cache def says: Desert robe is a legs item in OSRS (wearPos 7) though RogueScape slots it as torso, so it hides the trousers kit and leaves the shirt visible.<br>'+
