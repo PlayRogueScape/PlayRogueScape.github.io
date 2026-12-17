@@ -1,0 +1,21 @@
+{
+ "v": 1,
+ "pxPerTile": 4,
+ "x0": 3392,
+ "y0": 10176,
+ "x1": 3456,
+ "y1": 10240,
+ "width": 256,
+ "height": 256,
+ "plane": 1,
+ "northUp": true,
+ "bakeStats": {
+  "tiles0": 4096,
+  "bridge": 0,
+  "walls": 140,
+  "doors": 0,
+  "scene": 0,
+  "fill": 0
+ },
+ "mapArea": []
+}

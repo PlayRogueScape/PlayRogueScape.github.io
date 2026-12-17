@@ -1,0 +1,125 @@
+{
+ "x0": 3328,
+ "y0": 10048,
+ "w": 128,
+ "h": 128,
+ "pxPerTile": 4,
+ "northUp": true,
+ "underlayColors": {
+  "1": "#282820",
+  "56": "#4d4d4d",
+  "58": "#eeeeee",
+  "59": "#d1b93d"
+ },
+ "overlayPaintNothing": [
+  42
+ ],
+ "overlayColors": {
+  "11": "#222222",
+  "100": "#222222"
+ },
+ "mapScenePlacements": [
+  {
+   "frame": 12,
+   "x": 3378,
+   "y": 10070,
+   "plane": 0,
+   "defId": 14452,
+   "name": "null"
+  },
+  {
+   "frame": 7,
+   "x": 3434,
+   "y": 10091,
+   "plane": 0,
+   "defId": 53259,
+   "name": "Crevice"
+  },
+  {
+   "frame": 7,
+   "x": 3434,
+   "y": 10093,
+   "plane": 0,
+   "defId": 53259,
+   "name": "Crevice"
+  },
+  {
+   "frame": 7,
+   "x": 3334,
+   "y": 10119,
+   "plane": 0,
+   "defId": 53259,
+   "name": "Crevice"
+  },
+  {
+   "frame": 7,
+   "x": 3334,
+   "y": 10121,
+   "plane": 0,
+   "defId": 53259,
+   "name": "Crevice"
+  },
+  {
+   "frame": 7,
+   "x": 3342,
+   "y": 10149,
+   "plane": 0,
+   "defId": 53259,
+   "name": "Crevice"
+  },
+  {
+   "frame": 7,
+   "x": 3342,
+   "y": 10153,
+   "plane": 0,
+   "defId": 53259,
+   "name": "Crevice"
+  },
+  {
+   "frame": 7,
+   "x": 3435,
+   "y": 10112,
+   "plane": 0,
+   "defId": 53259,
+   "name": "Crevice"
+  },
+  {
+   "frame": 7,
+   "x": 3435,
+   "y": 10115,
+   "plane": 0,
+   "defId": 53259,
+   "name": "Crevice"
+  }
+ ],
+ "mapAreaPlacements": [
+  {
+   "area": 71,
+   "x": 3434,
+   "y": 10093,
+   "plane": 0,
+   "defId": 17030
+  },
+  {
+   "area": 71,
+   "x": 3334,
+   "y": 10119,
+   "plane": 0,
+   "defId": 17030
+  },
+  {
+   "area": 71,
+   "x": 3342,
+   "y": 10149,
+   "plane": 0,
+   "defId": 17030
+  },
+  {
+   "area": 71,
+   "x": 3435,
+   "y": 10115,
+   "plane": 0,
+   "defId": 17030
+  }
+ ]
+}

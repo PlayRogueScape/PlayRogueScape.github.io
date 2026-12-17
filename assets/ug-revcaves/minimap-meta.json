@@ -1,0 +1,87 @@
+{
+ "v": 1,
+ "pxPerTile": 4,
+ "x0": 3136,
+ "y0": 10048,
+ "x1": 3264,
+ "y1": 10240,
+ "width": 512,
+ "height": 768,
+ "plane": 0,
+ "northUp": true,
+ "rule": "overlay secondary-or-rgb, underlay, exporter shape partition, bridge plane-1 tiles into plane0, wall #EEEEEE / door #EE0000 1px lines (wallOrDoor=1), mapscene 317 baked",
+ "bakeStats": {
+  "tiles0": 24576,
+  "bridge": 25,
+  "walls": 2556,
+  "doors": 2,
+  "scene": 2,
+  "fill": 0
+ },
+ "mapSceneFrames": {
+  "7": 2
+ },
+ "mapArea": [
+  {
+   "x": 3221,
+   "y": 10086,
+   "plane": 0,
+   "s": 1518,
+   "areaId": 71,
+   "sx": 1,
+   "sy": 1,
+   "o": 2,
+   "rawId": 17030,
+   "defId": 17030
+  },
+  {
+   "x": 3200,
+   "y": 10135,
+   "plane": 0,
+   "s": 1518,
+   "areaId": 71,
+   "sx": 1,
+   "sy": 1,
+   "o": 3,
+   "rawId": 17030,
+   "defId": 17030
+  },
+  {
+   "x": 3241,
+   "y": 10144,
+   "plane": 0,
+   "s": 1518,
+   "areaId": 71,
+   "sx": 1,
+   "sy": 1,
+   "o": 3,
+   "rawId": 17030,
+   "defId": 17030
+  },
+  {
+   "x": 3181,
+   "y": 10209,
+   "plane": 0,
+   "s": 1518,
+   "areaId": 71,
+   "sx": 1,
+   "sy": 1,
+   "o": 3,
+   "rawId": 17030,
+   "defId": 17030
+  },
+  {
+   "x": 3202,
+   "y": 10195,
+   "plane": 0,
+   "s": 1518,
+   "areaId": 71,
+   "sx": 1,
+   "sy": 1,
+   "o": 3,
+   "rawId": 17030,
+   "defId": 17030
+  }
+ ],
+ "validation": "same baker as Wilderness surface (2-3% px vs shipped Varrock/CW bakes; named approximation)"
+}
