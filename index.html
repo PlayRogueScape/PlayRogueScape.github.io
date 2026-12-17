@@ -679,6 +679,7 @@
   #bankScreen .ifPanel,#shopScreen .ifPanel{pointer-events:auto;}
   #bankWrap,#shopWrap{position:absolute;left:0;top:0;}
   /* inventory + worn equipment: native 190x261 on sprite 1031 */
+  @media (max-height:520px){ .ifSide{transform:scale(.82);transform-origin:top center;margin-bottom:-47px;} } /* short phone frame: whole 261px panel + gold/mode row visible, uniform scale, no scroll-by-default */
   .ifSide{position:relative;width:190px;height:261px;margin:0 auto;background:url(assets/ui/if-panel.png) left top/190px 261px no-repeat;image-rendering:pixelated;flex:none;}
   .ifSide .ifItem{width:36px;height:32px;}
   /* Every worn-equipment slot — doll, bottom button row, and the
@@ -1571,18 +1572,6 @@ function playFile(key,vol){
   const u=(typeof AUD_URLS!=='undefined')?AUD_URLS[key]:null; if(!u) return false;
   try{ const a=new Audio(u); a.volume=clamp((vol==null?1:vol)*AUD.sfxVol*(AUD.masterVol==null?1:AUD.masterVol),0,1); const p=a.play(); if(p&&p.catch)p.catch(()=>{}); return true; }catch(e){ return false; }
 }
-function beep(f,d,type,g,slide){
-  if(muted||!AUD.unlocked) return;
-  try{
-    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)({sampleRate:22050});
-    if(AC.state==='suspended') AC.resume();
-    const o=AC.createOscillator(), gn=AC.createGain();
-    o.type=type||'square'; o.frequency.value=f;
-    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(20,slide), AC.currentTime+(d||0.08));
-    gn.gain.value=(g||0.05)*AUD.sfxVol; gn.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+(d||0.08));
-    o.connect(gn); gn.connect(AC.destination); o.start(); o.stop(AC.currentTime+(d||0.08));
-  }catch(e){}
-}
 /* Per-weapon attack sounds: WEAPON_SFX is keyed by the weapon's OSRS
    base name (the item the unique/rolled gear actually is), each entry
    {attack:[soundName,leadMs],cast:[...],impact:[...]} rendered from
@@ -1633,7 +1622,7 @@ function playUiSfx(kind,vol,throttleMs){
 const SFX={
   hit(item){ if(playWeaponSfx(item,'attack',0.8,70)) return; sfxPlay('sword_hit',0.8,0,70); }, // fallback: genuine cache sound 2510 sword_hit
   arrow(wclass,wname){ if(wname&&playWeaponSfx(wname,'attack',0.7,70)) return; sfxPlay(wclass==='crossbow'?'crossbow':'arrow_launch',0.7,0,70); }, // genuine 2692 arrow_launch / 2695 crossbow, by weapon — never layered
-  cast(item){ if(playWeaponSfx(item,'cast',0.75,90)) return; if(!sfxPlay('fireblast_cast_and_fire',0.75,0,90)) playFile('fireblast',0.45); }, // genuine 155 fireblast_cast_and_fire
+  cast(item){ if(playWeaponSfx(item,'cast',0.75,90)) return; sfxPlay('fireblast_cast_and_fire',0.75,0,90); }, // genuine 155 fireblast_cast_and_fire
   hurt(){ const n=1+Math.floor(Math.random()*5); sfxPlay('human_hit'+(n>1?n:''),0.8,0,140); }, // genuine 513-517 human_hit variants
   gem(){ if(!sndReady('gem',45)) return; playUiSfx('gem',0.7,45); }, // genuine 2655 found_gem
   coin(){ if(!sndReady('coin',80)) return; const v=['coins','coins_jingle_2','coins_jingle_3','coins_jingle_5'][Math.floor(Math.random()*4)]; if(!sfxPlay(v,0.7,0,80)) playUiSfx('coin',0.7,80); }, // genuine 2115 + jingles 2117/2118/3406
@@ -1649,7 +1638,7 @@ const SFX={
     const key=style==='r'?(mile?'jinAdvRng2':'jinAdvRng'):style==='s'?(mile?'jinAdvMag2':'jinAdvMag'):(mile?'jinAdvAtk2':'jinAdvAtk');
     if(typeof playJingle==='function') playJingle(key);
     playUiSfx('firework',0.5,200); },
-  loot(r){ playUiSfx(r>=3?'lootRare':'loot',0.8,60); if(r>=4) playFile('teleport',0.35); }, // genuine 5938/5924 toa_loot_reveal
+  loot(r){ playUiSfx(r>=3?'lootRare':'loot',0.8,60); if(r>=4) playUiSfx('teleportAll',0.35,100); /* genuine teleport_all 200, not the non-cache file */ }, // genuine 5938/5924 toa_loot_reveal
   pickup(){ if(!sndReady('pickup',60)) return; playUiSfx('pickup',0.7,60); }, // genuine 2739 put_down
   dash(){ /* no dash sound exists in the cache (only boss dash sounds, wrong purpose): silent, named Codex exception; visual is spotanim 86 smokepuff */ },
   boss(type){ const rec=MON_SFX[type||'champion']; const ent=rec&&(rec.attack||rec.death||rec.hit); if(ent) sfxPlay(ent[0],1,0,400); },
@@ -1657,7 +1646,7 @@ const SFX={
   equip(item){ /* genuine equip family 2229-2249 (+1003 claw), by weapon class / armour */
     let key='blunt';
     if(item&&item.slot==='weapon'){ const c=(typeof entWeaponClass==='function')?entWeaponClass(item):'sword';
-      key={sword:'sword',knife:'sword',rapier:'sword',axe:'baxe',greatsword:'sword',godsword:'sword',halberd:'sword',scythe:'sword',bow:'ranged',crossbow:'ranged',staff:'staff',whip:'whip',fist:'claw'}[c]||'sword';
+      key={sword:'sword',knife:'sword',thrown:'ranged',rapier:'sword',axe:'baxe',greatsword:'sword',godsword:'sword',halberd:'sword',scythe:'sword',bow:'ranged',crossbow:'ranged',staff:'staff',whip:'whip',fist:'claw'}[c]||'sword';
       if(/claw/i.test(item.baseName||item.name||'')) key='claw';
       if(/battleaxe|warhammer|maul|bludgeon|anchor/i.test(item.baseName||item.name||'')) key='baxe';
       if(/\baxe\b/i.test(item.baseName||item.name||'')) key='axe';
@@ -2816,13 +2805,27 @@ function legacy_recalc(){
 /* ================= INPUT ================= */
 const keys={};
 window.addEventListener('keydown',e=>{
+  const tag=(e.target&&e.target.tagName)||'';
+  if(tag==='INPUT'||tag==='TEXTAREA'||(e.target&&e.target.isContentEditable)) return; /* typing in chat/hiscore name never drives the hero */
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
   keys[e.key.toLowerCase()]=true;
   if(!G) return;
-  if((e.key===' '||e.key==='Shift')&&G.state==='playing') tryDash();
-  if(e.key.toLowerCase()==='p'||e.key==='Escape'){ if(G.state==='playing') pauseGame(); else if(G.state==='paused') resumeGame(); }
+  if((e.key===' '||e.key==='Shift')&&G.state==='playing'&&!(typeof modalOpen==='function'&&modalOpen())) tryDash();
+  if(e.key==='Escape'){
+    /* Esc closes the top screen first; the run resumes only when
+       no screen remains (never resumes behind an open Codex). */
+    const vis=id=>{ const el=document.getElementById(id); return el&&!el.classList.contains('hidden'); };
+    if(vis('scoresScreen')){ document.getElementById('scoresScreen').classList.add('hidden');
+      if(G._scoresPaused){ G._scoresPaused=false; if(G.state==='paused') resumeGame(); } }
+    else if(vis('codexScreen')) closeCodex();
+    else if(vis('heroPickScreen')) document.getElementById('heroPickScreen').classList.add('hidden');
+    else if(G.state==='playing') pauseGame();
+    else if(G.state==='paused') resumeGame();
+  }
+  else if(e.key.toLowerCase()==='p'){ if(G.state==='playing') pauseGame(); else if(G.state==='paused'){ const vis2=id=>{ const el=document.getElementById(id); return el&&!el.classList.contains('hidden'); }; if(!vis2('codexScreen')&&!vis2('scoresScreen')&&!vis2('heroPickScreen')) resumeGame(); } }
   if(e.key.toLowerCase()==='c'){ if(G.state==='playing'){ G.state='paused'; openCodex(); } }
   if(e.key.toLowerCase()==='e'){ if(typeof selectTab==='function') selectTab('equip'); }
+  if(e.key.toLowerCase()==='f'&&(G.state==='playing'||G.state==='hub')&&typeof callFollowers==='function') callFollowers(); /* Call Follower without opening the equip tab */
 });
 window.addEventListener('keyup',e=>{ keys[e.key.toLowerCase()]=false; });
 /* ---- floating-origin touch joystick (Pointer Events) ----
@@ -3114,7 +3117,8 @@ function bfLive(msg,assertive){
 }
 function modalOpen(){
   const vis=id=>{ const el=document.getElementById(id); return el&&!el.classList.contains('hidden'); };
-  return vis('bankScreen')||vis('shopScreen')||vis('itemCompare');
+  return vis('bankScreen')||vis('shopScreen')||vis('itemCompare')||vis('blessScreen')||
+    vis('pauseScreen')||vis('codexScreen')||vis('scoresScreen')||vis('heroPickScreen')||vis('endScreen');
 }
 /* Announcements (boss/elite/level/event) are chatbox lines, exactly
    like item pickups — no centre popups (owner, 2026-12-17). While the
@@ -3151,21 +3155,23 @@ function itemInfo(msg,col){
    buttons at pitch 62). Lines are font 495; fixed-mode colours:
    game black, public blue, private red, clan/channel purple/green. */
 const CHAT_LINES=[]; let CHAT_FILTER='All';
-function chatType(col){
-  const c=chatColor(col);
-  return c==='#800000'?'Private':c==='#800080'?'Clan':c==='#008000'?'Channel':c==='#0000ff'?'Public':'Game';
+/* Explicit typed lines: local announcements are Game, typed chat is
+   Public; Private/Channel/Clan stay empty until Neon social lands.
+   Type is never guessed from colour (boss/loot lines used to file
+   themselves into Private/Clan by their rarity colour). */
+const CHAT_TYPE_COL={Game:'#000000',Public:'#0000ff',Private:'#800000',Channel:'#008000',Clan:'#800080'};
+function chatLineEl(l){
+  let t=l.msg;
+  while(t.length>4&&bfWidth(t,495)>486) t=t.slice(0,-2);
+  if(t!==l.msg) t=t.slice(0,-1)+'…';
+  return bfCanvas(t,495,l.col,false);
 }
 function chatRender(){
   const lines=document.getElementById('chatLines'); if(!lines) return;
   const atBottom=lines.scrollHeight-lines.scrollTop-lines.clientHeight<24;
   lines.innerHTML='';
-  const show=CHAT_LINES.filter(l=>CHAT_FILTER==='All'||l.type===CHAT_FILTER).slice(-60);
-  for(const l of show){
-    let t=l.msg;
-    while(t.length>4&&bfWidth(t,495)>486) t=t.slice(0,-2);
-    if(t!==l.msg) t=t.slice(0,-1)+'…';
-    lines.appendChild(bfCanvas(t,495,l.col,false));
-  }
+  const show=CHAT_LINES.filter(l=>CHAT_FILTER==='All'||l.type===CHAT_FILTER).slice(-200);
+  for(const l of show) lines.appendChild(chatLineEl(l));
   if(atBottom) lines.scrollTop=lines.scrollHeight;
 }
 function chatColor(col){
@@ -3178,12 +3184,22 @@ function chatColor(col){
   if(c==='#fff'||c==='#ffffff') return '#000000';
   return '#000000';
 }
-function chat(msg,col){
+function chat(msg,col,type){
   const box=document.getElementById('chatbox'); if(!box) return;
   box.style.display='block';
-  CHAT_LINES.push({msg:String(msg),col:chatColor(col),type:chatType(col)});
+  type=type||'Game';
+  const line={msg:String(msg),col:type==='Game'?(col||'#000000'):CHAT_TYPE_COL[type],type:type,ts:Date.now()};
+  CHAT_LINES.push(line);
   while(CHAT_LINES.length>200) CHAT_LINES.shift();
-  chatRender();
+  /* append-only: one canvas per message, scroll position kept
+     unless already at the bottom (full rebuild only on filter) */
+  const lines=document.getElementById('chatLines');
+  if(lines&&(CHAT_FILTER==='All'||CHAT_FILTER===type)){
+    const atBottom=lines.scrollHeight-lines.scrollTop-lines.clientHeight<24;
+    lines.appendChild(chatLineEl(line));
+    while(lines.children.length>200) lines.firstChild.remove();
+    if(atBottom) lines.scrollTop=lines.scrollHeight;
+  }
   chatFit();
 }
 let CHAT_HIDDEN=false;
@@ -3230,7 +3246,15 @@ function chatSetHidden(h){
   const rl=bfCanvas('Report',494,'#ffffff',true); rl.style.margin='5px auto 0'; rep.appendChild(rl);
   tabs.appendChild(rep);
   const inp=document.getElementById('chatInput');
-  if(inp) inp.appendChild(bfCanvas('Hero: ',495,'#000000',false));
+  if(inp){ inp.appendChild(bfCanvas('Hero: ',495,'#000000',false));
+    const type=document.createElement('input'); type.id='chatType'; type.type='text'; type.maxLength=80;
+    type.setAttribute('aria-label','Type a chat message'); type.autocomplete='off';
+    type.style.cssText='position:absolute;left:52px;top:0;width:430px;height:16px;background:transparent;border:0;outline:0;color:#0000ff;font:13px sans-serif;padding:0;';
+    type.addEventListener('keydown',ev=>{ ev.stopPropagation();
+      if(ev.key==='Enter'){ const v=type.value.trim(); type.value='';
+        if(v) chat('Hero: '+v,null,'Public'); type.blur(); }
+      else if(ev.key==='Escape'){ type.value=''; type.blur(); } });
+    inp.style.position='absolute'; inp.appendChild(type); }
   if(CHAT_HIDDEN) chatSetHidden(true);
 })();
 
@@ -3520,7 +3544,7 @@ function legacy_healPlayer(n,silent){
 function legacy_hurtPlayer(amount,srcx,srcy){
   const P=G.P; if(P.invuln>0||P.dashT>0||G.state!=='playing') return;
   if(Math.random()*100<P.stats.evasion){ splat(P.x,P.y,'0','#6fc2ff',12,'block'); P.lastHurtT=G.time; P.invuln=0.35; sfxPlay('weapon_miss',0.6,0,150); return; } /* blocked splat 1358 with 0 + genuine weapon_miss 2521 */
-  if(P.shieldUp){ P.shieldUp=false; P.shieldT=Math.max(4,14-1.6*Bmult('shield'));
+  if(P.shieldUp){ if(s4HasFx('blockDashDmg')) s4P().blockDashArm=true; P.shieldUp=false; P.shieldT=Math.max(4,14-1.6*Bmult('shield'));
     splat(P.x,P.y,'Blocked!','#6fc2ff',14,'block'); P.lastHurtT=G.time; P.invuln=0.5; SFX.block(); SFX.prayerOff(); playUiSfx('redemption',0.8,150); if(typeof spotFx==='function') spotFx(436,P.x,P.y,{follow:true,h:'ground'}); return; }
   const dmg=Math.max(1, amount*(1 - Math.min(75,P.stats.armor*0.55)/100) * rand(.85,1.15));
   P.hp-=dmg; P.invuln=0.45; P.lastHurtT=G.time; P.blockPulse=G.time; G.shake=Math.min(9,G.shake+3.5);
@@ -3634,13 +3658,25 @@ function updateAllies(dt){
           if(wc==='bow'||wc==='crossbow') SFX.arrow(wc,w&&(w.baseName||w.name)); else if(wc==='staff') SFX.cast(w); else SFX.hit(w); }
         else allySfx(a,'attack');
         if(best.dead&&a.kind==='terracotta') magnetizeRoll(a.x,a.y); /* Magnetize infusion: a Terracotta kill can leave a Magnet */
-        if(best.dead&&a.kind==='lynx'&&s4Inf('energy')>0){ const rec=P.bless?P.bless['lightninglynx']:null, rar=rec?(rec.rar||0):0, ch=LYNX_WING_CH[Math.min(5,s4Inf('energy'))-1][Math.min(3,rar)]; if(Math.random()*100<ch) spawnPickup('wing',best.x,best.y); } /* It's All Energy: the lynx drops Wings at the published chances */ }
+        if(best.dead&&a.kind==='lynx'&&s4Inf('itsallenergy')>0){ const rec=P.bless?P.bless['lightninglynx']:null, rar=rec?(rec.rar||0):0, ch=LYNX_WING_CH[Math.min(5,s4Inf('itsallenergy'))-1][Math.min(3,rar)]; if(Math.random()*100<ch) spawnPickup('wing',best.x,best.y); } /* It's All Energy: the lynx drops Wings at the published chances */ }
     } else { // drift back to player
       const d=Math.hypot(P.x-a.x,P.y-a.y);
       if(d>44){ a.x+=(P.x-a.x)/d*a.spd*dt; a.y+=(P.y-a.y)/d*a.spd*dt; }
     }
   }
   if(G.mode==='3d'&&window.__colReady&&typeof g3dSlideMove==='function') for(const a of G.allies) if(a._ox!==undefined) g3dSlideMove(a,a._ox,a._oy);
+  /* Stuck watchdog: an ally that wants to move but has not moved
+     (wall-pinned, no flow-field) for 2.5s is recalled beside the
+     hero with the genuine summon spotanim — never stranded. */
+  for(const a of G.allies){
+    const movedA=Math.hypot(a.x-(a._wx===undefined?a.x:a._wx),a.y-(a._wy===undefined?a.y:a._wy));
+    const farHero=Math.hypot(P.x-a.x,P.y-a.y)>90;
+    if(farHero&&movedA<2){ a._stuckT=(a._stuckT||0)+dt;
+      if(a._stuckT>2.5){ a._stuckT=0; a.x=P.x+rand(-30,30); a.y=P.y+rand(-30,30); a._ox=a.x; a._oy=a.y;
+        if(typeof spotFx==='function') try{ spotFx(481,a.x,a.y,{h:'ground'}); }catch(e){} } }
+    else a._stuckT=0;
+    a._wx=a.x; a._wy=a.y;
+  }
   for(const a of G.allies) if(a.life<=0){ if(a.kind==='terracotta') magnetizeRoll(a.x,a.y); if(!a._deathSfx){ a._deathSfx=1; allySfx(a,'death'); } }
   G.allies=G.allies.filter(a=>a.life>0);
 }
@@ -3738,7 +3774,7 @@ function update(dt){
       }
       P.x=nx; P.y=ny;
     }
-    if(Bmult('charge')){ for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<e.r+18&&!e.dashHit){ e.dashHit=true; damageEnemy(e,P.gear.weapon.dmg*0.6*Bmult('charge'),{}); } }
+    if(Bmult('charge')){ for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<e.r+18&&!e.dashHit){ e.dashHit=true; damageEnemy(e,P.gear.weapon.dmg*s4TypeMul('dash')*0.6*Bmult('charge'),{type:'dash',noRider:true,kb:{x:P.dashDx*220,y:P.dashDy*220}}); /* Charge: dash-type damage, heavy knockback, no attack riders */ } }
   } else { P.x+=mx*spd*dt; P.y+=my*spd*dt; }
   if(G.mode==='3d'&&window.__colReady&&P.dashT<=0) g3dSlideMove(P,oldPx,oldPy);
   if(G.mode==='3d') g3dFlowTick();
@@ -3756,7 +3792,7 @@ function update(dt){
   if(P.atkMoveT>0) P.atkMoveT-=dt;
   if(P.gemT>0){ P.gemT-=dt; if(P.gemT<=0) P.gemStacks=0; }
   // regen & shield
-  P.hp=Math.min(P.stats.maxHp, P.hp + (P.stats.regen + 0.8*pickBuffN('spring'))*dt); /* Mineral Spring: +0.8 life regen per stack */
+  P.hp=Math.min(P.stats.maxHp, P.hp + ((P.stats.regen-(P.stats.regenNeg||0)) + 0.8*pickBuffN('spring') + ((s4HasFx('regenNoAttack')&&G.time-(P.lastDealtT||0)>2)?1.2:0))*dt); /* Crown of Thorns regen penalty + Soft Towel out-of-combat regen */ /* Mineral Spring: +0.8 life regen per stack */
   if(Bmult('shield')&&!P.shieldUp){ P.shieldT-=dt; if(P.shieldT<=0){ P.shieldUp=true; toast('Divine Shield restored','#6fc2ff'); } }
   });
   // regen life from vampirism is on-kill (in kill hook below via flag)
@@ -3846,10 +3882,10 @@ function update(dt){
          231 (blowpipe), rune arrow 15; sanguinesti 1539, else the
          fireblast set the cast/impact sounds already belong to (130) */
       const sang=/sanguinesti/i.test(ps.wname||'');
-      const spot=ps.arch==='bow'?(ps.wclass==='crossbow'?27:(/blowpipe/i.test(ps.wname||'')?231:15)):(sang?1539:130);
+      const spot=(ps.arch==='bow'||ps.arch==='thrown')?(ps.wclass==='crossbow'?27:(/blowpipe/i.test(ps.wname||'')?231:15)):(sang?1539:(/tumeken/i.test(ps.wname||'')?2126:130));
       for(let i=0;i<ps.n;i++){ const a=Math.atan2(tgt.y-P.y,tgt.x-P.x)+(i-(ps.n-1)/2)*0.07;
-        G.projs.push({x:P.x,y:P.y,vx:Math.cos(a)*ps.spd,vy:Math.sin(a)*ps.spd,spd:ps.spd,dmg:ps.dmg,from:ps.arch==='bow'?'arrow':'magic',life:0.7,r:5,col:ps.arch==='bow'?'#e8e4d8':'#7db3ff',target:tgt,kb:ps.kb,spot:spot,wname:ps.wname,impactSpot:ps.arch==='bow'?0:(sang?1541:131),born:performance.now()/1000}); }
-      if(ps.arch==='bow') SFX.arrow(ps.wclass,ps.wname); /* genuine release sound at launch, by weapon */
+        G.projs.push({x:P.x,y:P.y,vx:Math.cos(a)*ps.spd,vy:Math.sin(a)*ps.spd,spd:ps.spd,dmg:ps.dmg,from:ps.arch==='staff'?'magic':'arrow',life:0.7,r:5,col:ps.arch==='bow'?'#e8e4d8':'#7db3ff',target:tgt,kb:ps.kb,spot:spot,wname:ps.wname,impactSpot:(ps.arch==='bow'||ps.arch==='thrown')?0:(sang?1541:(/tumeken/i.test(ps.wname||'')?2127:131)),specCrit:!!ps.specCrit,bounce:Math.floor((P.stats&&P.stats.atkBounce)||0),born:performance.now()/1000}); }
+      if(ps.arch==='bow'||ps.arch==='thrown') SFX.arrow(ps.wclass,ps.wname); /* genuine release sound at launch, by weapon */
     }
     G.pendingShots=keep;
   }
@@ -3889,7 +3925,10 @@ function update(dt){
           const kb=pr.kb||1;
           if(pr.from==='magic'){ if(!playWeaponSfx(pr.wname,'impact',0.7,90)) sfxPlay('fireblast_hit',0.7,0,90); /* genuine impact sound, on impact with the hitsplat */
             if(pr.impactSpot&&typeof spotFx==='function') spotFx(pr.impactSpot,e.x,e.y,{yaw:Math.atan2(-pr.vx,-pr.vy)}); }
-          damageEnemy(e,pr.dmg,{kb:{x:pr.vx*0.012*kb,y:pr.vy*0.012*kb},fromPhantom:pr.from==='phantom'});
+          damageEnemy(e,pr.dmg,{kb:{x:pr.vx*0.012*kb,y:pr.vy*0.012*kb},fromPhantom:pr.from==='phantom',fromAttack:pr.from==='arrow'||pr.from==='magic',forceCrit:!!pr.specCrit,noCrit:pr.specCrit?false:undefined});
+          if(pr.curseResolve&&!e.dead) applyStatus(e,'curse'); /* Black Serpents curse on hit */
+          if(pr.bounce>0&&pr.from==='arrow'){ let nx=null,bd2=1e18; for(const e2 of G.enemies){ if(e2===e||e2.dead) continue; const d2=dist2(e,e2); if(d2<bd2){bd2=d2;nx=e2;} }
+            if(nx&&bd2<220*220){ const ba=Math.atan2(nx.y-e.y,nx.x-e.x); G.projs.push({x:e.x,y:e.y,vx:Math.cos(ba)*pr.spd,vy:Math.sin(ba)*pr.spd,spd:pr.spd,dmg:pr.dmg*0.7,from:'arrow',life:0.5,r:5,col:pr.col,target:nx,kb:pr.kb,spot:pr.spot,wname:pr.wname,bounce:pr.bounce-1,born:performance.now()/1000}); } } /* Bouncing Boots */
           if(pr.from==='magic') for(const e2 of G.enemies){ if(e2!==e&&!e2.dead&&Math.hypot(e2.x-e.x,e2.y-e.y)<70) damageEnemy(e2,pr.dmg*0.5,{noRider:true,col:'#7db3ff'}); } /* staff splash */
           if(Math.random()*100<10*Bmult('wrath')) wrathStrike(e);
         }
@@ -3898,6 +3937,7 @@ function update(dt){
     }
   }
   G.projs=G.projs.filter(p=>p.life>0);
+  if(G.projs.length>140){ let excess=G.projs.length-140; G.projs=G.projs.filter(p=>{ if(excess>0&&!p.enemy){ excess--; return false; } return true; }); } /* projectile budget */
   });
   // bonus-drop pickups (walk-over collect)
   sysGuard('pickups', ()=>pickupTick(dt));
@@ -3913,7 +3953,7 @@ function update(dt){
       // Zaros: Force — gems damage enemies they pass
       if(Bmult('force')) for(const e of G.enemies) if(!e.gemHitT||G.time-e.gemHitT>0.4){ if(Math.hypot(e.x-gm.x,e.y-gm.y)<e.r+8){ e.gemHitT=G.time; damageEnemy(e,P.gear.weapon.dmg*0.3*Bmult('force'),{noCrit:true,col:'#b48ce0'}); } }
       gm.x+=Math.cos(a)*fsp*dt; gm.y+=Math.sin(a)*fsp*dt;
-      if(d<22){ gm.got=true; gainXp(gm.v); SFX.gem();
+      if(d<22){ gm.got=true; gainXp(gm.v); SFX.gem(); if(s4HasFx('geminator')) P.gemStacks=Math.min(40,(P.gemStacks||0)+1),P.gemT=5;
         if(Bmult('gemhigh')){ P.gemStacks=Math.min(40,P.gemStacks+1); P.gemT=5; } }
     }
   }
@@ -5702,7 +5742,7 @@ function g3dClaimLoot(l){
   rec=(G3D.freeLoots&&G3D.freeLoots.pop())||g3dMakeLoot(); G3D.lootRecs.set(l,rec);
   const it=l.item, col=getRarColor(it.rar);
   rec.beamMat.color.set(col);
-  const img=(typeof ITEM_IMGS!=='undefined')?ITEM_IMGS[it.name]:null;
+  const img=(typeof ITEM_IMGS!=='undefined')?ITEM_IMGS[it.baseName||it.name]:null; /* rolled gear: icon by base item, not affixed name (was a solid rarity square) */
   if(img&&img.naturalWidth){ rec.icon.material.map=g3dTex(img); rec.icon.material.color.set(0xffffff); }
   else { rec.icon.material.map=null; rec.icon.material.color.set(col); }
   rec.icon.material.needsUpdate=true;
@@ -5846,7 +5886,7 @@ function g3dSyncBar(rec,x,y,z,frac,alpha){
 }
 function g3dSyncBars(cam){
   if(!G3D.barPool) G3D.barPool=new Map();
-  const P=G.P, now=G.time, seen=new Set();
+  const P=G.P, now=G.time, seen=new Set(), enemySet=new Set(G.enemies); /* one Set, not O(E^2) includes per bar */
   const use=(ent,x,y,z,frac,alpha)=>{ let rec=G3D.barPool.get(ent); if(!rec){ rec=g3dMakeBar(); G3D.barPool.set(ent,rec); } seen.add(ent); g3dSyncBar(rec,x,y,z,frac,alpha); };
   /* Anchor: instance position (ground + flyer hover + bob, as driven)
      + genuine model bound top x sy x presentation scale + clearance.
@@ -5868,13 +5908,13 @@ function g3dSyncBars(cam){
   }
   // model-driven enemies (ENT.active maps entity -> instance)
   if(ENT.ready&&ENT.active) for(const entry of ENT.active){
-    const e=entry[0], inst=entry[1]; if(!G.enemies.includes(e)) continue;
+    const e=entry[0], inst=entry[1]; if(!enemySet.has(e)) continue;
     const a=barVisible(e.hp,e.maxHp,e.lastHurtT,now);
     use(e, inst.obj.position.x, barY(inst), inst.obj.position.z, e.hp/e.maxHp, a);
   }
   // billboard enemies
   for(const entry of G3D.entRecs){
-    const e=entry[0], rec=entry[1]; if(!G.enemies.includes(e)) continue;
+    const e=entry[0], rec=entry[1]; if(!enemySet.has(e)) continue;
     const a=barVisible(e.hp,e.maxHp,e.lastHurtT,now);
     const h=(e.dh||60)*MAP3D.s;
     use(e, rec.grp.position.x, rec.grp.position.y+h+0.16, rec.grp.position.z, e.hp/e.maxHp, a);
@@ -5932,7 +5972,11 @@ function g3dSyncAll(cam){
     rec.icon.position.y=1.05+Math.sin(l.t*3)*0.06;
     rec.icon.rotation.y=Math.atan2(cam.position.x-w2sx(l.x),cam.position.z-w2sz(l.y));
   }
-  for(const entry of Array.from(G3D.lootRecs)){ if(!seenLoot.has(entry[0])){ entry[1].grp.visible=false; G3D.lootRecs.delete(entry[0]); (G3D.freeLoots=G3D.freeLoots||[]).push(entry[1]); } }
+  for(const entry of Array.from(G3D.lootRecs)){ if(!seenLoot.has(entry[0])){ entry[1].grp.visible=false; G3D.lootRecs.delete(entry[0]);
+      G3D.freeLoots=G3D.freeLoots||[];
+      if(G3D.freeLoots.length>=24){ const r=entry[1]; /* dispose overflow pool: canvas texture + materials, not just hide */
+        try{ G3D.group.remove(r.grp); r.tex.dispose(); r.beamMat.dispose(); r.icon.material.dispose(); r.name.material.dispose(); }catch(e){} }
+      else G3D.freeLoots.push(entry[1]); } }
   // bonus-drop pickups
   if(G.pickups&&G.pickups.length){
     const seenPk=new Set();
@@ -7532,7 +7576,7 @@ function entHeroSig(){
    406 human_dhsword_chop (1665 was granite maul); halberd 407 is
    unverified by name (candidates 428/429 spear, 1203 spec) — kept
    pending a visual decision, named in the Codex */
-const ENT_CLASS_SEQ={sword:390,knife:386,axe:393,greatsword:406,bow:426,crossbow:4230,staff:1162,fist:422,whip:1658,godsword:7054,halberd:429,rapier:8145,scythe:8056};
+const ENT_CLASS_SEQ={sword:390,knife:386,thrown:386,axe:393,greatsword:406,bow:426,crossbow:4230,staff:1162,fist:422,whip:1658,godsword:7054,halberd:429,rapier:8145,scythe:8056};
 /* weapon-specific attack/block seqs (entity audit bundle): genuine
    per-weapon sequences replacing the class generic where the cache
    has one. Halberd 429 spear_lunge (407 was dhsword_slash), block 431. */
@@ -7648,7 +7692,7 @@ function entDrive(inst,o,isPlayer,dt){
   /* the Greater Demon Champion is the greater demon's own cache model at
      the sim's boss size (its base carries no separate NPC definition in
      the cache to compose from — the named exception, as before) */
-  const esc=isPlayer?1:((o.type==='champion')?1.9:((typeof ENT_ALLY_ESC!=='undefined'&&ENT_ALLY_ESC[o.spr])||1));
+  const esc=(isPlayer?1:((o.type==='champion')?1.9:((typeof ENT_ALLY_ESC!=='undefined'&&ENT_ALLY_ESC[o.spr])||1)))*(o.elite?1.15:1); /* elites are visibly larger, as the Codex states */
   const hover=(typeof ENT_ALLY_HOVER!=='undefined'&&ENT_ALLY_HOVER[o.spr])||0;
   if(hover) inst.obj.position.y=gy+hover+Math.sin(performance.now()/280+(o.x||0))*0.08;
   if(inst.esc!==esc){ inst.esc=esc; inst.obj.scale.set(inst.sx*esc,inst.sy*esc,inst.sx*esc); }
@@ -8559,7 +8603,7 @@ const ITEM_PATHS={"Abyssal whip": "assets/items/abyssal-whip.png", "Adamant boot
 "Training shortsword": "assets/items/training-sword.png", "Bronze shortsword": "assets/items/bronze-sword.png", "Iron shortsword": "assets/items/iron-sword.png", "Steel shortsword": "assets/items/steel-sword.png", "Sack": "assets/items/herb-sack.png", "Toy horse": "assets/items/toy-horse-brown.png", "Brown toy horsey": "assets/items/toy-horse-brown.png", "Ardougne diary": "assets/items/pink-diary.png", "Diary": "assets/items/pink-diary.png"};
 const NPC_PATHS={"chicken": "assets/npc/chicken-1.png", "rat": "assets/npc/giant-rat.png", "goblin": "assets/npc/goblin.png", "cow": "assets/npc/cow-1.png", "spider": "assets/npc/spider.png", "skeleton": "assets/npc/skeleton-catacombs-of-kourend.png", "zombie": "assets/npc/zombie-level-13.png", "wolf": "assets/npc/wolf.png", "hillgiant": "assets/npc/hill-giant.png", "mossgiant": "assets/npc/moss-giant.png", "blackknight": "assets/npc/black-knight-male.png", "lesserdemon": "assets/npc/lesser-demon.png", "greaterdemon": "assets/npc/greater-demon.png", "kbd": "assets/npc/king-black-dragon.png", "skeletonAlly": "assets/npc/skeleton-catacombs-of-kourend.png", "wolfAlly": "assets/npc/wolf.png"};
 const UI_PATHS={"Damage hitsplat.png": "assets/ui/damage-hitsplat.png", "Hitpoints icon.png": "assets/ui/skill-hitpoints.png", "Attack icon.png": "assets/ui/skill-attack.png", "Prayer icon.png": "assets/ui/skill-prayer.png", "Magic icon.png": "assets/ui/skill-magic.png", "Ranged icon.png": "assets/ui/skill-ranged.png", "Defence icon.png": "assets/ui/skill-defence.png", "Coins 10000.png": "assets/ui/coins-10000.png", "Uncut sapphire.png": "assets/ui/uncut-sapphire.png", "Agility icon.png": "assets/ui/skill-agility.png", "Strength icon.png": "assets/ui/skill-strength.png", "Skills icon.png": "assets/ui/skills-native.png", "Combat icon.png": "assets/ui/combat-native.png", "Poison hitsplat.png": "assets/ui/poison-hitsplat.png", "Venom hitsplat.png": "assets/ui/venom-hitsplat.png", "Blocked hitsplat.png": "assets/ui/blocked-hitsplat.png", "Font digits.png": "assets/ui/font-digits.png", "World map icon.png": "assets/ui/worldmap-native.png", "Compass.png": "assets/ui/compass-native.png", "Hitpoints orb.png": "assets/ui/orb-hp-native.png", "Prayer orb.png": "assets/ui/orb-prayer-native.png", "Run energy orb.png": "assets/ui/orb-run-native.png"};
-const AUD_URLS={"fireblast":"assets/audio/fire-blast.ogg","teleport":"assets/audio/teleport.ogg",
+const AUD_URLS={
 "musMenu":"assets/audio/scape-main.ogg","musGarden":"assets/audio/music/garden.ogg",
 "musMedieval":"assets/audio/music/medieval.ogg","musAdventure":"assets/audio/music/adventure.ogg",
 "musDoorways":"assets/audio/music/doorways.ogg","musChurch":"assets/audio/music/church_music_1.ogg",
@@ -8753,6 +8797,7 @@ const ARCH={
   axe:       {dmg:[82,118], time:0.57, area:122, label:'Axe'},
   staff:     {dmg:[85,118], time:0.60, area:5.2, range:4, label:'Staff', proj:true},
   knife:     {dmg:[43,72],  time:0.50, area:81,  label:'Knife'},
+  thrown:    {dmg:[43,72],  time:0.50, area:3.2, range:5.5, label:'Thrown', proj:true}, /* blowpipe/knives/thrownaxe fly, as in OSRS */
   bow:       {dmg:[62,99], time:0.46, area:3.2, range:6.2, label:'Bow', proj:true}, /* balance: bow ST DPS 242 -> ~175, parity with staff/sword */
   fist:      {dmg:[34,57],  time:0.32, area:145, label:'Fist'},
 };
@@ -8767,7 +8812,7 @@ const WEAPON_ARCH={
   'Oak shortbow':'bow','Magic shortbow':'bow','Dark bow':'bow','Twisted bow':'bow','Bow of Faerdhinen':'bow',
   'Staff of air':'staff','Mystic fire staff':'staff','Trident of the seas':'staff','Trident of the swamp':'staff',
   'Kodai wand':'staff','Sanguinesti staff':'staff','Tumeken\u2019s shadow':'staff',
-  'Rune crossbow':'bow','Armadyl crossbow':'bow','Zaryte crossbow':'bow','Toxic blowpipe':'knife',
+  'Rune crossbow':'bow','Armadyl crossbow':'bow','Zaryte crossbow':'bow','Toxic blowpipe':'thrown','Dragon knife':'thrown','Rune knife':'thrown','Dragon thrownaxe':'thrown',
   'Magic longbow':'bow','Rune battleaxe':'axe','Venator bow':'bow','Webweaver bow':'bow','Dragon halberd':'halberd',
   'Abyssal bludgeon':'axe','Barrelchest anchor':'axe','Dragon hunter lance':'sword','Zamorakian hasta':'sword',
   'Accursed sceptre':'staff','Eldritch nightmare staff':'staff','Harmonised nightmare staff':'staff',
@@ -8892,6 +8937,7 @@ function s4GenGear(dmdSlot, minRar, forceRar){
   const tier=s4RealmTier();
   let rar=(forceRar!==undefined)?forceRar:Math.max(minRar||0, Math.min(4,(minRar||0)+irand(0,1)));
   if(Math.random()<0.12) rar=Math.min(4,rar+1);
+  { const st=(typeof G!=='undefined'&&G&&G.P)?G.P.stats:null; if(st){ if(Math.random()*100<Math.min(60,st.rareItems||0)) rar=Math.max(rar,2); if(Math.random()*100<Math.min(40,st.mythicItems||0)) rar=4; } } /* Mirage Ring / Azure Jewel / Sentry Eye rarity stats */
   const gameSlot=S4_SLOT2GAME[dmdSlot];
   const bases=S4_BASES[dmdSlot].filter(n=>(S4_BASE_RAR[n]||0)>=Math.max(0,rar-1)&&(S4_BASE_RAR[n]||0)<=rar+1);
   const baseName=pick(bases.length?bases:S4_BASES[dmdSlot]);
@@ -9028,7 +9074,7 @@ U('Sultan Hat',3,'head','Fez',{armor:13,offExpert:5.6,gold:375},null);
 U('Flying Carpet',4,'relic','Broomstick',{alterations:2,ms:10},'dashSpeedBuff');
 U('Pharaoh Belt',4,'waist','Seed box',{armor:4,pull:6400},null);
 U('Scepter of Domination',4,'weapon','Trident of the swamp',{dmg:36},'summonToAtk',{arch:'staff'});
-U('Wings of Color',4,'weapon','Toxic blowpipe',{dmg:20,dashd:30,dashProj:9},null,{arch:'knife'});
+U('Wings of Color',4,'weapon','Toxic blowpipe',{dmg:20,dashd:30,dashProj:9},null,{arch:'thrown'});
 U('The Sucker',4,'amulet','Amulet of eternal glory',{offMaster:8.4,dur:52.5,xp:15},null);
 U('Desert Rose',4,'relic','Cactus spine',{},'desertRose');
 U('Sand Als',2,'feet','Holy sandals',{msf:20,dashRch:20},'burnImmune');
@@ -9045,7 +9091,7 @@ U('Mirage Ring',4,'ring','Ring of dueling',{rareItems:100},null);
 U('Pinky',2,'jewel','Emerald',{offExpert:11.8,luck:11.2},null);
 U('The Eight Color Staff',4,'weapon','Harmonised nightmare staff',{atk:60,dashd:60,strike:100.2,cast:100.2,power:100.2,summon:100.2,status:150},null,{arch:'staff'});
 U('The Code',2,'waist','Herb sack',{},null,{broken:true});
-U('Tooltip',3,'weapon','Rune knife',{dmg:50,aspd:20},'hitImmob',{arch:'knife'});
+U('Tooltip',3,'weapon','Rune knife',{dmg:50,aspd:20},'hitImmob',{arch:'thrown'});
 U('The Golden Bow',4,'weapon','Bow of Faerdhinen',{dmg:60,offMaster:16.8},null,{arch:'bow'});
 U('Dodger',4,'torso','Karil\u2019s leathertop',{armor:10,rev:1,msf:60,evasion:80},'evadeBuff');
 U('Soft Towel',1,'relic','Bandage',{},'regenNoAttack');
@@ -9069,7 +9115,7 @@ U('Medium Hands',4,'hand','Dragon gloves',{armor:6,pull:2720,cast:75},null);
 U('The Shadow Trail',4,'weapon','Abyssal bludgeon',{dmg:40,status:150},'statusToAll',{arch:'greatsword',wbase:{dmg:[57,82],time:0.47,area:144}});
 U('Painted Amulet',2,'amulet','Amulet of accuracy',{offMaster:5,luck:12},null);
 U('The Queen of Worms',4,'head','Slayer helmet',{armor:16,healKillCh:20},null);
-U('Ancient Hieroglyph',1,'relic','Papyrus',{},null);
+U('Ancient Hieroglyph',1,'relic','Papyrus',{},null,{broken:true});
 U('The Eagler',3,'weapon','Adamant 2h sword',{dmg:50,aspd:36,atk:27},null,{arch:'greatsword'});
 U('Roc Sword',4,'weapon','Abyssal whip',{dmg:60,strike:60,aspd:20},'hitChain',{arch:'sword'});
 U('Bro',1,'amulet','Amulet of magic',{offMasterPer:6},null);
@@ -9166,7 +9212,7 @@ U('The Fanatic',4,'amulet','Zamorak stole',{offMaster:12.6,aspd:8},'fanatic');
 U('Sacrilige',4,'torso','Zamorak d\u2019hide body',{armor:34,rev:3,dmgVsHigh:200},'powerPerma');
 U('The Ravager',4,'weapon','Leaf-bladed battleaxe',{dmg:100,luck:70,strikeArea:40,strike:165},'strikeFromAtk2',{arch:'axe'});
 U('Pirate Hat',2,'head','Pirate hat',{armor:18,aspd:20,atk:60},'hitGold');
-U('Blood Reign',4,'weapon','Dragon knife',{dmg:100,atk:45},'bloodReign',{arch:'knife'});
+U('Blood Reign',4,'weapon','Dragon knife',{dmg:100,atk:45},'bloodReign',{arch:'thrown'});
 U('Pack Boots',4,'feet','Boots of brimstone',{armor:15,msf:90,regen:0.8},'packBoots');
 U('The Second Tide Jewel',3,'jewel','Uncut sapphire',{offExpert:23.5},'serpentUp');
 U('Darkwood Sandals',3,'feet','Wizard boots',{armor:4,msf:72,strike:21,cdr:15},'dashStrike');
@@ -9195,7 +9241,7 @@ U('Max',4,'waist','Medium pouch',{armor:5},'maxBlessUp');
 U('Wooden Horse Figurine',3,'relic','Toy horse',{dmg:120},null);
 U('Preserved Mosquito',2,'relic','Proboscis',{rerolls:9,alterations:9,rev:1},null);
 U('Mausoleum of Eyes',2,'jewel','Uncut emerald',{xp:90,offExpert:17.6},'noMasterOffers');
-U('Twin Snakes',3,'weapon','Dragon thrownaxe',{dmg:83.6,cast:120},'strikeCastBuff',{arch:'knife'});
+U('Twin Snakes',3,'weapon','Dragon thrownaxe',{dmg:83.6,cast:120},'strikeCastBuff',{arch:'thrown'});
 U('Prayer in the Dark',4,'amulet','Guthix stole',{offMaster:12.6,heals:30},null);
 U('The Red Mask',3,'head','Red halloween mask',{armor:7,dmg:80,ruptBonus:60},null);
 U('Lifedrainer',4,'hand','Steel gauntlets',{armor:10,pull:4320,dmg:40},'hitMaxLife');
@@ -9525,7 +9571,7 @@ function s4Scale(rec){ if(!rec) return 0; let m=rec.lvl*BRAR[rec.rar].m*(1+0.35*
   return m; }
 function Bmult(id){ const r=G&&G.P.bless?G.P.bless[id]:null; return r?s4Scale(r):0; }
 function s4HasFx(fx){ if(!G) return false; for(const s in G.P.gear){ const it=G.P.gear[s]; if(it&&it.fx===fx) return it; } return null; }
-function s4Proc(base){ const luck=G?G.P.stats.luck||0:0; if(G&&G.P.s4&&G.P.s4.procBoostT>0) base*=1.8; return Math.random()*100 < base+luck; }
+function s4Proc(base){ const luck=G?G.P.stats.luck||0:0; if(G&&G.P.s4&&G.P.s4.procBoostT>0) base*=1.8; return Math.random()*100 < Math.min(100,base+Math.min(50,luck)); /* chance cap: Luck cannot push every proc past 100% */ }
 /* ---------- recalc: the full wiki stat sheet ---------- */
 function recalc(){
   const P=G.P, S=s4P();
@@ -9576,6 +9622,7 @@ function recalc(){
            banish:Math.max(0,diceOf(s.banishes,s.banishF)+S.diceBonus.banish-S.diceSpent.banish),
            alter:Math.max(0,diceOf(s.alterations,s.alterF)+S.diceBonus.alter-S.diceSpent.alter) };
   if(s4HasFx('noFatesNoDice')) P.dice={reroll:0,banish:0,alter:0};
+  if(s4HasFx('noAlterReroll')) P.dice={reroll:0,banish:99,alter:0}; /* Locket of Locks */
   if(P.hp>P.stats.maxHp) P.hp=P.stats.maxHp;
 }
 /* ---------- gear scoring / lines / rolling (overrides) ---------- */
@@ -9606,7 +9653,7 @@ function statLines(it){
   for(const af of (it.affixes||[])) out.push(s4FmtVal(S4AFF_BYK[af.k]||{per:1,label:af.k,pct:false},af.val)+' '+(S4_LABELS[af.k]||af.k)+' ('+af.pts+' pts)');
   if(it.preset) for(const k in it.preset) out.push(s4StatLine(k,it.preset[k]));
   if(it.fx) out.push('★ '+s4FxText(it.fx));
-  if(it.broken) out.push('★ The wiki itself lists this one broken — it carries no effect.');
+  if(it.broken) out.push('★ This one carries no effect — named in the Codex.');
   return out;
 }
 function rollGear(slot,minRar){
@@ -9629,6 +9676,7 @@ function s4BlessEff(eff){ if(!G) return null; for(const id in G.P.bless){ const 
 function countStatuses(e){ let n=0; const S=e.st; if(S.burn>0)n++; if(e.chillStacks>0||S.frozen>0)n++; if(S.curse>0)n++; if(S.rupt>0)n++; if(S.poison>0)n++; if(S.mark>0)n++; if(S.weak>0)n++; if(S.chrono>0)n++; if(S.aging>0)n++; return n; }
 function applyStatus(e,kind){
   if(!e||e.dead||e.hp<=0) return; s4Enemy(e);
+  if(s4HasFx('resistStatus')&&Math.random()<0.25){ if(s4HasFx('resistBuff')){ const S2=s4P(); S2.dynAtk=(S2.dynAtk||0)+5; setTimeout(()=>{ S2.dynAtk-=5; },4000); } return; } /* The Uncursed resists; Lionheart turns resistance into damage */
   const P=G.P, sd=1+(P.stats.statusDur||0)/100, S=e.st;
   if(s4HasFx('statusShroom')&&G.time-(e.shroomT||0)>1.2){ e.shroomT=G.time; // exploding shroom (Status Damage)
     G.parts.push({x:e.x,y:e.y,vx:0,vy:-40,life:.4,t:0,col:'#7dd35f',sz:6});
@@ -9660,7 +9708,8 @@ function s4StatusTick(dt){
   const P=G.P, s=P.stats, statusMul=1+(s.status||0)/100;
   for(const e of G.enemies){
     if(e.dead||e.hp<=0) continue; s4Enemy(e); const S=e.st;
-    for(const k of ['burn','rupt','poison','mark','weak','fear','immob','chrono','pacify']) if(S[k]>0) S[k]-=dt;
+    for(const k of ['burn','rupt','poison','mark','weak','fear','immob','chrono','pacify']) if(S[k]>0){ S[k]-=dt;
+      if(S[k]<=0){ const pu=s4BlessRec('purification'); if(pu&&G.time-(e.purifT||0)>1&&s4Proc(30*s4Scale(pu))){ e.purifT=G.time; applyStatus(e,'smite'); } } } /* Purification: losing a status can Smite (1s per-enemy ICD stops smite-stun chains) */
     if(S.frozen>0){ S.frozen-=dt; if(S.frozen<=0) e.frostImmT=3; }
     if(S.stun>0){ S.stun-=dt; if(S.stun<=0) e.stunImmT=6; }
     if(e.frostImmT>0)e.frostImmT-=dt; if(e.stunImmT>0)e.stunImmT-=dt;
@@ -9670,12 +9719,12 @@ function s4StatusTick(dt){
     if(S.aging>0){ S.aging-=dt; damageEnemy(e,e.maxHp*(e.boss?0.006:0.06)*statusMul*dt,{noCrit:true,type:'status',col:'#b48ce0',silent:true}); if(e.dead||e.hp<=0) continue; }
     const moved=Math.hypot(e.x-e.px,e.y-e.py); e.px=e.x; e.py=e.y;
     if(S.rupt>0&&moved>0){ e.ruptAcc+=moved;
-      if(e.ruptAcc>=100){ e.ruptAcc-=100; let rd=120*statusMul; const hm=s4BlessRec('hemorrhage'); if(hm) rd*=1+0.06*s4Scale(hm)*(e.consec||0);
+      if(e.ruptAcc>=100){ e.ruptAcc-=100; let rd=120*statusMul*(1+(s.ruptBonus||0)/100); /* Red Mask rupture damage */ const hm=s4BlessRec('hemorrhage'); if(hm) rd*=1+0.06*s4Scale(hm)*(e.consec||0);
         damageEnemy(e,rd,{noCrit:true,type:'status',col:'#e05252'}); if(e.dead||e.hp<=0) continue; } }
     if(S.curse>0){ S.curse-=dt;
       if(S.curse<=0){ S.curse=0; damageEnemy(e,166*(1+1.5*(s.power||0)/100)*(1+(s.status||0)/100),{noCrit:true,type:'power',col:'#c05cff'}); if(e.dead||e.hp<=0) continue; } }
     const sh=s4BlessRec('shatter');
-    if(sh&&(e.chillStacks>0||S.frozen>0)&&!e.boss&&e.hp<e.maxHp*(9*s4Scale(sh))/100){ damageEnemy(e,1e9,{noCrit:true,type:'status',col:'#aee6ff'}); if(e.dead||e.hp<=0) continue; }
+    if(sh&&(e.chillStacks>0||S.frozen>0)&&!e.boss&&e.hp<e.maxHp*Math.min(35,9*s4Scale(sh))/100 /* execute threshold capped: linear scale reached 99% of max life */){ damageEnemy(e,1e9,{noCrit:true,type:'status',col:'#aee6ff'}); if(e.dead||e.hp<=0) continue; }
     let f=1;
     if(S.frozen>0||S.stun>0||S.immob>0) f=0;
     else { if(e.chillStacks>0) f*=Math.max(0.3,1-0.1*e.chillStacks); if(S.chrono>0) f*=0.8; if(S.pacify>0) f*=0.5; }
@@ -9690,9 +9739,13 @@ function s4TypeMul(t){
   const P=G.P, s=P.stats, S=s4P();
   let pct=(s.dmg||0)+((s[t]||0));
   if(t==='strike') pct+=(S.alacrity||0);
+  if(t==='dash'&&S.rampageT>0){ const rp=s4BlessRec('rampage'); if(rp) pct+=18*s4Scale(rp); } /* Rampage: dashing grants Dash Damage briefly */
   if(t==='cast'&&S.vehemT>0){ const vc=s4BlessRec('vehemence'); if(vc) pct+=20*s4Scale(vc); }
   if(t==='cast'&&S.castBuffT>0) pct+=15;
   if(s4HasFx('heroDmg')) pct+=40;
+  if(s4HasFx('expertPower')){ for(const id in P.bless){ if(P.bless[id].rar>=2){ pct+=25; break; } } } /* Pink Snapper: Expert+ blessings empower you */
+  if(s4HasFx('dashingDmg')&&P.dashT>0) pct+=40;
+  if(s4HasFx('whistling')&&t==='attack') pct+=15;
   if(P.gemStacks>0) pct+=0.5*Bmult('gemhigh')*P.gemStacks;
   pct+=(S.dynAtk||0)+(S.fanaticT>0?S.fanatic*2:0);
   const ht=s4BlessRec('hightide');
@@ -9718,11 +9771,11 @@ function damageEnemy(e,amount,opts){
   if(s4HasFx('godOfWarLite')) mul*=1.25; /* Fall of the King: deal more, take more */
   amount*=mul;
   let crit=false;
-  if(opts.forceCrit){ crit=true; amount*=3; } /* pre-rolled by playerAttack so the special-attack presentation matches the damage */
+  if(opts.forceCrit){ crit=true; amount*=3*(1+(s.critBonus||0)/100); } /* pre-rolled by playerAttack so the special-attack presentation matches the damage */
   else if(!opts.noCrit){
     let cc=(s.crit||0)+(opts.type==='cast'?(s.critCast||0):(opts.type==='status'?0:(s.critAtk||0)));
     if(S.guideCrit&&(opts.type==='attack'||!opts.type)){ cc=100; S.guideCrit=false; }
-    if(Math.random()*100<cc){ crit=true; amount*=3; } // wiki: critical hits deal 300%
+    if(Math.random()*100<cc){ crit=true; amount*=3*(1+(s.critBonus||0)/100); } // wiki: critical hits deal 300%
   }
   e.hp-=amount; e.flash=0.09; if(e.hp>0) e.blockPulse=G.time; e.consec=(e.consec||0)+1;
   e.lastHurtT=G.time; P.lastDealtT=G.time; /* overhead health bars show on hit (OSRS) */
@@ -9730,6 +9783,9 @@ function damageEnemy(e,amount,opts){
   if(opts.kb){ e.kbx+=opts.kb.x; e.kby+=opts.kb.y; if(e.st.rupt>0) e.ruptAcc+=Math.hypot(opts.kb.x,opts.kb.y)*0.25; }
   if(!opts.silent){ splat(e.x,e.y-e.r,Math.round(amount),opts.col||(crit?'#ffe83d':'#fff'),crit?17:13,opts.splatKind||'dmg'); if(crit) burst(e.x,e.y,'#ffe83d',4,90,2); }
   const isAttackHit = opts.fromAttack || (!opts.type&&!opts.fromPhantom&&!opts.allyHit&&!opts.fromAlly);
+  if(opts.type==='power'&&!opts.noRider){ if(s4HasFx('powerStun')&&s4Proc(18)) applyStatus(e,'stun');
+    if(s4HasFx('powerPrime')) S.castBuffT=Math.max(S.castBuffT||0,2);
+    if(s4HasFx('powerPerma')&&Math.random()<0.02){ S.perm.dmg+=(Math.random()<0.6?1:-1); recalc(); } }
   if(isAttackHit&&!opts.noRider) s4OnAttackHit(e,amount,crit,opts);
   if(e.hp<=0) killEnemy(e);
 }
@@ -9780,8 +9836,9 @@ function s4OnAttackHit(e,dmg,crit,opts){
   }
   if((s.healHit||0)>0&&s4Proc(s.healHit)) healPlayer(1,true); /* gear affix: heal 1 on attack hit */
   /* lifedrainer: hits raise max life briefly */
-  if(s4HasFx('lifedrainer')){ S.lifeBuff=Math.min(60,(S.lifeBuff||0)+1); S.lifeBuffT=6; }
+  if(s4HasFx('hitMaxLife')){ S.lifeBuff=Math.min(60,(S.lifeBuff||0)+1); S.lifeBuffT=6; }
   if(s4HasFx('fanatic')){ S.fanatic=Math.min(20,S.fanatic+1); S.fanaticT=3; }
+  { const al=s4BlessRec('alacrity'); if(al){ S.alacrity=Math.min(30,(S.alacrity||0)+2*s4Scale(al)); S.alacrityT=3; } } /* Alacrity: attack hits build Strike damage */
   if(s4HasFx('sharpening')) S.sharpen=Math.min(40,S.sharpen+0.03);
   /* strike blessings proc off attack hits */
   for(const id in P.bless){ const rec=P.bless[id], def=rec.def||S4_BLESS_BY_ID[id]; if(!def||!def.spec.proc) continue;
@@ -9790,7 +9847,10 @@ function s4OnAttackHit(e,dmg,crit,opts){
     else if(s4Proc(pr.ch*Math.min(2.2,0.4+sc*0.6))) s4StrikeEff(pr.eff,e,pr.mult,sc,pr.status);
   }
   /* Fatality (Legend) */
-  const fat=s4BlessRec('fatality'); if(fat&&!e.boss&&s4Proc(2*s4Scale(fat))) damageEnemy(e,1e9,{noCrit:true,type:'attack',col:'#ff4040'});
+  if(s4HasFx('instaKill')&&!e.boss&&s4Proc(3)) damageEnemy(e,1e9,{noCrit:true,type:'attack',col:'#ff4040'});
+  if(s4HasFx('hitCharm')&&s4Proc(20)) applyStatus(e,'pacify');
+  if(s4HasFx('sandstorm')&&s4Proc(15)) s4MakeZone(e.x,e.y,80,2.2,'wall',35,1);
+  const fat=s4BlessRec('fatality'); if(fat&&!e.boss&&s4Proc(Math.min(10,2*s4Scale(fat))) /* insta-kill chance capped */) damageEnemy(e,1e9,{noCrit:true,type:'attack',col:'#ff4040'});
 }
 /* strike / proc visual-mechanical primitives (instant + zones + homing) */
 function s4StrikeEff(eff,e,mult,sc,status){
@@ -9798,8 +9858,8 @@ function s4StrikeEff(eff,e,mult,sc,status){
   if(!s4StrikeEff._again&&s4HasFx('strikeAgain')&&s4Proc(20)){ s4StrikeEff._again=true; s4StrikeEff(eff,e,mult,sc,status); s4StrikeEff._again=false; splat(e.x,e.y-30,'Again!','#ffb52e',12); } /* Scorpion Queen: strikes can trigger again */
   const R=(92)*(1+(P.stats.area+P.stats.strikeArea||0)/100);
   if(status) applyStatus(e,status);
-  if(eff==='breath'){ for(const e2 of G.enemies){ const dx=e2.x-P.x, dy=e2.y-P.y; if(Math.hypot(dx,dy)<170&&dx*P.face>0){ damageEnemy(e2,base,{type:'strike',noRider:true,col:'#ff8c3a'}); applyStatus(e2,'burn'); } } if(typeof spotFx==='function'){ spotFx(1,P.x,P.y,{h:1.4}); spotFx(54,e.x,e.y,{h:1.1}); } blessSfx('flames_of_zamorak',0.8,500); }
-  else if(eff==='chains'){ if(typeof spotFx==='function') spotFx(1356,P.x,P.y,{h:'ground'}); blessSfx('earthwave_hit',0.7,500); for(const e2 of G.enemies) if(Math.hypot(e2.x-P.x,e2.y-P.y)<125) { damageEnemy(e2,base,{type:'strike',noRider:true,kb:{x:(e2.x-P.x)*2,y:(e2.y-P.y)*2}}); applyStatus(e2,'rupt'); } }
+  if(eff==='breath'){ for(const e2 of G.enemies){ const dx=e2.x-P.x, dy=e2.y-P.y; if(Math.hypot(dx,dy)<170*R/92&&dx*P.face>0){ damageEnemy(e2,base,{type:'strike',noRider:true,col:'#ff8c3a'}); applyStatus(e2,'burn'); } } if(typeof spotFx==='function'){ spotFx(1,P.x,P.y,{h:1.4}); spotFx(54,e.x,e.y,{h:1.1}); } blessSfx('flames_of_zamorak',0.8,500); }
+  else if(eff==='chains'){ if(typeof spotFx==='function') spotFx(1356,P.x,P.y,{h:'ground'}); blessSfx('earthwave_hit',0.7,500); for(const e2 of G.enemies) if(Math.hypot(e2.x-P.x,e2.y-P.y)<125*R/92) { damageEnemy(e2,base,{type:'strike',noRider:true,kb:{x:(e2.x-P.x)*2,y:(e2.y-P.y)*2}}); applyStatus(e2,'rupt'); } }
   else if(eff==='chain'){ let targets=[e], cur=e; const hit=new Set([e]);
     for(let i=0;i<4;i++){ if(!cur) break; damageEnemy(cur,base*(i?0.75:1),{type:'strike',noRider:true,col:'#ffe83d'}); if(typeof spotFx==='function'){ spotFx(76,cur.x,cur.y,{h:'ground'}); spotFx(82,cur.x,cur.y,{h:1.1}); } blessSfx('saradomin_strike',0.7,400);
       let nx=null,bd=1e12; for(const e2 of G.enemies){ if(hit.has(e2)) continue; const d=dist2(cur,e2); if(d<bd){bd=d;nx=e2;} } hit.add(nx); cur=(nx&&bd<200*200)?nx:null; } }
@@ -9814,16 +9874,18 @@ function s4StrikeEff(eff,e,mult,sc,status){
       else if(eff==='missiles'){ spotFx(2126,e.x,e.y,{h:1.1}); spotFx(2127,e.x,e.y,{h:1.1}); blessSfx('shadow_barrage_impact',0.65,400); }
       else if(eff==='shuriken'){ spotFx(3014,e.x,e.y,{h:1.1}); blessSfx('throwingaxe',0.7,350); }
       else { spotFx(1921,e.x,e.y,{h:1.1}); blessSfx('sickle_slash',0.7,350); } }
-    for(const e2 of G.enemies){ if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<70) damageEnemy(e2,base*0.6,{type:'strike',noRider:true}); } }
+    for(const e2 of G.enemies){ if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<70*R/92) damageEnemy(e2,base*0.6,{type:'strike',noRider:true}); } }
   else if(eff==='spike'){ damageEnemy(e,base,{type:'strike',noRider:true,col:'#d8a24a'}); applyStatus(e,'stun'); if(typeof spotFx==='function'){ spotFx(2324,e.x,e.y,{h:'ground'}); spotFx(2508,e.x,e.y,{h:'ground'}); } blessSfx('earthsurge_hit',0.7,450); }
   else if(eff==='wave'){ if(typeof spotFx==='function'){ spotFx(162,P.x+P.face*90,P.y,{h:1.0}); spotFx(163,P.x+P.face*170,P.y,{h:1.0}); } blessSfx('waterwave_cast_and_fire',0.75,500); for(const e2 of G.enemies){ const dx=e2.x-P.x; if(Math.abs(e2.y-P.y)<90&&dx*P.face>0&&Math.abs(dx)<240){ damageEnemy(e2,base,{type:'strike',noRider:true,kb:{x:P.face*160,y:0},col:'#4dc3ff'}); } } }
-  else if(eff==='tornado'){ s4MakeZone(e.x,e.y,95,2.6,'tornado',mult,sc); }
-  else if(eff==='hurricane'){ s4MakeZone(e.x,e.y,150,3.6,'tornado',mult,sc); }
-  else if(eff==='whirlpool'){ s4MakeZone(e.x,e.y,110,2.8,'whirlpool',mult,sc); }
+  else if(eff==='tornado'){ s4MakeZone(e.x,e.y,95*R/92,2.6,'tornado',mult,sc); }
+  else if(eff==='hurricane'){ s4MakeZone(e.x,e.y,150*R/92,3.6,'tornado',mult,sc); }
+  else if(eff==='whirlpool'){ s4MakeZone(e.x,e.y,110*R/92,2.8,'whirlpool',mult,sc); }
   else damageEnemy(e,base,{type:'strike',noRider:true});
   if(s4HasFx('strikeHeal')&&Math.random()<0.25) healPlayer(1,true);
   const th=s4HasFx('strikeZaps');
   if(th&&Math.random()<0.3) s4StrikeEff('chain',e,30,1,'');
+  if(s4HasFx('strikeInstaKill')&&!e.boss&&s4Proc(4)) damageEnemy(e,1e9,{noCrit:true,type:'strike',col:'#7dd35f'});
+  if(s4HasFx('strikeCastBuff')&&Math.random()<0.3) s4P().castBuffT=4;
   const da=s4BlessRec('deathadder');
   if(da&&!e.boss&&s4Proc(3*s4Scale(da))) damageEnemy(e,1e9,{noCrit:true,type:'strike',col:'#7dd35f'});
 }
@@ -9847,7 +9909,7 @@ function playerAttack(dt){
   P.atkT-=dt; if(P.atkT>0) return;
   const s=P.stats, S=s4P(), arch=w.arch||'sword', A=ARCH[arch]||ARCH.sword;
   const rate=(w.wtime||A.time)/Math.max(0.3,(1+s.aspd/100+(S.dynAspd||0)/100));
-  const range=A.proj?340:(60+(w.warea||100)*0.3)*(1+((s.atkArea||0))/200);
+  const range=(A.proj?340:(60+(w.warea||100)*0.3)*(1+((s.atkArea||0))/200))*(1+Math.min(150,(s.atkRange||0)+(s.effRange||0))/100); /* Pink Diary / 215 / Sharpshooter range stats */
   let best=null,bd=1e18;
   for(const e of G.enemies){ const d=dist2(P,e); if(d>=bd) continue;
     if(G.mode==='3d'&&typeof losClear==='function'&&!losClear(P.x,P.y,e.x,e.y)) continue; /* no attacking through walls */
@@ -9858,6 +9920,19 @@ function playerAttack(dt){
   const kbMul=1+(s.kb||0)/100;
   if(A.proj){
     let n=1+Math.floor((s.projAtk||0)+(w.projBase?w.projBase-1:0)+(S.geminiArm?1:0)); S.geminiArm=false;
+    /* Ranged/magic crit pre-roll (owner rule, as melee): the crit is
+       decided at attack start so presentation matches damage, and
+       rides pendingShots -> projectile -> damageEnemy. Dark bow's
+       special looses a second arrow; other ranged crits wear the
+       genuine sp_attackglow_red 246 at launch (spec fragment);
+       magic crits keep the staff's own cast/impact set. Special
+       seqs/spots not in the cache export are named in the Codex,
+       never substituted. */
+    let cc2=(s.crit||0)+(s.critAtk||0);
+    if(S.guideCrit){ cc2=100; S.guideCrit=false; }
+    const specCrit2=Math.random()*100<cc2;
+    const darkSpec=specCrit2&&/dark bow/i.test(w.baseName||w.name||'');
+    if(darkSpec) n+=1;
     const spd=560*(1+(s.projVel||0)/100);
     /* The shot is loosed from the pending queue (projectile system,
        main update) once the hero has actually turned to face the
@@ -9867,13 +9942,14 @@ function playerAttack(dt){
        sound starts with the cast animation; the arrow/crossbow
        release sound plays at launch, with the projectile. */
     const pend=G.pendingShots||(G.pendingShots=[]);
-    pend.push({t0:G.time,arch:arch,n:n,spd:spd,dmg:dmgBase,kb:kbMul,target:best,wclass:entWeaponClass(w),wname:w.baseName||w.name||''});
+    pend.push({t0:G.time,arch:arch,n:n,spd:spd,dmg:dmgBase,kb:kbMul,target:best,wclass:entWeaponClass(w),wname:w.baseName||w.name||'',specCrit:specCrit2});
     if(pend.length>3) pend.shift();
-    if(arch!=='bow'){ SFX.cast(w);
+    if(arch==='staff'){ SFX.cast(w);
       /* genuine casting spotanim on the hero, with the cast animation:
          sanguinesti 1540, else fireblast_casting 129 */
-      if(typeof spotFx==='function') spotFx(/sanguinesti/i.test(w.baseName||w.name||'')?1540:129,P.x,P.y,{follow:true,h:'ground'});
+      if(typeof spotFx==='function') spotFx(/sanguinesti/i.test(w.baseName||w.name||'')?1540:(/tumeken/i.test(w.baseName||w.name||'')?2125:129),P.x,P.y,{follow:true,h:'ground'});
     }
+    if(specCrit2&&(arch==='bow'||arch==='thrown')&&typeof spotFx==='function') spotFx(246,P.x,P.y,{follow:true,h:1.0}); /* genuine special-attack glow */
   } else {
     /* Melee crit pre-roll (same formula as damageEnemy; guideCrit
        consumed exactly once, here): a crit swing IS the weapon's
@@ -9918,7 +9994,7 @@ function hurtPlayer(amount,srcx,srcy){
   if(Math.random()*100<Math.min(60,(s.evasion||0)*0.25+(S.evadePowT>0?15:0))){ splat(P.x,P.y,'Dodged','#6fc2ff',12); P.invuln=0.35;
     if(s4HasFx('evadeBuff')){ S.evadePowT=3; } if(s4HasFx('evadeShift')&&Math.random()<0.4){ S.misE=(S.misE||0)+2; S.misA=(S.misA||0)+1; } return; }
   if(s4HasFx('turtleBlock')&&Math.random()*100<(s.armor||0)/100){ splat(P.x,P.y,'Blocked!','#ffd75e',13); P.invuln=0.4; burst(P.x,P.y,'#ffd75e',8,110,3); return; }
-  if(P.shieldUp){ P.shieldUp=false; P.shieldT=12; splat(P.x,P.y,'Blocked!','#6fc2ff',14); P.invuln=0.5; SFX.block(); playUiSfx('redemption',0.8,150); if(typeof spotFx==='function') spotFx(436,P.x,P.y,{follow:true,h:'ground'}); return; }
+  if(P.shieldUp){ if(s4HasFx('blockDashDmg')) s4P().blockDashArm=true; P.shieldUp=false; P.shieldT=12; splat(P.x,P.y,'Blocked!','#6fc2ff',14); P.invuln=0.5; SFX.block(); playUiSfx('redemption',0.8,150); if(typeof spotFx==='function') spotFx(436,P.x,P.y,{follow:true,h:'ground'}); return; }
   let armor=s.armor||0; if(S.catT>0) armor+=30; if(S.iceT>0) armor+=80;
   let dmg=amount*(1-Math.min(75,armor*0.25+(s.dmgTakenDown||0))/100);
   if(s.takenUp) dmg*=1+s.takenUp/100;
@@ -9929,7 +10005,7 @@ function hurtPlayer(amount,srcx,srcy){
   if(srcx!==undefined){ const a=Math.atan2(P.y-srcy,P.x-srcx); P.x+=Math.cos(a)*10; P.y+=Math.sin(a)*10; }
   /* on-being-hit effects */
   if(s4HasFx('hitHealPickup')&&Math.random()<0.3&&P.hp>0){ spawnPickup('heart',P.x+rand(-24,24),P.y+rand(-24,24)); splat(P.x,P.y-26,'✚ Elysium drops a Heart','#7dff6a',12); } /* Elysium (wiki): being hit can drop a Heart pickup */
-  S.vehemT=4;
+  S.vehemT=4; if(s4HasFx('attackStartEvasion')) S.evadePowT=3;
   if(s4HasFx('caterpillar')){ S.catHits=(S.catHits||0)+1; if(S.catHits>=5){ S.catHits=0; S.catT=5; } }
   if(s4HasFx('iceblock')){ S.iceT=1.5; P.invuln=Math.max(P.invuln,0.8); }
   if(s4HasFx('hitTakenHealBuff')){ S.healBuffT=6; }
@@ -9955,7 +10031,11 @@ function hurtPlayer(amount,srcx,srcy){
 /* ================= KILLS & LOOT (uniques at the wiki's 10% spawn chance) ================= */
 function s4UniquePool(){
   const tier=s4RealmTier();
-  const equipped={}; for(const sl in G.P.gear){ const it=G.P.gear[sl]; if(it&&it.unique&&it.dmd) equipped[it.dmd]=1; }
+  const equipped={}; const own=it=>{ if(it&&it.unique&&it.dmd) equipped[it.dmd]=1; };
+  for(const sl in G.P.gear) own(G.P.gear[sl]);
+  if(typeof META!=='undefined'){ (META.inv||[]).forEach(own); (META.bank||[]).forEach(own);
+    for(const hid in (META.worn||{})) for(const sl in META.worn[hid]) own(META.worn[hid][sl]); }
+  (G.loots||[]).forEach(l=>own(l&&l.item)); /* one owned at a time, wherever it sits */
   return UNIQUES.filter(u=>{
     const ut = UNIQUES.indexOf(u)<74?1:(UNIQUES.indexOf(u)<172?2:3); // data order: 74 T1, 98 T2, 85 T3
     return ut<=tier&&!equipped[u.d];
@@ -9981,6 +10061,7 @@ function killEnemy(e){
   if(Math.random()<0.35||e.boss){ const cg=irand(1,6)+(e.elite?25:0); P.coins+=Math.round(cg*(1+(P.stats.gold||0)/100)); SFX.coin(); }
   rollPickupDrop(e); /* bonus drops: Pick Up Drops stat drives the roll */
   if((P.stats.healKill||0)>0&&s4Proc(P.stats.healKill)) healPlayer(1,true);
+  if((P.stats.healKillCh||0)>0&&s4Proc(P.stats.healKillCh)) healPlayer(2,true); /* Queen of Worms */
   if(s4HasFx('bloodReign')) P.hp=Math.min(P.stats.maxHp,P.hp+e.maxHp*0.002); // heals a share of the slain foe's vitality
   /* necromancy (Mort) */
   const nm=s4BlessRec('necromancy');
@@ -10019,6 +10100,7 @@ function gainXp(v){ if(G.over) return; /* resurrection race guard */
     if((P.stats.hol||0)>0) healPlayer(P.stats.maxHp*P.stats.hol/100);
     if(s4BlessRec('intensity')){ S.perm.power+=4*s4Scale(s4BlessRec('intensity')); }
     if(s4HasFx('sageCast')){ S.perm.cast+=2; }
+    if(s4HasFx('levelUpBuff')){ S.hasteT=5; S.evadePowT=5; } /* Shepherd: level-up surge */
     const ar=s4BlessRec('altritual'); if(ar){ const cand=BLESSINGS.filter(b=>!P.bless[b.id]&&!b.legend); if(cand.length){ const tb=pick(cand); S.tempBless={id:tb.id,t:25}; toast('Alteration Ritual: '+tb.name+' (temporary)',tb.col); } }
     recalc();
     if(_firstLvl){ _firstLvl=false; levelUp(); }
@@ -10145,15 +10227,15 @@ function s4ZoneTick(dt){
   G.zones=(G.zones||[]).filter(z=>z.t<z.dur);
 }
 function s4CastDamage(mult,sc){ const P=G.P; return (P.gear.weapon?P.gear.weapon.dmg:20)*s4TypeMul('cast')*mult/100*sc; }
-function s4CastEff(eff,target,mult,sc){
+function s4CastEff(eff,target,mult,sc,status){
   const P=G.P, s=P.stats;
   const areaMul=1+((s.area||0)+(s.castArea||0))/100;
   const dmg=s4CastDamage(mult,sc);
   const hitList=[];
-  const aoe=(x,y,r,d,type)=>{ for(const e of G.enemies){ if(Math.hypot(e.x-x,e.y-y)<r+e.r){ damageEnemy(e,d,{type:type||'cast',noRider:true}); hitList.push(e); } } };
+  const aoe=(x,y,r,d,type)=>{ for(const e of G.enemies){ if(Math.hypot(e.x-x,e.y-y)<r+e.r){ const dd=s4HasFx('castPerStatus')?d*(1+0.08*countStatuses(e)):d; damageEnemy(e,dd,{type:type||'cast',noRider:true}); hitList.push(e); } } };
   if(eff==='nova'){ if(typeof spotFx==='function'){ spotFx(157,P.x,P.y,{h:'ground'}); spotFx(1347,P.x,P.y,{h:'ground'}); } blessSfx('firewave_cast_and_fire',0.8,600); aoe(P.x,P.y,135*areaMul,dmg); for(const e of hitList){ e.kbx+=(e.x-P.x)*2.2; e.kby+=(e.y-P.y)*2.2; } }
   else if(eff==='meteors'){ for(let i=0;i<5;i++){ const t=pick(G.enemies.length?G.enemies:[P]); const x=t.x||P.x, y=t.y||P.y; if(typeof spotFx==='function'){ spotFx(3271,x,y,{h:2.2}); spotFx(3270,x,y,{h:'ground'}); } blessSfx('yama_meteor_impact',0.8,350); aoe(x,y,62*areaMul,dmg); s4MakeZone(x,y,44,2,'fire',30,sc); } }
-  else if(eff==='serpents'){ if(typeof spotFx==='function') spotFx(3353,P.x,P.y,{h:'ground'}); blessSfx('curse_hit',0.7,600); for(let i=0;i<3;i++) G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:340,dmg,from:'phantom',spot:1856,life:1.8,r:7,col:'#4dff6a',target:target||null}); for(const e of hitList) applyStatus(e,'curse'); }
+  else if(eff==='serpents'){ if(typeof spotFx==='function') spotFx(3353,P.x,P.y,{h:'ground'}); blessSfx('curse_hit',0.7,600); for(let i=0;i<3;i++) G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:340,dmg,from:'phantom',spot:1856,life:1.8,r:7,col:'#4dff6a',target:target||null,curseResolve:true}); }
   else if(eff==='suddenDeath'){ for(const e of G.enemies){ if(!e.elite&&!e.boss&&Math.hypot(e.x-P.x,e.y-P.y)<290) damageEnemy(e,1e9,{noCrit:true,type:'cast',noRider:true,col:'#c05cff'}); } if(typeof spotFx==='function'){ spotFx(383,P.x,P.y,{h:'ground'}); spotFx(86,P.x,P.y,{h:'ground'}); } blessSfx('shadow_barrage_impact',0.85,700); }
   else if(eff==='frostzones'){ const near=G.enemies.slice().sort((a,b)=>dist2(P,a)-dist2(P,b)).slice(0,3); for(const e of near) s4MakeZone(e.x,e.y,74*areaMul,3,'frostzone',mult,sc); if(!near.length) s4MakeZone(P.x+P.face*90,P.y,74*areaMul,3,'frostzone',mult,sc); }
   else if(eff==='orbs'){ for(let i=0;i<3;i++) s4MakeZone(P.x+rand(-130,130),P.y+rand(-130,130),58,3.2,'orb',mult,sc); }
@@ -10167,10 +10249,14 @@ function s4CastEff(eff,target,mult,sc){
   else if(eff==='gush'){ const near=G.enemies.slice().sort(()=>Math.random()-0.5).slice(0,3); if(typeof spotFx==='function') spotFx(1841,P.x,P.y,{h:'ground'}); blessSfx('waterwave_hit',0.75,600); for(const e of near){ if(typeof spotFx==='function'){ spotFx(1842,e.x,e.y,{h:1.2}); spotFx(1843,e.x,e.y,{h:'ground'}); } damageEnemy(e,dmg,{type:'cast',noRider:true,col:'#4dc3ff'}); } }
   else if(eff==='blades'){ const S=s4P(); S.bladesT=(mult?6:6); S.bladesMult=mult; S.bladesSc=sc; if(P.bless.blades) P.bless.blades.active=true; }
   else if(eff==='summoner'){ const S=s4P(); S.summonPerm=Math.min(200,(S.summonPerm||0)+6*sc); if(typeof spotFx==='function'){ spotFx(480,P.x,P.y,{h:'ground'}); spotFx(481,P.x,P.y,{h:'ground'}); } recalc(); }
+  if(status) for(const e of hitList) if(!e.dead) applyStatus(e,status); /* cast status rider from the blessing def (Inferno burns, Water Nova does not) */
   if(s4HasFx('castsPoison')) for(const e of hitList) applyStatus(e,'poison');
-  const sk=s4HasFx('castSkeleton'); if(sk&&Math.random()<0.3) G.allies.push({kind:'skeleton',spr:'skeletonAlly',x:P.x+rand(-26,26),y:P.y+rand(-26,26),r:13,hp:60,dmg:10,spd:180,atkT:0,life:20});
+  if(s4HasFx('castBurn')) for(const e of hitList) if(s4Proc(35)) applyStatus(e,'burn');
+  if(s4HasFx('castCharm')) for(const e of hitList) if(s4Proc(25)) applyStatus(e,'pacify'); /* Charm = pacified briefly */
+  const sk=s4HasFx('castSkeleton'); if(sk&&G.allies.filter(a=>a.kind==='skeleton'&&a.life<9000).length<8&&Math.random()<0.3) G.allies.push({kind:'skeleton',spr:'skeletonAlly',x:P.x+rand(-26,26),y:P.y+rand(-26,26),r:13,hp:60,dmg:10,spd:180,atkT:0,life:20});
   const sp=s4HasFx('castBuff'); if(sp) s4P().castBuffT=4;
-  SFX.cast();
+  if((s.castProj||0)>0&&G.enemies.length){ const cn=Math.min(5,Math.round(s.castProj)); for(let i=0;i<cn;i++) G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:380,dmg:dmg*0.4,from:'phantom',spot:1856,life:1.5,r:6,col:'#7db3ff',target:pick(G.enemies)}); } /* Multihead cast projectiles */
+  if(eff==='shield'||eff==='blades') SFX.cast(); /* other casts carry their own genuine sound; no fireblast layer over them */
 }
 function s4CastTick(dt){
   const P=G.P, S=s4P();
@@ -10179,8 +10265,8 @@ function s4CastTick(dt){
     S.castT[id]=(S.castT[id]===undefined?rand(0.5,1.5):S.castT[id])-dt;
     if(S.castT[id]<=0){ S.castT[id]=Math.max(2,cs.cd*(1-Math.min(60,P.stats.cdr||0)/100));
       let tgt=null,bd=1e18; for(const e of G.enemies){ const d=dist2(P,e); if(d<bd){bd=d;tgt=e;} }
-      s4CastEff(cs.eff,tgt,cs.mult||50,sc);
-      const sb=s4BlessRec('secondbolt'); if(sb&&s4Proc(25*s4Scale(sb)*0.4)) s4CastEff(cs.eff,tgt,(cs.mult||50)*0.7,sc);
+      s4CastEff(cs.eff,tgt,cs.mult||50,sc,cs.status);
+      const sb=s4BlessRec('secondbolt'); if(sb&&s4Proc(25*s4Scale(sb)*0.4)) s4CastEff(cs.eff,tgt,(cs.mult||50)*0.7,sc,cs.status);
     }
   }
   /* orbiting blades (Bandos Cast) contact damage while active */
@@ -10238,7 +10324,7 @@ function s4PowerTick(dt){
     if(s4BlessRec('worldfreeze')) for(const e of G.enemies) applyStatus(e,'chill');
     if(s4HasFx('periodicChillAll')) for(const e of G.enemies) applyStatus(e,'chill');
     if(s4BlessRec('tasteoftime')) for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<230) applyStatus(e,'aging');
-    if(s4BlessRec('influence')&&G.allies.length) { S.summonPerm=Math.min(60,(S.summonPerm||0)+2); }
+    { const infB=s4BlessRec('influence'); if(infB&&G.allies.length){ S.summonPerm=Math.min(200,(S.summonPerm||0)+5*s4Scale(infB)); recalc(); } } /* Influence: +5%*scale, shared 200 cap with The Summoner (never clamps it down) */
     const gd=s4BlessRec('guidance'); if(gd) S.guideCrit=true;
   }
   /* inner peace */
@@ -10263,10 +10349,27 @@ const S4_ALLY_SPR={skeleton:'skeletonAlly',wolf:'wolfAlly',lynx:'lynx',raven:'ra
 function s4SummonTick(dt){
   const P=G.P, S=s4P();
   S.summonT=(S.summonT||0)+dt; if(S.summonT<0.8) return; S.summonT=0;
+  /* Reconcile: companions whose source blessing/unique is gone
+     (unequip swap, Alteration temp expiry) despawn instead of
+     lingering forever and holding their slot. */
+  { const fxKeep={parrots:'fx:parrot',genie:'fx:genie',summonTerracotta:'fx:terraamulet',redDragon:'fx:dragon',skeletalArmy:'fx:army'};
+    G.allies=G.allies.filter(a=>{ if(!a.tag) return true;
+      if(a.tag.startsWith('b:')){ const id=a.tag.split(':')[1];
+        if(P.bless[id]) return true;
+        if(S.tempBless&&S.tempBless.id===id&&S.tempBless.t>0) return true;
+        return false; }
+      if(a.tag.startsWith('fx:')){ for(const fx in fxKeep) if(a.tag.startsWith(fxKeep[fx])) return !!s4HasFx(fx);
+        return true; }
+      return true; }); }
+  /* Global ally budget: oldest timed summons despawn first, so
+     stacked proc sources cannot field an unbounded swarm. */
+  if(G.allies.length>24){ let excess=G.allies.length-24;
+    for(const a of G.allies){ if(excess<=0) break;
+      if(a.life<9000&&!(a.tag&&a.tag.startsWith('b:'))){ a.life=Math.min(a.life,0.01); excess--; } } }
   const cap=s4HasFx('noSummonSlots')?0:(3+Math.floor(P.stats.sumSlots||0));
   const spawnAlly=(tag,kind,dmg,hp,life,cold)=>{
     const cur=G.allies.filter(a=>a.tag===tag).length; if(cur>=1) return;
-    if(tag.startsWith('b:')&&G.allies.filter(a=>a.tag&&a.tag.startsWith('b:')).length>=Math.max(cap,0)) return; /* permanent fx companions never consume blessing summon slots */
+    if(tag.startsWith('b:')&&G.allies.filter(a=>a.tag&&a.tag.startsWith('b:')).length>=Math.max(cap,0)){ if(!S._slotWarnT||G.time-S._slotWarnT>20){ S._slotWarnT=G.time; toast('No summon slots free — a companion cannot join.','#b3a077'); } return; } /* permanent fx companions never consume blessing summon slots */
     G.allies.push({kind,tag,spr:S4_ALLY_SPR[kind]||'wolfAlly',x:P.x+rand(-36,36),y:P.y+rand(-36,36),r:13,hp:hp||100,dmg:(dmg||10)*(1+P.stats.summon/100),spd:200,atkT:0,life:life||99999,bless:tag});
   };
   for(const id in P.bless){ const rec=P.bless[id], def=rec.def||S4_BLESS_BY_ID[id]; if(!def||!def.spec.sum) continue;
@@ -10286,14 +10389,14 @@ function s4SummonTick(dt){
   if(s4HasFx('summonTerracotta')){ const cur=G.allies.filter(a=>a.tag==='fx:terraamulet').length;
     if(cur<2) G.allies.push({kind:'terracotta',tag:'fx:terraamulet',spr:'terracotta',x:P.x+rand(-30,30),y:P.y+rand(-30,30),r:13,hp:110,dmg:10*(1+P.stats.summon/100),spd:200,atkT:0,life:99999}); }
   if(s4HasFx('redDragon')) spawnAlly('fx:dragon','dragon',28,460,99999);
-  if(s4HasFx('monsterSkeletons')&&Math.random()<0.5) G.allies.push({kind:'skeleton',tag:'fx:monster',spr:'skeletonAlly',x:P.x+rand(-40,40),y:P.y+rand(-40,40),r:13,hp:55,dmg:9,spd:180,atkT:0,life:22});
-  if(s4HasFx('summonSkeletons')&&Math.random()<0.4) G.allies.push({kind:'skeleton',tag:'fx:summoner',spr:'skeletonAlly',x:P.x+rand(-30,30),y:P.y+rand(-30,30),r:13,hp:60,dmg:10,spd:180,atkT:0,life:24});
+  if(s4HasFx('monsterSkeletons')&&G.allies.filter(a=>a.tag==='fx:monster').length<5&&Math.random()<0.5) G.allies.push({kind:'skeleton',tag:'fx:monster',spr:'skeletonAlly',x:P.x+rand(-40,40),y:P.y+rand(-40,40),r:13,hp:55,dmg:9,spd:180,atkT:0,life:22});
+  if(s4HasFx('summonSkeletons')&&G.allies.filter(a=>a.tag==='fx:summoner').length<5&&Math.random()<0.4) G.allies.push({kind:'skeleton',tag:'fx:summoner',spr:'skeletonAlly',x:P.x+rand(-30,30),y:P.y+rand(-30,30),r:13,hp:60,dmg:10,spd:180,atkT:0,life:24});
   /* cold allies chill on touch */
   for(const a of G.allies) if(a.cold) for(const e of G.enemies) if(Math.hypot(e.x-a.x,e.y-a.y)<e.r+16&&Math.random()<0.1) applyStatus(e,'chill');
 }
 function s4BuffTick(dt){
   const P=G.P, S=s4P(), s=P.stats;
-  for(const k of ['vehemT','fanaticT','castBuffT','healBuffT','lifeBuffT','catT','iceT','evadePowT','procBoostT','celestT','hasteT','speedT']) if(S[k]>0) S[k]-=dt;
+  for(const k of ['rampageT','vehemT','fanaticT','castBuffT','healBuffT','lifeBuffT','catT','iceT','evadePowT','procBoostT','celestT','hasteT','speedT']) if(S[k]>0) S[k]-=dt;
   if(S.fanaticT<=0) S.fanatic=0;
   if(S.lifeBuffT<=0) S.lifeBuff=0;
   if(S.alacrityT>0){ S.alacrityT-=dt; if(S.alacrityT<=0) S.alacrity=0; }
@@ -10317,6 +10420,7 @@ function blessingTicks(dt){
   const P=G.P, S=s4P();
   s4StatusTick(dt);
   if(s4HasFx('enemyCalm')) for(const e of G.enemies) e.spd*=0.92;
+  if(s4HasFx('enemySlowCast')) for(const e of G.enemies){ if(e.touchT>0) e.touchT+=dt*0.35; if(e.shootT!==undefined&&e.shootT>0) e.shootT+=dt*0.35; } /* Colorless Rainbow slows enemy attacks */
   s4ZoneTick(dt); s4CastTick(dt); s4PowerTick(dt); s4SummonTick(dt); s4BuffTick(dt);
   if(P.stats.xpSec>0){ S.xpAcc=(S.xpAcc||0)+P.stats.xpSec*dt; if(S.xpAcc>=1){ const v=Math.floor(S.xpAcc); S.xpAcc-=v; gainXp(v); } }
   pickBuffTick(dt); /* bonus-drop buff timers + Mineral Spring XP/s */
@@ -10371,6 +10475,9 @@ function tryDash(){
     if(dm.msBuff) S.celestT=3;
     if(dm.dmg){ /* Charge's contact damage rides update()'s dash-hit via Bmult('charge') */ }
   }
+  if(s4BlessRec('rampage')) S.rampageT=3;
+  if(S.blockDashArm){ S.blockDashArm=false; for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<130) damageEnemy(e,(P.gear.weapon?P.gear.weapon.dmg:20)*1.2,{type:'dash',noRider:true,kb:{x:(e.x-P.x)*2,y:(e.y-P.y)*2}}); } /* Sliver: blocking empowers the next dash */
+  for(const e of G.enemies) e.dashHit=false; /* Charge can hit each enemy once per dash, not once per run */
   if(s4BlessRec('gemini')) S.geminiArm=true;
   if(s4BlessRec('thunderstruck')&&Math.random()<0.5) S.procBoostT=3;
   if(s4BlessRec('hasteb')){ for(const e of G.enemies) if(Math.hypot(e.x-ex,e.y-ey)<120){ S.hasteT=3; break; } }
@@ -10380,6 +10487,7 @@ function tryDash(){
   if(fr2&&Math.random()<0.45){ const sc=s4Scale(fr2); burst(ex,ey,'#aee6ff',12,160,3); for(const e of G.enemies) if(Math.hypot(e.x-ex,e.y-ey)<105){ damageEnemy(e,(P.gear.weapon?P.gear.weapon.dmg:20)*s4TypeMul('power')*0.35*sc,{type:'power',noRider:true,col:'#aee6ff'}); applyStatus(e,'chill'); } }
   if(s4HasFx('dashSpeedBuff')&&Math.random()<0.35) S.speedT=2.5;
   if(s4HasFx('dashStrike')&&G.enemies.length){ const e=G.enemies[0]; s4StrikeEff(pick(['shards','spike','missiles']),e,50,1,''); }
+  if((P.stats.dashProj||0)>0&&G.enemies.length){ const dn=Math.min(6,Math.round(P.stats.dashProj)); for(let i=0;i<dn;i++){ const te=G.enemies[i%G.enemies.length]; G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:420,dmg:(P.gear.weapon?P.gear.weapon.dmg:20)*0.5,from:'phantom',spot:1856,life:1.4,r:6,col:'#ffe9a8',target:te}); } } /* Wings of Color / Strider dash projectiles */
   if(s4Inf('maelstrom')>0&&s4BlessRec('whirlpool')) s4MakeZone(sx,sy,110,2.8,'whirlpool',50,s4Scale(P.bless.whirlpool));
   if(s4Inf('tidalforce')>0&&s4BlessRec('tidalwave')) s4StrikeEff('wave',G.enemies[0]||{x:ex,y:ey},60,s4Scale(P.bless.tidalwave),'');
   if(s4Inf('iceencapsulation')>0&&s4BlessRec('frostring')){ for(const e of G.enemies) if(Math.hypot(e.x-ex,e.y-ey)<100) applyStatus(e,'chill'); }
@@ -10426,17 +10534,23 @@ function s4OfferAllowed(def,rar){
 }
 function s4BuildOffer(avoidGods,usedIds){
   const P=G.P, S=s4P(); S.banished=S.banished||{};
-  const rar=s4RollRarity();
-  const okNew=b=>!P.bless[b.id]&&!S.banished[b.id]&&!(usedIds&&usedIds[b.id])&&s4OfferAllowed(b,rar)&&!(avoidGods&&avoidGods.includes(b.god));
-  const newPool=BLESSINGS.filter(okNew);
-  const lvlPool=BLESSINGS.filter(b=>P.bless[b.id]&&P.bless[b.id].lvl<5&&!S.banished[b.id]&&!(usedIds&&usedIds[b.id]));
-  const rarPool=BLESSINGS.filter(b=>P.bless[b.id]&&P.bless[b.id].rar<3&&!S.banished[b.id]&&!(usedIds&&usedIds[b.id]));
-  const infPool=INFUSIONS.filter(f=>P.bless[f.target]&&s4Inf(f.id)<3&&!S.banished[f.id]&&!(usedIds&&usedIds[f.id]));
+  /* Kind is rolled FIRST and rarity only for a new-blessing card:
+     rolling rarity first diluted Legend/Master to ~0.18%/card
+     against the published 0.43%/1.7%. Alteration's avoidGods is
+     honoured by every pool, not just new blessings. */
+  const godOk=g=>!(avoidGods&&avoidGods.includes(g));
+  const lvlPool=BLESSINGS.filter(b=>P.bless[b.id]&&P.bless[b.id].lvl<5&&!S.banished[b.id]&&!(usedIds&&usedIds[b.id])&&godOk(b.god));
+  const rarCap=s4HasFx('upgradeToMaster')?3:3; /* Heavy Metal Greaves: rarity upgrades may reach Master (rar 3) */
+  const rarPool=BLESSINGS.filter(b=>P.bless[b.id]&&P.bless[b.id].rar<rarCap&&!S.banished[b.id]&&!(usedIds&&usedIds[b.id])&&godOk(b.god));
+  const infPool=INFUSIONS.filter(f=>P.bless[f.target]&&s4Inf(f.id)<3&&!S.banished[f.id]&&!(usedIds&&usedIds[f.id])&&godOk((S4_BLESS_BY_ID[f.target]||{}).god));
+  const newAny=BLESSINGS.filter(b=>!P.bless[b.id]&&!S.banished[b.id]&&!(usedIds&&usedIds[b.id])&&godOk(b.god));
   const roll=Math.random();
   if(infPool.length&&roll<0.12){ const f=pick(infPool); return {def:f,rar:P.bless[f.target].rar,kind:'infusion'}; }
   if(rarPool.length&&roll<0.25+((P.stats.offRarityUp||0)/120)){ const b=pick(rarPool); return {def:b,rar:P.bless[b.id].rar+1,kind:'rarity'}; }
   if(lvlPool.length&&roll<0.58){ const b=pick(lvlPool); return {def:b,rar:P.bless[b.id].rar,kind:'level'}; }
-  if(newPool.length){ const b=pick(newPool); return {def:b,rar,kind:'new'}; }
+  if(newAny.length){ let rar=s4RollRarity();
+    while(rar>=0){ const pool=newAny.filter(b=>s4OfferAllowed(b,rar));
+      if(pool.length){ const b=pick(pool); return {def:b,rar,kind:'new'}; } rar--; } }
   if(lvlPool.length){ const b=pick(lvlPool); return {def:b,rar:P.bless[b.id].rar,kind:'level'}; }
   if(infPool.length){ const f=pick(infPool); return {def:f,rar:P.bless[f.target].rar,kind:'infusion'}; }
   if(rarPool.length){ const b=pick(rarPool); return {def:b,rar:P.bless[b.id].rar+1,kind:'rarity'}; }
@@ -10483,7 +10597,7 @@ function offerBlessings(){ if(G.over) return;
       let head=def.god+' · '+def.type.toUpperCase()+(def.dmd&&def.dmd!==def.god?' · of '+def.dmd:'');
       let title=def.name, body='', rarTxt=R.n+' blessing';
       if(o.kind==='infusion'){ const t=S4_BLESS_BY_ID[def.target]; title='Infusion: '+def.name; head='Guthix · INFUSION'; rarTxt='Infusion';
-        body='Empower <b>'+(t?t.name:def.target)+'</b>: +35% power (level '+((s4Inf(def.id)||0)+1)+' of 3). The Fates ask a blessing slot\u2019s tribute — power answers.'; }
+        body='Empower <b>'+(t?t.name:def.target)+'</b>: +35% power (level '+((s4Inf(def.id)||0)+1)+' of 3).'; }
       else if(o.kind==='level'){ body=def.desc(s4Scale(Object.assign({},owned,{lvl:owned.lvl+1}))); rarTxt=R.n+' · Level '+(owned.lvl+1); }
       else if(o.kind==='rarity'){ body=def.desc(owned.lvl*BRAR[o.rar].m*(1+0.35*(owned.inf||0))); rarTxt='Rarity upgrade → '+R.n; }
       else { body=def.desc(BRAR[o.rar].m); }
@@ -12025,11 +12139,11 @@ function wireHubButtons(){
   const b1=$('btnHubBank'); if(b1) b1.onclick=needHub(openBank);
   const b2=$('btnHubShop'); if(b2) b2.onclick=needHub(openShop);
   const b3=$('btnHubHeroes'); if(b3) b3.onclick=needHub(openHeroPick);
-  const b4=$('btnScores'); if(b4) b4.onclick=()=>{ $('scoresScreen').classList.remove('hidden'); };
+  const b4=$('btnScores'); if(b4) b4.onclick=()=>{ if(G&&G.state==='playing'){ G.state='paused'; G._scoresPaused=true; } $('scoresScreen').classList.remove('hidden'); }; /* hiscores pause the run like every other screen */
   const c1=$('btnBankClose'); if(c1) c1.onclick=()=>{ closeBank(); try{ SFX.click(); }catch(e){} };
   const c2=$('btnShopClose'); if(c2) c2.onclick=()=>{ closeShop(); try{ SFX.click(); }catch(e){} };
   const c3=$('btnHeroPickClose'); if(c3) c3.onclick=()=>{ $('heroPickScreen').classList.add('hidden'); };
-  const c4=$('btnScoresClose'); if(c4) c4.onclick=()=>{ $('scoresScreen').classList.add('hidden'); };
+  const c4=$('btnScoresClose'); if(c4) c4.onclick=()=>{ $('scoresScreen').classList.add('hidden'); if(G&&G._scoresPaused){ G._scoresPaused=false; if(G.state==='paused') resumeGame(); } };
   const me=$('invModeEquip'), md=$('invModeDrop');
   if(me) me.onclick=()=>{ INV_MODE='equip'; me.classList.add('on'); if(md) md.classList.remove('on'); };
   if(md) md.onclick=()=>{ INV_MODE='drop'; md.classList.add('on'); if(me) me.classList.remove('on'); };
@@ -12083,17 +12197,17 @@ setInterval(()=>{
   '21. The hero\u2019s unarmoured body is the genuine default identity kit (kits 0/10/18/26/33/36/42: bald, goatee, khaki shirt, green trousers, brown shoes); which kit parts an item hides follows the cache wearPos rules for all 202 worn items. Default kit selection and colour index 0 are character-creation defaults, not stored in the cache. One anomaly followed as the cache def says: Desert robe is a legs item in OSRS (wearPos 7) though RogueScape slots it as torso, so it hides the trousers kit and leaves the shirt visible.<br>'+
   '20. World, entity and animated-environment geometry renders front-side only, as the client culls back faces (2026-12-16: double-sided rendering showed down-facing ceiling quads as black roof slabs \u2014 the Cooks\u2019 Guild mill). The party balloon (19130) is hollow from above in the genuine model \u2014 that is the cache geometry, not a defect. Distant textures are mipmapped against shimmer; close-up magnification stays nearest, as the client.<br>'+
   '22. Attacks: every attack animation is the genuine cache sequence (hero by weapon class — sword 390, knife 386, axe 393, greatsword 406, bow 426, crossbow 4230, staff cast 1162, fist 422, whip 1658, godsword 7054, halberd 429, rapier 8145, scythe 8056; monsters their own family sequences, corrected attack/death/block sets per exception 3), and attacker and target facing follows the client\\u2019s 8 directions with a smooth capped turn, held through the animation; a bow/staff shot is loosed only once the hero has turned to the target. Named deviations: attack rates are the roguelike\\u2019s, faster than OSRS weapon speeds, so a long sequence (bow, crossbow, staff) is restarted by the next swing before it finishes, as the client restarts it per attack; the hero auto-attacks while moving, where OSRS stops to attack; melee and monster touch damage with its hitsplat lands at the start of the swing while the genuine attack sound\\u2019s audible part is timed to the impact frame; arrow, bolt, dart, spell and dragonfire projectiles are the cache\\u2019s genuine spotanim models and sequences (rune arrow 15, crossbow bolt 27, rune dart 231, fireblast casting/travel/impact 129/130/131, sanguinesti 1540/1539/1541, firebreath 54 — GAMEVALS names in the cache), flown tip-first along their velocity, with casting graphics on the hero and impact graphics on the target; which graphic a weapon uses is server-side in OSRS, so the binding follows those names — every bow looses the rune arrow (RogueScape has no ammunition) and every staff but the sanguinesti casts the fireblast set its sounds belong to; blessing projectiles use genuine spotanims (phantom ghostly grasp 1856, fireball torcher 646\u2013648); which sequence is a monster\\u2019s attack is server-side in OSRS, so those bindings come from the same-framemap search over the cache, frame-render verified. The King Black Dragon fights with its complete cache attack set: melee sequence 91 with dragon_attack (408) in touch range, and fire/poison/freeze/shock breaths (sequences 81\\u201384, one per head; the sequences are the four heads (all/left/right/middle) and the element is the spotanim/sound, launching at frame 15 (880ms)) with their genuine breath sounds (585/587/586/584) triggered at sequence start plus lead delay, spotanims 393\\u2013396 launching at frame 15 with the embedded frameSound stomp (3752), travel spotanim 54 and the hitsplat on impact, on the OSRS 4-tick cadence; poison, freeze and shock apply their effects. Breath sequences 81-84 play with launch spotanims 393-396 (model 17550, sequence 1990 looping, toxic/ice/lightning recolours from the cache defs) as the projectile, breath-start spotanim 1 at the mouth for fire, then travel spotanim 54.<br>'+
-  '24. Inert chrome: bank tabs/quantity/search/placeholders and the chat Report button are genuine interface art with no RogueScape function \u2014 tapping them says so. Bank capacity 816 is enforced. Shop quantity (1/5/10/50) is wired; trades are one item per stock slot. The doll cape/shield/legs positions are decoration; the special-attack orb is decoration too — melee critical hits ARE the weapon\u2019s OSRS special attack (genuine cache sequence, spotanim and synth sound per weapon: exact for 24 weapons incl. godswords, dragon claws/dagger/halberd, whip, elder/granite maul; cache-named special assets for Osmumten\u2019s fang and Soulreaper axe; family fallbacks named for adamant/rune/mithril tiers, Silverlight, Keris, Zamorakian hasta; weapons with no OSRS special play their genuine class sequence with the genuine sp_attackglow_red 246 and normal sound — never an invented special). Hero only; the clone keeps the normal swing, cleave crits do not retrigger, ranged/magic crits unchanged, no energy stat; the sidebar is four tabs wearing genuine icons over RogueScape panels. The Call follower button (interface 387, sprite 1343) is wired: it recalls every ally summon to reachable tiles beside the hero by cache-collision BFS, never into or across a wall; no dedicated call-follower sound ships in the bundle, so the genuine summon_npc cache sound is the recall cue (category mapping) with the genuine summon-floor spotanim 481 at each arrival.<br>'+
-  '25. Dead effects: 30 unique effects and 25 stats are consumed by nothing, Alacrity and Purification are dead blessings, and there is no god selection (favour stats are meaningless) \u2014 named, not hidden. Three uniques (The Code, Leather Belt, Genie Ring) are broken in the design wiki itself.<br>'+
+  '24. Inert chrome: bank tabs/quantity/search/placeholders and the chat Report button are genuine interface art with no RogueScape function \u2014 tapping them says so. Bank capacity 816 is enforced. Shop quantity (1/5/10/50) is wired; trades are one item per stock slot. The doll cape/shield/legs positions are decoration; the special-attack orb is decoration too — melee critical hits ARE the weapon\u2019s OSRS special attack (genuine cache sequence, spotanim and synth sound per weapon: exact for 24 weapons incl. godswords, dragon claws/dagger/halberd, whip, elder/granite maul; cache-named special assets for Osmumten\u2019s fang and Soulreaper axe; family fallbacks named for adamant/rune/mithril tiers, Silverlight, Keris, Zamorakian hasta; weapons with no OSRS special play their genuine class sequence with the genuine sp_attackglow_red 246 and normal sound — never an invented special). Hero only; the clone keeps the normal swing, cleave crits do not retrigger, no energy stat. Ranged/magic critical hits are pre-rolled at attack start like melee: the Dark bow special looses a second arrow, other ranged crits wear the genuine sp_attackglow_red 246, magic crits keep the staff\u2019s own genuine cast/travel/impact set (Tumeken\u2019s shadow 2125/2126/2127 wired), and blowpipe/knives/thrownaxe projectiles actually fly. Ranged/magic special sequences and spotanims not present in the cache export (Snapshot 1074/256, Armadyl Eye 1714/301, Toxic Siphon 876/1043, Power of Death 7083/1228, nightmare-staff specials) are named gaps \u2014 never substituted with another weapon\u2019s special; the sidebar is four tabs wearing genuine icons over RogueScape panels. The Call follower button (interface 387, sprite 1343) is wired: it recalls every ally summon to reachable tiles beside the hero by cache-collision BFS, never into or across a wall; no dedicated call-follower sound ships in the bundle, so the genuine summon_npc cache sound is the recall cue (category mapping) with the genuine summon-floor spotanim 481 at each arrival.<br>'+
+  '25. Dead effects, re-audited 2026-12-17: the formerly dead blessings (Purification, Rampage, Alacrity, Outreach), the It\u2019s All Energy infusion, Lifedrainer, and most formerly dead unique effects/stats are now wired. Still named dead: bearForm/notInForm (no forms exist), noWeaponAtk (hands are never empty), serpentUp (no Sea Serpent blessing), Ancient Hieroglyph (empty preset), favour stats (no god selection), and 40 of 46 Moirai infusion riders beyond the generic +35%/level \u2014 named, not hidden. Three uniques (The Code, Leather Belt, Genie Ring) are broken in the design wiki itself.<br>'+
   '26. Persistence is local only: hiscores are a device-local top 10, saves are localStorage on this device, there is no cloud save, export or migration yet. Corrupt saves are quarantined before overwrite; a run interrupted by closing the page is recorded as Abandoned.<br>'+
   '27. The boss bar follows the genuine hpbar_hud interface (group 303: name backing, orange font-494 name, green remaining over dark-green sliding damage over dark-red depleted, HP text). Elites are larger, named-modifier variants of genuine NPCs, not distinct cache NPCs. After 8:30 the horde enrages (+100% per minute) \u2014 a roguelike rule, not OSRS.<br>'+
-  '28. There is no right-click menu; uptext is hub-only. The chatbox keeps 200 lines with working All/Game/Public/Private/Channel/Clan filters and scrollback; announcements are chat lines, with a private-message style popup while the chatbox is hidden. There are no XP drops.<br>'+
+  '28. There is no right-click menu; uptext is hub-only. The chatbox keeps 200 lines with All/Game/Public/Private/Channel/Clan filters and scrollback; announcements are Game lines, typed chat is Public (local only until Neon social lands \u2014 Private/Channel/Clan are legitimately empty until then), with a private-message style popup while the chatbox is hidden. There are no XP drops.<br>'+
   '29. Fallback rendering: if entity data fails to load, billboards/coloured planes/initial letters stand in, and an unreachable 2D renderer ships as legacy. Neither is presented as genuine.<br>'+
   '30. Particles are square, hitsplat tints/text/rise are RogueScape presentation over genuine splat art, loot names float in genuine font 495, god icons are skill icons, and summon stand-ins are named where they occur (Blood Swords and Sword of Justice wear skeleton bodies; parrots wear the crow).<br>'+
   '31. Screens and controls: loading bar, blessing reveal lockout/Skip/dice, end screen, hero-pick, minimap/sidebar hide arrow (one button hides both), pinch/wheel zoom with reset, CSS rotation on portrait phones, and keyboard controls are RogueScape presentation. DOM text is real text in genuine-glyph WOFF2 fonts traced from the cache atlases (494/495/496/497/645, outline IoU 1.000); symbols the cache fonts lack (star/heart/lightning) fall through to a system fallback \u2014 named, never invented. Fonts 646/764/819 load for bitmap interfaces but are not selected for DOM text.<br>'+
   '32. Shop/bank rules: stock is 6 rolled items, prices are sell value \u00d76\u20137, uniques are never sold by the shop and sell for 900, the starter weapon cannot be sold, banked, dropped or unequipped, and sold items do not enter stock.<br>'+
   '33. There is no service worker, manifest or offline install. A Codex self-test button and window.__* debug hooks ship for verification; they are development tools, not game features. Exporter-side provenance claims are as audited at export and are not re-verifiable from the shipped files alone.</p>'+
-  '<p>All 257 uniques carry an inventory icon of their genuine OSRS item. Provenance named honestly: Toy horse and Pink Diary are cache-canvas renders; the remaining item icons are wiki-trimmed renders of the genuine items (no bulk cache exporter manifest) \u2014 re-rendering all 257 from the cache ItemSpriteFactory is deferred, not claimed done. Three are named stand-ins where the mapped name has no item of its own: Sack uses the Empty sack model 7300 render, Toy horse is the Brown toy horsey 2520 cache icon render, and Pink Diary (mapped to Ardougne diary, which has no item) uses the genuine pink Diary item 2408 cache icon render.</p>';
+  '<p>All 257 uniques carry an inventory icon of their genuine OSRS item. Provenance named honestly: Toy horse and Pink Diary are cache-canvas renders; the remaining item icons are wiki-trimmed renders of the genuine items (no bulk cache exporter manifest) \u2014 re-rendering all 257 from the cache ItemSpriteFactory is deferred, not claimed done. Three are named stand-ins where the mapped name has no item of its own: Sack currently shares the Herb sack icon file (the genuine Empty sack render is deferred, not claimed done), Toy horse is the Brown toy horsey 2520 cache icon render, and Pink Diary (mapped to Ardougne diary, which has no item) uses the genuine pink Diary item 2408 cache icon render.</p>';
   card.insertBefore(div, back||null);
 })();
 /* audit/debug hooks */
