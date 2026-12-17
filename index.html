@@ -86,7 +86,7 @@
   #tabBody{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;touch-action:pan-x pan-y;}
   #tabBody>.panel{flex:none;}
   .tabPage .sbtn{display:block;width:100%;margin:0 0 6px;}
-  .sideH{margin:0 0 6px;font-family:Georgia,serif;font-size:13px;color:var(--gold);letter-spacing:1px;text-shadow:1px 1px 0 #000;}
+  .sideH{margin:0 0 6px;font-size:13px;color:var(--gold);letter-spacing:1px;text-shadow:1px 1px 0 #000;}
   .statLine{font-size:13px;line-height:1.65;color:var(--parch);text-shadow:1px 1px 0 #000;}
   .statLine b{color:var(--gold);}
 
@@ -115,7 +115,7 @@
   .barXp>i{background:#3d8fd1;}
   .barTxt{position:absolute;inset:0;text-align:center;font-size:11px;font-weight:800;color:#fff;text-shadow:1px 1px 0 #000;line-height:14px;}
   #hudMid{text-align:center;}
-  #timer{font-family:Georgia,serif;font-weight:800;font-size:22px;color:#fff;text-shadow:2px 2px 0 #000;letter-spacing:1px;}
+  #timer{font-weight:800;font-size:22px;color:#fff;text-shadow:2px 2px 0 #000;letter-spacing:1px;}
   #waveNote{font-size:12px;color:var(--yellow);text-shadow:1px 1px 0 #000;font-weight:700;}
   #hudRight{text-align:right;min-width:150px;}
   #xpDrop{font-size:13px;font-weight:800;color:#fff;text-shadow:1px 1px 0 #000;}
@@ -133,7 +133,7 @@
 
   /* ---------- equipment panel ---------- */
   #equipPanel{width:100%;}
-  #equipPanel h3{margin:0 0 6px;font-family:Georgia,serif;font-size:13px;color:var(--gold);letter-spacing:1px;text-shadow:1px 1px 0 #000;}
+  #equipPanel h3{margin:0 0 6px;font-size:13px;color:var(--gold);letter-spacing:1px;text-shadow:1px 1px 0 #000;}
   .slot{display:flex;gap:7px;align-items:center;background:#2e2618;border:1px solid #171208;box-shadow:inset 1px 1px 0 #57492f;border-radius:2px;padding:3px 6px;margin-bottom:4px;}
   .slotIcon{width:32px;height:32px;flex:none;display:flex;align-items:center;justify-content:center;background:#241c10;border:1px solid #171208;}
   .slotIcon img{max-width:30px;max-height:30px;object-fit:contain;}
@@ -155,7 +155,7 @@
   .toast{background:rgba(20,14,6,.88);border:1px solid var(--stone3);border-radius:5px;padding:4px 12px;font-size:13px;font-weight:700;color:#fff;text-shadow:1px 1px 0 #000;animation:toastIn .2s ease-out;}
   @keyframes toastIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;}}
   #lvlBanner{position:absolute;top:22%;left:0;right:0;text-align:center;pointer-events:none;opacity:0;z-index:31;}
-  #lvlBanner .big{font-family:Georgia,serif;font-size:44px;font-weight:800;color:var(--yellow);text-shadow:0 0 18px rgba(255,200,40,.8),3px 3px 0 #000;letter-spacing:2px;}
+  #lvlBanner .big{font-size:44px;font-weight:800;color:var(--yellow);text-shadow:0 0 18px rgba(255,200,40,.8),3px 3px 0 #000;letter-spacing:2px;}
   #lvlBanner .sub{font-size:17px;color:#fff;text-shadow:2px 2px 0 #000;font-weight:700;}
   #lvlBanner.show{animation:lvlPop 2.2s ease-out forwards;}
   @keyframes lvlPop{0%{opacity:0;transform:scale(.7);}12%{opacity:1;transform:scale(1.08);}20%{transform:scale(1);}80%{opacity:1;}100%{opacity:0;}}
@@ -165,17 +165,17 @@
   /* Overlay cards wear the same panel stone (sprite 1031, tiled as the
      client tiles it behind its large interfaces) with a dark edge. */
   .card{background:url(assets/ui/gf-panel.png) #3a3122;border:3px solid var(--osrs-edge);border-radius:4px;box-shadow:inset 0 0 0 2px #241c10,inset 0 0 70px rgba(0,0,0,.5),0 10px 40px rgba(0,0,0,.7);max-width:860px;width:100%;padding:22px 26px;text-align:center;max-height:94dvh;overflow:auto;}
-  .card h1{font-family:Georgia,serif;font-weight:800;font-size:34px;margin:0 0 2px;color:var(--gold);text-shadow:2px 2px 0 #000;letter-spacing:1px;}
-  .card h2{font-family:Georgia,serif;font-weight:800;font-size:26px;margin:0 0 8px;color:var(--gold);text-shadow:2px 2px 0 #000;}
+  .card h1{font-weight:800;font-size:34px;margin:0 0 2px;color:var(--gold);text-shadow:2px 2px 0 #000;letter-spacing:1px;}
+  .card h2{font-weight:800;font-size:26px;margin:0 0 8px;color:var(--gold);text-shadow:2px 2px 0 #000;}
   .card p{color:var(--parch);font-size:15px;line-height:1.45;margin:6px 0;}
   .heroRow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0 6px;}
   .heroCard{cursor:pointer;width:200px;background:rgba(0,0,0,.3);border:2px solid var(--stone3);border-radius:8px;padding:14px 10px;transition:transform .12s,border-color .12s;}
   .heroCard:hover{transform:translateY(-3px);border-color:var(--gold);}
   .heroCard canvas{width:72px;height:84px;}
-  .heroCard h3{margin:6px 0 2px;font-family:Georgia,serif;color:#fff;font-size:17px;}
+  .heroCard h3{margin:6px 0 2px;color:#fff;font-size:17px;}
   .heroCard p{font-size:12.5px;margin:2px 0;color:var(--parch-dim);}
   .heroCard .wname{color:var(--rare);font-weight:800;font-size:13px;}
-  .btn{cursor:pointer;display:inline-block;background:none;border:7px solid transparent;border-image-source:url(assets/ui/gf-btn-red.png);border-image-slice:7 fill;border-image-width:7px;border-image-repeat:stretch;color:#fff;font-family:Georgia,'Times New Roman',serif;font-weight:800;font-size:16px;padding:5px 22px;text-shadow:1px 1px 0 #000;margin:6px 4px;}
+  .btn{cursor:pointer;display:inline-block;background:none;border:7px solid transparent;border-image-source:url(assets/ui/gf-btn-red.png);border-image-slice:7 fill;border-image-width:7px;border-image-repeat:stretch;color:#fff;font-weight:800;font-size:16px;padding:5px 22px;text-shadow:1px 1px 0 #000;margin:6px 4px;}
   .btn:hover{filter:brightness(1.18);color:var(--yellow);}
   .btn:active{filter:brightness(.9);}
   .btn.small{font-size:13px;padding:7px 16px;}
@@ -188,7 +188,7 @@
   .blessCard{cursor:pointer;width:228px;text-align:left;background:rgba(0,0,0,.35);border:2px solid var(--stone3);border-radius:8px;padding:12px 14px;transition:transform .12s,border-color .12s;}
   .blessCard:hover{transform:translateY(-3px);}
   .blessCard .god{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;}
-  .blessCard h3{margin:3px 0 4px;color:#fff;font-size:17px;font-family:Georgia,serif;}
+  .blessCard h3{margin:3px 0 4px;color:#fff;font-size:17px;}
   .blessCard p{font-size:13px;margin:0;color:var(--parch);}
   .blessCard .rar{font-size:11px;font-weight:800;margin-top:7px;}
   /* Blessing reveal sequence: on level-up the three cards flip in ONE BY
@@ -217,10 +217,10 @@
   #codexCard{text-align:left;max-width:920px;}
   #codexCard h2{text-align:center;}
   #codexCard table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0;}
-  #codexCard th{font-family:Georgia,serif;color:var(--gold);text-align:left;padding:5px 8px;border-bottom:2px solid var(--stone3);font-size:12px;letter-spacing:.5px;}
+  #codexCard th{color:var(--gold);text-align:left;padding:5px 8px;border-bottom:2px solid var(--stone3);font-size:12px;letter-spacing:.5px;}
   #codexCard td{padding:5px 8px;border-bottom:1px solid rgba(109,88,58,.4);color:var(--parch);vertical-align:top;}
   #codexCard td:first-child{color:#fff;font-weight:700;white-space:nowrap;}
-  #codexCard h4{font-family:Georgia,serif;color:var(--gold);margin:16px 0 2px;font-size:15px;}
+  #codexCard h4{color:var(--gold);margin:16px 0 2px;font-size:15px;}
   .rarTag{font-weight:800;}
 
   /* ---------- 3D Varrock viewer (real cache geometry, full city) ---------- */
@@ -230,14 +230,14 @@
   #btn3dBack{position:absolute;top:10px;left:10px;z-index:6;margin:0;}
   #gl3dCams{position:absolute;top:10px;right:10px;z-index:6;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%;}
   #gl3dCams .sbtn{margin:0;}
-  #gl3dMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:Georgia,serif;font-size:19px;color:var(--gold);text-shadow:2px 2px 0 #000;pointer-events:none;z-index:4;}
+  #gl3dMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:19px;color:var(--gold);text-shadow:2px 2px 0 #000;pointer-events:none;z-index:4;}
   #gl3dHint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);z-index:5;background:rgba(20,14,6,.85);border:1px solid var(--stone3);border-radius:5px;padding:5px 14px;font-size:12.5px;font-weight:700;color:var(--parch);text-shadow:1px 1px 0 #000;white-space:nowrap;pointer-events:none;}
 
   /* ---------- 3D Varrock gameplay (stage 2b) ---------- */
   #play3d{position:absolute;inset:0;background:#0b0f14;z-index:2;}
   #play3dWrap{position:absolute;inset:0;}
   #play3dWrap canvas{display:block;width:100%;height:100%;}
-  #play3dMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:Georgia,serif;font-size:19px;color:var(--gold);text-shadow:2px 2px 0 #000;pointer-events:none;z-index:4;}
+  #play3dMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:19px;color:var(--gold);text-shadow:2px 2px 0 #000;pointer-events:none;z-index:4;}
   #play3dBack{position:absolute;top:10px;left:10px;z-index:6;margin:0;}
   /* OSRS mouse-over text: top-left of the game view, white action verb,
      cyan object name (yellow for an NPC), black drop shadow — the
@@ -373,7 +373,7 @@
      the VIEW (its containing block), so it scales in both frames. */
   #bossBar{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:min(400px,44%);display:none;z-index:20;pointer-events:none;}
   #bossBar .bar{height:12px;flex:none;}
-  #bossName{text-align:center;font-family:Georgia,serif;font-weight:800;color:#ff6b6b;text-shadow:2px 2px 0 #000;font-size:13px;letter-spacing:1px;margin-bottom:2px;}
+  #bossName{text-align:center;font-weight:800;color:#ff6b6b;text-shadow:2px 2px 0 #000;font-size:13px;letter-spacing:1px;margin-bottom:2px;}
   /* Short rotated frame: keep the bar clear of the orb/minimap
      cluster (right column) and the chat tabs (bottom-left). */
   body.cssRotated #bossBar{top:5px;width:min(320px,42%);}
@@ -400,7 +400,7 @@
     #codexCard td:first-child{white-space:normal;}
   }
 
-  /* ===== Game font (RogueScape UF recreation, bundled) + final layout ===== */
+  /* ===== Genuine bitmap fonts + final layout (round 2) ===== */
   /* native scrollbar treatment: stone track/thumb, arrow sprites 1050/1051 */
   *{scrollbar-width:thin;scrollbar-color:#6f5c40 #2a2118;}
   ::-webkit-scrollbar{width:14px;height:14px;}
@@ -408,8 +408,13 @@
   ::-webkit-scrollbar-thumb{background:#6f5c40;border:2px solid #2a2118;}
   ::-webkit-scrollbar-button:single-button:vertical:decrement{background:#4e4433 url('assets/ui/sprite-1050.png') center/9px 9px no-repeat;height:14px;}
   ::-webkit-scrollbar-button:single-button:vertical:increment{background:#4e4433 url('assets/ui/sprite-1051.png') center/9px 9px no-repeat;height:14px;}
-  @font-face{font-family:'RogueScape UF';src:url('assets/fonts/roguescape-uf.woff2') format('woff2');font-weight:400;font-display:swap;}
-  #wrap, #wrap *, #gl3dWrap, #gl3dWrap *{font-family:'RogueScape UF','Trebuchet MS',Verdana,Geneva,sans-serif;}
+  /* Genuine cache bitmap fonts everywhere (round 2): DOM text on cards,
+     settings, stats, blessings, hiscores, pause/end/codex is converted
+     word-by-word to bfCanvas glyphs by bfDomConvert() below; the old
+     RogueScape UF webfont is deleted. Only text inputs keep a system
+     font (typed text cannot be bitmap-rendered live; named in Codex). */
+  #wrap, #wrap *, #gl3dWrap, #gl3dWrap *{font-family:Verdana,Geneva,sans-serif;}
+  canvas.bfW{display:inline-block;vertical-align:-0.18em;image-rendering:pixelated;pointer-events:none;}
   button,input,select,textarea{font-family:inherit;}
   /* Minimap + orbs + run line live in the game VIEW (top-right, the classic
      OSRS spot), NOT in the collapsible sidebar — hiding the side column can
@@ -487,7 +492,7 @@
      the real load fraction (loadScreenTick / V3D.loadFrac). */
   #loadBar{width:min(620px,88%);height:22px;margin-top:18px;background:#1a0505;border:2px solid #5a0f0f;box-shadow:inset 0 0 0 2px #000, 0 0 0 1px #2b2b2b;}
   #loadBarFill{height:100%;width:0%;background:linear-gradient(180deg,#e33,#a00 55%,#7d0000);transition:width .18s ease-out;}
-  #loadPct{margin-top:8px;color:#cfc4a5;font-family:Georgia,serif;font-size:15px;letter-spacing:2px;text-shadow:1px 1px 0 #000;}
+  #loadPct{margin-top:8px;color:#cfc4a5;font-size:15px;letter-spacing:2px;text-shadow:1px 1px 0 #000;}
   .menuLogo{width:min(560px,94%);height:auto;display:block;margin:0 auto 4px;}
   /* ---- hub / inventory / bank / shop (Castle Wars hub) ----
      Genuine client treatment: the inventory (interface 149) and the
@@ -520,7 +525,7 @@
   .hubCard{max-width:680px;width:94%;}
   .hubCols{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;}
   @media (max-width:640px){ .hubCols{grid-template-columns:1fr;} }
-  .hubSecH{font-family:Georgia,serif;color:var(--gold);font-size:15px;margin:4px 0 6px;text-shadow:1px 1px 0 #000;}
+  .hubSecH{color:var(--gold);font-size:15px;margin:4px 0 6px;text-shadow:1px 1px 0 #000;}
   body.inHub #mapCluster, body.inHub #dashBtn, body.inHub #bossBar, body.inHub #runLine{display:none !important;}
   body.inHub #sidebar{margin-top:6px;}
   body.inHub #hud{display:none !important;}
@@ -528,13 +533,13 @@
      stone/parchment treatment and the bundled OSRS font — rank numbers,
      no invented chrome. */
   #hiscorePanel{margin:14px auto 2px;max-width:560px;background:rgba(0,0,0,.3);border:2px solid var(--stone3);border-radius:8px;padding:10px 14px 8px;text-align:center;}
-  .hsTitle{font-family:Georgia,serif;color:var(--gold);font-size:19px;margin:0 0 6px;text-shadow:2px 2px 0 #000;letter-spacing:1px;}
+  .hsTitle{color:var(--gold);font-size:19px;margin:0 0 6px;text-shadow:2px 2px 0 #000;letter-spacing:1px;}
   .hsNameRow{display:flex;gap:8px;align-items:center;justify-content:center;margin-bottom:8px;flex-wrap:wrap;}
   .hsNameRow label{font-size:13px;font-weight:700;color:var(--parch);}
   .hsNameRow input{background:#241c10;border:2px solid var(--osrs-edge);box-shadow:inset 1px 1px 0 #57492f;color:#fff;font-size:14px;padding:5px 8px;width:130px;border-radius:3px;}
   .hsNameRow .btn{margin:0;}
   #hsTable{width:100%;border-collapse:collapse;font-size:13px;}
-  #hsTable th{font-family:Georgia,serif;color:var(--gold);text-align:left;padding:3px 6px;border-bottom:2px solid var(--stone3);font-size:11.5px;}
+  #hsTable th{color:var(--gold);text-align:left;padding:3px 6px;border-bottom:2px solid var(--stone3);font-size:11.5px;}
   #hsTable td{padding:3px 6px;border-bottom:1px solid rgba(109,88,58,.4);color:var(--parch);text-align:left;}
   #hsTable td:first-child{color:#fff;font-weight:700;}
   #hsTable tr.hsBest td{color:var(--yellow);background:rgba(255,215,94,.13);font-weight:700;}
@@ -985,6 +990,9 @@
       <p>The horde waits. It is patient. It is a horde.</p>
       <div class="volRow"><label>Music</label><input type="range" id="volMus" min="0" max="100" value="50"><span class="volVal" id="volMusVal">50</span></div>
       <div class="volRow"><label>Sound FX</label><input type="range" id="volSfx" min="0" max="100" value="85"><span class="volVal" id="volSfxVal">85</span></div>
+      <div class="volRow"><label>Area sounds</label><input type="range" id="volArea" min="0" max="100" value="85"><span class="volVal" id="volAreaVal">85</span></div>
+      <div class="volRow"><label>Master</label><input type="range" id="volMaster" min="0" max="100" value="100"><span class="volVal" id="volMasterVal">100</span></div>
+      <div class="volRow"><label>Brightness</label><input type="range" id="setBright" min="0" max="100" value="50"><span class="volVal" id="setBrightVal">50</span></div>
       <button class="btn" id="btnResume">Resume</button><br/>
       <button class="btn small" id="btnRestart2">Restart run</button>
       <button class="btn small" id="btnQuit2">Abandon run</button>
@@ -1124,6 +1132,88 @@ function bfSet(el,text,font,color,shadow,align){
   if(align==='center') cv.style.margin='0 auto';
   el.appendChild(cv);
 }
+/* ---- genuine bitmap fonts for ALL DOM text (round 2) ----
+   Every visible text node outside the already-bitmap interfaces
+   (bank/shop/chatbox/orbs/run-line) is replaced word-by-word with
+   cache-font glyph canvases, so layout/wrapping/click targets are
+   unchanged and no webfont text remains on cards/settings/stats.
+   Font choice by computed size: >=26px -> 645, >=19 -> 497,
+   >=14.5 -> 496, >=12.5 -> 495, else 494; canvas CSS-scaled to the
+   element's font size (pixelated, like the client scaling its frame).
+   A MutationObserver converts dynamic text (HUD stats, toasts,
+   blessing cards, hiscore rows) as it is written. Inputs, scripts
+   and already-bitmap subtrees are skipped. */
+const BF_SKIP_SEL='input,textarea,select,script,style,canvas,#chatbox,#bankScreen,#shopScreen,#mapCluster,#runLine,#loadScreen,.orbNum,[data-bf-skip]';
+const _bfCache=new Map();
+function bfWord(word,font,color,scale){
+  const key=font+'|'+color+'|'+word;
+  let cv=_bfCache.get(key);
+  if(!cv){ cv=bfCanvas(word,font,color,true); cv.className='bf bfW'; cv.setAttribute('aria-hidden','true');
+    if(_bfCache.size>4000) _bfCache.clear(); _bfCache.set(key,cv); }
+  const c=cv.cloneNode(); c.width=cv.width; c.height=cv.height;
+  const draw=()=>{ try{ c.getContext('2d').drawImage(cv,0,0); }catch(e){} };
+  draw(); if(BF_IMG[font]&&!BF_IMG[font].complete) BF_IMG[font].addEventListener('load',()=>{ draw(); },{once:true});
+  c.style.width=(cv.width*scale)+'px'; c.style.height=(cv.height*scale)+'px';
+  return c;
+}
+function bfPickFont(px){ return px>=26?645:(px>=19?497:(px>=14.5?496:(px>=12.5?495:494))); }
+function bfConvertTextNode(node){
+  const parent=node.parentElement; if(!parent) return;
+  if(parent.closest(BF_SKIP_SEL)) return;
+  const text=node.nodeValue; if(!text||!text.trim()) return;
+  const host=parent.closest('button,a,[role="button"]');
+  if(host&&!host.getAttribute('aria-label')) host.setAttribute('aria-label',host.textContent.trim().replace(/\s+/g,' '));
+  const cs=getComputedStyle(parent);
+  const px=parseFloat(cs.fontSize)||14;
+  const font=bfPickFont(px);
+  const scale=Math.max(0.7,Math.min(2.2,px/(BF_META[font].ascent+3)));
+  const color=cs.color||'#ffffff';
+  const frag=document.createDocumentFragment();
+  const parts=text.split(/(\s+)/);
+  for(const part of parts){
+    if(!part) continue;
+    if(/^\s+$/.test(part)){ frag.appendChild(document.createTextNode(part.includes('\n')?'\n':' ')); continue; }
+    /* glyphs the cache fonts lack get honest substitutes, never tofu */
+    const word=part.replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"')
+      .replace(/\u2014/g,'-').replace(/\u2013/g,'-').replace(/\u2026/g,'...')
+      .replace(/\u2192/g,'->').replace(/\u00b7/g,'|').replace(/\u2715/g,'x')
+      .replace(/\u2665/g,'').replace(/\u25b6/g,'>').replace(/\u25c0/g,'<')
+      .replace(/\u00d7/g,'x').replace(/\u2212/g,'-').replace(/\u2265/g,'>=')
+      .replace(/\u2264/g,'<=').replace(/\u2248/g,'~');
+    if(word) frag.appendChild(bfWord(word,font,color,scale));
+  }
+  parent.replaceChild(frag,node);
+}
+let _bfBusy=false;
+function bfDomConvert(root){
+  if(_bfBusy) return; _bfBusy=true;
+  try{
+    const walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);
+    const nodes=[]; let n;
+    while((n=walker.nextNode())){ if(n.nodeValue&&n.nodeValue.trim()) nodes.push(n); }
+    for(const nd of nodes) bfConvertTextNode(nd);
+  }catch(e){} finally{ _bfBusy=false; }
+}
+function bfDomInit(){
+  bfDomConvert(document.body);
+  let queued=false;
+  const obs=new MutationObserver(muts=>{
+    if(_bfBusy||queued) return;
+    for(const m of muts){ if(m.addedNodes&&m.addedNodes.length){ queued=true; break; } }
+    if(queued) requestAnimationFrame(()=>{ queued=false; bfDomConvert(document.body); });
+  });
+  obs.observe(document.body,{childList:true,subtree:true});
+  window.__bf={convert:()=>bfDomConvert(document.body),cache:()=>_bfCache.size,
+    ufText:()=>{ let c=0; const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); let n;
+      while((n=w.nextNode())){ if(n.nodeValue.trim()&&n.parentElement&&!n.parentElement.closest(BF_SKIP_SEL)) c++; } return c; }};
+}
+/* bitmap text onto a 2D canvas (2D fallback render + splats) */
+function bfDraw(g,text,x,y,font,color,scale,align){
+  const cv=bfCanvas(String(text),font,color||'#ffffff',true);
+  const sc=scale||1, w=cv.width*sc, h=cv.height*sc;
+  const dx=align==='center'?x-w/2:(align==='right'?x-w:x);
+  g.imageSmoothingEnabled=false; g.drawImage(cv,dx,y-h/2,w,h);
+}
 /* Run timer + kills + boss note, small at the game view's top-right
    corner, in the genuine cache bitmap font 494 at native size (the
    old 497-at-1.5x line read ~3x too big). Re-rendered only when a
@@ -1253,13 +1343,62 @@ function fmtTime(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+Stri
    The one remaining synth cue is dash — OSRS has no dash/run whoosh
    in GAMEVALS; named exception in the Codex. */
 let AC=null, muted=false;
-const AUD={ musVol:0.5, sfxVol:0.85, musicOn:true, unlocked:false, track:null, els:{} };
+const AUD={ musVol:0.5, sfxVol:0.85, areaVol:0.85, masterVol:1, musicOn:true, unlocked:false, track:null, els:{} };
+/* ---- settings persistence (round 2): one versioned store ----
+   rs-settings-v1: volumes (master/music/sfx/area), mute + music
+   toggles, hide-roofs mode, camera zoom, brightness, chat hidden.
+   Defaults = previous shipped behaviour; corrupt JSON -> defaults;
+   unknown fields preserved; saves debounced. Legacy rs-chat-hidden
+   migrated once. */
+const SETTINGS_KEY='rs-settings-v1';
+const SETTINGS_DEF={v:1,masterVol:1,musVol:0.5,sfxVol:0.85,areaVol:0.85,muted:false,musicOn:true,roofs:'selectively',zoom:1,brightness:0.5,chatHidden:null};
+let SETTINGS=Object.assign({},SETTINGS_DEF);
+try{ const raw=localStorage.getItem(SETTINGS_KEY);
+  if(raw){ const j=JSON.parse(raw); if(j&&typeof j==='object') SETTINGS=Object.assign({},SETTINGS_DEF,j); }
+}catch(e){}
+const _clamp01=v=>Math.max(0,Math.min(1,typeof v==='number'&&isFinite(v)?v:0));
+SETTINGS.masterVol=_clamp01(SETTINGS.masterVol); SETTINGS.musVol=_clamp01(SETTINGS.musVol);
+SETTINGS.sfxVol=_clamp01(SETTINGS.sfxVol); SETTINGS.areaVol=_clamp01(SETTINGS.areaVol);
+SETTINGS.brightness=_clamp01(SETTINGS.brightness);
+SETTINGS.zoom=Math.max(0.55,Math.min(1.7,typeof SETTINGS.zoom==='number'&&isFinite(SETTINGS.zoom)?SETTINGS.zoom:1));
+SETTINGS.roofs=SETTINGS.roofs==='always'?'always':'selectively';
+let _setSaveT=null;
+function settingsSave(){ clearTimeout(_setSaveT); _setSaveT=setTimeout(()=>{
+  try{ localStorage.setItem(SETTINGS_KEY,JSON.stringify(SETTINGS)); }catch(e){} },250); }
+function settingsSet(patch){ Object.assign(SETTINGS,patch); settingsSave(); }
+function settingsApplyAudio(){
+  AUD.masterVol=SETTINGS.masterVol; AUD.musVol=SETTINGS.musVol;
+  AUD.sfxVol=SETTINGS.sfxVol; AUD.areaVol=SETTINGS.areaVol;
+  AUD.musicOn=!!SETTINGS.musicOn; muted=!!SETTINGS.muted;
+  for(const k in AUD.els) AUD.els[k].volume=AUD.musVol*AUD.masterVol;
+  try{ if(MUS.gain) MUS.gain.gain.value=muted?0:AUD.musVol*AUD.masterVol; }catch(e){} /* MUS defined later */
+}
+function settingsApplyUI(){
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=Math.round(v*100); };
+  const lab=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=Math.round(v*100); };
+  set('volMus',SETTINGS.musVol); lab('volMusVal',SETTINGS.musVol);
+  set('volSfx',SETTINGS.sfxVol); lab('volSfxVal',SETTINGS.sfxVol);
+  set('volArea',SETTINGS.areaVol); lab('volAreaVal',SETTINGS.areaVol);
+  set('volMaster',SETTINGS.masterVol); lab('volMasterVal',SETTINGS.masterVol);
+  set('setBright',SETTINGS.brightness); lab('setBrightVal',SETTINGS.brightness);
+  const bm=document.getElementById('btnMute'); if(bm) bm.textContent='Sound: '+(muted?'Off':'On');
+  const bu=document.getElementById('btnMusic'); if(bu) bu.textContent='Music: '+(AUD.musicOn?'On':'Off');
+}
+function settingsApplyBrightness(){
+  /* 0.5 = identity; range named inference (client gamma is code) */
+  const f=0.7+SETTINGS.brightness*0.6;
+  const el=document.getElementById('play3dWrap');
+  if(el) el.style.filter=Math.abs(f-1)<0.01?'':'brightness('+f.toFixed(3)+')';
+}
+settingsApplyAudio();
+window.__settings={get:()=>Object.assign({},SETTINGS),set:p=>{ settingsSet(p); settingsApplyAudio(); settingsApplyUI(); settingsApplyBrightness(); },
+  key:SETTINGS_KEY};
 const _sndT={};
 function sndReady(key,ms){ const n=performance.now(); if(_sndT[key]&&n-_sndT[key]<ms) return false; _sndT[key]=n; return true; }
 function playFile(key,vol){
   if(muted||!AUD.unlocked) return false;
   const u=(typeof AUD_URLS!=='undefined')?AUD_URLS[key]:null; if(!u) return false;
-  try{ const a=new Audio(u); a.volume=clamp((vol==null?1:vol)*AUD.sfxVol,0,1); const p=a.play(); if(p&&p.catch)p.catch(()=>{}); return true; }catch(e){ return false; }
+  try{ const a=new Audio(u); a.volume=clamp((vol==null?1:vol)*AUD.sfxVol*(AUD.masterVol==null?1:AUD.masterVol),0,1); const p=a.play(); if(p&&p.catch)p.catch(()=>{}); return true; }catch(e){ return false; }
 }
 function beep(f,d,type,g,slide){
   if(muted||!AUD.unlocked) return;
@@ -1319,7 +1458,16 @@ const SFX={
   coin(){ if(!sndReady('coin',80)) return; const v=['coins','coins_jingle_2','coins_jingle_3','coins_jingle_5'][Math.floor(Math.random()*4)]; if(!sfxPlay(v,0.7,0,80)) playUiSfx('coin',0.7,80); }, // genuine 2115 + jingles 2117/2118/3406
   refusal(){ if(!sfxPlay(Math.random()<0.5?'interface_wrong':'interface_wrong2',0.7,0,120)) SFX.click(); }, // genuine 2268/2269
   prayerOff(){ sfxPlay('prayer_off',0.7,0,200); }, // genuine 2673
-  lvl(){ playFile('levelup',0.9); playUiSfx('firework',0.7,200); }, // + genuine 2396 firework
+  lvl(){ /* genuine advance jingle by hero class (named mapping):
+      Warrior advance attack 29/30, Ranger ranged 57/58, Mage magic
+      51/52; milestone levels (x5) take the unlocks variant. The
+      firework SFX 2396 stays as a named visual-synced layer. */
+    const P=(typeof G!=='undefined'&&G)?G.P:null;
+    const style=P&&P.hero?P.hero.style:'m';
+    const mile=P&&(P.lvl%5===0);
+    const key=style==='r'?(mile?'jinAdvRng2':'jinAdvRng'):style==='g'?(mile?'jinAdvMag2':'jinAdvMag'):(mile?'jinAdvAtk2':'jinAdvAtk');
+    if(typeof playJingle==='function') playJingle(key);
+    playUiSfx('firework',0.5,200); },
   loot(r){ playUiSfx(r>=3?'lootRare':'loot',0.8,60); if(r>=4) playFile('teleport',0.35); }, // genuine 5938/5924 toa_loot_reveal
   pickup(){ if(!sndReady('pickup',60)) return; playUiSfx('pickup',0.7,60); }, // genuine 2739 put_down
   dash(){ /* no dash sound exists in the cache (only boss dash sounds, wrong purpose): silent, named Codex exception; visual is spotanim 86 smokepuff */ },
@@ -1352,7 +1500,7 @@ const SFX={
   click(){ if(!sndReady('click',40)) return; playUiSfx('click',0.6,40); }, // genuine 2266 interface_select1
   bless(){ playUiSfx('teleportAll',0.7,100); }, // genuine 200 teleport_all
   /* monster/hero death sounds are genuine cache recipes — see monSfx below */
-  victory(){ playFile('quest',0.9); playUiSfx('fanfare',0.8,200); } // + genuine 2930 fanfare
+  victory(){ if(typeof playJingle==='function') playJingle('jinQuest1'); playUiSfx('fanfare',0.8,200); } // quest complete 1 (152) + genuine 2930 fanfare
 };
 
 /* ---- genuine monster/hero combat SFX (rev242 cache) ----
@@ -1410,7 +1558,7 @@ function sfxPlay(name,vol,delaySec,throttleMs){
   SFXB.last[name]=now;
   try{
     const src=AC.createBufferSource(); src.buffer=buf;
-    const gn=AC.createGain(); gn.gain.value=clamp(vol*AUD.sfxVol,0,1);
+    const gn=AC.createGain(); gn.gain.value=clamp(vol*AUD.sfxVol*(AUD.masterVol==null?1:AUD.masterVol),0,1);
     src.connect(gn); gn.connect(AC.destination);
     SFXB.voices++; src.onended=()=>{ SFXB.voices--; };
     src.start(AC.currentTime+(delaySec||0));
@@ -1479,7 +1627,7 @@ function ambLoopSet(map,key,name,target){
         AMB.counts[name]=(AMB.counts[name]||0)+1;
       }catch(e){ return; }
     }
-    rec.gn.gain.setTargetAtTime(clamp(target*AUD.sfxVol,0,1),AC.currentTime,0.1);
+    rec.gn.gain.setTargetAtTime(clamp(target*(AUD.areaVol==null?AUD.sfxVol:AUD.areaVol)*(AUD.masterVol==null?1:AUD.masterVol),0,1),AC.currentTime,0.1);
   } else if(rec){
     try{ rec.gn.gain.setTargetAtTime(0,AC.currentTime,0.1);
       const r=rec; setTimeout(()=>{ try{r.src.stop();}catch(e){} },450);
@@ -1553,8 +1701,16 @@ setInterval(()=>{ try{ ambTick(); }catch(e){} },250);
 window.__amb={counts:()=>Object.assign({},AMB.counts),loops:()=>AMB.loops.size+AMB.zoneLoops.size,
   locs:()=>AMB.locs?AMB.locs.length:0,defs:()=>AMB.defs?Object.keys(AMB.defs).length:0};
 
-/* music: two genuine cache tracks (menu = Scape Main, game = Harmony —
-   the Varrock track, the full 3:36 file, verified at the byte level).
+/* music: genuine rev242 cache tracks rendered by a reimplementation
+   of the client music synth over the cache sequences/patches/samples
+   (exception-1 class, like the SFX recipes; no soundfont). Area set:
+   Garden (Varrock square/centre), Medieval (SE), Adventure (palace/
+   north), Doorways (north fringe), Church Music 1 (church), Cellar
+   Song (west bank), Melodrama (Castle Wars lobby), Castle Wars
+   (run-start sting track), Scape Main full rev242 sequence (menu;
+   replaces the old shorter loop render). Harmony is the Lumbridge
+   track, not Varrock — corrected and retired from the run. Zone
+   boundaries are named inference (area binding is server-side).
    Playback runs through ONE persistent WebAudio graph: the track is
    fetched and decoded ONCE, then looped from a buffer source whose
    position derives from the audio clock. Nothing in the game (state
@@ -1563,9 +1719,14 @@ window.__amb={counts:()=>Object.assign({},AMB.counts),loops:()=>AMB.loops.size+A
    (whose OS media stack restarted the stream a few seconds in on the
    user's phone) survives only as a fallback if decode is unavailable:
    one persistent element per track, created once, never recreated. */
-const MUS_NAMES={musGame:'Harmony',musMenu:'Scape Main'};
+const MUS_NAMES={musMenu:'Scape Main',musGarden:'Garden',musMedieval:'Medieval',musAdventure:'Adventure',
+musDoorways:'Doorways',musChurch:'Church Music 1',musChurch2:'Church Music 2',musCellar:'Cellar Song',
+musMelodrama:'Melodrama',musCastleWars:'Castle Wars'};
+const MUS_TRACK_KEY={menu:'musMenu',hub:'musMelodrama',game:'musGarden',garden:'musGarden',
+medieval:'musMedieval',adventure:'musAdventure',doorways:'musDoorways',church:'musChurch',
+church2:'musChurch2',cellar:'musCellar',castlewars:'musCastleWars'};
 const MUS={bufs:{},fails:{},src:null,gain:null,key:null,startedAt:0,offset:0,dur:0,loading:{}};
-function musKey(){ return AUD.track==='game'?'musGame': AUD.track==='menu'?'musMenu':null; }
+function musKey(){ return MUS_TRACK_KEY[AUD.track]||null; }
 function musPos(){
   if(MUS.src&&AC&&MUS.dur>0) return (MUS.offset+(AC.currentTime-MUS.startedAt))%MUS.dur;
   const key=musKey(), el=key?AUD.els[key]:null;
@@ -1587,7 +1748,7 @@ function musPlay(key,fromOffset){
   musStopSrc(false);
   try{
     if(!MUS.gain){ MUS.gain=AC.createGain(); MUS.gain.connect(AC.destination); }
-    MUS.gain.gain.value=muted?0:AUD.musVol;
+    MUS.gain.gain.value=muted?0:AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol)*(MUS.duck||1);
     const src=AC.createBufferSource(); src.buffer=buf; src.loop=true;
     src.connect(MUS.gain);
     MUS.key=key; MUS.dur=buf.duration;
@@ -1620,7 +1781,7 @@ function musPlayFallback(key){
   try{
     if(!AUD.els[key]){ const a=new Audio(u); a.loop=true; a.preload='auto'; AUD.els[key]=a; }
     for(const k of Object.keys(AUD.els)){ if(k!==key){ try{ AUD.els[k].pause(); }catch(e){} } }
-    const el=AUD.els[key]; el.volume=AUD.musVol;
+    const el=AUD.els[key]; el.volume=AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol)*(MUS.duck||1);
     if(el.paused){ const p=el.play(); if(p&&p.catch)p.catch(()=>{}); }
     MUS.key=key;
   }catch(e){}
@@ -1652,7 +1813,78 @@ function stopMusic(){
   musStopSrc(true);
   for(const k in AUD.els){ try{AUD.els[k].pause();}catch(e){} }
 }
-window.__mus={pos:()=>musPos(),dur:()=>musDur(),key:()=>MUS.key,playing:()=>!!MUS.src,decoded:()=>!!(MUS.key&&MUS.bufs[MUS.key]),offset:()=>MUS.offset};
+window.__mus={pos:()=>musPos(),dur:()=>musDur(),key:()=>MUS.key,track:()=>AUD.track,playing:()=>!!MUS.src,
+decoded:()=>!!(MUS.key&&MUS.bufs[MUS.key]),offset:()=>MUS.offset,buffers:()=>Object.keys(MUS.bufs),
+jingles:()=>Object.assign({},JIN.counts),duck:()=>MUS.duck||1};
+/* ---- jingles: genuine cache jingles overlay the area track ----
+   Decode on demand, cache at most 4 decoded jingle buffers (LRU
+   eviction; area music retains exactly one decoded buffer, above).
+   The area track ducks to ~35% for the jingle's duration and is
+   never stopped — the client's own jingle semantics. */
+const JIN={bufs:{},order:[],counts:{},loading:{}};
+function musDuck(on){
+  MUS.duck=on?0.35:1;
+  const target=muted?0:AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol)*MUS.duck;
+  try{ if(MUS.gain&&AC) MUS.gain.gain.setTargetAtTime(target,AC.currentTime,0.08); }catch(e){}
+  for(const k in AUD.els){ try{ AUD.els[k].volume=target; }catch(e){} }
+}
+function playJingle(key){
+  if(muted||!AUD.unlocked||!AUD.musicOn) return false;
+  const u=(typeof AUD_URLS!=='undefined')?AUD_URLS[key]:null; if(!u) return false;
+  JIN.counts[key]=(JIN.counts[key]||0)+1;
+  const start=buf=>{
+    if(!buf||!AC){ /* media-element fallback, still ducked */
+      try{ const a=new Audio(u); a.volume=AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol);
+        musDuck(true); a.onended=()=>musDuck(false);
+        const pr=a.play(); if(pr&&pr.catch)pr.catch(()=>musDuck(false));
+        setTimeout(()=>musDuck(false),12000); }catch(e){ musDuck(false); }
+      return; }
+    try{
+      if(!MUS.gain){ MUS.gain=AC.createGain(); MUS.gain.connect(AC.destination); }
+      const src=AC.createBufferSource(); src.buffer=buf;
+      const gn=AC.createGain(); gn.gain.value=AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol);
+      src.connect(gn); gn.connect(AC.destination);
+      musDuck(true); src.onended=()=>musDuck(false);
+      src.start();
+    }catch(e){ musDuck(false); }
+  };
+  if(JIN.bufs[key]){ start(JIN.bufs[key]); return true; }
+  if(!AC){ start(null); return true; }
+  if(JIN.loading[key]) return true;
+  JIN.loading[key]=true;
+  try{ fetch(u).then(r=>r.arrayBuffer()).then(ab=>AC.decodeAudioData(ab)).then(buf=>{
+    JIN.loading[key]=false;
+    JIN.bufs[key]=buf; JIN.order.push(key);
+    while(JIN.order.length>4){ const old=JIN.order.shift(); delete JIN.bufs[old]; } /* evict */
+    start(buf);
+  }).catch(()=>{ JIN.loading[key]=false; start(null); }); }catch(e){ JIN.loading[key]=false; start(null); }
+  return true;
+}
+/* ---- area music zones (Varrock run) with hysteresis ----
+   Track identities are genuine (GAMEVALS); rectangles are named
+   inference anchored on the real features, like ambient zones.
+   A candidate must hold for two 1s ticks before switching, and the
+   same track never restarts (setMusic guard). */
+let _musZoneCand=null,_musZoneN=0;
+function musZoneFor(hx,hy){
+  if(hx>=3242&&hx<=3268&&hy>=3468&&hy<=3498) return 'church';
+  if(hx>=3178&&hx<=3198&&hy>=3430&&hy<=3446) return 'cellar';
+  if(hy>=3490) return 'doorways';
+  if(hy>=3460) return 'adventure';
+  if(hx>=3232&&hy<3412) return 'medieval';
+  return 'garden';
+}
+setInterval(()=>{
+  try{
+    if(!G||!G.P||G.state!=='playing'||G.mode!=='3d') return;
+    if(typeof ACTIVE_NAME!=='undefined'&&ACTIVE_NAME!=='varrock') return;
+    const hx=ABX+w2sx(G.P.x), hy=ABY-w2sz(G.P.y);
+    const z=musZoneFor(hx,hy);
+    if(z===AUD.track){ _musZoneCand=null; _musZoneN=0; return; }
+    if(z===_musZoneCand) _musZoneN++; else { _musZoneCand=z; _musZoneN=1; }
+    if(_musZoneN>=2){ _musZoneCand=null; _musZoneN=0; setMusic(z); }
+  }catch(e){}
+},1000);
 function unlockAudio(){
   if(AUD.unlocked) return; AUD.unlocked=true;
   try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){}
@@ -2332,7 +2564,7 @@ function chat(msg,col){
   chatFit();
 }
 let CHAT_HIDDEN=false;
-try{ CHAT_HIDDEN=localStorage.getItem('rs-chat-hidden')==='1'; }catch(e){}
+try{ CHAT_HIDDEN=(typeof SETTINGS!=='undefined'&&SETTINGS.chatHidden!=null)?!!SETTINGS.chatHidden:(localStorage.getItem('rs-chat-hidden')==='1'); }catch(e){}
 function chatSetHidden(h){
   CHAT_HIDDEN=!!h;
   const box=document.getElementById('chatbox');
@@ -2341,7 +2573,7 @@ function chatSetHidden(h){
   if(img) img.src=CHAT_HIDDEN?'assets/ui/if-scroll-up.png':'assets/ui/if-scroll-down.png';
   const btn=document.getElementById('chatHideBtn');
   if(btn) btn.title=CHAT_HIDDEN?'Show chatbox':'Hide chatbox';
-  try{ localStorage.setItem('rs-chat-hidden',CHAT_HIDDEN?'1':'0'); }catch(e){}
+  try{ localStorage.setItem('rs-chat-hidden',CHAT_HIDDEN?'1':'0'); if(typeof settingsSet==='function') settingsSet({chatHidden:CHAT_HIDDEN}); }catch(e){}
 }
 (function chatInit(){
   const tabs=document.getElementById('chatTabs'); if(!tabs) return;
@@ -2613,7 +2845,7 @@ function updateAllies(dt){
          per-weapon sound as the player's own swing */
       const cloneRange=a.kind==='clone'?((typeof entWeaponClass==='function'&&['bow','crossbow','staff'].indexOf(entWeaponClass(P.gear&&P.gear.weapon))>=0)?300:best.r+a.r+2):best.r+a.r+2;
       if(d>cloneRange){ a.x+=dx*a.spd*dt; a.y+=dy*a.spd*dt; }
-      else if(a.atkT<=0){ a.atkT=0.7; a.atkPulse=G.time; a.lastDealtT=G.time; a.atkTarget=best; /* attack pulse: genuine attack sequence plays, ally faces its target through it */
+      else if(a.atkT<=0){ a.atkT=0.7/Math.max(0.3,1+((P.stats.sumSpd||0))/100); /* Summon Attack Speed wired (was dead) */ a.atkPulse=G.time; a.lastDealtT=G.time; a.atkTarget=best; /* attack pulse: genuine attack sequence plays, ally faces its target through it */
         const mul=1+P.stats.summon/100;
         damageEnemy(best, a.dmg*mul*rand(.9,1.1), {col:'#bfe3ff',fromAlly:true});
         if(a.kind==='clone'){ const w=P.gear&&P.gear.weapon, wc=(typeof entWeaponClass==='function')?entWeaponClass(w):'sword';
@@ -3036,7 +3268,7 @@ function draw(){
       ctx.fillStyle='#171208'; ctx.fillRect(l.x-7,l.y-7,14,12);
       ctx.fillStyle=col; ctx.fillRect(l.x-5,l.y-5,10,8);
     }
-    ctx.font='700 11px "RogueScape UF",Arial,sans-serif'; ctx.textAlign='center';
+    ctx.textAlign='center';
     ctx.fillStyle=col; ctx.strokeStyle='#000'; ctx.lineWidth=3;
     const label=(l.item.unique?'★ ':'')+l.item.name;
     ctx.strokeText(label,l.x,l.y-126); ctx.fillText(label,l.x,l.y-126);
@@ -3054,7 +3286,7 @@ function draw(){
     ctx.save(); ctx.translate(pk.x,pk.y+pbob);
     ctx.globalAlpha=0.4; ctx.fillStyle=pdef.col; ctx.beginPath(); ctx.ellipse(0,6,13,5,0,0,7); ctx.fill(); ctx.globalAlpha=1;
     ctx.fillStyle=pdef.col; ctx.beginPath(); ctx.arc(0,0,pk.id==='redgem'?10:8,0,7); ctx.fill();
-    ctx.fillStyle='#0c0a08'; ctx.font='800 10px "RogueScape UF",Arial,sans-serif'; ctx.textAlign='center'; ctx.fillText(pdef.name[0],0,3.5); ctx.restore(); }
+    bfDraw(ctx,pdef.name[0],0,0,494,'#0c0a08',0.9,'center'); ctx.restore(); }
   // coins sparkle
   // entities sorted by y
   const ents=[];
@@ -3154,10 +3386,7 @@ function draw(){
     }
     const tint2=s.col==='#ffe83d'?'#ffe83d':(s.col==='#4dff6a'?'#4dff6a':'#ffffff');
     if(drawSplatNum(ctx,String(s.txt),s.x,s.y+2,(s.sz||13)/10,tint2)) continue;
-    ctx.font='800 '+s.sz+'px "RogueScape UF",Arial,sans-serif';
-    ctx.strokeStyle='#000'; ctx.lineWidth=3; ctx.strokeText(s.txt,s.x,s.y+4);
-    ctx.fillStyle=s.col==='#fff'?'#fff':s.col; if(s.col==='#ff5147') ctx.fillStyle='#fff';
-    ctx.fillText(s.txt,s.x,s.y+4);
+    bfDraw(ctx,String(s.txt),s.x,s.y,495,(s.col==='#ff5147')?'#ffffff':s.col,Math.max(0.8,(s.sz||13)/13),'center');
   }
   ctx.globalAlpha=1;
   } finally { ctx.restore(); }
@@ -3361,9 +3590,9 @@ function gameOver(victory){
     'Death claims another adventurer in the streets of Varrock. Your gear scatters across the cobbles… (Oh dear, you are dead!)';
   $('endStats').innerHTML=endStatsHTML(victory);
   try{ hsRecord(victory); }catch(e){} /* every finished run joins the Hiscores board */
-  stopMusic();
   if(victory){ $('endScreen').classList.remove('hidden'); SFX.victory(); }
   else { sfxPlay('human_death',0.95,0,0); /* genuine 512 human_death */
+    if(typeof playJingle==='function') playJingle('jinDeath'); /* death jingle 89 over ducked area track */
     G.playerDead=true; G.deathAt=performance.now()/1000; /* death seq 836 plays, end screen after ~1s */
     setTimeout(()=>{ $('endScreen').classList.remove('hidden'); },1050); }
 }
@@ -3520,10 +3749,14 @@ $('btnCodexClose').onclick=()=>closeCodex();
 $('btnCodex').onclick=()=>{ if(G&&G.state==='playing') G.state='paused'; openCodex(); };
 $('btnPause').onclick=()=>{ if(G){ if(G.state==='playing') pauseGame(); else if(G.state==='paused') resumeGame(); } };
 $('btnEquip').onclick=()=>$('equipPanel').classList.toggle('open');
-$('btnMute').onclick=e=>{ muted=!muted; e.target.textContent='Sound: '+(muted?'Off':'On'); if(muted) stopMusic(); else setMusic(AUD.track); };
-$('btnMusic').onclick=e=>{ AUD.musicOn=!AUD.musicOn; e.target.textContent='Music: '+(AUD.musicOn?'On':'Off'); if(AUD.musicOn) setMusic(AUD.track||'menu'); else stopMusic(); };
-$('volMus').addEventListener('input',e=>{ AUD.musVol=e.target.value/100; $('volMusVal').textContent=e.target.value; for(const k in AUD.els) AUD.els[k].volume=AUD.musVol; if(MUS.gain) MUS.gain.gain.value=AUD.musVol; });
-$('volSfx').addEventListener('input',e=>{ AUD.sfxVol=e.target.value/100; $('volSfxVal').textContent=e.target.value; });
+$('btnMute').onclick=e=>{ muted=!muted; settingsSet({muted}); e.currentTarget.textContent='Sound: '+(muted?'Off':'On'); if(muted) stopMusic(); else setMusic(AUD.track); };
+$('btnMusic').onclick=e=>{ AUD.musicOn=!AUD.musicOn; settingsSet({musicOn:AUD.musicOn}); e.currentTarget.textContent='Music: '+(AUD.musicOn?'On':'Off'); if(AUD.musicOn) setMusic(AUD.track||'menu'); else stopMusic(); };
+$('volMus').addEventListener('input',e=>{ AUD.musVol=e.target.value/100; settingsSet({musVol:AUD.musVol}); $('volMusVal').textContent=e.target.value; for(const k in AUD.els) AUD.els[k].volume=AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol); if(MUS.gain) MUS.gain.gain.value=muted?0:AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol); });
+$('volSfx').addEventListener('input',e=>{ AUD.sfxVol=e.target.value/100; settingsSet({sfxVol:AUD.sfxVol}); $('volSfxVal').textContent=e.target.value; });
+$('volArea').addEventListener('input',e=>{ AUD.areaVol=e.target.value/100; settingsSet({areaVol:AUD.areaVol}); $('volAreaVal').textContent=e.target.value; });
+$('volMaster').addEventListener('input',e=>{ AUD.masterVol=e.target.value/100; settingsSet({masterVol:AUD.masterVol}); $('volMasterVal').textContent=e.target.value; for(const k in AUD.els) AUD.els[k].volume=AUD.musVol*AUD.masterVol; if(MUS.gain) MUS.gain.gain.value=muted?0:AUD.musVol*AUD.masterVol; });
+$('setBright').addEventListener('input',e=>{ settingsSet({brightness:e.target.value/100}); $('setBrightVal').textContent=e.target.value; settingsApplyBrightness(); });
+settingsApplyUI(); settingsApplyBrightness();
 document.addEventListener('click',e=>{ if(e.target.closest('.btn,.sbtn,.heroCard,.blessCard')) SFX.click(); });
 $('btnResume').onclick=()=>resumeGame();
 $('btnRestart2').onclick=()=>{ $('pauseScreen').classList.add('hidden'); if(G&&G.mode==='3d') startRun3D(G.P.hero); else startRun(G.P.hero); };
@@ -4313,9 +4546,7 @@ function g3dDrawSplat(rec,s){
   else if(s.kind==='dmg'){ g.fillStyle='rgba(198,32,32,.92)'; g.beginPath(); g.ellipse(64,32,44,24,0,0,7); g.fill(); }
   const tint=s.col==='#ffe83d'?'#ffe83d':(s.col==='#4dff6a'?'#4dff6a':'#ffffff');
   if(drawSplatNum(g,String(s.txt),64,40,2.6,tint)){ rec.tex.needsUpdate=true; return; }
-  g.font='800 29px "RogueScape UF",Arial,sans-serif'; g.textAlign='center';
-  g.lineWidth=5; g.strokeStyle='#000'; g.strokeText(s.txt,64,42);
-  g.fillStyle=(s.col==='#ff5147')?'#fff':s.col; g.fillText(s.txt,64,42);
+  bfDraw(g,String(s.txt),64,32,497,(s.col==='#ff5147')?'#ffffff':s.col,1.6,'center');
   rec.tex.needsUpdate=true;
 }
 /* ---- overhead health bars (stage 5, the way OSRS draws them) ----
@@ -4839,7 +5070,7 @@ function g3dShowMarker(x,y,kind){
   el.addEventListener('pointermove',e=>{
     if(!ptrs.has(e.pointerId)) return;
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-    if(ptrs.size===2&&pinched){ const a=Array.from(ptrs.values()); const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); if(pinchD0>0) G3D.zoom=clamp(zoom0*pinchD0/Math.max(20,d),0.55,1.7); }
+    if(ptrs.size===2&&pinched){ const a=Array.from(ptrs.values()); const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y); if(pinchD0>0) G3D.zoom=clamp(zoom0*pinchD0/Math.max(20,d),0.55,1.7); if(typeof settingsSet==='function') settingsSet({zoom:G3D.zoom}); }
   });
   function up(e){
     const wasSingle=ptrs.size===1&&!pinched;
@@ -4861,7 +5092,7 @@ function g3dShowMarker(x,y,kind){
     if(e.target&&e.target.closest&&e.target.closest('#play3dBack')) return;
     if(G3D.active&&G&&G.mode==='3d'&&(G.state==='playing'||G.state==='hub')) g3dTapToGround(e.clientX,e.clientY);
   });
-  el.addEventListener('wheel',e=>{ if(G3D.active){ e.preventDefault(); G3D.zoom=clamp((G3D.zoom||1)*(1-Math.sign(e.deltaY)*0.09),0.55,1.7); } },{passive:false});
+  el.addEventListener('wheel',e=>{ if(G3D.active){ e.preventDefault(); G3D.zoom=clamp((G3D.zoom||1)*(1-Math.sign(e.deltaY)*0.09),0.55,1.7); if(typeof settingsSet==='function') settingsSet({zoom:G3D.zoom}); } },{passive:false});
 })();
 /* ---- minimap hide/unhide (arrow in the old wiki-button spot) ----
    Hiding removes the whole minimap UI (disc, mask, cover ring,
@@ -6122,7 +6353,7 @@ function groundH(sx,sz){
    snapshotted before anything hides; restore is exact. */
 let ROOF=null;
 let TROOF=null;
-let ROOF_MODE='selectively'; // official client modes: 'selectively' | 'always'
+let ROOF_MODE=(typeof SETTINGS!=='undefined'&&SETTINGS.roofs==='always')?'always':'selectively'; // official client modes, persisted
 async function g3dLoadRoofs(){ return worldLoad(ACTIVE_NAME); }
 function g3dUnitFingerprint(unit){
   let h=0, vc=0;
@@ -6401,7 +6632,7 @@ window.__roofs={
   expectedCounts:()=>{ const o={}; if(ROOF&&ROOF.data) for(const rid in ROOF.data) o[rid]=ROOF.data[rid].length; return o; },
   meta:()=>ROOF?ROOF.meta:null,
   mode:()=>ROOF_MODE,
-  setMode:(m)=>{ ROOF_MODE=(m==='always')?'always':'selectively'; const b=$('btnRoofs'); if(b) b.textContent='Hide roofs: '+(ROOF_MODE==='always'?'Always':'Selectively'); g3dRoofTick(); return ROOF_MODE; },
+  setMode:(m)=>{ ROOF_MODE=(m==='always')?'always':'selectively'; if(typeof settingsSet==='function') settingsSet({roofs:ROOF_MODE}); const b=$('btnRoofs'); if(b) b.textContent='Hide roofs: '+(ROOF_MODE==='always'?'Always':'Selectively'); g3dRoofTick(); return ROOF_MODE; },
   active:()=>ROOF?ROOF.activeKey:-1,
   tiles:()=>ROOF?ROOF.tile.size:0,
   clusters:()=>ROOF&&ROOF.clusters?ROOF.clusters.length:0,
@@ -6634,7 +6865,20 @@ const ITEM_PATHS={"Abyssal whip": "assets/items/abyssal-whip.png", "Adamant boot
 "Training shortsword": "assets/items/training-sword.png", "Bronze shortsword": "assets/items/bronze-sword.png", "Iron shortsword": "assets/items/iron-sword.png", "Steel shortsword": "assets/items/steel-sword.png", "Sack": "assets/items/herb-sack.png", "Toy horse": "assets/items/toy-horse-brown.png", "Brown toy horsey": "assets/items/toy-horse-brown.png", "Ardougne diary": "assets/items/pink-diary.png", "Diary": "assets/items/pink-diary.png"};
 const NPC_PATHS={"chicken": "assets/npc/chicken-1.png", "rat": "assets/npc/giant-rat.png", "goblin": "assets/npc/goblin.png", "cow": "assets/npc/cow-1.png", "spider": "assets/npc/spider.png", "skeleton": "assets/npc/skeleton-catacombs-of-kourend.png", "zombie": "assets/npc/zombie-level-13.png", "wolf": "assets/npc/wolf.png", "hillgiant": "assets/npc/hill-giant.png", "mossgiant": "assets/npc/moss-giant.png", "blackknight": "assets/npc/black-knight-male.png", "lesserdemon": "assets/npc/lesser-demon.png", "greaterdemon": "assets/npc/greater-demon.png", "kbd": "assets/npc/king-black-dragon.png", "skeletonAlly": "assets/npc/skeleton-catacombs-of-kourend.png", "wolfAlly": "assets/npc/wolf.png"};
 const UI_PATHS={"Damage hitsplat.png": "assets/ui/damage-hitsplat.png", "Hitpoints icon.png": "assets/ui/skill-hitpoints.png", "Attack icon.png": "assets/ui/skill-attack.png", "Prayer icon.png": "assets/ui/skill-prayer.png", "Magic icon.png": "assets/ui/skill-magic.png", "Ranged icon.png": "assets/ui/skill-ranged.png", "Defence icon.png": "assets/ui/skill-defence.png", "Coins 10000.png": "assets/ui/coins-10000.png", "Uncut sapphire.png": "assets/ui/uncut-sapphire.png", "Agility icon.png": "assets/ui/skill-agility.png", "Strength icon.png": "assets/ui/skill-strength.png", "Skills icon.png": "assets/ui/skills-native.png", "Combat icon.png": "assets/ui/combat-native.png", "Poison hitsplat.png": "assets/ui/poison-hitsplat.png", "Venom hitsplat.png": "assets/ui/venom-hitsplat.png", "Blocked hitsplat.png": "assets/ui/blocked-hitsplat.png", "Font digits.png": "assets/ui/font-digits.png", "World map icon.png": "assets/ui/worldmap-native.png", "Compass.png": "assets/ui/compass-native.png", "Hitpoints orb.png": "assets/ui/orb-hp-native.png", "Prayer orb.png": "assets/ui/orb-prayer-native.png", "Run energy orb.png": "assets/ui/orb-run-native.png"};
-const AUD_URLS={"levelup": "assets/audio/level-up-fireworks.ogg", "quest": "assets/audio/quest-complete-1.ogg", "fireblast": "assets/audio/fire-blast.ogg", "teleport": "assets/audio/teleport.ogg", "musGame": "assets/audio/harmony.ogg", "musMenu": "assets/audio/scape-main.ogg"};
+const AUD_URLS={"fireblast":"assets/audio/fire-blast.ogg","teleport":"assets/audio/teleport.ogg",
+"musMenu":"assets/audio/scape-main.ogg","musGarden":"assets/audio/music/garden.ogg",
+"musMedieval":"assets/audio/music/medieval.ogg","musAdventure":"assets/audio/music/adventure.ogg",
+"musDoorways":"assets/audio/music/doorways.ogg","musChurch":"assets/audio/music/church_music_1.ogg",
+"musChurch2":"assets/audio/music/church_music_2.ogg","musCellar":"assets/audio/music/cellar_song.ogg",
+"musMelodrama":"assets/audio/music/melodrama.ogg","musCastleWars":"assets/audio/music/castlewars.ogg",
+"jinAdvAtk":"assets/audio/music/jingle_29_advance_attack.ogg","jinAdvAtk2":"assets/audio/music/jingle_30_advance_attack2.ogg",
+"jinAdvRng":"assets/audio/music/jingle_57_advance_ranged.ogg","jinAdvRng2":"assets/audio/music/jingle_58_advance_ranged2.ogg",
+"jinAdvMag":"assets/audio/music/jingle_51_advance_magic.ogg","jinAdvMag2":"assets/audio/music/jingle_52_advance_magic2.ogg",
+"jinCombat":"assets/audio/music/jingle_299_combat_level_up.ogg","jinDeath":"assets/audio/music/jingle_89_death.ogg",
+"jinQuest1":"assets/audio/music/jingle_152_quest_complete_1.ogg","jinQuest2":"assets/audio/music/jingle_153_quest_complete_2.ogg",
+"jinQuest3":"assets/audio/music/jingle_154_quest_complete_3.ogg","jinCwDraw":"assets/audio/music/jingle_80_castlewars_draw.ogg",
+"jinCwLose":"assets/audio/music/jingle_81_castlewars_lose.ogg","jinCwWin":"assets/audio/music/jingle_82_castlewars_win.ogg",
+"jinGe":"assets/audio/music/jingle_86_grand_exchange_trade_jingle.ogg","jinScape":"assets/audio/music/jingle_280_scape_main_jingle.ogg"};
 const HERO_PATHS={"warrior": "assets/heroes/warrior.png", "ranger": "assets/heroes/ranger.png", "mage": "assets/heroes/mage.png"};
 const ITEM_IMGS={}, NPC_IMGS={}, NPC_WHITE={}, UI_IMGS={}, HERO_IMGS={};
 const GOD_ICON={ Bandos:'Attack icon.png', Zamorak:'Magic icon.png', Armadyl:'Ranged icon.png',
@@ -6738,8 +6982,19 @@ resize();
 document.addEventListener('fullscreenchange',()=>{ try{ resize(); }catch(e){} });
 let lastT=performance.now();
 let frameErrs=0, lastFrameErr=0;
+const PERF={frames:0,fps:0,frameMs:0,_t:0,_n:0,_acc:0};
+window.__perf={fps:()=>PERF.fps,frameMs:()=>Math.round(PERF.frameMs*10)/10,frames:()=>PERF.frames,
+  drawCalls:()=>{ try{ return V3D.renderer?V3D.renderer.info.render.calls:null; }catch(e){ return null; } },
+  triangles:()=>{ try{ return V3D.renderer?V3D.renderer.info.render.triangles:null; }catch(e){ return null; } },
+  entities:()=>({enemies:G?G.enemies.length:0,allies:G?G.allies.length:0,gems:G?G.gems.length:0,
+    zones:(G&&G.zones)?G.zones.length:0,parts:G?G.parts.length:0}),
+  snapshot:function(){ return {fps:this.fps(),frameMs:this.frameMs(),drawCalls:this.drawCalls(),
+    triangles:this.triangles(),entities:this.entities()}; }};
 function loop(now){
   requestAnimationFrame(loop);
+  { const d=now-(PERF._last||now); PERF._last=now; PERF.frames++;
+    if(d>0&&d<1000){ PERF.frameMs=PERF.frameMs*0.9+d*0.1; PERF._acc+=d; PERF._n++;
+      if(PERF._acc>=500){ PERF.fps=Math.round(PERF._n/(PERF._acc/1000)); PERF._acc=0; PERF._n=0; } } }
   let dt=(now-lastT)/1000; lastT=now;
   if(dt>0.05) dt=0.05;
   if(!G) return;
@@ -6760,8 +7015,7 @@ function loop(now){
       try{
         ctx.setTransform(DPR,0,0,DPR,0,0);
         ctx.fillStyle='#5d8f3e'; ctx.fillRect(0,0,VW,VH);
-        ctx.fillStyle='#ffd75e'; ctx.font='800 15px "RogueScape UF",Arial,sans-serif'; ctx.textAlign='center';
-        ctx.fillText('Recovering…', VW/2, VH/2);
+        bfDraw(ctx,'Recovering...',VW/2,VH/2,496,'#ffd75e',1.2,'center');
       }catch(e){}
       try{ drawMinimap(); }catch(e){}
     }
@@ -7874,6 +8128,7 @@ function s4StrikeEff(eff,e,mult,sc,status){
 }
 function s4MakeZone(x,y,r,dur,kind,mult,sc){
   if(!G.zones) G.zones=[];
+  dur=dur*(1+(((G.P&&G.P.stats&&G.P.stats.dur)||0))/100); /* Duration affix wired (was dead) */
   G.zones.push({x,y,r,t:0,dur,kind,mult,sc:sc||1,tickT:0});
   if(kind==='tornado'){ blessSfx('varl_pm_boss_blue_tornado_spawn_01',0.85,600); blessSfx('varl_pm_boss_blue_tornado_loop_01',0.6,1500); }
   else if(kind==='whirlpool'||kind==='vortex') blessSfx('whirlpool',0.8,700);
@@ -7891,7 +8146,7 @@ function playerAttack(dt){
   P.atkT-=dt; if(P.atkT>0) return;
   const s=P.stats, S=s4P(), arch=w.arch||'sword', A=ARCH[arch]||ARCH.sword;
   const rate=(w.wtime||A.time)/Math.max(0.3,(1+s.aspd/100+(S.dynAspd||0)/100));
-  const range=A.proj?340:60+(w.warea||100)*0.3;
+  const range=A.proj?340:(60+(w.warea||100)*0.3)*(1+((s.atkArea||0))/200);
   let best=null,bd=1e18; for(const e of G.enemies){ const d=dist2(P,e); if(d<bd){bd=d;best=e;} }
   if(!best||bd>range*range) return;
   P.atkT=rate; P.swingT=0.14; P.atkMoveT=0.3; P.face=best.x>=P.x?1:-1; P.atkPulse=G.time; P.atkTarget=best;
@@ -7917,7 +8172,7 @@ function playerAttack(dt){
     }
   } else {
     damageEnemy(best,dmgBase,{fromAttack:true,type:'attack',kb:{x:(best.x-P.x)*2.4*kbMul,y:(best.y-P.y)*2.4*kbMul}});
-    const cleaveR=range*0.72;
+    const cleaveR=range*0.72*(1+((s.atkArea||0)+(s.area||0))/100); /* Attack Area affix wired (was dead) */
     for(const e2 of G.enemies){ if(e2!==best&&!e2.dead&&Math.hypot(e2.x-P.x,e2.y-P.y)<cleaveR+e2.r) damageEnemy(e2,dmgBase*0.5,{fromAttack:true,type:'attack',noRider:true,kb:{x:(e2.x-P.x)*1.4,y:(e2.y-P.y)*1.4}}); }
     SFX.hit(w);
   }
@@ -7986,7 +8241,7 @@ function killEnemy(e){
   const P=G.P, S=s4P(); P.kills++;
   monSfx(e,'death');
   burst(e.x,e.y,e.boss?'#ff4040':'#d8c491',e.boss?40:9,160,3);
-  if(e.final){ victory(); }
+  if(e.final){ victory(); } else if(e.boss&&typeof playJingle==='function') playJingle('jinQuest3'); /* champion: quest complete 3 (154) */
   let xpLeft=e.xp;
   while(xpLeft>0){ const v=Math.min(xpLeft,irand(1,5)); xpLeft-=v; G.gems.push({x:e.x+rand(-14,14),y:e.y+rand(-14,14),v,t:rand(0,6),fly:false}); }
   if(s4HasFx('skeletonXp')&&((e.spr||'')+(e.name||'')).toLowerCase().includes('skeleton')&&Math.random()<0.5) G.gems.push({x:e.x,y:e.y,v:2,t:0,fly:false}); /* Harvest Gloves: skeletons drop extra XP */
@@ -9333,7 +9588,7 @@ function shopBuy(i){
   META.stock.splice(i,1);
   invAdd(e.item); metaSave(); invRender();
   toast('Bought: '+itemDisplayName(e.item), getRarColor(e.item.rar));
-  try{ sfxPlay('ge_place_item',0.6,0,80); SFX.coin(); }catch(e){}
+  try{ sfxPlay('ge_place_item',0.6,0,80); SFX.coin(); if(typeof playJingle==='function') playJingle('jinGe'); }catch(e){} /* GE trade jingle 86 on completed purchase */
 }
 function openShop(){ if(!META.stock) shopGenStock(); $('shopScreen').classList.remove('hidden'); if(typeof selectTab==='function') selectTab('inv'); shopRender(); invRender(); ifFit('shopWrap','shopPanel',488,320); }
 function closeShop(){ $('shopScreen').classList.add('hidden'); invRender(); }
@@ -9643,7 +9898,7 @@ async function enterHub(){
   if(!META.stock||window.__shopRotate){ shopGenStock(); window.__shopRotate=false; } /* reroll integrity: portal-quit-hub must not farm stock; rotates after a finished run */
   HUB.in=true; G3D.active=true;
   loadScreenShow(false);
-  try{ setMusic('menu'); }catch(e){}
+  try{ setMusic('hub'); }catch(e){} /* Melodrama, the Castle Wars lobby track */
   try{
     chat('Welcome to Castle Wars.','');
     chat('Enter the Zamorak or Saradomin portal to fight in Varrock. The Guthix portal changes your hero, Lanthus trades, and the bank chest holds your stash.','#b3a077');
@@ -9850,8 +10105,8 @@ setInterval(()=>{
   '<p>Varrock and the Castle Wars lobby are decoded from the <b>revision 242 game cache</b>: terrain, buildings, roofs, models, animations, sprites and sounds are the game\u2019s own files, exported offline and bundled. Roofs hide the client\u2019s way — roof groups are flood-filled from the cache\u2019s under-roof tile flag, and entering a building suppresses the upper planes over it (bridge decks are floors and never hide) until you step out. The MENU tab\u2019s <b>Hide roofs</b> setting offers the client\u2019s two modes: Selectively, or Always \u2014 Always is genuine plane limiting (only plane 0 renders, bridge decks exempt), derived per instance from cache heights: 11,618 Varrock loc instances vs 11,627 counted in the cache (0.08%, ground-height upper pieces), terrain by the same test.</p>'+
   '<h4>Named exceptions</h4>'+
   '<p>Anything that cannot come from the game files is named here, never silently substituted:</p>'+
-  '<p>1. Combat sound effects are the cache\u2019s own synthesis recipes (SOUNDEFFECTS index) rendered with the client\u2019s synth maths \u2014 the cache holds recipes, not recordings, so rendering is a reimplementation of the client synthesiser. Which sound belongs to which creature is server-side in OSRS and not in the cache; the mapping follows Jagex\u2019s own GAMEVALS names in the cache (355=chicken_attack, 469=goblin_attack, \u2026). Every roster monster has its genuine attack, death and hit sounds. Every roster weapon (80 entries) has its attack sound from the same recipes, evidence graded honestly: 6 exact-name (abyssal whip, dragon claws, granite maul, keris, dark bow, Osmumten\u2019s fang), 47 by weapon category (the genuine OSRS weapon-type families 2497\u20132573 \u2014 hacksword for scimitars/longswords, stabsword for daggers/shortswords, baxe, 2h, godsword, bonespear and so on), 10 specific inferences (crystal weapons, sanguinesti blood family, Tumeken\u2019s shadow shadow family, venator bow, barrelchest anchor, training sword wood family, blowpipe dart) and 17 generic inferences \u2014 powered staves and sceptres with no named cast sound in the cache use the genuine fireblast cast/hit pair, not claimed exact. Which sound a weapon makes is likewise server-side; the exact per-weapon server choice cannot be read from the game files, so category mapping is the strongest evidence the files offer. Coin (2115), gem (2655), interface click (2266), pickup (2739), loot reveal (5938), block (511) and equip sounds (2229\u20132249 family) are genuine cache sounds. Volume is ours (the server sends it in OSRS): distance attenuation over ~16 tiles. The one remaining synthesized cue is dash \u2014 OSRS has no dash or run whoosh in GAMEVALS, so no genuine equivalent exists. Ambient sound is genuine cache data where the cache binds it: 113 loc-bound emitters (portals 3139, fountains, ranges, clocks, breeze/bird trees, bank desks) with their def distances, change ticks and visibility. Area ambience (market/crowd at the square and GE, church bells, Blue Moon Inn, anvils/furnace, windmill, farm, river, wind) uses genuine area sounds bound to rectangles anchored on the real features \u2014 OSRS binds areas server-side, so the rectangles, linear attenuation, pan and tick timing are named inference. Interface refusal (2268/2269), bank bell (2022), GE trade set (3925\u20133930), equip family completion, portal teleport (5350) and prayer_off (2673) are genuine; no PM ding, unequip or shop buy/sell sound exists in the cache (proven absent) \u2014 unequip reuses the equip sound. Lanthus is correctly silent \u2014 no combat sounds exist for him.<br>'+
-  '2. The bank, shop, chatbox, inventory and worn-equipment interfaces are rebuilt from the rev242 interface definitions (groups 12, 300, 162, 149, 387) at native coordinates with the cache\u2019s own sprites and genuine bitmap fonts 494\u2013497 plus 645/646/764/819 wired; native 33x36 tab icons with active variants; flat bar fills and stone scrollbars. Remaining RogueScape UF DOM text (cards, settings, stats headings) is named UI debt \u2014 the genuine-font conversion of those surfaces is deferred, not faked. Compass (169), orb discs (1060/1063/1064), world-map (1439), combat (168), skills (775) and skill icons (197\u2013204) are the native cache sprites. Remaining RogueScape screens (blessing cards, pause, hiscores, toasts) have no cache interface and still use a community recreation font for body text; genuine bitmap fonts cover interfaces, hitsplats and loot names.<br>'+
+  '<p>1. Combat sound effects are the cache\u2019s own synthesis recipes (SOUNDEFFECTS index) rendered with the client\u2019s synth maths \u2014 the cache holds recipes, not recordings, so rendering is a reimplementation of the client synthesiser. Which sound belongs to which creature is server-side in OSRS and not in the cache; the mapping follows Jagex\u2019s own GAMEVALS names in the cache (355=chicken_attack, 469=goblin_attack, \u2026). Every roster monster has its genuine attack, death and hit sounds. Every roster weapon (80 entries) has its attack sound from the same recipes, evidence graded honestly: 6 exact-name (abyssal whip, dragon claws, granite maul, keris, dark bow, Osmumten\u2019s fang), 47 by weapon category (the genuine OSRS weapon-type families 2497\u20132573 \u2014 hacksword for scimitars/longswords, stabsword for daggers/shortswords, baxe, 2h, godsword, bonespear and so on), 10 specific inferences (crystal weapons, sanguinesti blood family, Tumeken\u2019s shadow shadow family, venator bow, barrelchest anchor, training sword wood family, blowpipe dart) and 17 generic inferences \u2014 powered staves and sceptres with no named cast sound in the cache use the genuine fireblast cast/hit pair, not claimed exact. Which sound a weapon makes is likewise server-side; the exact per-weapon server choice cannot be read from the game files, so category mapping is the strongest evidence the files offer. Coin (2115), gem (2655), interface click (2266), pickup (2739), loot reveal (5938), block (511) and equip sounds (2229\u20132249 family) are genuine cache sounds. Volume is ours (the server sends it in OSRS): distance attenuation over ~16 tiles. The one remaining synthesized cue is dash \u2014 OSRS has no dash or run whoosh in GAMEVALS, so no genuine equivalent exists. Ambient sound is genuine cache data where the cache binds it: 113 loc-bound emitters (portals 3139, fountains, ranges, clocks, breeze/bird trees, bank desks) with their def distances, change ticks and visibility. Area ambience (market/crowd at the square and GE, church bells, Blue Moon Inn, anvils/furnace, windmill, farm, river, wind) uses genuine area sounds bound to rectangles anchored on the real features \u2014 OSRS binds areas server-side, so the rectangles, linear attenuation, pan and tick timing are named inference. Interface refusal (2268/2269), bank bell (2022), GE trade set (3925\u20133930), equip family completion, portal teleport (5350) and prayer_off (2673) are genuine; no PM ding, unequip or shop buy/sell sound exists in the cache (proven absent) \u2014 unequip reuses the equip sound. Lanthus is correctly silent \u2014 no combat sounds exist for him. Music is the cache\u2019s own note sequences (indexes 6/11) rendered by a reimplementation of the client music synth over the cache patches/samples \u2014 same exception class as the SFX recipes, no soundfont. Area tracks are genuine (Garden at the square, Medieval south-east, Adventure palace/north, Doorways north fringe, Church Music in the church, Cellar Song at the west bank, Melodrama in the Castle Wars lobby, full Scape Main at the menu); zone rectangles and hysteresis are named inference because area binding is server-side. Harmony is Lumbridge music, not Varrock \u2014 the old label was wrong and the track is retired from the run. Jingles (advance by hero class, death, quest complete, GE trade) overlay the area track ducked to about a third, as in the client; the class-to-advance-jingle mapping is named. Castle Wars win/lose/draw jingles ship wired-ready but unused \u2014 there is no Castle Wars match to score.<br>'+
+  '2. The bank, shop, chatbox, inventory and worn-equipment interfaces are rebuilt from the rev242 interface definitions (groups 12, 300, 162, 149, 387) at native coordinates with the cache\u2019s own sprites and genuine bitmap fonts 494\u2013497 plus 645/646/764/819 wired; native 33x36 tab icons with active variants; flat bar fills and stone scrollbars. All DOM text (cards, settings, stats, blessings, hiscores, pause/end/codex) is rendered in the genuine cache bitmap fonts, converted word-by-word to glyph canvases; only the hiscore name input keeps a system font, since typed text cannot be bitmap-rendered live. Compass (169), orb discs (1060/1063/1064), world-map (1439), combat (168), skills (775) and skill icons (197\u2013204) are the native cache sprites. RogueScape screens with no cache interface (blessing cards, pause, hiscores, toasts, codex) are named RogueScape screens wearing genuine materials and genuine bitmap-font text. Settings (volumes incl. master/area, mute, music, hide-roofs mode, camera zoom, brightness, chat hidden) persist on this device in one versioned store; brightness curve and zoom distance-scaling are named inferences, as the client behaviour is code, not cache data.<br>'+
   '3. Creature animations corrected 2026-12-14: eight shipped attack clips were defend/walk/hellhound/longjump mis-bindings; genuine attack, death and block sequences now play for every creature (rat attack 4933 exists \u2014 the earlier no-attack claim was wrong), the hero (death 836, run 824, eat 829, per-weapon blocks) and the King Black Dragon (breaths 81\u201384, death 92, block 4638). Binding is server-side in OSRS; evidence is GAMEVALS names plus framemap and priority signature. Halberd attack is 429 spear_lunge with block 431 (407 was dhsword_slash); visual-confirm on phone.<br>'+
   '4. The Greater Demon Champion does not exist in the game; it is the genuine greater demon at boss scale.<br>'+
   '5. Pickup visuals: Magnet is the genuine item 2410 model, Obelisk uses the genuine obelisk glow spotanim 2122, XP gems and the Red Gem keep their original drawn look by owner decision (the genuine uncut sapphire/ruby models were tried and reverted), pickups stand on the genuine summon-floor spotanim 481. Mineral Spring, Stone of Collecting and Stone of Stamina have no exact game equivalent (closest genuine: Healer spring object, none, Stamina potion) and keep drawn glyphs, named here.<br>'+
@@ -9902,7 +10157,9 @@ window.__meta=META;
 /* boot: straight into the hub. The old hero-select screen stays as the
    fallback if the 3D hub cannot load on this device. */
 (function bootHub(){
+  try{ settingsApplyUI(); settingsApplyBrightness(); if(typeof G3D!=='undefined') G3D.zoom=SETTINGS.zoom; }catch(e){}
   wireHubButtons();
+  try{ bfDomInit(); }catch(e){}
   try{ const hp=$('hiscorePanel'), host=$('scoresHost'); if(hp&&host) host.appendChild(hp); }catch(e){}
   setActiveWorld('castlewars');
   invRender();
