@@ -914,6 +914,35 @@
     .heroCard,.blessCard{transition:none;}
     .heroCard:hover,.blessCard:hover{transform:none;}
   }
+
+  /* ===== Definitive top-HUD layout + hub-safe hide button (owner
+     screenshots 2026-12-17: timer/kills over the boss bar with the
+     sidebar hidden; no unhide button back in the lobby) =====
+     Boss bar and timer/kills can never overlap, by construction:
+     - Sidebar shown: the timer column is capped at 212px at the
+       view's top-right; the boss bar is centred in the view MINUS
+       that 224px reserve and capped to fit it, in both frames.
+     - Sidebar hidden: the timer drops below the orb cluster at the
+       frame's right edge; the boss bar is centred in the view minus
+       the cluster column (--sideW) and capped to fit.
+     - Blessing icons wrap inside the timer column (capped height),
+       so a long blessing list grows down, never sideways into the
+       boss bar. */
+  #runLine{max-width:212px;}
+  #blessIcons{flex-wrap:wrap;max-width:196px;max-height:52px;overflow:hidden;}
+  #bossBar,body.cssRotated #bossBar{left:calc((100% - 224px)/2);width:min(300px,calc(100% - 240px));max-width:none;}
+  #bossName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  body.sideHidden #runLine{top:calc(var(--clusterH) + 6px);right:8px;}
+  body.sideHidden #bossBar,body.cssRotated.sideHidden #bossBar{left:calc((100% - var(--sideW))/2);width:min(300px,calc(100% - var(--sideW) - 16px));max-width:none;}
+  /* Hide/unhide arrow, frame-anchored (see DOM note): identical
+     scaled spot it occupied inside the cluster — native (193,124)
+     44x44 in the 249-wide stage = 12px right inset, all scaled by
+     --mmS; rotated frame adds the gesture-strip inset the cluster
+     itself uses. Visible in hub and run, hidden only in menu. */
+  #mmHideBtn{left:auto;top:calc(124px * var(--mmS));right:calc(12px * var(--mmS));width:calc(44px * var(--mmS));height:calc(44px * var(--mmS));z-index:40;}
+  #mmHideBtn img{width:calc(16px * var(--mmS));height:calc(16px * var(--mmS));}
+  body.cssRotated #mmHideBtn{right:calc(max(54px, env(safe-area-inset-bottom, 0px)) + 12px * var(--mmS));}
+  body.state-menu #mmHideBtn{display:none !important;}
 </style>
 </head>
 <body class="state-menu">
@@ -1199,9 +1228,16 @@
     <div class="orbPill" id="orbSpecPill"><img class="orbFrame" src="assets/ui/orb-frame-1071.png" alt=""><img class="orbEmpty" src="assets/ui/orb-filler-empty-1059.png" alt=""><div class="orbFillWrap"><img class="orbFill" id="orbSpecFill" src="assets/ui/orb-filler-spec-1607.png" alt=""></div><img class="orbIcon" src="assets/ui/orb-icon-swords-1610.png" alt=""><div class="orbNum" id="orbSpec"></div></div>
     <img id="worldMapRing" src="assets/ui/worldmap-ring-1438.png" alt="">
     <img id="worldMapIcon" src="assets/ui/worldmap-icon-1439.png" alt="">
-    <button id="mmHideBtn" type="button" title="Hide minimap" aria-label="Hide or show minimap"><img id="mmHideArrow" src="assets/ui/if-scroll-down.png" alt=""></button>
     <img id="mmBottom" src="assets/ui/mm-bottom-1611.png" alt="">
   </div>
+  <!-- Unified hide/unhide arrow: a direct child of the frame, NOT of
+       #mapCluster. In the hub the cluster is display:none, which used
+       to take the only unhide button with it — leaving a run with the
+       UI hidden trapped the player with no way back (owner bug
+       2026-12-17). Frame-anchored at the exact scaled wiki-button
+       spot, it is visible and tappable in hub and run, shown or
+       hidden; only the menu state hides it. -->
+  <button id="mmHideBtn" type="button" title="Hide minimap and side panel" aria-label="Hide minimap and side panel" aria-pressed="false"><img id="mmHideArrow" src="assets/ui/if-scroll-down.png" alt=""></button>
 
 <script>
 /* Cache-busting: version query on every asset fetch (GLB/JSON/bin
@@ -3445,7 +3481,6 @@ function draw(){
   if(G.pickups) for(const pk of G.pickups){ const pdef=PICKUP_DEFS[pk.id]; if(!pdef) continue;
     const pbob=Math.sin(pk.t*3+pk.bob)*2;
     ctx.save(); ctx.translate(pk.x,pk.y+pbob);
-    ctx.globalAlpha=0.4; ctx.fillStyle=pdef.col; ctx.beginPath(); ctx.ellipse(0,6,13,5,0,0,7); ctx.fill(); ctx.globalAlpha=1;
     ctx.fillStyle=pdef.col; ctx.beginPath(); ctx.arc(0,0,pk.id==='redgem'?10:8,0,7); ctx.fill();
     bfDraw(ctx,pdef.name[0],0,0,494,'#0c0a08',0.9,'center'); ctx.restore(); }
   // coins sparkle
@@ -4636,7 +4671,8 @@ function g3dClaimLoot(l){
   return rec;
 }
 /* ---- bonus-drop pickup rendering ----
-   A coloured ground disc with the pickup's icon floating above it.
+   The pickup's icon floating above the ground — no ground disc
+   or circle under it (owner, 2026-12-17).
    Icons come from the game files where OSRS has one (Heart = the
    hitpoints icon, Wing = the feather, Shield = the granite shield,
    Orb of Power = the strength icon, Stone of Experience = the skills
@@ -4676,21 +4712,21 @@ function pickupGlyphTex(id){
 }
 function g3dMakePickup(){
   const grp=new THREE.Group();
-  const disc=new THREE.Mesh(new THREE.CircleGeometry(0.37,24), new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.35,depthWrite:false}));
-  disc.rotation.x=-Math.PI/2; disc.position.y=0.03; grp.add(disc);
+  /* No ground disc/circle under gems or stat-buff drops (owner,
+     2026-12-17): the floating icon/gem alone marks the drop. The
+     rarity-coloured loot beam glow is a separate system, kept. */
   const icon=new THREE.Mesh(new THREE.PlaneGeometry(0.68,0.68), new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide}));
   icon.position.y=0.62; grp.add(icon);
   const gem=new THREE.Mesh(G3D.geoGem,new THREE.MeshBasicMaterial({color:0xff2a3c}));
   gem.scale.set(2.2,2.2,2.2); gem.position.y=0.5; gem.visible=false; grp.add(gem);
   grp.visible=false; G3D.group.add(grp);
-  return {grp:grp,disc:disc,icon:icon,gem:gem};
+  return {grp:grp,icon:icon,gem:gem};
 }
 function g3dClaimPickup(pk){
   G3D.pickRecs=G3D.pickRecs||new Map();
   let rec=G3D.pickRecs.get(pk); if(rec) return rec;
   rec=(G3D.freePicks&&G3D.freePicks.pop())||g3dMakePickup(); G3D.pickRecs.set(pk,rec);
   const def=PICKUP_DEFS[pk.id];
-  rec.disc.material.color.set(def?def.col:'#ffffff');
   if(pk.id==='redgem'){ rec.gem.visible=true; rec.icon.visible=false; }
   else { rec.gem.visible=false; rec.icon.visible=true;
     const img=PICKUP_IMGS[pk.id];
@@ -4847,8 +4883,7 @@ function g3dSyncAll(cam){
     for(const pk of G.pickups){ seenPk.add(pk); const rec=g3dClaimPickup(pk);
       rec.grp.visible=true;
       rec.grp.position.set(w2sx(pk.x),groundH(w2sx(pk.x),w2sz(pk.y)),w2sz(pk.y));
-      rec.disc.visible=false;
-      loopSpot(rec,'floorSpot',481,pk.x,pk.y,'ground',pk.t,0.32); /* summon_floor under the pickup */
+      /* no summon-floor circle under the pickup (owner, 2026-12-17) */
       if(pk.id==='obelisk') loopSpot(rec,'glowSpot',2122,pk.x,pk.y,'ground',pk.t,0.5);
       if(pk.id==='redgem'){ /* original drawn Red Gem (owner preference, 2026-12-14) */
         if(rec.modelInst) rec.modelInst.obj.visible=false;
@@ -4863,7 +4898,7 @@ function g3dSyncAll(cam){
       }
       else { rec.icon.position.y=0.62+Math.sin(pk.t*3+pk.bob)*0.07; rec.icon.rotation.y=Math.atan2(cam.position.x-w2sx(pk.x),cam.position.z-w2sz(pk.y)); }
     }
-    if(G3D.pickRecs) for(const entry of Array.from(G3D.pickRecs)){ if(!seenPk.has(entry[0])){ entry[1].grp.visible=false; loopSpotRelease(entry[1],'floorSpot'); loopSpotRelease(entry[1],'glowSpot'); if(entry[1].modelInst) entry[1].modelInst.obj.visible=false; G3D.pickRecs.delete(entry[0]); (G3D.freePicks=G3D.freePicks||[]).push(entry[1]); } }
+    if(G3D.pickRecs) for(const entry of Array.from(G3D.pickRecs)){ if(!seenPk.has(entry[0])){ entry[1].grp.visible=false; loopSpotRelease(entry[1],'glowSpot'); if(entry[1].modelInst) entry[1].modelInst.obj.visible=false; G3D.pickRecs.delete(entry[0]); (G3D.freePicks=G3D.freePicks||[]).push(entry[1]); } }
   } else if(G3D.pickRecs&&G3D.pickRecs.size){ for(const entry of Array.from(G3D.pickRecs)){ entry[1].grp.visible=false; (G3D.freePicks=G3D.freePicks||[]).push(entry[1]); } G3D.pickRecs.clear(); }
   // projectiles: weapon shots and dragonfire are the genuine cache
   // spotanim models, flown tip-first along their velocity; blessing
@@ -5801,10 +5836,14 @@ function entDispose(inst){
    static export applied, or the water sinks under the pavement
    again. Named inferences (Codex 13): exact animation phase and
    the texture-17 scroll rate are client code, not cache data. */
-const ENV={ready:false,defs:null,instances:null,seqMeta:null,builtRegions:{},groups:[],partGeo:{},suppressed:0,unmatched:0,hideKey:{},roofMaps:{}};
+const ENV={ready:false,defs:null,instances:null,seqMeta:null,builtRegions:{},groups:[],partGeo:{},suppressed:0,unmatched:0,mismatchSkipped:0,mismatchSuppressed:0,hideKey:{},roofMaps:{}};
 const TEX_ANIM_PX_PER_CYCLE=100; /* texture-17 scroll: 100 px/cycle-unit -> 0.78125 tex/s */
 function envRoofMap(world){
-  if(ENV.roofMaps[world]) return ENV.roofMaps[world];
+  const cached=ENV.roofMaps[world];
+  /* A map built before the Always plane list existed lacks every 'all'
+     entry (floating baskets/ropes in Always mode): rebuild it once
+     that list lands instead of caching the incomplete map forever. */
+  if(cached&&(!ROOF||!ROOF.alwaysPlaneList||cached._hasAlways)) return cached;
   const map=new Map();
   if(ROOF&&ROOF.byCluster){
     for(const entry of ROOF.byCluster){
@@ -5815,6 +5854,7 @@ function envRoofMap(world){
     if(alwaysSrc) for(const e of alwaysSrc) for(const ix of e.idxs){
       const k=e.mesh.uuid+':'+ix; if(!map.has(k)) map.set(k,'all');
     }
+    map._hasAlways=!!ROOF.alwaysPlaneList;
   }
   ENV.roofMaps[world]=map;
   return map;
@@ -5889,7 +5929,10 @@ function envBuildRegion(rid){
   const roofMap=envRoofMap(world);
   const used=new Set();
   const groupMap=new Map();
-  let suppressed=0, unmatched=0;
+  let suppressed=0, unmatched=0, mismatchSkipped=0;
+  const unitFaces=meshes=>{ let f=0;
+    for(const m of meshes){ const gg=m.geometry; f+=gg.index?gg.index.count/3:gg.attributes.position.count/3; }
+    return f; };
   for(const row of ENV.instances){
     if(String(row.region)!==rid) continue;
     if(row.anim===504) continue; /* CW portals: entity-animated already */
@@ -5901,14 +5944,28 @@ function envBuildRegion(rid){
     const rx=Math.max(sx/2,0.75), rz=Math.max(sy/2,0.75);
     let best=null, bestD=1e9;
     /* Direct (v,inst) bind first: vMap when the roof fingerprint bound,
-       else the region's own unit list at the same variant index. */
+       else the region's own unit list at the same variant index.
+       FACE-COUNT GUARD (hovering-objects fix, owner screenshot
+       2026-12-16): the terrain-merge exporter folded some locs' other
+       models into the static variant (washing line 686 static faces vs
+       the env part's 188 rope-only faces; 25 such rows). Suppressing
+       that merged instance and posing only the env part deleted the
+       support/clothes/body geometry and left ropes, pulleys, candle
+       and sign fragments hovering. NEVER suppress a static instance
+       whose face count != the env part's: the row stays unmatched,
+       the complete static geometry stays seated, and that loc simply
+       does not animate until the env bundle is re-exported with
+       complete geometry (named in Codex 13). */
     if(row.v!==undefined&&row.v>=0&&row.inst!==undefined&&row.inst>=0){
       const meshes=(ROOF.vMap&&ROOF.vMap[rid]&&ROOF.vMap[rid].has(row.v))
         ?ROOF.vMap[rid].get(row.v):units[row.v];
       if(meshes&&meshes[0]){
         const m0=meshes[0], arr=m0.instanceMatrix?m0.instanceMatrix.array:null, o=row.inst*16;
-        if(arr&&row.inst<m0.count&&(arr[o]||arr[o+5]||arr[o+10]))
-          best={ui:-1,ii:row.inst,x:arr[o+12],y:arr[o+13],z:arr[o+14],faces:part.faces,meshes:meshes};
+        if(arr&&row.inst<m0.count&&(arr[o]||arr[o+5]||arr[o+10])){
+          const faces=unitFaces(meshes);
+          if(faces!==part.faces){ unmatched++; mismatchSkipped++; continue; }
+          best={ui:-1,ii:row.inst,x:arr[o+12],y:arr[o+13],z:arr[o+14],faces:faces,meshes:meshes};
+        }
       }
     }
     if(!best){
@@ -5925,6 +5982,8 @@ function envBuildRegion(rid){
     }
     }
     if(!best){ unmatched++; continue; }
+    if(best.faces!==part.faces){ /* regression assert: never suppress merged geometry */
+      unmatched++; mismatchSkipped++; continue; }
     if(used.has(best.meshes[0].uuid+':'+best.ii)){ unmatched++; continue; }
     const prec=envPartGeometry(String(row.defId),def,part);
     if(!prec){ unmatched++; continue; } /* never suppress static geometry we cannot re-pose */
@@ -5953,7 +6012,28 @@ function envBuildRegion(rid){
       new THREE.Vector3(ms[0]/128,ms[1]/128,ms[2]/128));
     let hideCid=null;
     for(const m of best.meshes){ const v=roofMap.get(m.uuid+':'+best.ii); if(v!==undefined){ hideCid=v; break; } }
-    group.items.push({mat,hideCid,x:best.x,z:best.z});
+    /* Hide inheritance beyond roofMap membership (hovering baskets):
+       wall decor (types 4-7) hangs on a separate wall loc, so it must
+       hide with that wall's roof cluster — the supporting tile is the
+       neighbour in the orientation direction (0 W, 1 N, 2 E, 3 S;
+       verified at the fountain baskets), else its own tile, else a
+       single unambiguous adjacent cluster. Any plane>=1 env item
+       hides in Always mode (plane limiting), map or no map. */
+    if(hideCid===null&&row.type>=4&&row.type<=7&&ROOF&&ROOF.tile){
+      const dirs=[[-1,0],[0,1],[1,0],[0,-1]], d=dirs[row.orientation&3];
+      let cid=ROOF.tile.get((row.x+d[0])+','+(row.y+d[1]));
+      if(cid===undefined) cid=ROOF.tile.get(row.x+','+row.y);
+      if(cid===undefined){
+        const adj=new Set();
+        for(const dd of dirs){ const c=ROOF.tile.get((row.x+dd[0])+','+(row.y+dd[1])); if(c!==undefined) adj.add(c); }
+        if(adj.size===1) cid=adj.values().next().value;
+      }
+      if(cid!==undefined) hideCid=cid;
+    }
+    if(hideCid===null&&row.plane>=1) hideCid='all';
+    group.items.push({mat,hideCid,x:best.x,z:best.z,plane:row.plane,type:row.type,
+      tx:row.x,ty:row.y,orientation:row.orientation,
+      meshKeys:best.meshes.map(m=>m.uuid+':'+best.ii)});
   }
   const zero=new THREE.Matrix4().makeScale(0,0,0);
   for(const group of groupMap.values()){
@@ -5983,17 +6063,23 @@ function envBuildRegion(rid){
     V3D.scene.add(mesh);
     ENV.groups.push(group);
   }
-  ENV.suppressed+=suppressed; ENV.unmatched+=unmatched;
-  if(window.console) console.info('[env] region '+rid+': '+suppressed+' animated locs live, '+unmatched+' unmatched, '+groupMap.size+' posed groups');
+  ENV.suppressed+=suppressed; ENV.unmatched+=unmatched; ENV.mismatchSkipped+=mismatchSkipped;
+  if(window.console) console.info('[env] region '+rid+': '+suppressed+' animated locs live, '+unmatched+' unmatched ('+mismatchSkipped+' face-mismatch static-complete), '+groupMap.size+' posed groups');
 }
 function envApplyHide(world){
   const key=(ROOF&&ROOF.activeKey!==undefined)?ROOF.activeKey:-1;
-  if(ENV.hideKey[world]===key) return;
+  const mapStale=!!(ROOF&&ROOF.alwaysPlaneList&&ENV.roofMaps[world]&&!ENV.roofMaps[world]._hasAlways);
+  if(ENV.hideKey[world]===key&&!mapStale) return;
   ENV.hideKey[world]=key;
+  const roofMap=envRoofMap(world); /* rebuilt if the Always list landed after build */
   for(const group of ENV.groups){
     if(group.world!==world||!group.mesh) continue;
     let dirty=false;
     group.items.forEach((it,i)=>{
+      if(it.hideCid===null&&it.meshKeys){
+        for(const k of it.meshKeys){ const v=roofMap.get(k); if(v!==undefined){ it.hideCid=v; break; } }
+        if(it.hideCid===null&&it.plane>=1) it.hideCid='all';
+      }
       const hidden=(key==='all'&&it.hideCid!==null)||(typeof key==='number'&&key>=0&&it.hideCid===key);
       group.mesh.setMatrixAt(i,hidden?group.zero:it.mat);
       dirty=true;
@@ -6034,7 +6120,7 @@ function envTick(px,pz){
     if(vis) envPoseGroup(group,t);
   }
 }
-window.__env={info:()=>({ready:ENV.ready,builtRegions:Object.keys(ENV.builtRegions),suppressed:ENV.suppressed,unmatched:ENV.unmatched,groups:ENV.groups.length,instances:ENV.groups.reduce((a,g)=>a+g.items.length,0),visibleGroups:ENV.groups.filter(g=>g.mesh&&g.mesh.visible).length})};
+window.__env={info:()=>({ready:ENV.ready,builtRegions:Object.keys(ENV.builtRegions),suppressed:ENV.suppressed,unmatched:ENV.unmatched,mismatchSkipped:ENV.mismatchSkipped,mismatchSuppressed:ENV.mismatchSuppressed,groups:ENV.groups.length,instances:ENV.groups.reduce((a,g)=>a+g.items.length,0),visibleGroups:ENV.groups.filter(g=>g.mesh&&g.mesh.visible).length})};
 window.__cam={info:()=>({fov:V3D.camera?V3D.camera.fov:null,aspect:V3D.camera?V3D.camera.aspect:null,hFov:V3D.camera?2*Math.atan(Math.tan(V3D.camera.fov*Math.PI/360)*V3D.camera.aspect)*180/Math.PI:null,vFovRaw:V3D.camVFovRaw,floored:!!V3D.camVFovFloored,pos:V3D.camera?V3D.camera.position.toArray():null,tgt:G3D.camTgt?G3D.camTgt.toArray():null,dist:(V3D.camera&&G3D.camTgt)?V3D.camera.position.distanceTo(G3D.camTgt):null})};
 /* ---- genuine attack spotanims (cache defs, GAMEVALS-8 names) ----
    rune_arrow_travel 15, crossbowbolt_travel 27, rune_dart_travel 231,
@@ -9164,6 +9250,78 @@ function s4RenderAffixPanel(){
   html+='</div>';
   if(el._h!==html){ el._h=html; el.innerHTML=html; }
 }
+/* Call follower (interface 387, genuine sprite 1343): recalls EVERY
+   ally summon — blessing companions, raised skeletons, clone, swords,
+   all of G.allies — to the hero. Placement is by cache-collision BFS
+   from the hero's tile (the same grid click-to-move pathing uses), so
+   each summon lands on a distinct reachable tile beside the hero:
+   never inside a wall footprint and never across a wall edge, since
+   BFS only crosses steps the client collision allows. Boxed in with
+   no reachable neighbour, summons land on the hero's own tile (valid
+   by construction — the hero stands there). Arrival wears the genuine
+   summon-floor spotanim 481; no dedicated call-follower sound ships
+   in the bundle, so the genuine summon_npc cache sound is the recall
+   cue (category mapping, named in the Codex). HP, life and attack
+   cooldown are untouched — this is a recall, not a refresh. */
+function callFollowers(){
+  if(!G||!G.P) return 0;
+  const P=G.P;
+  const allies=(G.allies||[]).filter(a=>a&&a.life>0);
+  if(!allies.length){
+    toast('You have no follower to call.','#b3a077');
+    try{ SFX.refusal(); }catch(e){}
+    return 0;
+  }
+  const spots=[];
+  if(G.mode==='3d'&&window.__colReady&&typeof COL!=='undefined'&&COL&&
+     typeof simToTile==='function'&&typeof colBFS==='function'&&typeof tileCenterSim==='function'){
+    const pt=simToTile(P.x,P.y);
+    const maxDist=allies.length>36?6:allies.length>16?5:allies.length>7?4:3;
+    const bfs=colBFS(pt.tx,pt.ty,{maxDist:maxDist});
+    const cand=[];
+    for(let i=0;i<bfs.dist.length;i++){
+      const d=bfs.dist[i]; if(d<=0) continue;
+      const tx=COL.x0+(i%COL.w), ty=COL.y0+((i/COL.w)|0);
+      cand.push({tx:tx,ty:ty,d:d,ang:Math.atan2(ty-pt.ty,tx-pt.tx)});
+    }
+    cand.sort((a,b)=>a.d-b.d||a.ang-b.ang);
+    /* nearest ring first; within a ring, stride around it so the first
+       few summons spread around the hero instead of lining one side */
+    for(let d=1;d<=maxDist;d++){
+      const ring=cand.filter(c=>c.d===d); if(!ring.length) continue;
+      let step=5; const gcd=(a,b)=>b?gcd(b,a%b):a;
+      while(ring.length>1&&gcd(step,ring.length)!==1) step++;
+      for(let k=0;k<ring.length;k++){
+        const c=ring[(k*step)%ring.length];
+        spots.push(tileCenterSim(c.tx,c.ty));
+      }
+    }
+    if(!spots.length) spots.push({x:P.x,y:P.y});
+  } else {
+    /* classic mode / collision not loaded yet: a plain ring around the
+       hero, clamped to the world — there are no walls to embed in */
+    for(let i=0;i<allies.length;i++){
+      const ang=(i%8)/8*Math.PI*2, rad=46+Math.floor(i/8)*40;
+      spots.push({x:clamp(P.x+Math.cos(ang)*rad,26,WORLD.w-26),
+                  y:clamp(P.y+Math.sin(ang)*rad,26,WORLD.h-26)});
+    }
+  }
+  allies.forEach((a,i)=>{
+    const s=spots[i%spots.length];
+    /* more summons than nearby tiles: share tiles with a small in-tile
+       offset (9 < half a tile, so a shared spot never crosses a wall) */
+    const off=[[0,0],[-9,-9],[9,9],[-9,9],[9,-9]][Math.floor(i/spots.length)%5];
+    a.x=s.x+off[0]; a.y=s.y+off[1];
+    a._ox=a.x; a._oy=a.y; /* slide-move origin follows the teleport */
+    a.atkTarget=null; /* stale far target must not hold its facing */
+    if(i<12&&typeof spotFx==='function'){ try{ spotFx(481,a.x,a.y,{h:'ground'}); }catch(e){} }
+  });
+  try{ if(typeof playUiSfx==='function') playUiSfx('summonNpc',0.85,120); else SFX.click(); }catch(e){}
+  toast(allies.length===1?'Your follower answers your call.'
+    :'Your '+allies.length+' followers answer your call.','#b3a077');
+  return allies.length;
+}
+window.__callFollowers=callFollowers; /* debug/verification hook, Codex 33 */
 function updateEquipUI(){
   const P=G.P, box=$('slots'); box.innerHTML='';
   for(const slot of SLOTS){
@@ -9702,16 +9860,20 @@ function updateEquipUI(){
   conn('assets/ui/if-doll-h.png',71,42,48,36);
   for(const [slot,label,x,y] of DOLL) doll.appendChild(dollSlotEl(slot,label,x,y));
   const btns=[['if-equip-stats.png',10,'View equipment stats'],['if-coins.png',56,'View guide prices'],
-              ['if-equip-death.png',99,'View items kept on death'],['if-equip-follower.png',145,'Call follower']];
-  for(const [src,x,title] of btns){
+              ['if-equip-death.png',99,'View items kept on death'],
+              ['if-equip-follower.png',145,'Call follower',callFollowers]];
+  for(const [src,x,title,fn] of btns){
     /* Bottom button row (interface 387, y=208): each 32x32 icon sits
        inside its own 36x36 slot-sprite button — slot at (x-2,208),
        icon inset 2px — never loose on the panel stone above the
        waist/jewel/relic boxes, which is how this row used to read. */
     const b=document.createElement('button'); b.className='ifEquipBtn'; b.title=title;
+    b.setAttribute('aria-label',title);
+    if(fn) b.dataset.action='call-follower';
     b.style.cssText='left:'+(x-2)+'px;top:208px;width:36px;height:36px;';
     b.innerHTML='<img src="assets/ui/'+src+'" alt="" style="position:absolute;left:2px;top:2px;width:32px;height:32px;">';
-    b.onclick=()=>{ toast(title+' — not in RogueScape','#b3a077'); try{ SFX.click(); }catch(e){} };
+    b.onclick=fn?()=>{ fn(); }
+      :()=>{ toast(title+' — not in RogueScape','#b3a077'); try{ SFX.click(); }catch(e){} };
     doll.appendChild(b);
   }
   box.appendChild(doll);
@@ -10458,7 +10620,7 @@ setInterval(()=>{
   '2. The bank, shop, chatbox, inventory and worn-equipment interfaces are rebuilt from the rev242 interface definitions (groups 12, 300, 162, 149, 387) at native coordinates with the cache\u2019s own sprites and genuine bitmap fonts 494\u2013497 plus 645/646/764/819 wired; native 33x36 tab icons with active variants; flat bar fills and stone scrollbars. All DOM text (cards, settings, stats, blessings, hiscores, pause/end/codex) is rendered in the genuine cache bitmap fonts, converted word-by-word to glyph canvases; only the hiscore name input keeps a system font, since typed text cannot be bitmap-rendered live. Compass (169), orb discs (1060/1063/1064), world-map (1439), combat (168), skills (775) and skill icons (197\u2013204) are the native cache sprites. RogueScape screens with no cache interface (blessing cards, pause, hiscores, toasts, codex) are named RogueScape screens wearing genuine materials and genuine bitmap-font text. Settings (volumes incl. master/area, mute, music, hide-roofs mode, camera zoom, brightness, chat hidden) persist on this device in one versioned store; brightness curve and zoom distance-scaling are named inferences, as the client behaviour is code, not cache data.<br>'+
   '3. Creature animations corrected 2026-12-14: eight shipped attack clips were defend/walk/hellhound/longjump mis-bindings; genuine attack, death and block sequences now play for every creature (rat attack 4933 exists \u2014 the earlier no-attack claim was wrong), the hero (death 836, run 824, eat 829, per-weapon blocks) and the King Black Dragon (breaths 81\u201384, death 92, block 4638). Binding is server-side in OSRS; evidence is GAMEVALS names plus framemap and priority signature. Halberd attack is 429 spear_lunge with block 431 (407 was dhsword_slash); visual-confirm on phone.<br>'+
   '4. The Greater Demon Champion does not exist in the game; it is the genuine greater demon at boss scale.<br>'+
-  '5. Pickup visuals: Magnet is the genuine item 2410 model, Obelisk uses the genuine obelisk glow spotanim 2122, XP gems and the Red Gem keep their original drawn look by owner decision (the genuine uncut sapphire/ruby models were tried and reverted), pickups stand on the genuine summon-floor spotanim 481. Mineral Spring, Stone of Collecting and Stone of Stamina have no exact game equivalent (closest genuine: Healer spring object, none, Stamina potion) and keep drawn glyphs, named here.<br>'+
+  '5. Pickup visuals: Magnet is the genuine item 2410 model, Obelisk uses the genuine obelisk glow spotanim 2122, XP gems and the Red Gem keep their original drawn look by owner decision (the genuine uncut sapphire/ruby models were tried and reverted), pickups float with no ground disc or circle under them (owner decision, 2026-12-17; the summon-floor circle was removed). Mineral Spring, Stone of Collecting and Stone of Stamina have no exact game equivalent (closest genuine: Healer spring object, none, Stamina potion) and keep drawn glyphs, named here.<br>'+
   '6. The compass is the native sprite 169, static north-up; the client\u2019s rotation of it by camera heading is client code, not cache data. The minimap background is baked from the cache the client\u2019s way: 4px/tile, overlay minimap colours, shaped-tile partition, bridge decks painted into plane 0, white wall and red door lines (hexes #EEEEEE/#EE0000 are a named approximation \u2014 exact hex is client code), mapscene icons baked in, mapArea icons upright per frame. Dots are the genuine mapdots sprite 300 in client order (red items, yellow NPCs, green friendly, 3x3 white player square last) and the click cross is the genuine sprite 299 (yellow move frames 0\u20133, red interact frames 4\u20137); its ~100ms frame timing is client code, derived. Ground shadows are the genuine cache shadow models (18888/17460/17390/17423) under rat, giants, demons, champion and KBD at their cache face alpha (inner 0.336, outer 0.1875); other actors have no shadow model in their def. The 2D fallback draws ellipses. The camera is the client’s own (2026-12-16): 45° elevation (pitch 256 of the 128–383 band), horizontal FOV 53.1° preserved except on wide aspects where the 32° vertical-FOV floor widens it, ~13-tile distance, target hero +0.9. Named deviations: north-up fixed yaw (OSRS allows free rotation), a 32° vertical-FOV floor with ~15-tile distance on wide phone-landscape aspects for roguelike readability, and pinch/wheel zoom scaling distance instead of focal length.<br>'+
   '7. Portal alpha: each face renders at its genuine cache transparency, pulsed by sequence 504\u2019s type-5 translators; the pulse sign follows the client convention and is phone-checked rather than cache-proven.<br>'+
   '8. Lanthus\u2019s standing tile is ours (NPC spawns are server-side, not in the cache); his model, animations and Trade option are the game\u2019s. Portal Enter behaviour is RogueScape logic; the portal objects, models and animation are genuine.<br>'+
@@ -10467,7 +10629,7 @@ setInterval(()=>{
   '11. Terrain-merge re-export (2026-12-16): sharelight two-pass normal sharing, mirror opcode 62, untyped multi-model merge, type-2 L-wall second arm, hillskew terrain heights, sentinel tiles, type-5 decor seating and the deck-stone repaint are now inside the exporter, wholesale. Named deviations inside it: hillskew heights quantised to 1/32 tile, ground-contour fade beyond 80 units, sharelight continuity across 317 panel joins is the client\u2019s algorithm reimplemented (client code, not cache data), type-2 arm orientation +1, fountain/sunken-floor lifts (exception 17), footprint size-swap is orientation-only. Alpha priority-bucket ordering for blended faces remains exporter-side and unapplied (exception 14).<br>'+
   '23. Sky and fog: OSRS renders a black void beyond the scene; RogueScape keeps a blue sky and distance fog by owner decision (2026-12-16) \u2014 a named presentation deviation, no cache asset involved. Collision follows the genuine client rules (2026-12-16 audit): corner locs block diagonally only, clip-0 walls pass, ground decor with clip 1 blocks, bridge decks collide at deck level, doors/gates passable and void tiles blocked are named deviations, morph-resolved defs match the rendered state; KBD breaths are gated by the genuine blocksProjectile layer; hero arrows and spells do not test line of sight and pass through walls \u2014 a named deviation. Varrock 27,133 tiles reachable, Castle Wars 162, fountain centre walkable as in OSRS.<br>'+
   '12. Ground-contoured objects (fences and the like on slopes) use a fade approximation of the client\u2019s draping; the exact weighting is not in the cache files.<br>'+
-  '13. Animated environment objects now play their genuine cache sequences (2026-12-16): 771 animated locs, 65 defs, 38 sequences — fountain 6492, wheat 6470, oil lamps, mill sails, signs, candles, morph ground decor — posed by the client’s own vertex-group animate() with per-face cache alpha and type-5 alpha translators, the static copies suppressed and roof-hide inherited exactly. Named inferences: exact animation phase is client code (randomizeAnimStart locs get a deterministic phase spread, the rest start in sync), and texture 17 (the one animated texture in scope, speed 2 / direction 1 in its cache def; fountain and drain faces) scrolls at the cache SPEED rate (0.78125 tex/s); scroll sign is phone-checked. The 372 morph ground-decor instances are hidden with the rest of the quest-state decor (exception 9).<br>'+
+  '13. Animated environment objects now play their genuine cache sequences (2026-12-16): 771 animated locs, 65 defs, 38 sequences — fountain 6492, wheat 6470, oil lamps, mill sails, signs, candles, morph ground decor — posed by the client’s own vertex-group animate() with per-face cache alpha and type-5 alpha translators, the static copies suppressed and roof-hide inherited exactly. Named inferences: exact animation phase is client code (randomizeAnimStart locs get a deterministic phase spread, the rest start in sync), and texture 17 (the one animated texture in scope, speed 2 / direction 1 in its cache def; fountain and drain faces) scrolls at the cache SPEED rate (0.78125 tex/s); scroll sign is phone-checked. The 372 morph ground-decor instances are hidden with the rest of the quest-state decor (exception 9). Face-count guard (2026-12-16 hovering-objects fix): 25 env rows whose static GLB variant merges extra models beyond the animated part (washing lines 4058/4487, candles 14883, signs 2297, lathe/hearth/fireplace/oven, fountain 3641, Castle Wars 4906/4907, 2454/24552\\u201354) are never suppressed \\u2014 their complete static geometry stays seated and those locs do not animate until the env bundle is re-exported with complete geometry; suppressing them left hovering ropes and fragments. Wall-decor env copies hide with their supporting wall cluster, and plane\\u22651 env copies hide in Always mode.<br>'+
   '14. Face render priorities and painter sorting are client code; WebGL depth testing approximates them. Alpha priority-bucket render order is exporter-side and not yet applied \u2014 blended faces may sort wrongly where they overlap.<br>'+
   '15. Entity colour shading uses the exporter\u2019s generic lighting rather than the client\u2019s ambient/contrast shading.<br>'+
   '16. The RogueScape logo is supplied branding.<br>'+
@@ -10477,7 +10639,7 @@ setInterval(()=>{
   '21. The hero\u2019s unarmoured body is the genuine default identity kit (kits 0/10/18/26/33/36/42: bald, goatee, khaki shirt, green trousers, brown shoes); which kit parts an item hides follows the cache wearPos rules for all 202 worn items. Default kit selection and colour index 0 are character-creation defaults, not stored in the cache. One anomaly followed as the cache def says: Desert robe is a legs item in OSRS (wearPos 7) though RogueScape slots it as torso, so it hides the trousers kit and leaves the shirt visible.<br>'+
   '20. World, entity and animated-environment geometry renders front-side only, as the client culls back faces (2026-12-16: double-sided rendering showed down-facing ceiling quads as black roof slabs \u2014 the Cooks\u2019 Guild mill). The party balloon (19130) is hollow from above in the genuine model \u2014 that is the cache geometry, not a defect. Distant textures are mipmapped against shimmer; close-up magnification stays nearest, as the client.<br>'+
   '22. Attacks: every attack animation is the genuine cache sequence (hero by weapon class — sword 390, knife 386, axe 393, greatsword 406, bow 426, crossbow 4230, staff cast 1162, fist 422, whip 1658, godsword 7054, halberd 429, rapier 8145, scythe 8056; monsters their own family sequences, corrected attack/death/block sets per exception 3), and attacker and target facing follows the client\\u2019s 8 directions with a smooth capped turn, held through the animation; a bow/staff shot is loosed only once the hero has turned to the target. Named deviations: attack rates are the roguelike\\u2019s, faster than OSRS weapon speeds, so a long sequence (bow, crossbow, staff) is restarted by the next swing before it finishes, as the client restarts it per attack; the hero auto-attacks while moving, where OSRS stops to attack; melee and monster touch damage with its hitsplat lands at the start of the swing while the genuine attack sound\\u2019s audible part is timed to the impact frame; arrow, bolt, dart, spell and dragonfire projectiles are the cache\\u2019s genuine spotanim models and sequences (rune arrow 15, crossbow bolt 27, rune dart 231, fireblast casting/travel/impact 129/130/131, sanguinesti 1540/1539/1541, firebreath 54 — GAMEVALS names in the cache), flown tip-first along their velocity, with casting graphics on the hero and impact graphics on the target; which graphic a weapon uses is server-side in OSRS, so the binding follows those names — every bow looses the rune arrow (RogueScape has no ammunition) and every staff but the sanguinesti casts the fireblast set its sounds belong to; blessing projectiles use genuine spotanims (phantom ghostly grasp 1856, fireball torcher 646\u2013648); which sequence is a monster\\u2019s attack is server-side in OSRS, so those bindings come from the same-framemap search over the cache, frame-render verified. The King Black Dragon fights with its complete cache attack set: melee sequence 91 with dragon_attack (408) in touch range, and fire/poison/freeze/shock breaths (sequences 81\\u201384, one per head; the sequences are the four heads (all/left/right/middle) and the element is the spotanim/sound, launching at frame 15 (880ms)) with their genuine breath sounds (585/587/586/584) triggered at sequence start plus lead delay, spotanims 393\\u2013396 launching at frame 15 with the embedded frameSound stomp (3752), travel spotanim 54 and the hitsplat on impact, on the OSRS 4-tick cadence; poison, freeze and shock apply their effects. Breath sequences 81-84 play with launch spotanims 393-396 (model 17550, sequence 1990 looping, toxic/ice/lightning recolours from the cache defs) as the projectile, breath-start spotanim 1 at the mouth for fire, then travel spotanim 54.<br>'+
-  '24. Inert chrome: bank tabs/quantity/search/placeholders and the chat Report button are genuine interface art with no RogueScape function \u2014 tapping them says so. Bank capacity 816 is enforced. Shop quantity (1/5/10/50) is wired; trades are one item per stock slot. The doll cape/shield/legs positions and the special-attack orb are decoration; the sidebar is four tabs wearing genuine icons over RogueScape panels.<br>'+
+  '24. Inert chrome: bank tabs/quantity/search/placeholders and the chat Report button are genuine interface art with no RogueScape function \u2014 tapping them says so. Bank capacity 816 is enforced. Shop quantity (1/5/10/50) is wired; trades are one item per stock slot. The doll cape/shield/legs positions and the special-attack orb are decoration; the sidebar is four tabs wearing genuine icons over RogueScape panels. The Call follower button (interface 387, sprite 1343) is wired: it recalls every ally summon to reachable tiles beside the hero by cache-collision BFS, never into or across a wall; no dedicated call-follower sound ships in the bundle, so the genuine summon_npc cache sound is the recall cue (category mapping) with the genuine summon-floor spotanim 481 at each arrival.<br>'+
   '25. Dead effects: 30 unique effects and 25 stats are consumed by nothing, Alacrity and Purification are dead blessings, and there is no god selection (favour stats are meaningless) \u2014 named, not hidden. Three uniques (The Code, Leather Belt, Genie Ring) are broken in the design wiki itself.<br>'+
   '26. Persistence is local only: hiscores are a device-local top 10, saves are localStorage on this device, there is no cloud save, export or migration yet. Corrupt saves are quarantined before overwrite; a run interrupted by closing the page is recorded as Abandoned.<br>'+
   '27. The boss bar follows the genuine hpbar_hud interface (group 303: name backing, orange font-494 name, green remaining over dark-green sliding damage over dark-red depleted, HP text). Elites are larger, named-modifier variants of genuine NPCs, not distinct cache NPCs. After 8:30 the horde enrages (+100% per minute) \u2014 a roguelike rule, not OSRS.<br>'+
