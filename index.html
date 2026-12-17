@@ -1161,8 +1161,8 @@
       <h4>Enemies — weakest to strongest</h4>
       <p>The horde's fodder is played by Gielinor's weakest monsters: <b style="color:#fff">Chickens, Giant Rats, Goblins and Cows</b> first, then Spiders, Skeletons, Zombies and fast Wolves. Mid-game brings Hill Giants, Moss Giants and Black Knights. Elites are Lesser and Greater Demons; the mini-boss is a Greater Demon Champion; and the final boss is the <b style="color:#fff">King Black Dragon</b>.</p>
       <h4>The Wilderness — Saradomin portal</h4>
-      <p>The Saradomin portal opens the full rev242 Wilderness (49 surface regions, ditch to Frozen Waste, streamed at most 9 regions at a time, spawning at Ferox Enclave) <b>and its underground</b>: tap a genuine entrance — cave, ladder, lever, crevice, staircase — to enter the Revenant Caves, Wilderness Slayer Cave, Wilderness God Wars Dungeon (and its entrance cavern), Deep Wilderness Dungeon, Mage Arena bank, Wilderness Agility Dungeon, Ferox Enclave dungeon, Edgeville Dungeon, Lava Maze Dungeon, and the lairs of Callisto, Artio, Venenatis, Spindel, Vet'ion, Calvar'ion, Scorpia and the King Black Dragon. Every area is the genuine cache geometry, collision, minimap bake and music track for that place; every monster and boss is the genuine cache model with its own animations and attack spotanims, and sounds bound from Jagex's GAMEVALS names where the cache names them (a few creatures have no named sound and stay silent rather than substituted). Bosses rotate at 3:00 / 4:55 / 7:00; if you are inside a lair when a boss is due, that lair's boss comes for you there. Callisto and Vet'ion animate from their genuine AnimMaya archives, decoded and baked; Vet'ion's shield/sword attachment and spline timing are approximations.</p>
-      <p>Underground rules are RogueScape systems, named plainly: entering or leaving an area freezes the run clock while it loads, sheds the horde/projectiles/loot behind you, and recalls allies beside you; there are no entry fees, skill or spell requirements, PvP, skulling or teleblock; the Mage Arena bank and Ferox dungeon are safe (no horde, boss timers wait). Transition destination tiles are server-side in OSRS, so landings are inference anchored beside the genuine exit objects and walkability-checked. Named gaps: the Corporeal Beast cave and Escape Caves were not exported and their entrances do not open; obelisks and the Soul Wars portal are scenery; agility shortcuts/pillars and Chaos Elemental equipment-unequip / Callisto trap placement are omitted; underground environmental animations (torches, webs) do not yet animate; ghost/jelly/spiritual transparency is per-creature opacity, not per-face; the Venenatis/Spindel web-floor collision and the Callisto-vs-Artio lair assignment are inference (the cache does not name which template is which); the Lava Maze Dungeon plays the genuine track "Underground" because its OSRS track was not in the export bundle; music zone rectangles are inference and three corner tracks fall back to neighbouring genuine tracks; spawn tiers, depth gating/scaling and boss rotation are RogueScape systems.</p>
+      <p>The Saradomin portal opens the full rev242 Wilderness surface (49 regions, ditch to Frozen Waste, streamed at most 9 regions at a time, spawning at Ferox Enclave). The surface is the genuine cache geometry, collision, minimap bake and music zones for that place; every monster and boss is the genuine cache model with its own animations and attack spotanims, and sounds bound from Jagex's GAMEVALS names where the cache names them (a few creatures have no named sound and stay silent rather than substituted). Bosses rotate on the surface at 3:00 / 4:55 / 7:00. Callisto and Vet'ion animate from their genuine AnimMaya archives, decoded and baked; Vet'ion's shield/sword attachment and spline timing are approximations.</p>
+      <p>Surface only, named plainly: the genuine cave, ladder, lever, crevice and staircase entrances are scenery and do not open — no underground area is playable. There is no PvP, skulling or teleblock; obelisks and the Soul Wars portal are scenery; agility shortcuts/pillars and Chaos Elemental equipment-unequip / Callisto trap placement are omitted; ghost transparency is per-creature opacity, not per-face; music zone rectangles are inference and three corner tracks fall back to neighbouring genuine tracks; spawn tiers, depth gating/scaling and boss rotation are RogueScape systems.</p>
       <div style="text-align:center;margin-top:14px;position:sticky;bottom:8px;z-index:3;"><button class="btn" id="btnCodexClose">Back</button></div>
     </div>
   </div>
@@ -1735,41 +1735,12 @@ const SFX={
    is pooled WebAudio buffers decoded once at unlock: no per-play
    decode, no allocation beyond the source node, throttled per sound
    with a voice cap so a 50-monster pile-up cannot clip or churn. */
-const MON_SFX={"chicken":{"attack":["chicken_attack",0],"death":["chicken_death",0],"hit":["chicken_hit",0]},"rat":{"attack":["rat_attack",347],"death":["rat_death",0],"hit":["rat_hit",0]},"goblin":{"attack":["goblin_attack",445],"death":["goblin_death",0],"hit":["goblin_hit",0]},"cow":{"attack":["cow_attack",0],"death":["cow_death",0],"hit":["cow_hit",0]},"spider":{"attack":["small_spider_attack",36],"death":["small_spider_death",0],"hit":["small_spider_hit",0]},"skeleton":{"attack":["skeleton_attack",445],"death":["skeleton_death",0],"hit":["skelly_hit",0]},"zombie":{"attack":["zombie_attack",0],"death":["zombie_death",0],"hit":["zombie_hit",0]},"wolf":{"attack":["wolf_attack",296],"death":["wolf_death",0],"hit":["wolf_hit",0]},"hillgiant":{"attack":["giant_attack",345],"death":["giant_death",0],"hit":["giant_hit",0]},"mossgiant":{"attack":["moss_giant_attack",0],"death":["giant_death",0],"hit":["giant_hit",0]},"blackknight":{"attack":["sword_hit",0],"death":["human_death",0],"hit":["human_hit",0]},"lesserdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"greaterdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"champion":{"attack":["demon_champion_attack",0],"death":["demon_champion_death",0],"hit":["demon_champion_hit",0]},"abyssal":{"attack":["abyssal_attack",0],"death":["abyssal_death",0],"hit":["abyssal_hit",0]},"kbd":{"attack":["dragon_attack",345],"death":["dragon_death",0],"hit":["dragon_hit",0],"breath_fire":["dragonbreath",345],"breath_poison":["toxicbreath",345],"breath_freeze":["kingicebreath",345],"breath_shock":["lightningbreath",195],"stomp":["dragonslayer_dragonstomp3",0]}};
+const MON_SFX={"chicken":{"attack":["chicken_attack",0],"death":["chicken_death",0],"hit":["chicken_hit",0]},"rat":{"attack":["rat_attack",347],"death":["rat_death",0],"hit":["rat_hit",0]},"goblin":{"attack":["goblin_attack",445],"death":["goblin_death",0],"hit":["goblin_hit",0]},"cow":{"attack":["cow_attack",0],"death":["cow_death",0],"hit":["cow_hit",0]},"spider":{"attack":["small_spider_attack",36],"death":["small_spider_death",0],"hit":["small_spider_hit",0]},"skeleton":{"attack":["skeleton_attack",445],"death":["skeleton_death",0],"hit":["skelly_hit",0]},"zombie":{"attack":["zombie_attack",0],"death":["zombie_death",0],"hit":["zombie_hit",0]},"wolf":{"attack":["wolf_attack",296],"death":["wolf_death",0],"hit":["wolf_hit",0]},"hillgiant":{"attack":["giant_attack",345],"death":["giant_death",0],"hit":["giant_hit",0]},"mossgiant":{"attack":["moss_giant_attack",0],"death":["giant_death",0],"hit":["giant_hit",0]},"blackknight":{"attack":["sword_hit",0],"death":["human_death",0],"hit":["human_hit",0]},"lesserdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"greaterdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"champion":{"attack":["demon_champion_attack",0],"death":["demon_champion_death",0],"hit":["demon_champion_hit",0]},"kbd":{"attack":["dragon_attack",345],"death":["dragon_death",0],"hit":["dragon_hit",0],"breath_fire":["dragonbreath",345],"breath_poison":["toxicbreath",345],"breath_freeze":["kingicebreath",345],"breath_shock":["lightningbreath",195],"stomp":["dragonslayer_dragonstomp3",0]}};
 /* Wilderness monster/boss sounds (rev242 recipes): binding grades
    A cache frameSounds, B GAMEVALS family, C inference, D none named
    in Codex. FrameSounds trigger at their frame (20ms cycles). */
-const _WILD_SFX={"callisto":{"attack":["wbr_callisto_attack_melee_growl_intro_01",0],"death":["wbr_callisto_death_roar_01",0]},"artio":{"attack":["wbr_callisto_attack_melee_growl_intro_01",0],"death":["wbr_callisto_death_roar_01",0]},"venenatis":{"attack":["wbr_venenatis_step_02",0],"death":["wbr_venenatis_death_screech_01",0]},"spindel":{"attack":["wbr_venenatis_step_02",0],"death":["wbr_venenatis_death_screech_01",0]},"vetion1":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"calvarion1":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"chaoselemental":{"attack":["chaos_elemental_attack",0],"hit":["chaos_elemental_hit",0],"death":["chaos_elemental_death",0]},"scorpia":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"chaosfanatic":{"hit":["human_hit",0],"death":["human_death",0]},"crazyarchaeologist":{"hit":["human_hit",0],"death":["human_death",0]},"kbd":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"scorpiaoffspring":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"skeletonhellhound":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"venenatisspiderling":{"attack":["wbr_venenatis_spiderling_attack_screech_01",0]},"revenantimp":{"attack":["imp_attack",445],"hit":["imp_hit",0],"death":["imp_death",0]},"revenantgoblin":{"attack":["goblin_attack",0],"hit":["goblin_hit",0],"death":["goblin_death",0]},"revenantpyrefiend":{"attack":["pyrefiend_attack",0],"hit":["pyrefiend_hit",0],"death":["pyrefiend_death",0]},"revenantcyclops":{"attack":["giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"revenanthellhound":{"attack":["dog_attack",246],"hit":["dog_hit",0],"death":["dog_death",0]},"revenantdemon":{"attack":["demon_attack",0],"hit":["demon_hit",0],"death":["demon_death",0]},"revenantdarkbeast":{"attack":["dark_beast_attack",0],"hit":["dark_beast_hit",345],"death":["dark_beast_death",346]},"revenantknight":{"hit":["human_hit",0],"death":["human_death",0]},"revenantdragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"abyssaldemon":{"attack":["abyssal_attack",0],"hit":["abyssal_hit",0],"death":["abyssal_death",0]},"ankou":{"hit":["human_hit",0],"death":["human_death",0]},"aviansie":{"attack":["godwars_armadyl_ranged",496],"hit":["godwars_armadyl_hit",0],"death":["godwars_armadyl_death",0]},"bandit":{"hit":["human_hit",0],"death":["human_death",0]},"grizzlybear":{"attack":["bear_attack",345],"hit":["bear_hit",0],"death":["bear_death",0]},"blackdemon":{"attack":["black_demon_attack",345],"hit":["black_demon_hit",0],"death":["black_demon_death",0]},"blackdragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"blackknight":{"hit":["human_hit",0],"death":["human_death",0]},"bloodveld":{"attack":["bloodveld_attack",34],"hit":["bloodveld_hit",0],"death":["bloodveld_death",14]},"chaosdruid":{"attack":["windstrike_cast_and_fire",113],"hit":["human_hit",0],"death":["human_death",0]},"chaosdruidwarrior":{"hit":["human_hit",0],"death":["human_death",0]},"elderchaosdruid":{"attack":["fireblast_cast_and_fire",0],"hit":["human_hit",0],"death":["human_death",0]},"darkwarrior":{"hit":["human_hit",0],"death":["human_death",0]},"dustdevil":{"attack":["dust_devil_attack",6],"hit":["dust_devil_hit",0],"death":["dust_devil_death",0]},"earthwarrior":{"hit":["human_hit",0],"death":["human_death",0]},"ent":{"attack":["lore_ent_attack",352],"death":["lore_ent_death",0]},"firegiant":{"attack":["fire_giant_attack",345],"hit":["giant_hit",0],"death":["giant_death",0]},"greaterdemon":{"attack":["demon_attack",0],"hit":["demon_hit",0],"death":["demon_death",0]},"greendragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"hellhound":{"attack":["dog_attack",246],"hit":["dog_hit",0],"death":["dog_death",0]},"hillgiant":{"attack":["giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"icegiant":{"attack":["giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"icewarrior":{"hit":["ice_warrior_hit",0],"death":["ice_warrior_death",0]},"jelly":{"attack":["jelly_attack",0],"hit":["jelly_hit",0],"death":["jelly_death",0]},"lavadragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"lesserdemon":{"attack":["demon_attack",0],"hit":["demon_hit",0],"death":["demon_death",0]},"magicaxe":{"attack":["baxe_slash",0]},"mammoth":{"attack":["mammoth_attack",349],"hit":["mammoth_hit",0],"death":["mammoth_death",0]},"mossgiant":{"attack":["moss_giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"nechryael":{"attack":["nechrayel_attack",0],"hit":["nechrayel_hit",0],"death":["nechrayel_death",4]},"pirate":{"hit":["human_hit",0],"death":["human_death",0]},"zombiepirate":{"attack":["zombie_pirate_attack",0],"hit":["zombie_pirate_hit",0],"death":["zombie_pirate_death",1]},"rogue":{"hit":["human_hit",0],"death":["human_death",0]},"scorpion":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"kingscorpion":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"poisonscorpion":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"skeleton":{"attack":["skeleton_attack",0],"death":["skeleton_death",0]},"spiritualwarrior":{"hit":["godwars_spirit_hit",0],"death":["godwars_spirit_death",0]},"spiritualranger":{"attack":["longbow",0],"hit":["godwars_spirit_hit",0],"death":["godwars_spirit_death",0]},"spiritualmage":{"attack":["fireblast_cast_and_fire",0],"hit":["godwars_spirit_hit",0],"death":["godwars_spirit_death",0]},"zombie":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"blackunicorn":{"attack":["godwars_unicorn_attack",0],"hit":["godwars_unicorn_hit",0],"death":["godwars_unicorn_death",0]},"whitewolf":{"attack":["wolf_attack",0],"hit":["wolf_hit",0],"death":["wolf_death",0]},"ghost":{"attack":["ghost_attack",349],"hit":["ghost_hit",0],"death":["ghost_death",0]},"chaosdwarf":{"attack":["dwarf_attack",0],"hit":["dwarf_hit",0],"death":["dwarf_death",0]},"cyclops":{"attack":["giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"runitegolem":{"attack":["golem_attack",0],"hit":["golem_hit",0],"death":["golem_death",0]},"vetion2":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"calvarion2":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"greaterskeletonhellhound":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"scorpiaguardian":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"zombie_dragging":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"zombie_normal":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"zombie_weapon":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"skeletonarmed":{"attack":["skeleton_attack",0],"death":["skeleton_death",0]},"ghost_tendrill":{"attack":["ghost_attack",349],"hit":["ghost_hit",0],"death":["ghost_death",0]},"ghost_normal":{"attack":["ghost_attack",349],"hit":["ghost_hit",0],"death":["ghost_death",0]},"blackknight_f":{"hit":["human_hit",0],"death":["human_death",0]},"pirate1":{"hit":["human_hit",0],"death":["human_death",0]},"pirate_aggressive":{"hit":["human_hit",0],"death":["human_death",0]},"pirate_lady":{"hit":["human_hit",0],"death":["human_death",0]},"rogue_wilderness":{"hit":["human_hit",0],"death":["human_death",0]},"firegiant_sword":{"attack":["fire_giant_attack",345],"hit":["giant_hit",0],"death":["giant_death",0]},"darkwizard7":{"attack":["windstrike_cast_and_fire",113],"hit":["human_hit",0],"death":["human_death",0]},"darkwizard20":{"attack":["windstrike_cast_and_fire",113],"hit":["human_hit",0],"death":["human_death",0]},"reddragon":{"attack":["dragon_attack",345],"death":["dragon_death",0]},"blackbear":{"attack":["bear_attack",0]},"unicorn":{"attack":["godwars_unicorn_attack",0]},"imp":{"attack":["imp_attack",0],"death":["imp_death",0]},"spiderling":{"attack":["wbr_venenatis_spiderling_attack_screech_01",0]},"hellhoundjnr":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"hellhoundsnr":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"lavadragon2":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]}};
+const _WILD_SFX={"callisto":{"attack":["wbr_callisto_attack_melee_growl_intro_01",0],"death":["wbr_callisto_death_roar_01",0]},"artio":{"attack":["wbr_callisto_attack_melee_growl_intro_01",0],"death":["wbr_callisto_death_roar_01",0]},"venenatis":{"attack":["wbr_venenatis_step_02",0],"death":["wbr_venenatis_death_screech_01",0]},"spindel":{"attack":["wbr_venenatis_step_02",0],"death":["wbr_venenatis_death_screech_01",0]},"vetion1":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"calvarion1":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"chaoselemental":{"attack":["chaos_elemental_attack",0],"hit":["chaos_elemental_hit",0],"death":["chaos_elemental_death",0]},"scorpia":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"chaosfanatic":{"hit":["human_hit",0],"death":["human_death",0]},"crazyarchaeologist":{"hit":["human_hit",0],"death":["human_death",0]},"kbd":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"scorpiaoffspring":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"skeletonhellhound":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"revenantimp":{"attack":["imp_attack",445],"hit":["imp_hit",0],"death":["imp_death",0]},"revenantgoblin":{"attack":["goblin_attack",0],"hit":["goblin_hit",0],"death":["goblin_death",0]},"revenantpyrefiend":{"attack":["pyrefiend_attack",0],"hit":["pyrefiend_hit",0],"death":["pyrefiend_death",0]},"revenantcyclops":{"attack":["giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"revenanthellhound":{"attack":["dog_attack",246],"hit":["dog_hit",0],"death":["dog_death",0]},"revenantdemon":{"attack":["demon_attack",0],"hit":["demon_hit",0],"death":["demon_death",0]},"revenantdarkbeast":{"attack":["dark_beast_attack",0],"hit":["dark_beast_hit",345],"death":["dark_beast_death",346]},"revenantknight":{"hit":["human_hit",0],"death":["human_death",0]},"revenantdragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"ankou":{"hit":["human_hit",0],"death":["human_death",0]},"bandit":{"hit":["human_hit",0],"death":["human_death",0]},"grizzlybear":{"attack":["bear_attack",345],"hit":["bear_hit",0],"death":["bear_death",0]},"blackdemon":{"attack":["black_demon_attack",345],"hit":["black_demon_hit",0],"death":["black_demon_death",0]},"blackdragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"blackknight":{"hit":["human_hit",0],"death":["human_death",0]},"chaosdruid":{"attack":["windstrike_cast_and_fire",113],"hit":["human_hit",0],"death":["human_death",0]},"chaosdruidwarrior":{"hit":["human_hit",0],"death":["human_death",0]},"elderchaosdruid":{"attack":["fireblast_cast_and_fire",0],"hit":["human_hit",0],"death":["human_death",0]},"darkwarrior":{"hit":["human_hit",0],"death":["human_death",0]},"earthwarrior":{"hit":["human_hit",0],"death":["human_death",0]},"ent":{"attack":["lore_ent_attack",352],"death":["lore_ent_death",0]},"firegiant":{"attack":["fire_giant_attack",345],"hit":["giant_hit",0],"death":["giant_death",0]},"greaterdemon":{"attack":["demon_attack",0],"hit":["demon_hit",0],"death":["demon_death",0]},"greendragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"hellhound":{"attack":["dog_attack",246],"hit":["dog_hit",0],"death":["dog_death",0]},"hillgiant":{"attack":["giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"icegiant":{"attack":["giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"lavadragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"lesserdemon":{"attack":["demon_attack",0],"hit":["demon_hit",0],"death":["demon_death",0]},"magicaxe":{"attack":["baxe_slash",0]},"mammoth":{"attack":["mammoth_attack",349],"hit":["mammoth_hit",0],"death":["mammoth_death",0]},"mossgiant":{"attack":["moss_giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"rogue":{"hit":["human_hit",0],"death":["human_death",0]},"scorpion":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"kingscorpion":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"skeleton":{"attack":["skeleton_attack",0],"death":["skeleton_death",0]},"zombie":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"blackunicorn":{"attack":["godwars_unicorn_attack",0],"hit":["godwars_unicorn_hit",0],"death":["godwars_unicorn_death",0]},"whitewolf":{"attack":["wolf_attack",0],"hit":["wolf_hit",0],"death":["wolf_death",0]},"chaosdwarf":{"attack":["dwarf_attack",0],"hit":["dwarf_hit",0],"death":["dwarf_death",0]},"runitegolem":{"attack":["golem_attack",0],"hit":["golem_hit",0],"death":["golem_death",0]},"vetion2":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"calvarion2":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"greaterskeletonhellhound":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"scorpiaguardian":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"zombie_dragging":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"zombie_normal":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"zombie_weapon":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"skeletonarmed":{"attack":["skeleton_attack",0],"death":["skeleton_death",0]},"ghost_tendrill":{"attack":["ghost_attack",349],"hit":["ghost_hit",0],"death":["ghost_death",0]},"ghost_normal":{"attack":["ghost_attack",349],"hit":["ghost_hit",0],"death":["ghost_death",0]},"blackknight_f":{"hit":["human_hit",0],"death":["human_death",0]},"pirate1":{"hit":["human_hit",0],"death":["human_death",0]},"pirate_aggressive":{"hit":["human_hit",0],"death":["human_death",0]},"pirate_lady":{"hit":["human_hit",0],"death":["human_death",0]},"rogue_wilderness":{"hit":["human_hit",0],"death":["human_death",0]},"firegiant_sword":{"attack":["fire_giant_attack",345],"hit":["giant_hit",0],"death":["giant_death",0]},"darkwizard7":{"attack":["windstrike_cast_and_fire",113],"hit":["human_hit",0],"death":["human_death",0]},"darkwizard20":{"attack":["windstrike_cast_and_fire",113],"hit":["human_hit",0],"death":["human_death",0]},"reddragon":{"attack":["dragon_attack",345],"death":["dragon_death",0]},"blackbear":{"attack":["bear_attack",0]},"unicorn":{"attack":["godwars_unicorn_attack",0]},"imp":{"attack":["imp_attack",0],"death":["imp_death",0]},"spiderling":{"attack":["wbr_venenatis_spiderling_attack_screech_01",0]},"hellhoundjnr":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"hellhoundsnr":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"lavadragon2":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]}};
 for(const _t in _WILD_SFX){ MON_SFX[_t]=Object.assign({},_WILD_SFX[_t],MON_SFX[_t]||{}); }
-/* Underground family sound bindings (GAMEVALS families; D-grade rows
-   stay silent rather than substituted — see Codex). */
-(function(){
-  const F={
-   slayercave_abyssal:'abyssal',slayercave_ankou:null,slayercave_bandit:null,slayercave_blackdemon:'blackdemon',
-   slayercave_blackdragon:'blackdragon',slayercave_dustdevil:null,slayercave_greaterdemon:'greaterdemon',
-   slayercave_greaternechryael:null,slayercave_greendragon:'greendragon',slayercave_hellhound:'hellhound',
-   slayercave_icegiant:'icegiant',slayercave_jelly:null,slayercave_lesserdemon:'lesserdemon',
-   superior_vitreousjelly:null,superior_chokedevil:null,superior_greaterabyssal:'abyssal',superior_nechryarch:null,
-   hillgiant_deep:'hillgiant',firegiant_big:'firegiant',shadowspider:null,monkzamorak_wild:null,
-   agilityskeleton1:'skeleton',agilityskeleton2:'skeleton',agilityskeleton3:'skeleton',agilityskeleton4:'skeleton',agilityskeleton5:'skeleton',
-   thug:null,deadlyredspider:null,poisonspider64:null,giantskeleton:null,giantskeleton2:null,
-   imp_zamorak:'imp',pyrefiend_zamorak:'revenantpyrefiend',hellhound_zamorak:'hellhound'};
-  for(const k in F){ const src=F[k]&&MON_SFX[F[k]]; if(src&&!MON_SFX[k]) MON_SFX[k]=src; }
-  const direct={
-   gorak:{attack:['gorak_attack',0],death:['gorak_death',0],hit:['gorak_hit',0]},
-   icefiend:{attack:['icefiend_attack',0],death:['icefiend_death',0],hit:['icefiend_hit',0]},
-   werewolf3135:{attack:['half_werewolf_attack',0],death:['half_werewolf_death',0],hit:['half_werewolf_hit',0]},
-   werewolf3136:{attack:['half_werewolf_attack',0],death:['half_werewolf_death',0],hit:['half_werewolf_hit',0]},
-   ogre_bandos:{attack:['zogre_attack',0],death:['zogre_death',0],hit:['zogre_hit',0]},
-   ork2237:{attack:['zogre_attack',0],death:['zogre_death',0],hit:['zogre_hit',0]},
-   ork2239:{attack:['zogre_attack',0],death:['zogre_death',0],hit:['zogre_hit',0]},
-   spiritualmage_armadyl:{attack:['godwars_armadyl_magic_cast',0]},
-   slayercave_jelly:{hit:['jelly',0]},superior_vitreousjelly:{hit:['jelly',0]},
-   shadowspider:{attack:['big_spider_attack',0],death:['big_spider_death',0],hit:['big_spider_hit',0]},
-   deadlyredspider:{attack:['big_spider_attack',0],death:['big_spider_death',0],hit:['big_spider_hit',0]},
-   poisonspider64:{attack:['big_spider_attack',0],death:['big_spider_death',0],hit:['big_spider_hit',0]}};
-  for(const k in direct) if(!MON_SFX[k]) MON_SFX[k]=direct[k];
-})();
 const WILD_FRAME_SFX={"10012":[[2,"wbr_callisto_attack_melee_growl_intro_01"],[37,"wbr_callisto_attack_melee_first_hand_impact_01"],[25,"wbr_callisto_attack_melee_roar_01"],[26,"wbr_callisto_attack_melee_scratch_01"],[45,"wbr_callisto_attack_melee_second_hand_impact_01"]],"10013":[[32,"wbr_callisto_attack_melee_first_hand_impact_01"],[4,"wbr_callisto_attack_melee_ranged_roar_01"],[25,"wbr_callisto_attack_melee_range_throw_01"],[26,"wbr_callisto_curved_proj_02"],[29,"wbr_callisto_attack_melee_range_scratch_01"]],"10014":[[33,"wbr_callisto_attack_magic_roar_03"],[54,"wbr_callisto_white_proj_02"],[73,"wbr_callisto_attack_ranged_stepback_02"],[11,"wbr_callisto_attack_magic_backstep_01"]],"10015":[[16,"wbr_callisto_attack_magic_howl_02"],[98,"wbr_callisto_attack_ranged_stepback_04"],[5,"wbr_callisto_attack_enraged_roar_02"]],"10017":[[2,"wbr_callisto_death_roar_01"],[50,"toa_zebak_attack_special_final_hand_impact_01"],[99,"wbr_callisto_final_floor_impact_01"],[87,"toa_zebak_death_second_floor_hit_02"]],"9991":[[16,"wbr_venenatis_step_02"],[4,"wbr_venenatis_melee_attack_screech_01"],[5,"wbr_venenatis_melee_attack_woosh_02"],[9,"wbr_venenatis_melee_attack_legs_in_ground_01"],[14,"wbr_venenatis_step_01"]],"9989":[[1,"wbr_venenatis_attack_intro_screech_01"],[4,"wbr_venenatis_attack_screech_01"],[9,"wbr_venenatis_spider_web_grid_proj_01"]],"9990":[[2,"wbr_venenatis_mage_charge_01"],[7,"wbr_venenatis_range_attack_projectile_01"],[10,"wbr_venenatis_magic_proj_01"]],"9993":[[1,"wbr_venenatis_spawn_web_01"],[17,"wbr_venenatis_spawn_web_landing_02"],[2,"wbr_venenatis_spawn_web_creak_01"],[25,"wbr_venenatis_spawn_web_landing_01"]],"9992":[[1,"wbr_venenatis_death_screech_01"],[36,"wbr_venenatis_death_evaporate_01"]],"9971":[[38,"wbr_vention_attack_high_pitch_sword_swipe_01"],[39,"wbr_vention_attack_thick_sword_swipe_01"],[40,"wbr_vetion_sword_silce_02"],[13,"wbr_vetion_attack_melee_woosh_sword_back_02"],[62,"wbr_vention_attack_magic_stomp_01"]],"9969":[[48,"wbr_vetion_attack_magic_final_arm_movement_01"],[6,"wbr_vetion_attack_magic_first_arm_movement_01"],[23,"wbr_vetion_attack_magic_second_arm_movement_01"],[24,"toa_zebak_death_first_floor_hit_01"],[26,"wbr_vention_attack_magic_sword_shriek_01"]],"9978":[[6,"wbr_vetion_attack_magic_first_arm_movement_01"],[23,"wbr_vetion_attack_magic_second_arm_movement_01"],[24,"toa_zebak_death_first_floor_hit_01"],[26,"wbr_vention_attack_magic_sword_shriek_quiter_03"],[27,"wbr_vention_enrage_power_up_03"]],"9980":[[2,"wbr_vention_death_bass_01"],[3,"wbr_vention_death_screech_01"],[99,"wbr_vetion_death_disintergrate_01"],[37,"wbr_vention_death_fall_to_kness_01"]],"81":[[15,"dragonslayer_dragonstomp3"]],"82":[[15,"dragonslayer_dragonstomp3"]],"83":[[15,"dragonslayer_dragonstomp3"]],"84":[[15,"dragonslayer_dragonstomp3"]],"11756":[[4,"wbr_vention_hellhound_attack_bark_01"]],"11754":[[2,"wbr_vention_hellhound_death_01"],[7,"toa_zebak_attack_hand_stomp_first_01"]],"10039":[[1,"wbr_venenatis_spiderling_attack_screech_01"]],"80":[[9,"dragonslayer_dragonstomp3"]]};
 function wildFrameSfx(e,seqId){
   const rows=WILD_FRAME_SFX[String(seqId)]; if(!rows||!G||!G.P) return 0;
@@ -1794,7 +1765,7 @@ const SFX_WAV=new Set(["bird_twitter_1", "blustery_wind_loop_1", "blustery_wind_
 const SFXB={bufs:{},loading:false,voices:0,counts:{},last:{}};
 function blessSfx(name,vol,throttleMs){ try{ sfxPlay(name,vol===undefined?0.8:vol,0,throttleMs||250); }catch(e){} }
 function sfxLoad(){
-  /* Re-entrant: ambient registration (ambLoad) and underground sounds
+  /* Re-entrant: ambient registration (ambLoad)
      arrive after the first call; missing names append to the live
      queue instead of being dropped by the loading flag (the race
      that silenced ~65 ambient + 47 frameSounds). */
@@ -1810,7 +1781,6 @@ function sfxLoad(){
   for(const n of BLESS_SFX) names.add(n);
   for(const n of EXTRA_SFX) names.add(n);
   for(const seq in WILD_FRAME_SFX) for(const r of WILD_FRAME_SFX[seq]) names.add(r[1]);
-  if(typeof UG_SFX!=='undefined') for(const n of UG_SFX) names.add(n);
   SFXB.queue=SFXB.queue||[];
   for(const n of names) if(!SFXB.bufs[n]&&SFXB.queue.indexOf(n)<0) SFXB.queue.push(n);
   if(SFXB.loading) return; SFXB.loading=true;
@@ -2016,10 +1986,10 @@ window.__amb={counts:()=>Object.assign({},AMB.counts),loops:()=>AMB.loops.size+A
    one persistent element per track, created once, never recreated. */
 const MUS_NAMES={musMenu:'Scape Main',musGarden:'Garden',musMedieval:'Medieval',musAdventure:'Adventure',
 musDoorways:'Doorways',musChurch:'Church Music 1',musChurch2:'Church Music 2',musCellar:'Cellar Song',
-musMelodrama:'Melodrama',musCastleWars:'Castle Wars',musEnclave:'The Enclave',musMageArena:'Mage Arena',musRegal:'Regal',musDeepWildy:'Deep Wildy',musLegion:'Legion',musArmyDarkness:'Army of Darkness',musFaithless:'Faithless',musWilderness:'Wilderness',musDeadCanDance:'Dead Can Dance',musScapeSad:'Scape Sad',musScorpia:'Scorpia Dances',musRevCave:'A Dangerous Game',musAttack5:'Attack 5',musTroubled:'Troubled',musRevenants:'Revenants',musCavern:'Cavern',musUnderground:'Underground',musDark:'Dark',musForever:'Forever',musArmageddon:'Armageddon'};
+musMelodrama:'Melodrama',musCastleWars:'Castle Wars',musEnclave:'The Enclave',musMageArena:'Mage Arena',musRegal:'Regal',musDeepWildy:'Deep Wildy',musLegion:'Legion',musArmyDarkness:'Army of Darkness',musFaithless:'Faithless',musWilderness:'Wilderness',musDeadCanDance:'Dead Can Dance',musScapeSad:'Scape Sad',musTroubled:'Troubled',musDark:'Dark'};
 const MUS_TRACK_KEY={menu:'musMenu',hub:'musMelodrama',game:'musGarden',garden:'musGarden',
 medieval:'musMedieval',adventure:'musAdventure',doorways:'musDoorways',church:'musChurch',
-church2:'musChurch2',cellar:'musCellar',castlewars:'musCastleWars',enclave:'musEnclave',magearena:'musMageArena',regal:'musRegal',deepwildy:'musDeepWildy',legion:'musLegion',armydarkness:'musArmyDarkness',faithless:'musFaithless',wilderness:'musWilderness',deadcandance:'musDeadCanDance',scapesad:'musScapeSad',scorpia:'musScorpia',revcave:'musRevCave',attack5:'musAttack5',troubled:'musTroubled',revenants:'musRevenants',cavern:'musCavern',underground:'musUnderground',dark:'musDark',forever:'musForever',armageddon:'musArmageddon'};
+church2:'musChurch2',cellar:'musCellar',castlewars:'musCastleWars',enclave:'musEnclave',magearena:'musMageArena',regal:'musRegal',deepwildy:'musDeepWildy',legion:'musLegion',armydarkness:'musArmyDarkness',faithless:'musFaithless',wilderness:'musWilderness',deadcandance:'musDeadCanDance',scapesad:'musScapeSad',troubled:'musTroubled',dark:'musDark'};
 const MUS={bufs:{},fails:{},src:null,gain:null,key:null,startedAt:0,offset:0,dur:0,loading:{}};
 function musKey(){ return MUS_TRACK_KEY[AUD.track]||null; }
 function musPos(){
@@ -2214,8 +2184,6 @@ function musZoneFor(hx,hy){
 setInterval(()=>{
   try{
     if(!G||!G.P||G.state!=='playing'||G.mode!=='3d') return;
-    const _def=(typeof WORLD_DEFS!=='undefined')?WORLD_DEFS[ACTIVE_NAME]:null;
-    if(_def&&_def.music){ if(AUD.track!==_def.music){ MUS.lastSwitch=performance.now(); setMusic(_def.music); } return; } /* underground area track: genuine zone change, no hysteresis */
     if(typeof ACTIVE_NAME!=='undefined'&&ACTIVE_NAME!=='varrock'&&ACTIVE_NAME!=='wilderness') return;
     const hx=ABX+w2sx(G.P.x), hy=ABY-w2sz(G.P.y);
     const z=(ACTIVE_NAME==='wilderness')?wildMusZoneFor(hx,hy):musZoneFor(hx,hy);
@@ -2529,94 +2497,6 @@ const WILD_ENEMIES={"revenantimp":{"name":"Revenant imp","hp":32,"dmg":3.8,"spd"
 for(const k in WILD_ENEMIES){ if(!ENEMIES[k]) ENEMIES[k]=WILD_ENEMIES[k];
   else if(WILD_ENEMIES[k].atk&&!ENEMIES[k].atk) ENEMIES[k].atk=WILD_ENEMIES[k].atk; }
 
-/* ---- Underground Wilderness roster (rev242): Slayer Cave + superiors,
-   Wilderness God Wars camps, Deep Wilderness Dungeon, Edgeville/Lava
-   Maze dungeons. Models/animations/sounds are the genuine cache
-   fragments (slayercave/wgwdmon/deepmon/undermon); stats are
-   RogueScape director numbers scaled from cache combat levels. ---- */
-const UG_ENEMIES={};
-(function(){
-  const rows=[
-   /* key,name,cb,size,atkStyle,spot,impact */
-   ['slayercave_abyssal','Abyssal demon',124,1,'magic',409,409],
-   ['slayercave_ankou','Ankou',98,1,'melee',0,0],
-   ['slayercave_bandit','Bandit',130,1,'melee',0,0],
-   ['slayercave_blackdemon','Black demon',188,3,'melee',0,0],
-   ['slayercave_blackdragon','Black dragon',247,3,'dragonfire',54,0],
-   ['slayercave_dustdevil','Dust devil',93,1,'magic',0,0],
-   ['slayercave_greaterdemon','Greater demon',104,3,'melee',0,0],
-   ['slayercave_greaternechryael','Greater Nechryael',200,2,'magic',1314,1315],
-   ['slayercave_greendragon','Green dragon',88,3,'dragonfire',54,0],
-   ['slayercave_hellhound','Hellhound',136,2,'melee',0,0],
-   ['slayercave_icegiant','Ice giant',67,2,'melee',0,0],
-   ['slayercave_jelly','Jelly',78,1,'magic',0,0],
-   ['slayercave_lesserdemon','Lesser demon',94,2,'melee',0,0],
-   ['superior_vitreousjelly','Vitreous Jelly',206,2,'magic',0,0],
-   ['superior_chokedevil','Choke devil',264,2,'magic',0,0],
-   ['superior_greaterabyssal','Greater abyssal demon',342,2,'magic',409,409],
-   ['superior_nechryarch','Nechryarch',300,2,'magic',1314,1315],
-   ['aviansie3169','Aviansie',69,2,'ranged',1192,1194],
-   ['aviansie3172','Aviansie',97,2,'ranged',1192,1194],
-   ['aviansie3175','Aviansie',125,2,'ranged',1192,1194],
-   ['aviansie3180','Aviansie',137,2,'ranged',1192,1194],
-   ['spiritualwarrior_armadyl','Spiritual warrior',123,1,'magic',1198,1198],
-   ['spiritualranger_armadyl','Spiritual ranger',123,1,'ranged',1193,1195],
-   ['spiritualmage_armadyl','Spiritual mage',123,1,'magic',129,131],
-   ['goblin_bandos2245','Goblin',12,1,'melee',0,0],
-   ['goblin_bandos2248','Goblin',12,1,'ranged',1197,1197],
-   ['ogre_bandos','Ogre',67,2,'melee',0,0],
-   ['ork2237','Ork',105,2,'melee',0,0],
-   ['ork2239','Ork',105,2,'ranged',1197,1197],
-   ['spiritualranger_bandos','Spiritual ranger',123,1,'ranged',1193,1195],
-   ['spiritualwarrior_bandos','Spiritual warrior',123,1,'melee',0,0],
-   ['spiritualmage_bandos','Spiritual mage',123,1,'magic',129,131],
-   ['spiritualranger_saradomin','Spiritual ranger',123,1,'ranged',1193,1195],
-   ['spiritualwarrior_saradomin','Spiritual warrior',123,1,'melee',0,0],
-   ['spiritualmage_saradomin','Spiritual mage',123,1,'magic',129,131],
-   ['knight_saradomin2213','Knight of Saradomin',126,1,'melee',0,0],
-   ['knight_saradomin2214','Knight of Saradomin',126,1,'melee',0,0],
-   ['hellhound_zamorak','Hellhound',122,2,'melee',0,0],
-   ['imp_zamorak','Imp',7,1,'melee',0,0],
-   ['werewolf3135','Werewolf',88,1,'melee',0,0],
-   ['feralvampyre','Feral Vampyre',96,1,'melee',0,0],
-   ['bloodveld_zamorak','Bloodveld',81,2,'magic',0,0],
-   ['pyrefiend_zamorak','Pyrefiend',43,1,'magic',0,0],
-   ['icefiend','Icefiend',45,1,'magic',0,0],
-   ['gorak','Gorak',145,2,'melee',0,0],
-   ['spiritualranger_zamorak','Spiritual ranger',123,1,'ranged',1193,1195],
-   ['spiritualwarrior_zamorak','Spiritual warrior',123,1,'melee',0,0],
-   ['spiritualmage_zamorak','Spiritual mage',123,1,'magic',1191,1191],
-   ['hillgiant_deep','Hill Giant',28,2,'melee',0,0],
-   ['shadowspider','Shadow spider',52,1,'magic',0,0],
-   ['firegiant_big','Fire giant',86,2,'melee',0,0],
-   ['monkzamorak_wild','Monk of Zamorak',23,1,'magic',129,131],
-   ['agilityskeleton1','Skeleton',18,1,'melee',0,0],
-   ['agilityskeleton2','Skeleton',18,1,'melee',0,0],
-   ['agilityskeleton3','Skeleton',18,1,'melee',0,0],
-   ['agilityskeleton4','Skeleton',18,1,'melee',0,0],
-   ['agilityskeleton5','Skeleton',18,1,'melee',0,0],
-   ['thug','Thug',10,1,'melee',0,0],
-   ['deadlyredspider','Deadly red spider',34,1,'melee',0,0],
-   ['poisonspider64','Poison spider',64,1,'melee',0,0],
-   ['giantskeleton','Giant skeleton',45,2,'melee',0,0],
-   ['giantskeleton2','Giant skeleton',45,2,'melee',0,0],
-   ['chronozon','Chronozon',170,3,'magic',129,131],
-  ];
-  for(const r of rows){
-    const cb=r[2], sup=r[0].indexOf('superior_')===0;
-    UG_ENEMIES[r[0]]={name:r[1],hp:Math.round((24+cb*2.3)*(sup?4.2:1)),dmg:+(3+cb*0.085).toFixed(1),
-      spd:Math.round(68+Math.min(42,cb*0.22)),xp:Math.round(cb*0.9*(sup?8:1)),
-      r:r[3]>=3?34:(r[3]===2?27:20),dh:r[3]>=3?130:(r[3]===2?104:78),spr:r[0],cb:cb,
-      atk:(r[4]==='melee')?undefined:{style:r[4],range:300,cd:2.6,spot:r[5],impact:r[6]}};
-  }
-  UG_ENEMIES.chronozon.boss=false;
-})();
-for(const k in UG_ENEMIES){ if(!ENEMIES[k]) ENEMIES[k]=UG_ENEMIES[k]; }
-const UG_SFX=['abyssal_attack','abyssal_death','abyssal_hit','human_attack','jelly','gorak_attack','gorak_death','gorak_hit','icefiend_attack','icefiend_death','icefiend_hit',
- 'half_werewolf_attack','half_werewolf_death','half_werewolf_hit','zogre_attack','zogre_death','zogre_hit',
- 'goblin_armed','godwars_armadyl_magic_cast','godwars_armadyl_magic_impact','big_spider_attack','big_spider_death','big_spider_hit',
- 'stalagtite_drip_loop1'];
-
 const WILD_TIERS=[
  {t:0,   pool:[['rat',4],['goblin',3],['spider',3],['scorpion',3],['darkwizard7',2],['skeleton',2],['imp',2],['blackbear',1],['wolf',2]]},
  {t:40,  pool:[['goblin',3],['spider',3],['scorpion',3],['skeleton',3],['zombie_normal',2],['ghost_normal',2],['darkwizard20',2],['bandit',2],['blackunicorn',1],['unicorn',1],['grizzlybear',2],['whitewolf',2],['chaosdruid',2],['mammoth',1]]},
@@ -2630,13 +2510,6 @@ const WILD_ELITES=['elderchaosdruid','lavadragon','revenantknight','revenantdrag
 const WILD_MINI_BOSSES=['chaosfanatic','crazyarchaeologist','spindel','artio','calvarion1']; /* Scorpia (9,000 HP) is final-tier, not a 3:00 mini */
 const WILD_FINAL_BOSSES=['chaoselemental','callisto','vetion1','venenatis','kbd','scorpia'];
 function wildLevelAt(x,y){
-  /* Underground areas carry the Wilderness level of the surface above
-     their entrance (registry override; entrance-used level for the
-     multi-entrance Revenant Caves), never the y-formula. */
-  if(typeof ACTIVE_NAME!=='undefined'&&typeof WORLD_DEFS!=='undefined'){
-    const d=WORLD_DEFS[ACTIVE_NAME];
-    if(d&&d.ug) return (typeof G!=='undefined'&&G&&G.ugLevel)||d.wildLevel||1;
-  }
   if(typeof simToTile!=='function') return 1;
   const t=simToTile(x,y);
   return Math.max(1,Math.min(56,Math.floor((t.ty-3520)/8)+1));
@@ -3314,7 +3187,7 @@ function spawnPos(){
     /* Spawn on the player's own reachable component (BFS), at ring
        distance where the area allows it — never in sealed pockets,
        void, or behind walls the horde cannot path through. In small
-       lairs the ring shrinks to whatever reachable ground exists. */
+       areas the ring shrinks to whatever reachable ground exists. */
     const pt=simToTile(P.x,P.y);
     const bfs=colBFS(pt.tx,pt.ty,{buf:0,maxDist:44});
     const W=COL.w, wantTiles=clamp(d/38.24,7,20);
@@ -3377,16 +3250,14 @@ function spawnEnemy(type,elite,x,y,opts){ opts=opts||{};
 }
 function spawnTick(dt){
   if(G.lootGrace>0) return; /* boss dead: no new spawns during loot grace */
-  const _def=(G.runKind==='wild'&&typeof WORLD_DEFS!=='undefined')?WORLD_DEFS[ACTIVE_NAME]:null;
-  const _safe=!!(_def&&_def.safe); /* Mage Arena bank / Ferox dungeon: no horde, boss timers defer */
   const t=G.time;
   G.spawnT-=dt;
   const interval=Math.max(0.40, 1.5 - t*0.0028); /* director smoothing: no 2:00/4:00 inflow cliffs */
-  if(!_safe&&G.spawnT<=0 && G.enemies.length<170){
+  if(G.spawnT<=0 && G.enemies.length<170){
     G.spawnT=interval;
     const tiers=(G.runKind==='wild')?WILD_TIERS:SPAWN_TIERS;
     let tier=tiers[0]; for(const tr of tiers) if(t>=tr.t) tier=tr;
-    let pool=(_def&&_def.pool)?_def.pool:tier.pool;
+    let pool=tier.pool;
     if(G.runKind==='wild'){
       const L=wildLevelAt(G.P.x,G.P.y);
       const gated=pool.filter(w=>!(ENEMIES[w[0]]&&ENEMIES[w[0]].minLvl>L));
@@ -3401,29 +3272,28 @@ function spawnTick(dt){
     for(let i=0;i<batch;i++) spawnEnemy(type);
   }
   G.eliteT-=dt;
-  if(!_safe&&G.eliteT<=0){ G.eliteT=rand(48,68);
+  if(G.eliteT<=0){ G.eliteT=rand(48,68);
     const pool=(G.runKind==='wild')
-      ?((_def&&_def.elitePool)?_def.elitePool:(G.time<150?['elderchaosdruid','greaterdemon','hellhound']:WILD_ELITES))
+      ?(G.time<150?['elderchaosdruid','greaterdemon','hellhound']:WILD_ELITES)
       :(G.time<150?['blackknight','mossgiant']:G.time<300?['lesserdemon','blackknight','mossgiant']:['lesserdemon','greaterdemon','blackknight','mossgiant']);
     spawnEnemy(pick(pool),true); } /* elite tier gating: no 0:55 greater-demon wall */
   if(G.runKind==='wild'){
     /* Wilderness bosses rotate: a lesser boss at 3:00, a mini-boss at
        4:55, a final boss at 7:00 — every Wilderness boss surfaces
        across runs, all genuine models/animations/sounds */
-    const lairBoss=(_def&&_def.boss)?_def.boss:null;
-    if(!_safe&&!G.wildBoss1Done && t>=180){ G.wildBoss1Done=true;
-      const type=lairBoss||pick(WILD_MINI_BOSSES); G.lastMini=type;
+    if(!G.wildBoss1Done && t>=180){ G.wildBoss1Done=true;
+      const type=pick(WILD_MINI_BOSSES); G.lastMini=type;
       const e=spawnEnemy(type,false,undefined,undefined,{final:false});
       if(e){ bossBarShow(e,ENEMIES[type].name.toUpperCase()); toast('WILDERNESS BOSS: '+ENEMIES[type].name+'!','#ff4040');
         if(typeof chat==='function') chat('A Wilderness boss has arrived: '+ENEMIES[type].name+'.','#ff4040'); SFX.boss(type); } }
-    if(!_safe&&!G.miniDone && t>=295){ G.miniDone=true;
-      let type=lairBoss||pick(WILD_MINI_BOSSES);
-      if(!lairBoss&&type===G.lastMini) type=pick(WILD_MINI_BOSSES.filter(x=>x!==G.lastMini));
+    if(!G.miniDone && t>=295){ G.miniDone=true;
+      let type=pick(WILD_MINI_BOSSES);
+      if(type===G.lastMini) type=pick(WILD_MINI_BOSSES.filter(x=>x!==G.lastMini));
       const e=spawnEnemy(type,false,undefined,undefined,{final:false});
       if(e){ bossBarShow(e,ENEMIES[type].name.toUpperCase()); toast('MINI-BOSS: '+ENEMIES[type].name+'!','#ff4040');
         if(typeof chat==='function') chat('A Wilderness boss has arrived: '+ENEMIES[type].name+'.','#ff4040'); SFX.boss(type); } }
-    if(!_safe&&!G.bossSpawned && t>=420){ G.bossSpawned=true;
-      const type=lairBoss||pick(WILD_FINAL_BOSSES); spawnEnemy(type,false,undefined,undefined,{final:true});
+    if(!G.bossSpawned && t>=420){ G.bossSpawned=true;
+      const type=pick(WILD_FINAL_BOSSES); spawnEnemy(type,false,undefined,undefined,{final:true});
       if(typeof chat==='function') chat('The final Wilderness boss has arrived: '+ENEMIES[type].name+'.','#ff4040'); }
   } else {
     if(!G.miniDone && t>=295){ G.miniDone=true; const e=spawnEnemy('champion'); if(e){ bossBarShow(e,'GREATER DEMON CHAMPION'); toast('MINI-BOSS: Greater Demon Champion!','#ff4040'); SFX.boss('champion'); } }
@@ -3770,8 +3640,7 @@ function sysGuard(name, fn){
 
 /* ================= MAIN UPDATE ================= */
 function update(dt){
-  if(G.transitioning) return; /* run clock/horde freeze during area loads (named) */
-  try{ doorTick(); ugTick(); }catch(e){}
+  try{ doorTick(); }catch(e){}
   const P=G.P;
   G.time+=dt;
   if(G.lootGrace>0){
@@ -4355,9 +4224,8 @@ function drawMinimap(){
   const P=G.P;
   if(G.mode==='3d'){
     const world=(typeof ACTIVE_NAME!=='undefined')?ACTIVE_NAME:'varrock';
-    let img=MM_BAKE[world];
+    const img=MM_BAKE[world];
     const _wd=WORLD_DEFS[world];
-    if(!img&&_wd&&_wd.ug){ img=new Image(); img.src=_wd.dir+'minimap-bake.png'; MM_BAKE[world]=img; }
     const bx0=_wd?_wd.bx:3136, by1=_wd?(_wd.by+(_wd.tilesH||_wd.tiles||192)):3520;
     const fx=ABX+w2sx(P.x), fy=ABY-w2sz(P.y); /* fractional world tile */
     mmx.fillStyle='#000'; mmx.fillRect(0,0,W,H);
@@ -4368,7 +4236,7 @@ function drawMinimap(){
     }
     const toPx=(wx,wy)=>[CX+(wx-fx)*4,CY-(wy-fy)*4];
     /* mapArea (mapfunction) icons: per-frame, upright, 15x15, before dots */
-    if(MM_AREA.list&&!(_wd&&_wd.ug)) for(const p of MM_AREA.list){
+    if(MM_AREA.list) for(const p of MM_AREA.list){
       if(p.plane!==0) continue;
       let sx=p.sx, sy=p.sy; if(p.o%2){ const t=sx; sx=sy; sy=t; }
       const c=toPx(p.x+sx/2,p.y+sy/2);
@@ -5169,198 +5037,6 @@ function wildStreamTick(){
   window.__wildResident=WILD_STREAM.resident.size;
 }
 
-/* ================= UNDERGROUND TRANSITIONS =================
-   Edges are the genuine cache entrance locs (object id + tile +
-   def action verb); destinations are server-side in OSRS, so every
-   landing tile is named inference anchored beside the genuine exit
-   object and BFS-verified walkable in its area component. Tap the
-   object itself: red click-cross, walk to it, transition. The run
-   clock/horde freeze during the load; enemies/projectiles/loot do
-   not follow (allies recall beside the hero). Unverified entrances
-   (Corporeal Beast cave, Escape Caves, obelisks, Soul Wars portal)
-   stay non-functional and Codex-named — never guessed teleports. */
-/* [from, locX, locY, sizeX, sizeY, verb, name, to, landX, landY, wildLevel, chatLine] */
-const UG_EDGES=[
- ['wilderness',3073,3654,4,2,'Enter','Cavern','revcaves',3216,10058,17,'You climb down into the Revenant Caves.'],
- ['wilderness',3067,3740,4,2,'Jump-Down','Crevice','revcaves',3216,10058,26,'You jump down into the Revenant Caves.'],
- ['wilderness',3260,3832,3,3,'Enter','Cave','revcaves',3246,10215,40,'You enter the Revenant Caves.'],
- ['revcaves',3218,10058,1,2,'Climb-up','Stairs','wilderness',3076,3652,17,'You climb up to the Wilderness.'],
- ['revcaves',3244,10215,1,2,'Climb-up','Stairs','wilderness',3262,3829,40,'You climb up to the Wilderness.'],
- ['wilderness',3259,3664,1,1,'Walk-down','Stairs','slayercave',3385,10052,19,'You descend into the Wilderness Slayer Cave.'],
- ['slayercave',3384,10050,1,1,'Exit','Opening','wilderness',3260,3662,19,'You climb out of the Slayer Cave.'],
- ['wilderness',3293,3746,1,1,'Walk-down','Stairs','slayercave',3404,10145,29,'You descend into the Wilderness Slayer Cave.'],
- ['slayercave',3405,10146,1,1,'Exit','Opening','wilderness',3294,3744,29,'You climb out of the Slayer Cave.'],
- ['wilderness',3016,3738,1,1,'Enter','Cave','wgwdent',3063,10156,28,'You enter the Wilderness God Wars Dungeon.'],
- ['wgwdent',3065,10160,1,1,'Use','Crevice','wgwd',3034,10158,28,'You squeeze through the crevice into the main cavern.'],
- ['wgwdent',3066,10148,2,1,'Pass','Jutting wall','wgwd',3061,10130,28,'You pass the jutting wall into the main cavern.'],
- ['wgwd',3035,10158,1,1,'Use','Crevice','wgwdent',3051,10165,28,'You squeeze back through the crevice.'],
- ['wgwd',3062,10131,1,1,'Use','Crevice','wgwdent',3066,10145,28,'You squeeze back through the crevice.'],
- ['wgwdent',3063,10158,1,1,'Exit','Cave','wilderness',3017,3736,28,'You leave the God Wars Dungeon.'],
- ['wilderness',3044,3924,1,1,'Climb-down','Staircase','deepwild',3044,10321,51,'You descend into the Deep Wilderness Dungeon.'],
- ['deepwild',3044,10324,1,1,'Climb-up','Staircase','wilderness',3044,3922,51,'You climb up from the dungeon.'],
- ['deepwild',3046,10327,1,1,'Use','Crevice','deepwild',3048,10336,51,'You squeeze through the crevice.'],
- ['deepwild',3048,10335,1,1,'Use','Crevice','deepwild',3046,10326,51,'You squeeze through the crevice.'],
- ['wilderness',3090,3956,1,1,'Pull','Lever','magebank',3024,10351,56,'The lever teleports you to the Mage Arena bank.'],
- ['wilderness',3104,3956,1,1,'Pull','Lever','magebank',3024,10351,56,'The lever teleports you to the Mage Arena bank.'],
- ['magebank',3022,10351,1,1,'Pull','Lever','wilderness',3091,3953,56,'The lever teleports you back to the Deserted Keep.'],
- ['wilderness',3005,3963,1,1,'Climb-down','Ladder','agilitydun',3005,10361,52,'You climb down into the Agility Course Dungeon.'],
- ['agilitydun',3005,10363,1,1,'Climb-up','Ladder','wilderness',3005,3961,52,'You climb up to the Agility Course.'],
- ['wilderness',3162,3642,2,2,'Enter','Cave opening','feroxdun',3164,10042,1,'You enter the Ferox Enclave Dungeon.'],
- ['feroxdun',3162,10042,1,1,'Exit','Opening','wilderness',3163,3640,1,'You leave the Ferox Enclave Dungeon.'],
- ['wilderness',3088,3571,1,1,'Climb-down','Ladder','edgeville',3088,9969,7,'You climb down into Edgeville Dungeon.'],
- ['edgeville',3088,9971,1,1,'Climb-up','Ladder','wilderness',3088,3568,7,'You climb up beside the Obelisk of Air.'],
- ['wilderness',3017,3849,1,1,'Climb-down','Ladder','lavamaze',3067,10254,45,'You climb down into the Lava Maze Dungeon lever room.'],
- ['wilderness',3069,3856,1,1,'Climb-down','Ladder','lavamaze',3017,10250,45,'You climb down into the Lava Maze Dungeon.'],
- ['lavamaze',3069,10256,1,1,'Climb-up','Ladder','wilderness',3069,3854,45,'You climb up to the Lava Maze.'],
- ['lavamaze',3017,10249,1,1,'Climb-up','Ladder','wilderness',3017,3847,45,'You climb up from the Lava Maze Dungeon.'],
- ['lavamaze',3067,10253,1,1,'Pull','Lever','kbd',2271,4682,45,'The lever teleports you to the King Black Dragon lair.'],
- ['kbd',2271,4680,1,1,'Pull','Lever','lavamaze',3067,10254,45,'The lever teleports you back to the Lava Maze Dungeon.'],
- ['kbd',2268,4750,1,1,'Exit','Cave Exit','wilderness',3069,3854,45,'You leave the King Black Dragon lair.'],
- ['wilderness',3291,3849,2,2,'Enter','Cave Entrance','callisto',3358,10246,38,"You enter Callisto's Den."],
- ['callisto',3358,10244,1,1,'Exit','Cave','wilderness',3291,3847,38,"You leave Callisto's Den."],
- ['wilderness',3115,3676,2,2,'Enter','Cave Entrance','artio',3358,10317,21,"You enter Hunter's End."],
- ['artio',3358,10315,1,1,'Exit','Cave','wilderness',3115,3673,21,"You leave Hunter's End."],
- ['wilderness',3321,3794,2,2,'Enter','Cave Entrance','venenatis',3422,10185,38,'You enter the Silk Chasm.'],
- ['venenatis',3422,10183,1,1,'Exit','Cave','wilderness',3321,3792,38,'You leave the Silk Chasm.'],
- ['wilderness',3183,3744,2,2,'Enter','Cave Entrance','spindel',3422,10185,29,'You enter the Web Chasm.'],
- ['spindel',3422,10183,1,1,'Exit','Cave','wilderness',3183,3742,29,'You leave the Web Chasm.'],
- ['wilderness',3221,3787,2,2,'Enter','Crevice','vetion',3294,10192,40,"You enter Vet'ion's Rest."],
- ['vetion',3294,10190,1,1,'Exit','Cave','wilderness',3221,3785,40,"You leave Vet'ion's Rest."],
- ['wilderness',3180,3683,2,2,'Enter','Memorial','calvarion',3294,10192,26,'You enter the Skeletal Tomb.'],
- ['calvarion',3294,10190,1,1,'Exit','Cave','wilderness',3180,3681,26,'You leave the Skeletal Tomb.'],
- ['wilderness',3231,3936,3,3,'Enter','Cavern','scorpia',3232,10350,54,"You descend into Scorpia's cave."],
- ['scorpia',3232,10352,3,1,'Climb-up','Crevice','wilderness',3231,3933,54,"You climb out of Scorpia's cave."],
-];
-const UG_RESIDENT=new Set();
-async function ugLoadArea(name){
-  const def=WORLD_DEFS[name]; if(!def) throw new Error('unknown area '+name);
-  await worldLoad(name);
-  const W=WD[name];
-  if(!W.col||!W.hgt) throw new Error(name+' sidecars failed');
-  for(const key of def.ids){
-    if(V3D.regions&&V3D.regions[key]){ UG_RESIDENT.add(key); continue; }
-    const rid=key.split(':')[1];
-    const gltf=await new THREE.GLTFLoader().loadAsync(def.dir+def.prefix+rid+'.glb');
-    gltf.scene.traverse(o=>{ if(o.isInstancedMesh){ try{
-      const geo=o.geometry; if(!geo.boundingSphere) geo.computeBoundingSphere();
-      const gr=(geo.boundingSphere?geo.boundingSphere.radius:2)||2;
-      const arr=o.instanceMatrix?o.instanceMatrix.array:null;
-      if(arr&&o.count>0){
-        let minx=1e9,miny=1e9,minz=1e9,maxx=-1e9,maxy=-1e9,maxz=-1e9;
-        for(let ii=0;ii<o.count;ii++){ const x=arr[ii*16+12],y=arr[ii*16+13],z=arr[ii*16+14];
-          if(x<minx)minx=x; if(y<miny)miny=y; if(z<minz)minz=z; if(x>maxx)maxx=x; if(y>maxy)maxy=y; if(z>maxz)maxz=z; }
-        const cen=new THREE.Vector3((minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2);
-        let rad=0;
-        for(let ii=0;ii<o.count;ii++){ const dx=arr[ii*16+12]-cen.x,dy=arr[ii*16+13]-cen.y,dz=arr[ii*16+14]-cen.z;
-          const dd=dx*dx+dy*dy+dz*dz; if(dd>rad)rad=dd; }
-        geo.boundingSphere=new THREE.Sphere(cen,Math.sqrt(rad)+gr+0.5);
-        o.frustumCulled=true;
-      } else o.frustumCulled=false;
-    }catch(e){ o.frustumCulled=false; } } });
-    v3dShareAtlas(gltf.scene,name);
-    gltf.scene.visible=(ACTIVE_NAME===name);
-    V3D.scene.add(gltf.scene);
-    (V3D.regions=V3D.regions||{})[key]=gltf.scene;
-    v3dPrepRegion(gltf.scene,key);
-    (V3D.regionCenter=V3D.regionCenter||{})[key]={x:(parseInt(rid,10)>>8)*64+32-def.bx,
-      z:-(((parseInt(rid,10)&255)*64+32)-def.by)};
-    UG_RESIDENT.add(key);
-  }
-}
-function ugDisposeArea(name){
-  const def=WORLD_DEFS[name]; if(!def) return;
-  for(const key of def.ids){
-    const root=V3D.regions&&V3D.regions[key]; if(!root) continue;
-    try{ V3D.scene.remove(root); }catch(e){}
-    const shared=V3D.sharedTexByWorld&&V3D.sharedTexByWorld[name];
-    root.traverse(o=>{
-      if(o.geometry) try{ o.geometry.dispose(); }catch(e){}
-      const mats=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
-      for(const m of mats){ if(!m) continue;
-        for(const k in m){ const t=m[k]; if(t&&t.isTexture&&t!==shared) try{ t.dispose(); }catch(e){} }
-        try{ m.dispose(); }catch(e){}
-      }
-    });
-    delete V3D.regions[key];
-    if(V3D.regionMeshes) delete V3D.regionMeshes[key];
-    if(V3D.regionCenter) delete V3D.regionCenter[key];
-    UG_RESIDENT.delete(key);
-  }
-}
-async function ugTransition(edge){
-  if(!G||G.transitioning) return;
-  const dest=edge[7], def=WORLD_DEFS[dest]; if(!def) return;
-  G.transitioning=true; G.ugPending=null;
-  const t0=performance.now();
-  const veil=setTimeout(()=>{ try{ loadScreenShow(true); }catch(e){} },300);
-  try{
-    if(dest==='wilderness'){
-      await worldLoad('wilderness');
-      const t={tx:edge[8],ty:edge[9]};
-      const want=wildDesired(t.tx,t.ty,0);
-      const near=Array.from(want).sort((a,b)=>{
-        const d=id=>{ const n=parseInt(id,10); return Math.hypot((n>>8)*64+32-t.tx,(n&255)*64+32-t.ty); };
-        return d(a)-d(b); }).slice(0,2);
-      await Promise.all(near.map(id=>wildLoadRegion(id)));
-      if(!near.some(id=>WILD_STREAM.resident.has(id))) throw new Error('surface region failed');
-    } else {
-      await ugLoadArea(dest);
-    }
-  }catch(err){
-    clearTimeout(veil); try{ loadScreenShow(false); }catch(e){}
-    G.transitioning=false;
-    if(typeof chat==='function') chat('The way is blocked — the area could not be loaded.','#ff9a3d');
-    if(window.console) console.warn('[ug] transition failed',err);
-    return;
-  }
-  clearTimeout(veil);
-  /* dispose the area we left (one run-world resident; surface stream
-     regions are evictable and reload on return) */
-  const from=ACTIVE_NAME;
-  if(from!==dest){
-    if(WORLD_DEFS[from]&&WORLD_DEFS[from].ug) ugDisposeArea(from);
-    else if(from==='wilderness'&&dest!=='wilderness'){
-      for(const rid of Array.from(WILD_STREAM.resident)) wildDisposeRegion(rid);
-    }
-  }
-  setActiveWorld(dest);
-  G.area=dest; G.ugLevel=edge[10]||def.wildLevel||1;
-  const sp=tileCenterSim(edge[8],edge[9]);
-  G.P.x=sp.x; G.P.y=sp.y; G.walkTarget=null; G.walkPath=null;
-  /* horde/projectiles/loot stay behind; allies recall beside the hero */
-  G.enemies.length=0; G.projs.length=0; if(G.pendingShots) G.pendingShots.length=0;
-  G.loots.length=0; G.gems.length=0; if(G.zones) G.zones.length=0;
-  if(G.bossBarEnt){ G.bossBarEnt=null; const bb=document.getElementById('bossBar'); if(bb) bb.style.display='none'; }
-  G.boss=null;
-  for(const a of (G.allies||[])){ a.x=sp.x+rand(-40,40); a.y=sp.y+rand(-40,40); }
-  G3D.camPos=null; G3D.camTgt=null; G3D.markerShowT=0;
-  if(def.music) try{ MUS.lastSwitch=performance.now(); setMusic(def.music); }catch(e){}
-  else if(dest==='wilderness') try{ MUS.lastSwitch=0; }catch(e){}
-  if(typeof chat==='function') chat(edge[11],'#c8b88a');
-  try{ loadScreenShow(false); }catch(e){}
-  G.transitioning=false;
-  if(window.console) console.info('[ug] '+from+' -> '+dest+' in '+Math.round(performance.now()-t0)+'ms');
-}
-function ugEdgeAt(tx,ty){
-  for(const e of UG_EDGES){
-    if(e[0]!==ACTIVE_NAME) continue;
-    if(tx>=e[1]-1&&tx<=e[1]+e[3]&&ty>=e[2]-1&&ty<=e[2]+e[4]) return e;
-  }
-  return null;
-}
-function ugTick(){
-  if(!G||!G.P||G.transitioning||!G.ugPending) return;
-  const e=G.ugPending.edge;
-  if(performance.now()-G.ugPending.t0>25000){ G.ugPending=null; return; }
-  const t=simToTile(G.P.x,G.P.y);
-  const dx=Math.max(e[1]-t.tx,0,t.tx-(e[1]+e[3]-1));
-  const dy=Math.max(e[2]-t.ty,0,t.ty-(e[2]+e[4]-1));
-  if(dx<=1&&dy<=1) ugTransition(e);
-}
-function ugDisposeAll(){ for(const n in UG_RESIDENT) ugDisposeArea(n); }
-window.__ug={edges:UG_EDGES,transition:(i)=>ugTransition(UG_EDGES[i]),
-  area:()=>ACTIVE_NAME,resident:()=>Array.from(UG_RESIDENT)};
-
 window.__wild={resident:()=>Array.from(WILD_STREAM.resident),maxSeen:()=>WILD_STREAM.maxSeen,
   level:()=>{ if(!G||!G.P) return 0; const t=simToTile(G.P.x,G.P.y);
     return Math.max(1,Math.min(56,Math.floor((t.ty-3520)/8)+1)); }};
@@ -5557,60 +5233,6 @@ const WORLD_DEFS={
   wilderness:{bx:2944, by:3520, ox:0, oz:-448, s:136/5200, groundY:2.56, dir:'assets/wilderness/', tiles:448, ids:['11831','11832','11833','11834','11835','11836','11837','12087','12088','12089','12090','12091','12092','12093','12343','12344','12345','12346','12347','12348','12349','12599','12600','12601','12602','12603','12604','12605','12855','12856','12857','12858','12859','12860','12861','13111','13112','13113','13114','13115','13116','13117','13367','13368','13369','13370','13371','13372','13373']}
 };
 const WD={ varrock:{col:null,hgt:null,roof:null,loaded:false,loading:null}, castlewars:{col:null,hgt:null,roof:null,loaded:false,loading:null}, wilderness:{col:null,hgt:null,roof:null,loaded:false,loading:null} };
-/* ---- Underground Wilderness areas (rev242): disjoint sub-worlds of
-   the Wilderness run, each with its own frame, streamed regions,
-   sidecars, minimap bake, music track, Wilderness level and spawn
-   pool. Geometry/collision/heights/minimaps are the genuine cache
-   exports (zerg-underground-* bundles; lairs exported this build
-   with arena-plane isolation). Region keys are namespaced
-   'area:region' so underground ids can never collide with surface
-   ids in the shared scene. ---- */
-function ugDef(key,bx,by,w,h,ids,prefix,opts){
-  opts=opts||{};
-  return {bx:bx,by:by,ox:0,oz:-h,s:136/5200,groundY:opts.groundY||2.0,
-    dir:'assets/ug-'+(opts.dir||key)+'/',tiles:w,tilesH:h,ug:true,noRoofs:true,
-    wildLevel:opts.lvl||1,music:opts.music||null,pool:opts.pool||null,
-    elitePool:opts.elitePool||null,boss:opts.boss||null,safe:!!opts.safe,
-    name:opts.name||key,prefix:prefix,
-    ids:ids.map(id=>key+':'+id)};
-}
-const UG_POOLS={
- revcaves:[['revenantimp',3],['revenantgoblin',3],['revenantpyrefiend',2],['revenanthobgoblin',2],['revenantcyclops',2],['revenanthellhound',2],['revenantdemon',1],['revenantork',1],['revenantdarkbeast',1],['revenantknight',1],['revenantdragon',1]],
- slayercave:[['slayercave_ankou',3],['slayercave_icegiant',2],['slayercave_jelly',3],['slayercave_lesserdemon',2],['slayercave_greendragon',2],['slayercave_dustdevil',2],['slayercave_hellhound',2],['slayercave_greaterdemon',2],['slayercave_greaternechryael',2],['slayercave_abyssal',2],['slayercave_blackdemon',1],['slayercave_blackdragon',1],['slayercave_bandit',1]],
- wgwd:[['aviansie3169',3],['aviansie3172',2],['aviansie3175',2],['aviansie3180',1],['spiritualwarrior_armadyl',1],['spiritualranger_armadyl',1],['spiritualmage_armadyl',1],['goblin_bandos2245',3],['goblin_bandos2248',2],['ogre_bandos',2],['ork2237',2],['ork2239',1],['spiritualranger_bandos',1],['spiritualwarrior_bandos',1],['spiritualmage_bandos',1],['spiritualranger_saradomin',1],['spiritualwarrior_saradomin',1],['spiritualmage_saradomin',1],['knight_saradomin2213',1],['knight_saradomin2214',1],['hellhound_zamorak',2],['imp_zamorak',2],['werewolf3135',2],['feralvampyre',1],['bloodveld_zamorak',2],['pyrefiend_zamorak',2],['icefiend',2],['gorak',1],['spiritualranger_zamorak',1],['spiritualwarrior_zamorak',1],['spiritualmage_zamorak',1]],
- wgwdent:[['spiritualwarrior_armadyl',1],['goblin_bandos2245',2],['imp_zamorak',2],['werewolf3135',1],['aviansie3169',1]],
- deepwild:[['hillgiant_deep',3],['chaosdwarf',3],['shadowspider',2],['firegiant_big',2],['monkzamorak_wild',2]],
- agilitydun:[['agilityskeleton1',2],['agilityskeleton2',2],['agilityskeleton3',2],['agilityskeleton4',2],['agilityskeleton5',2]],
- edgeville:[['thug',3],['chaosdruid',3],['deadlyredspider',3],['giantskeleton',2],['giantskeleton2',2],['earthwarrior',2],['poisonspider64',2],['blackdemon',1]],
- lavamaze:[['greaterdemon',3],['blackdragon',2],['poisonspider64',3]],
- lairBear:[['blackbear',2],['grizzlybear',1],['wolf',2]],
- lairSpider:[['poisonspider',2],['spider',3]],
- lairSkeleton:[['skeletonhellhound',1],['skeleton',3]],
- lairScorpia:[['scorpiaoffspring',2],['kingscorpion',2]],
- lairKbd:[['poisonspider64',2],['blackdragon',1]],
-};
-Object.assign(WORLD_DEFS,{
- revcaves:ugDef('revcaves',3136,10048,128,192,[12701,12957,12702,12958,12703,12959],'revenant-',{lvl:17,music:'revenants',pool:UG_POOLS.revcaves,elitePool:['revenantmaledictus'],name:'Revenant Caves',groundY:1.6}),
- slayercave:ugDef('slayercave',3328,10048,128,128,[13469,13725,13470,13726],'slayercave-',{lvl:19,music:'revcave',pool:UG_POOLS.slayercave,elitePool:['superior_vitreousjelly','superior_chokedevil','superior_greaterabyssal','superior_nechryarch'],name:'Wilderness Slayer Cave',groundY:2.2}),
- wgwd:ugDef('wgwd',3008,10112,64,64,[12190],'wgwd-',{lvl:28,music:'armageddon',pool:UG_POOLS.wgwd,name:'Wilderness God Wars Dungeon',groundY:1.8}),
- wgwdent:ugDef('wgwdent',3008,10112,64,64,[12190],'wgwdent-',{lvl:28,music:'armageddon',pool:UG_POOLS.wgwdent,name:'Wilderness God Wars Dungeon',groundY:8.5}),
- deepwild:ugDef('deepwild',3008,10304,64,64,[12193],'deepwild-',{lvl:51,music:'cavern',pool:UG_POOLS.deepwild,name:'Deep Wilderness Dungeon',groundY:2.0}),
- magebank:ugDef('magebank',3008,10304,64,64,[12193],'magebank-',{lvl:56,music:'magearena',safe:true,name:'Mage Arena bank',groundY:2.0}),
- agilitydun:ugDef('agilitydun',2944,10304,64,64,[11937],'agilitydun-',{lvl:52,music:'cavern',pool:UG_POOLS.agilitydun,name:'Wilderness Agility Course Dungeon',groundY:2.0}),
- feroxdun:ugDef('feroxdun',3136,9984,64,64,[12700],'feroxdun-',{lvl:1,music:'enclave',safe:true,name:'Ferox Enclave Dungeon',groundY:2.0}),
- edgeville:ugDef('edgeville',3072,9856,64,192,[12442,12443,12444],'edgeville-',{lvl:7,music:'forever',pool:UG_POOLS.edgeville,elitePool:['chronozon'],name:'Edgeville Dungeon',groundY:2.0}),
- lavamaze:ugDef('lavamaze',3008,10240,128,64,[12192,12448],'lavamaze-',{lvl:45,music:'underground',pool:UG_POOLS.lavamaze,name:'Lava Maze Dungeon',groundY:1.8}),
- callisto:ugDef('callisto',3328,10240,64,64,[13472],'callisto-',{lvl:38,music:'revcave',pool:UG_POOLS.lairBear,boss:'callisto',name:"Callisto's Den",groundY:2.0}),
- artio:ugDef('artio',3328,10304,64,64,[13473],'artio-',{lvl:21,music:'revcave',pool:UG_POOLS.lairBear,boss:'artio',name:"Hunter's End",groundY:3.19}),
- venenatis:ugDef('venenatis',3392,10176,64,64,[13727],'venenatis-',{lvl:38,music:'revcave',pool:UG_POOLS.lairSpider,boss:'venenatis',name:'Silk Chasm',groundY:1.2}),
- spindel:ugDef('spindel',3392,10176,64,64,[13727],'venenatis-',{dir:'venenatis',lvl:29,music:'revcave',pool:UG_POOLS.lairSpider,boss:'spindel',name:'Web Chasm',groundY:1.2}),
- vetion:ugDef('vetion',3264,10176,64,64,[13215],'vetion-',{lvl:40,music:'revcave',pool:UG_POOLS.lairSkeleton,boss:'vetion1',name:"Vet'ion's Rest",groundY:3.75}),
- calvarion:ugDef('calvarion',3264,10176,64,64,[13215],'vetion-',{dir:'vetion',lvl:26,music:'revcave',pool:UG_POOLS.lairSkeleton,boss:'calvarion1',name:'Skeletal Tomb',groundY:3.75}),
- scorpia:ugDef('scorpia',3200,10304,64,64,[12961],'scorpia-',{lvl:54,music:'scorpia',pool:UG_POOLS.lairScorpia,boss:'scorpia',name:"Scorpia's cave",groundY:1.8}),
- kbd:ugDef('kbd',2240,4672,64,128,[9033,9034],'kbd-',{lvl:45,music:'attack5',pool:UG_POOLS.lairKbd,boss:'kbd',name:'King Black Dragon lair',groundY:1.8}),
-});
-for(const k in WORLD_DEFS) if(!WD[k]) WD[k]={col:null,hgt:null,roof:null,loaded:false,loading:null};
-
 function setActiveWorld(name){
   const def=WORLD_DEFS[name]; if(!def) return;
   /* leaving a world restores any roof hidden there — each world owns
@@ -5628,13 +5250,11 @@ function setActiveWorld(name){
   try{ if(typeof G3D!=='undefined') G3D._cullKey=null; }catch(e){}
   if(V3D.regions){ for(const rid in V3D.regions) V3D.regions[rid].visible = def.ids.indexOf(rid)>=0; }
   if(V3D.scene){ const hub=name==='castlewars';
-    /* Blue sky/fog is the named surface deviation; underground void
-       is genuine black with short dark fog. */
-    const sky=def.ug?0x000000:0x87a8c8;
+    /* Blue sky/fog is the named surface deviation. */
+    const sky=0x87a8c8;
     V3D.scene.background=new THREE.Color(sky);
     if(V3D.scene.fog){ V3D.scene.fog.color.set(sky);
-      if(def.ug){ V3D.scene.fog.near=30; V3D.scene.fog.far=95; }
-      else if(V3D.playMode){ V3D.scene.fog.near=48; V3D.scene.fog.far=118; }
+      if(V3D.playMode){ V3D.scene.fog.near=48; V3D.scene.fog.far=118; }
       else { V3D.scene.fog.near=hub?60:170; V3D.scene.fog.far=hub?240:620; } }
   }
 }
@@ -6187,7 +5807,7 @@ function render3D(){
      whole Varrock stream the way a run does */
   if(ACTIVE_NAME==='castlewars'){ if(!V3D.hubReady) return; }
   else if(ACTIVE_NAME==='varrock'){ if(!V3D.ready) return; }
-  else if(!V3D.hubReady) return; /* wilderness/underground render without waiting for Varrock */
+  else if(!V3D.hubReady) return; /* wilderness renders without waiting for Varrock */
   // Size watchdog: if the wrap changed size without a resize event the
   // page heard (viewport swaps, foldables, split-screen), re-fit the
   // renderer instead of painting into a stale-sized canvas.
@@ -6345,8 +5965,7 @@ async function startRun3D(hero,kind){ kind=(kind==='wild')?'wild':'varrock';
     else { WORLD.w=5200; WORLD.h=5200; }
     let started=false;
     try{ newGame(hero); started=true; }catch(e){ try{ newGame(hero); started=true; }catch(e2){} }
-    if(G){ G.mode='3d'; G.runKind=kind; G.area=kind==='wild'?'wilderness':'varrock'; G.ugLevel=null; G.transitioning=false; G.pendingEdge=null;
-      if(typeof ugDisposeAll==='function') ugDisposeAll();
+    if(G){ G.mode='3d'; G.runKind=kind; G.area=kind==='wild'?'wilderness':'varrock';
       if(kind==='wild'){ const sp=tileCenterSim(3130,3630); G.P.x=sp.x; G.P.y=sp.y; }
       else { G.P.x=G3D_PLAYER_SPAWN.x; G.P.y=G3D_PLAYER_SPAWN.y; } }
     cv.style.display='none';
@@ -6375,7 +5994,6 @@ async function startRun3D(hero,kind){ kind=(kind==='wild')?'wild':'varrock';
 }
 function exit3DRun(){
   loadScreenShow(false);
-  try{ if(typeof ugDisposeAll==='function') ugDisposeAll(); }catch(e){}
   G3D.active=false;
   window.__g3dBigWorld=false; WORLD.w=2600; WORLD.h=2600;
   document.body.classList.remove('g3d');
@@ -6456,20 +6074,6 @@ function g3dTapToGround(clientX,clientY){
   // (attack) or a ground item (pick up) — is a select/interact click
   // and gets the RED cross on that target; a plain ground click is a
   // walk click and gets the YELLOW cross at the clicked point.
-  /* Underground entrances: tapping the genuine loc itself (cave,
-     crevice, lever, ladder...) walks to it and transitions. */
-  if(G.runKind==='wild'&&typeof ugEdgeAt==='function'){
-    const tt=simToTile(gx,gy), edge=ugEdgeAt(tt.tx,tt.ty);
-    if(edge){
-      G.ugPending={edge:edge,t0:performance.now()};
-      const c=tileCenterSim(edge[1]+(edge[3]-1)/2,edge[2]+(edge[4]-1)/2);
-      g3dSetDest(c.x,c.y);
-      g3dShowMarker(c.x,c.y,'act');
-      if(typeof chat==='function') chat(edge[5]+' '+edge[6],'#ffff00');
-      return;
-    }
-    G.ugPending=null;
-  }
   let kind='move', mx=gx, my=gy;
   if(G.enemies) for(const e of G.enemies){ if(Math.hypot(e.x-gx,e.y-gy)<e.r+14){ kind='act'; mx=e.x; my=e.y; break; } }
   if(kind==='move'&&G.loots) for(const l of G.loots){ if(Math.hypot(l.x-gx,l.y-gy)<26){ kind='act'; mx=l.x; my=l.y; break; } }
@@ -6682,7 +6286,6 @@ const ENT_ENEMY={chicken:'chicken',rat:'rat',goblin:'goblin',cow:'cow',spider:'s
    adult scaled down, fox is half wolf height scaled up, ravens and
    parrots fly (named presentation calls, Codex) */
 for(const k in WILD_ENEMIES){ if(!ENT_ENEMY[k]) ENT_ENEMY[k]=WILD_ENEMIES[k].spr||k; }
-for(const k in UG_ENEMIES){ if(!ENT_ENEMY[k]) ENT_ENEMY[k]=UG_ENEMIES[k].spr||k; }
 const ENT_ALLY_ESC={frostdragon:0.42,fox:1.35,deer:1.05,raven:1.15,parrot:1.2,fireelemental:1.1};
 const ENT_ALLY_HOVER={raven:1.25,parrot:1.35};
 const ENT_YAW={}; // no per-type yaw offset: entWritePose maps cache space honestly, rest pose faces south as in the client
@@ -6693,7 +6296,7 @@ async function entLoad(){
   /* all fragments fetch in parallel; merging stays sequential so
      offset rebasing is exact */
   const _frag={};
-  for(const n of ['ent','fx','env','ally','hero','spec','spec2','nieve']){ /* wild/underground fragments load lazily on a Wilderness run (entLoadWild) */
+  for(const n of ['ent','fx','env','ally','hero','spec','spec2','nieve']){ /* wild fragments load lazily on a Wilderness run (entLoadWild) */
     _frag[n+'j']=fetch('assets/entities2/'+n+'.json').catch(e=>null);
     _frag[n+'b']=fetch('assets/entities2/'+n+'.bin').catch(e=>null);
   }
@@ -6823,8 +6426,8 @@ async function entLoad(){
     window.WILD_ALPHA={revenantimp:0.55,revenantgoblin:0.55,revenantpyrefiend:0.55,revenanthobgoblin:0.55,
       revenantcyclops:0.55,revenanthellhound:0.55,revenantdemon:0.55,revenantork:0.55,revenantdarkbeast:0.55,
       revenantknight:0.55,revenantdragon:0.55,revenantmaledictus:0.75,ankou:0.6,ghost_tendrill:0.5,
-      ghost_normal:0.5,magicaxe:0.7,icegiant:0.92,slayercave_jelly:0.55,superior_vitreousjelly:0.55,slayercave_ankou:0.6,slayercave_icegiant:0.92,spiritualwarrior_armadyl:0.6,spiritualranger_armadyl:0.6,spiritualmage_armadyl:0.6,spiritualwarrior_bandos:0.6,spiritualranger_bandos:0.6,spiritualmage_bandos:0.6,spiritualwarrior_saradomin:0.6,spiritualranger_saradomin:0.6,spiritualmage_saradomin:0.6,spiritualwarrior_zamorak:0.6,spiritualranger_zamorak:0.6,spiritualmage_zamorak:0.6};
-    for(const frag of ['wildmon','wildboss','maya','slayercave','wgwdmon','deepmon','undermon','slayerfx','wgwd-fx','revfx']){
+      ghost_normal:0.5,magicaxe:0.7,icegiant:0.92};
+    for(const frag of ['wildmon','wildboss','maya']){
       try{
         const fj=await _frag[frag+'j'], fb=await _frag[frag+'b'];
         if(fj&&fb&&fj.ok&&fb.ok){
@@ -6882,7 +6485,7 @@ async function entLoad(){
   ENT.loading=false;
 }
 
-/* Wilderness + underground entity fragments, merged lazily on the
+/* Wilderness entity fragments, merged lazily on the
    first Wilderness run so hub/Varrock boot does not pay for them.
    Same rebase-merge as entLoad; existing entities/seqs keep priority. */
 async function entLoadWild(){
@@ -6891,7 +6494,7 @@ async function entLoadWild(){
   ENT.wildLoading=(async()=>{
     while(!ENT.ready&&!ENT.failed) await new Promise(r=>setTimeout(r,120));
     if(ENT.failed) return;
-    const frags=['wildmon','wildboss','maya','slayercave','wgwdmon','deepmon','undermon','slayerfx','wgwd-fx','revfx'];
+    const frags=['wildmon','wildboss','maya'];
     const fetched={};
     for(const n of frags){
       fetched[n+'j']=fetch('assets/entities2/'+n+'.json').catch(e=>null);
@@ -7299,7 +6902,6 @@ function envPartGeometry(defId,def,part){
   return rec;
 }
 function envBuildRegion(rid){
-  if(rid.indexOf(':')>=0) return; /* underground env instances are not in the shipped env bundle (named) */
   const grp=V3D.regions&&V3D.regions[rid];
   if(!grp||ENV.builtRegions[rid]||!ENV.ready) return;
   const world=(rid==='9776')?'castlewars':(WORLD_DEFS.wilderness.ids.indexOf(rid)>=0?'wilderness':'varrock');
@@ -8031,7 +7633,7 @@ function worldLoad(name){
       const rh=await fetch(dir+'heights.json'); const jh=await rh.json();
       W.hgt={x0:jh.x0,z0:jh.z0,step:jh.step,w:jh.w,h:jh.h,scale:jh.scale||512,data:new Uint16Array(b64Bytes(jh.data).buffer)};
     }catch(e){ if(window.console) console.warn(name+' heights load failed; flat ground remains:',e); }
-    if(!WORLD_DEFS[name].noRoofs) try{
+    try{
       const rr=await fetch(dir+'roofs-client.json'); const jr=await rr.json();
       const st=makeRoofState();
       for(const c of jr.clusters) for(const t of c.tiles) st.tile.set(t[0]+','+t[1],c.id);
@@ -8039,7 +7641,7 @@ function worldLoad(name){
       st.data=jr.regions;
       W.roof=st;
     }catch(e){ if(window.console) console.warn(name+' roofs load failed; roof pieces cannot be identified and will render:',e); }
-    if(!WORLD_DEFS[name].noRoofs) try{
+    try{
       const rt=await fetch(dir+'terrain-roofs-client.json'); const jt=await rt.json(); W.troofs=jt.regions||jt; W.troofMeta=jt.meta||null;
     }catch(e){ if(window.console) console.warn(name+' terrain-roofs-client load failed; flat tile roofs will render:',e); }
     doorReset(name);
@@ -8476,12 +8078,9 @@ async function g3dLoadCollision(){ return worldLoad(ACTIVE_NAME); }
    doors. Doors reset to cache state on hub entry / run start. */
 const DOORS={"castlewars": [[2444, 3099, 8, 1, 1, "Large door"], [2445, 3089, 16, 1, 1, "Large door"], [2445, 3090, 16, 1, 1, "Large door"]], "varrock": [[3141, 3457, 2, 1, 0, "Gate"], [3142, 3457, 2, 1, 0, "Gate"], [3143, 3443, 2, 1, 1, "Door"], [3144, 3452, 16, 1, 1, "Door"], [3151, 3412, 8, 1, 1, "Door"], [3151, 3435, 8, 1, 1, "Door"], [3152, 3405, 8, 0, 1, "Door"], [3154, 3405, 16, 1, 1, "Door"], [3154, 3409, 16, 1, 1, "Door"], [3155, 3429, 4, 1, 1, "Door"], [3155, 3439, 4, 1, 1, "Door"], [3159, 3442, 8, 1, 1, "Door"], [3160, 3432, 8, 1, 1, "Door"], [3165, 3433, 16, 1, 1, "Door"], [3175, 3424, 16, 0, 1, "Door"], [3181, 3401, 2, 0, 1, "Door"], [3184, 3412, 4, 1, 1, "Door"], [3185, 3388, 8, 1, 1, "Door"], [3186, 3434, 16, 1, 1, "Door"], [3186, 3446, 16, 0, 1, "Door"], [3190, 3384, 16, 1, 1, "Door"], [3191, 3363, 8, 1, 1, "Door"], [3192, 3354, 2, 1, 1, "Door"], [3192, 3403, 8, 0, 1, "Door"], [3195, 3357, 16, 1, 1, "Door"], [3195, 3399, 8, 1, 1, "Door"], [3196, 3384, 16, 1, 1, "Door"], [3203, 3493, 2, 1, 1, "Door"], [3205, 3377, 2, 1, 1, "Door"], [3205, 3432, 16, 1, 1, "Door"], [3205, 3478, 16, 1, 1, "Door"], [3205, 3485, 16, 1, 1, "Door"], [3207, 3472, 16, 1, 1, "Door"], [3208, 3385, 16, 1, 1, "Door"], [3208, 3399, 2, 0, 1, "Door"], [3209, 3415, 16, 1, 1, "Door"], [3210, 3490, 8, 1, 1, "Door"], [3213, 3354, 8, 1, 0, "Gate"], [3214, 3354, 8, 1, 0, "Gate"], [3214, 3415, 8, 0, 1, "Door"], [3214, 3486, 2, 1, 1, "Door"], [3215, 3477, 8, 1, 1, "Door"], [3216, 3395, 8, 0, 1, "Door"], [3217, 3386, 4, 1, 1, "Door"], [3217, 3419, 16, 0, 1, "Door"], [3217, 3492, 4, 1, 1, "Door"], [3218, 3472, 4, 1, 1, "Door"], [3222, 3479, 8, 1, 1, "Door"], [3222, 3491, 8, 1, 1, "Door"], [3224, 3493, 2, 0, 1, "Door"], [3225, 3386, 16, 1, 1, "Door"], [3231, 3387, 8, 1, 1, "Door"], [3233, 3427, 16, 0, 1, "Door"], [3234, 3396, 16, 1, 1, "Door"], [3234, 3426, 4, 1, 1, "Door"], [3235, 3387, 8, 1, 1, "Door"], [3235, 3404, 4, 1, 1, "Door"], [3238, 3450, 8, 1, 1, "Door"], [3239, 3391, 2, 1, 1, "Door"], [3241, 3382, 4, 1, 1, "Door"], [3241, 3406, 16, 1, 1, "Door"], [3242, 3412, 16, 1, 1, "Door"], [3242, 3486, 16, 1, 1, "Door"], [3243, 3450, 16, 1, 1, "Door"], [3243, 3500, 16, 1, 1, "Door"], [3246, 3386, 8, 1, 1, "Door"], [3248, 3411, 8, 1, 1, "Door"], [3249, 3435, 8, 0, 1, "Door"], [3251, 3386, 8, 1, 1, "Door"], [3253, 3399, 4, 0, 1, "Door"], [3253, 3430, 2, 1, 1, "Door"], [3254, 3347, 2, 1, 0, "Gate"], [3254, 3463, 8, 1, 1, "Door"], [3255, 3347, 2, 1, 0, "Gate"], [3255, 3388, 4, 1, 1, "Door"], [3258, 3485, 8, 1, 1, "Door"], [3259, 3400, 4, 1, 1, "Door"], [3261, 3446, 2, 1, 1, "Gate"], [3264, 3405, 16, 1, 0, "Gate"], [3264, 3406, 16, 1, 0, "Gate"], [3264, 3441, 2, 1, 1, "Door"], [3265, 3441, 2, 1, 1, "Door"], [3266, 3456, 8, 1, 1, "Door"], [3267, 3382, 4, 1, 1, "Door"], [3268, 3387, 16, 0, 1, "Door"], [3272, 3380, 8, 1, 1, "Door"], [3274, 3382, 16, 1, 1, "Door"], [3275, 3389, 8, 0, 1, "Door"], [3276, 3421, 2, 0, 1, "Door"], [3278, 3382, 4, 1, 1, "Door"], [3278, 3397, 8, 0, 1, "Door"], [3278, 3404, 8, 0, 1, "Door"], [3281, 3385, 8, 1, 1, "Door"], [3282, 3382, 4, 1, 1, "Bedroom door"], [3283, 3389, 8, 1, 1, "Door"], [3284, 3396, 16, 1, 1, "Door"], [3296, 3428, 16, 1, 0, "Gate"], [3296, 3429, 16, 1, 0, "Gate"], [3302, 3496, 8, 0, 1, "Door"], [3312, 3331, 16, 1, 0, "Gate"], [3312, 3332, 16, 1, 0, "Gate"], [3319, 3467, 4, 1, 0, "Gate"], [3319, 3468, 4, 1, 0, "Gate"]]};
 
-/* Wilderness + underground doors/gates/webs (rev242 census): sealed
-   edges, hero opens on approach, reset on area entry. */
+/* Wilderness doors/gates/webs (rev242 census): sealed edges,
+   hero opens on approach, reset on area entry. */
 DOORS.wilderness=[[2958, 3820, 16, 1, 1, "Large door"], [2958, 3821, 16, 1, 1, "Large door"], [2948, 3904, 8, 1, 0, "Gate"], [2947, 3904, 8, 1, 0, "Gate"], [2998, 3931, 8, 1, 0, "Gate"], [2997, 3931, 8, 1, 0, "Gate"], [2998, 3917, 8, 1, 0, "Door"], [3023, 3627, 2, 1, 1, "Door"], [3024, 3626, 4, 1, 1, "Door"], [3024, 3637, 4, 1, 1, "Door"], [3033, 3632, 4, 1, 1, "Door"], [3034, 3626, 16, 1, 1, "Door"], [3034, 3637, 16, 1, 1, "Door"], [3035, 3627, 2, 1, 1, "Door"], [3035, 3636, 8, 1, 1, "Door"], [3021, 3632, 4, 1, 1, "Door"], [3021, 3631, 4, 1, 1, "Door"], [3026, 3699, 8, 1, 1, "Door"], [3027, 3702, 4, 1, 1, "Door"], [3035, 3707, 16, 1, 1, "Door"], [3038, 3705, 8, 1, 1, "Door"], [3030, 3852, 4, 1, 1, "Web"], [3008, 3849, 16, 1, 0, "Gate"], [3071, 3857, 4, 1, 0, "Gate"], [3008, 3850, 16, 1, 0, "Gate"], [3071, 3856, 4, 1, 0, "Gate"], [3038, 3956, 16, 1, 1, "Door"], [3041, 3959, 2, 1, 1, "Door"], [3044, 3956, 4, 1, 1, "Door"], [3075, 3867, 2, 1, 0, "Gate"], [3076, 3867, 2, 1, 0, "Gate"], [3092, 3957, 4, 1, 1, "Web"], [3095, 3957, 16, 1, 1, "Web"], [3190, 3957, 2, 1, 1, "Door"], [3191, 3963, 8, 1, 1, "Door"], [3184, 3944, 2, 1, 1, "Gate"], [3202, 3856, 8, 1, 0, "Gate"], [3201, 3856, 8, 1, 0, "Gate"], [3225, 3904, 8, 1, 0, "Gate"], [3224, 3904, 8, 1, 0, "Gate"], [3288, 3930, 4, 1, 1, "Door"], [3285, 3938, 8, 1, 0, "Door"], [3286, 3935, 2, 1, 0, "Door"], [3276, 3929, 8, 1, 1, "Door"], [3276, 3933, 2, 1, 1, "Door"], [3283, 3931, 4, 1, 1, "Door"], [3292, 3931, 4, 1, 1, "Door"], [3294, 3932, 8, 1, 1, "Door"], [3337, 3896, 8, 1, 0, "Gate"], [3336, 3896, 8, 1, 0, "Gate"]];
-DOORS.deepwild=[[3022, 10312, 4, 1, 0, "Gate"], [3040, 10308, 4, 1, 0, "Gate"], [3044, 10342, 4, 1, 0, "Gate"], [3022, 10311, 4, 1, 0, "Gate"], [3040, 10307, 4, 1, 0, "Gate"], [3044, 10341, 4, 1, 0, "Gate"]];
-DOORS.magebank=[[3022, 10312, 4, 1, 0, "Gate"], [3040, 10308, 4, 1, 0, "Gate"], [3044, 10342, 4, 1, 0, "Gate"], [3022, 10311, 4, 1, 0, "Gate"], [3040, 10307, 4, 1, 0, "Gate"], [3044, 10341, 4, 1, 0, "Gate"]];
-DOORS.edgeville=[[3103, 9910, 4, 1, 0, "Gate"], [3103, 9909, 4, 1, 0, "Gate"], [3131, 9917, 2, 1, 0, "Gate"], [3132, 9917, 2, 1, 0, "Gate"], [3105, 9944, 2, 1, 0, "Gate"], [3106, 9944, 2, 1, 0, "Gate"], [3145, 9871, 4, 1, 0, "Gate"], [3145, 9870, 4, 1, 0, "Gate"], [3174, 9901, 8, 1, 1, "Gate"], [3030, 3852, 4, 1, 1, "Web"], [3008, 3849, 16, 1, 0, "Gate"], [3071, 3857, 4, 1, 0, "Gate"], [3008, 3850, 16, 1, 0, "Gate"], [3071, 3856, 4, 1, 0, "Gate"], [3075, 3867, 2, 1, 0, "Gate"], [3076, 3867, 2, 1, 0, "Gate"]];
 const DOOR_STATE={};
 function doorApply(name){
   const W=WD[name]; if(!W||!W.col) return;
@@ -8700,7 +8299,7 @@ const AUD_URLS={
 "musMedieval":"assets/audio/music/medieval.ogg","musAdventure":"assets/audio/music/adventure.ogg",
 "musDoorways":"assets/audio/music/doorways.ogg","musChurch":"assets/audio/music/church_music_1.ogg",
 "musChurch2":"assets/audio/music/church_music_2.ogg","musCellar":"assets/audio/music/cellar_song.ogg",
-"musMelodrama":"assets/audio/music/melodrama.ogg","musCastleWars":"assets/audio/music/castlewars.ogg","musEnclave":"assets/audio/music/the_enclave.ogg","musMageArena":"assets/audio/music/mage_arena.ogg","musRegal":"assets/audio/music/regal.ogg","musDeepWildy":"assets/audio/music/deep_wildy.ogg","musLegion":"assets/audio/music/legion.ogg","musArmyDarkness":"assets/audio/music/army_of_darkness.ogg","musFaithless":"assets/audio/music/faithless.ogg","musWilderness":"assets/audio/music/wilderness.ogg","musDeadCanDance":"assets/audio/music/dead_can_dance.ogg","musScapeSad":"assets/audio/music/scape_sad.ogg","musScorpia":"assets/audio/music/scorpia_dances.ogg","musRevCave":"assets/audio/music/revenant_slayer_cave.ogg","musAttack5":"assets/audio/music/attack5.ogg","musTroubled":"assets/audio/music/troubled.ogg","musRevenants":"assets/audio/music/revenants.ogg","musCavern":"assets/audio/music/cavern.ogg","musUnderground":"assets/audio/music/underground.ogg","musDark":"assets/audio/music/dark.ogg","musForever":"assets/audio/music/forever.ogg","musArmageddon":"assets/audio/music/armageddon.ogg",
+"musMelodrama":"assets/audio/music/melodrama.ogg","musCastleWars":"assets/audio/music/castlewars.ogg","musEnclave":"assets/audio/music/the_enclave.ogg","musMageArena":"assets/audio/music/mage_arena.ogg","musRegal":"assets/audio/music/regal.ogg","musDeepWildy":"assets/audio/music/deep_wildy.ogg","musLegion":"assets/audio/music/legion.ogg","musArmyDarkness":"assets/audio/music/army_of_darkness.ogg","musFaithless":"assets/audio/music/faithless.ogg","musWilderness":"assets/audio/music/wilderness.ogg","musDeadCanDance":"assets/audio/music/dead_can_dance.ogg","musScapeSad":"assets/audio/music/scape_sad.ogg","musTroubled":"assets/audio/music/troubled.ogg","musDark":"assets/audio/music/dark.ogg",
 "jinAdvAtk":"assets/audio/music/jingle_29_advance_attack.ogg","jinAdvAtk2":"assets/audio/music/jingle_30_advance_attack2.ogg",
 "jinAdvRng":"assets/audio/music/jingle_57_advance_ranged.ogg","jinAdvRng2":"assets/audio/music/jingle_58_advance_ranged2.ogg",
 "jinAdvMag":"assets/audio/music/jingle_51_advance_magic.ogg","jinAdvMag2":"assets/audio/music/jingle_52_advance_magic2.ogg",
@@ -12369,7 +11968,7 @@ setInterval(()=>{
   const div=document.createElement('div');
   div.innerHTML=
   '<h3>Castle Wars — the hub</h3>'+
-  '<p>You begin in the <b>Castle Wars lobby</b>. Tap the objects themselves to use them, exactly as in the old game — the mouse-over text names the action, you walk into range, and it triggers. Enter the <b>Zamorak Portal</b> (south) on the west wall to start the Varrock run; the <b>Saradomin Portal</b> (north) is the Wilderness run, being built from the genuine cache regions and roster. When a run ends, you return here with your inventory, gold and bank intact. <b>Nieve</b> (NPC 6797, genuine model and animations) is where you change hero — melee, ranged or magic; she and Lanthus wander the lobby as NPCs do. The <b>Guthix Portal</b> between the others is reserved for a future run and does not open yet. <b>Lanthus</b> runs the shop: he buys anything in your inventory at the stated price, and his stock rotates after each finished run and never includes unique items — those drop from elites and bosses only. The <b>bank chest</b> opens your stash: deposit loot there and it persists between visits, for any hero. The <b>scoreboards</b> show the hiscores.</p>'+
+  '<p>You begin in the <b>Castle Wars lobby</b>. Tap the objects themselves to use them, exactly as in the old game — the mouse-over text names the action, you walk into range, and it triggers. Enter the <b>Zamorak Portal</b> (south) on the west wall to start the Varrock run; the <b>Saradomin Portal</b> (north) opens the playable Wilderness surface, built from the genuine cache regions and roster; its cave and other underground entrances are scenery and do not open. When a run ends, you return here with your inventory, gold and bank intact. <b>Nieve</b> (NPC 6797, genuine model and animations) is where you change hero — melee, ranged or magic; she and Lanthus wander the lobby as NPCs do. The <b>Guthix Portal</b> between the others is reserved for a future run and does not open yet. <b>Lanthus</b> runs the shop: he buys anything in your inventory at the stated price, and his stock rotates after each finished run and never includes unique items — those drop from elites and bosses only. The <b>bank chest</b> opens your stash: deposit loot there and it persists between visits, for any hero. The <b>scoreboards</b> show the hiscores.</p>'+
   '<h4>Class-locked weapons</h4>'+
   '<p>Any weapon can drop on any run — a scimitar <i>can</i> fall into a Mage\u2019s hands. But equipping is locked by class: the <b>Warrior</b> wields melee only, the <b>Ranger</b> ranged only, the <b>Mage</b> magic only. An off-class weapon stays in your inventory, to be banked for the right hero or sold to Lanthus. The lock applies everywhere equipping can happen. Non-weapon gear is not class-locked.</p>'+
   '<h4>The inventory</h4>'+
@@ -12378,7 +11977,7 @@ setInterval(()=>{
   '<p>Varrock and the Castle Wars lobby are decoded from the <b>revision 242 game cache</b>: terrain, buildings, roofs, models, animations, sprites and sounds are the game\u2019s own files, exported offline and bundled. Roofs hide the client\u2019s way — roof groups are flood-filled from the cache\u2019s under-roof tile flag, and entering a building suppresses the upper planes over it (bridge decks are floors and never hide) until you step out. The MENU tab\u2019s <b>Hide roofs</b> setting offers the client\u2019s two modes: Selectively, or Always \u2014 Always is genuine plane limiting (only plane 0 renders, bridge decks exempt), derived per instance from cache heights: 11,618 Varrock loc instances vs 11,627 counted in the cache (0.08%, ground-height upper pieces), terrain by the same test.</p>'+
   '<h4>Named exceptions</h4>'+
   '<p>Anything that cannot come from the game files is named here, never silently substituted:</p>'+
-  '<p>1. Combat sound effects are the cache\u2019s own synthesis recipes (SOUNDEFFECTS index) rendered with the client\u2019s synth maths \u2014 the cache holds recipes, not recordings, so rendering is a reimplementation of the client synthesiser. Which sound belongs to which creature is server-side in OSRS and not in the cache; the mapping follows Jagex\u2019s own GAMEVALS names in the cache (355=chicken_attack, 469=goblin_attack, \u2026). Every Varrock roster monster has its genuine attack, death and hit sounds; Wilderness and underground creatures use their GAMEVALS-named families where the cache names them, and creatures with no named sound stay silent rather than borrowing another creature\u2019s voice. 79 obtainable weapons (85 table keys including aliases) have attack sounds from the same recipes: 6 exact-name, 12 generic fireblast-pair, the remainder category/specific inference (grades are not in the shipped data) \u2014 powered staves and sceptres with no named cast sound in the cache use the genuine fireblast cast/hit pair, not claimed exact. Which sound a weapon makes is likewise server-side; the exact per-weapon server choice cannot be read from the game files, so category mapping is the strongest evidence the files offer. Coin (2115), gem (2655), interface click (2266), pickup (2739), loot reveal (5938), block (511) and equip sounds (2229\u20132249 family) are genuine cache sounds. Volume is ours (the server sends it in OSRS): distance attenuation over ~16 tiles. Dash is silent \u2014 no genuine equivalent exists; its visual is spotanim 86. No synthesized cues remain. Ambient sound is genuine cache data where the cache binds it: 113 loc-bound emitters (portals 3139, fountains, ranges, clocks, breeze/bird trees, bank desks) with their def distances, change ticks and visibility. Area ambience (market/crowd at the square and GE, church bells, Blue Moon Inn, anvils/furnace, windmill, farm, river, wind) uses genuine area sounds bound to rectangles anchored on the real features \u2014 OSRS binds areas server-side, so the rectangles and linear attenuation are named inference; area zones fade without pan and random one-shots are timed in seconds. Loc emitters ignore plane. Interface refusal (2268/2269), bank bell (2022), GE trade set (3925\u20133930), equip family completion, portal teleport (5350) and prayer_off (2673) are genuine; no PM ding, unequip or shop buy/sell sound exists in the cache (proven absent) \u2014 unequip reuses the equip sound. Lanthus is correctly silent \u2014 no combat sounds exist for him. Music is the cache\u2019s own note sequences (indexes 6/11) rendered by a reimplementation of the client music synth over the cache patches/samples \u2014 same exception class as the SFX recipes, no soundfont. Area tracks are genuine (Garden at the square, Medieval south-east, Adventure palace/north, Doorways north fringe, Church Music in the church, Cellar Song at the west bank, Melodrama in the Castle Wars lobby, full Scape Main at the menu); zone rectangles and hysteresis are named inference because area binding is server-side. Harmony is Lumbridge music, not Varrock \u2014 the old label was wrong and the track is retired from the run. Jingles (advance by hero class, death, quest complete, GE trade) overlay the area track ducked to about a third, as in the client; the class-to-advance-jingle mapping is named. Castle Wars win/lose/draw jingles ship wired-ready but unused \u2014 there is no Castle Wars match to score.<br>'+
+  '<p>1. Combat sound effects are the cache\u2019s own synthesis recipes (SOUNDEFFECTS index) rendered with the client\u2019s synth maths \u2014 the cache holds recipes, not recordings, so rendering is a reimplementation of the client synthesiser. Which sound belongs to which creature is server-side in OSRS and not in the cache; the mapping follows Jagex\u2019s own GAMEVALS names in the cache (355=chicken_attack, 469=goblin_attack, \u2026). Every Varrock roster monster has its genuine attack, death and hit sounds; Wilderness creatures use their GAMEVALS-named families where the cache names them, and creatures with no named sound stay silent rather than borrowing another creature\u2019s voice. 79 obtainable weapons (85 table keys including aliases) have attack sounds from the same recipes: 6 exact-name, 12 generic fireblast-pair, the remainder category/specific inference (grades are not in the shipped data) \u2014 powered staves and sceptres with no named cast sound in the cache use the genuine fireblast cast/hit pair, not claimed exact. Which sound a weapon makes is likewise server-side; the exact per-weapon server choice cannot be read from the game files, so category mapping is the strongest evidence the files offer. Coin (2115), gem (2655), interface click (2266), pickup (2739), loot reveal (5938), block (511) and equip sounds (2229\u20132249 family) are genuine cache sounds. Volume is ours (the server sends it in OSRS): distance attenuation over ~16 tiles. Dash is silent \u2014 no genuine equivalent exists; its visual is spotanim 86. No synthesized cues remain. Ambient sound is genuine cache data where the cache binds it: 113 loc-bound emitters (portals 3139, fountains, ranges, clocks, breeze/bird trees, bank desks) with their def distances, change ticks and visibility. Area ambience (market/crowd at the square and GE, church bells, Blue Moon Inn, anvils/furnace, windmill, farm, river, wind) uses genuine area sounds bound to rectangles anchored on the real features \u2014 OSRS binds areas server-side, so the rectangles and linear attenuation are named inference; area zones fade without pan and random one-shots are timed in seconds. Loc emitters ignore plane. Interface refusal (2268/2269), bank bell (2022), GE trade set (3925\u20133930), equip family completion, portal teleport (5350) and prayer_off (2673) are genuine; no PM ding, unequip or shop buy/sell sound exists in the cache (proven absent) \u2014 unequip reuses the equip sound. Lanthus is correctly silent \u2014 no combat sounds exist for him. Music is the cache\u2019s own note sequences (indexes 6/11) rendered by a reimplementation of the client music synth over the cache patches/samples \u2014 same exception class as the SFX recipes, no soundfont. Area tracks are genuine (Garden at the square, Medieval south-east, Adventure palace/north, Doorways north fringe, Church Music in the church, Cellar Song at the west bank, Melodrama in the Castle Wars lobby, full Scape Main at the menu); zone rectangles and hysteresis are named inference because area binding is server-side. Harmony is Lumbridge music, not Varrock \u2014 the old label was wrong and the track is retired from the run. Jingles (advance by hero class, death, quest complete, GE trade) overlay the area track ducked to about a third, as in the client; the class-to-advance-jingle mapping is named. Castle Wars win/lose/draw jingles ship wired-ready but unused \u2014 there is no Castle Wars match to score.<br>'+
   '2. The bank, shop, chatbox, inventory and worn-equipment interfaces are rebuilt from the rev242 interface definitions (groups 12, 300, 162, 149, 387) at native coordinates with the cache\u2019s own sprites and genuine bitmap fonts 494\u2013497 plus 645/646/764/819 wired; native 33x36 tab icons with active variants; flat bar fills and stone scrollbars. All DOM text (cards, settings, stats, blessings, hiscores, pause/end/codex) is rendered in the genuine cache bitmap fonts, converted word-by-word to glyph canvases; only the hiscore name input keeps a system font, since typed text cannot be bitmap-rendered live. Compass (169), orb discs (1060/1063/1064), world-map (1439), combat (168), skills (775) and skill icons (197\u2013204) are the native cache sprites. RogueScape screens with no cache interface (blessing cards, pause, hiscores, toasts, codex) are named RogueScape screens wearing genuine materials and genuine bitmap-font text. Settings (volumes incl. master/area, mute, music, hide-roofs mode, camera zoom, brightness, chat hidden) persist on this device in one versioned store; brightness curve and zoom distance-scaling are named inferences, as the client behaviour is code, not cache data.<br>'+
   '3. Creature animations corrected 2026-12-14: eight shipped attack clips were defend/walk/hellhound/longjump mis-bindings; genuine attack, death and block sequences now play for every creature (rat attack 4933 exists \u2014 the earlier no-attack claim was wrong), the hero (death 836, run 824, eat 829, per-weapon blocks) and the King Black Dragon (breaths 81\u201384, death 92, block 4638). Binding is server-side in OSRS; evidence is GAMEVALS names plus framemap and priority signature. Halberd attack is 429 spear_lunge with block 431 (407 was dhsword_slash); visual-confirm on phone.<br>'+
   '4. The Greater Demon Champion does not exist in the game; it is the genuine greater demon at boss scale.<br>'+
