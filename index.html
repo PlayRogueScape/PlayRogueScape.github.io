@@ -63,7 +63,7 @@
   /* Sidebar = the client's own side column, composed from the rev242 cache
      interface 548: pillar strips 1033 (left) / 1035 (right) over their
      shaft tiles, panel background sprite 1031 tiled behind everything. */
-  #sidebar{width:236px;flex:none;background-color:#3a3122;background-image:url(assets/ui/gf-pillar-l.png),url(assets/ui/gf-pillar-r.png),url(assets/ui/gf-pillar-tile-l.png),url(assets/ui/gf-pillar-tile-r.png),url(assets/ui/gf-panel.png);background-position:left top,right top,left top,right top,center top;background-repeat:no-repeat,no-repeat,repeat-y,repeat-y,repeat;background-size:31px auto,28px auto,31px auto,28px auto,190px 261px;display:flex;flex-direction:column;padding:6px 26px;gap:6px;overflow-y:auto;overflow-x:hidden;}
+  #sidebar{position:relative;width:236px;flex:none;background-color:#3a3122;background-image:url(assets/ui/gf-pillar-l.png),url(assets/ui/gf-pillar-r.png),url(assets/ui/gf-pillar-tile-l.png),url(assets/ui/gf-pillar-tile-r.png),url(assets/ui/gf-panel.png);background-position:left top,right top,left top,right top,center top;background-repeat:no-repeat,no-repeat,repeat-y,repeat-y,repeat;background-size:31px auto,28px auto,31px auto,28px auto,190px 261px;display:flex;flex-direction:column;padding:6px 26px;gap:6px;overflow-y:auto;overflow-x:hidden;}
   #mmWrap{display:flex;gap:4px;align-items:flex-start;justify-content:center;}
   #orbs{display:flex;flex-direction:column;gap:7px;padding-top:10px;}
   .orb{display:flex;align-items:center;gap:4px;}
@@ -82,18 +82,28 @@
   #minimap{position:absolute;left:13.95%;top:4.49%;width:84.88%;height:93.59%;border-radius:50%;background:#000;display:block;}
   #mmRing{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;}
   #compass{position:absolute;top:-2px;left:4px;width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7));z-index:2;}
-  /* Tabs: the client's red-stone tab row (interface 548) — end caps
-     1028/1029, mid stone 1030, the brighter selected stone 1181, and
-     the genuine tab icons (908 options, 900 inventory, 898 stats,
-     901 worn equipment). Icon-only, like the client. */
-  #tabs{display:flex;gap:0;}
-  .tab{flex:1 1 0;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;background:url(assets/ui/gf-tab.png) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;}
-  .tab:first-child{background-image:url(assets/ui/gf-tab-l.png);}
-  .tab:last-child{background-image:url(assets/ui/gf-tab-r.png);}
-  .tab img{height:27px;width:auto;max-width:32px;object-fit:contain;pointer-events:none;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.55));}
-  .tab.active{background-image:url(assets/ui/gf-tab-active.png);}
-  .tab:first-child.active{background-image:url(assets/ui/gf-tab-l.png);filter:brightness(1.28);}
-  .tab:last-child.active{background-image:url(assets/ui/gf-tab-r.png);filter:brightness(1.28);}
+  /* Tabs: the client's red-stone TOP tab row (interface 548) composed
+     at native geometry and scaled uniformly to the sidebar width —
+     never stretched. Backs: top-left cap 1026 (38x36), mid stone 1030
+     (33x36, cropped from its 38-wide canvas), top-right cap 1027
+     (38x36); total row 142x36. (The old row wore the BOTTOM-row caps
+     1028/1029 rounded-side down, stretched every stone to flex width,
+     shrank the 33x36 icon canvases to 27px and added a drop-shadow.)
+     Icons are the genuine 33x36 canvases at native offsets: 908
+     options, 900 inventory, 898 skills, 901 worn equipment. No
+     distinct selected stone exists in the defs (1181 is pixel-equal
+     to 1030), so the selected tab takes a uniform brightness lift —
+     a named presentation deviation, applied to all four alike. */
+  #tabs{position:relative;width:min(100%,190px);margin:0 auto;aspect-ratio:142/36;flex:none;}
+  .tab{position:absolute;top:0;height:100%;cursor:pointer;padding:0;background:url(assets/ui/gf-tab-mid.png) center/100% 100% no-repeat;border:0;border-radius:0;box-shadow:none;image-rendering:pixelated;}
+  .tab:nth-child(1){left:0;width:26.76%;background-image:url(assets/ui/gf-tab-top-l.png);}
+  .tab:nth-child(2){left:26.76%;width:23.24%;}
+  .tab:nth-child(3){left:50%;width:23.24%;}
+  .tab:nth-child(4){left:73.24%;width:26.76%;background-image:url(assets/ui/gf-tab-top-r.png);}
+  .tab img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:fill;pointer-events:none;image-rendering:pixelated;}
+  .tab:nth-child(1) img{left:10.53%;width:86.84%;}
+  .tab:nth-child(4) img{left:2.63%;width:86.84%;}
+  .tab.active{filter:brightness(1.24);}
   /* The tab body is the sidebar's scroller, configured EXACTLY like the
      device-verified menu scroller (#startScreen): a column flex box with
      main-axis overflow-y:auto and pan-x pan-y, whose panel children are
@@ -178,10 +188,14 @@
   @keyframes lvlPop{0%{opacity:0;transform:scale(.7);}12%{opacity:1;transform:scale(1.08);}20%{transform:scale(1);}80%{opacity:1;}100%{opacity:0;}}
 
   /* ---------- overlays ---------- */
-  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,7,3,.72);z-index:90;padding:14px;overflow:auto;}
-  /* Overlay cards wear the same panel stone (sprite 1031, tiled as the
-     client tiles it behind its large interfaces) with a dark edge. */
-  .card{background:url(assets/ui/gf-panel.png) #3a3122;border:3px solid var(--osrs-edge);border-radius:4px;box-shadow:inset 0 0 0 2px #241c10,inset 0 0 70px rgba(0,0,0,.5),0 10px 40px rgba(0,0,0,.7);max-width:860px;width:100%;padding:22px 26px;text-align:center;max-height:94dvh;overflow:auto;}
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,7,3,.72);z-index:90;padding:14px;padding-right:max(14px,env(safe-area-inset-right,0px));padding-bottom:max(14px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow:auto;}
+  /* Overlay cards wear the large-interface treatment the bank/shop
+     panels use: the flat genuine stone fill (#3e3529) with the
+     client's bevel frame — NOT the 190x261 panel sprite tiled, whose
+     repeat seams multiplied visibly across the blessing screen
+     (owner screenshot). A soft top-light gradient and inner vignette
+     give the stone depth without any texture repeat. */
+  .card{background:linear-gradient(180deg,#463b2b 0%,#3e3529 34%,#383023 100%);border:2px solid var(--osrs-edge);border-radius:3px;box-shadow:inset 0 0 0 1px #574c3a,inset 0 0 0 2px #2e2b23,inset 0 1px 0 rgba(216,196,145,.14),inset 0 0 90px rgba(0,0,0,.42),0 10px 40px rgba(0,0,0,.7);max-width:860px;width:100%;padding:22px 26px;text-align:center;max-height:94dvh;overflow:auto;}
   .card h1{font-weight:800;font-size:34px;margin:0 0 2px;color:var(--gold);text-shadow:2px 2px 0 #000;letter-spacing:1px;}
   .card h2{font-weight:800;font-size:26px;margin:0 0 8px;color:var(--gold);text-shadow:2px 2px 0 #000;}
   .card p{color:var(--parch);font-size:15px;line-height:1.45;margin:6px 0;}
@@ -202,28 +216,28 @@
 
   /* blessing choice */
   #blessRow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
-  .blessCard{cursor:pointer;width:228px;text-align:left;background:rgba(0,0,0,.35);border:2px solid var(--stone3);border-radius:8px;padding:12px 14px;transition:transform .12s,border-color .12s;}
+  .blessCard{cursor:pointer;width:228px;text-align:left;background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,.42));border:2px solid var(--stone3);border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 1px 0 rgba(216,196,145,.10);padding:12px 14px;transition:transform .12s,border-color .12s;}
   .blessCard:hover{transform:translateY(-3px);}
   .blessCard .god{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;}
   .blessCard h3{margin:3px 0 4px;color:#fff;font-size:17px;}
   .blessCard p{font-size:13px;margin:0;color:var(--parch);}
   .blessCard .rar{font-size:11px;font-weight:800;margin-top:7px;}
   /* Blessing reveal sequence: on level-up the three cards flip in ONE BY
-     ONE over ~6s and are completely unclickable until the reveal finishes
+     ONE over ~3s (halved on owner ask) and are completely unclickable until the reveal finishes
      — a player tap-spamming click-to-move can never misclick a blessing.
      Taps during the reveal are swallowed by the overlay and do not skip it. */
   #blessBar{height:5px;background:rgba(0,0,0,.5);border:1px solid var(--stone3);border-radius:3px;margin-top:12px;overflow:hidden;}
   #blessBarFill{height:100%;width:0%;background:var(--gold);}
-  #blessBarFill.run{transition:width 6s linear;width:100%;}
+  #blessBarFill.run{transition:width 3s linear;width:100%;}
   .blessCard.preReveal{opacity:0;transform:perspective(700px) rotateX(72deg) translateY(16px) scale(.92);pointer-events:none;}
-  .blessCard.revealing{animation:blessReveal 1.4s ease forwards;pointer-events:none;}
+  .blessCard.revealing{animation:blessReveal .7s ease forwards;pointer-events:none;}
   .blessCard.lockedLook{filter:grayscale(.55) brightness(.6);pointer-events:none;cursor:default;}
   @keyframes blessReveal{0%{opacity:0;transform:perspective(700px) rotateX(72deg) translateY(16px) scale(.92);}55%{opacity:1;}100%{opacity:1;transform:perspective(700px) rotateX(0deg) translateY(0) scale(1);}}
   #blessRow.unlocked .blessCard{animation:blessUnlock .45s ease;}
   @keyframes blessUnlock{0%{box-shadow:0 0 0 rgba(255,232,141,0);}40%{box-shadow:0 0 22px rgba(255,232,141,.8);}100%{box-shadow:0 0 6px rgba(255,232,141,.25);}}
   @media (prefers-reduced-motion: reduce){
     .blessCard.preReveal{transform:none;}
-    .blessCard.revealing{animation:blessFade 1.4s ease forwards;}
+    .blessCard.revealing{animation:blessFade .7s ease forwards;}
     @keyframes blessFade{from{opacity:0;}to{opacity:1;}}
     #blessRow.unlocked .blessCard{animation:none;}
   }
@@ -406,7 +420,6 @@
     .orb span{font-size:14px;min-width:22px;}
     #orbs{gap:5px;padding-top:6px;}
     #blessIcons img{width:15px;height:15px;}
-    .tab img{height:22px;}
     #hudLeft{min-width:0;flex:1;}
     #hudRight{display:none;}
     #timer{font-size:17px;}
@@ -613,6 +626,11 @@
   .ifItem{position:absolute;width:36px;height:32px;cursor:pointer;}
   .ifItem img{position:absolute;left:0;top:0;width:36px;height:32px;object-fit:contain;pointer-events:none;}
   .ifItem .ifCount{position:absolute;left:0;top:0;pointer-events:none;z-index:2;}
+  /* Shop prices sit BELOW the item (owner ask), centred under the
+     36x32 icon in the same genuine font 494; the shop row pitch
+     grows to 54 so the price never touches the next row. Inventory
+     sell prices keep the client's stack-count corner position. */
+  #shopStockGrid .ifCount{left:50%;top:34px;transform:translateX(-50%);}
   /* Rarity frame (owner feature): every item in the inventory, shop
      and bank is surrounded by its rarity colour — the same colours
      as the dropped-item glow (grey Simple, white Common, blue Rare,
@@ -634,6 +652,27 @@
   .ifScroll::-webkit-scrollbar-thumb{background:url(assets/ui/if-scroll-thumb.png) center/16px 5px repeat-y #5a4a33;border:1px solid #100c07;}
   .ifScroll::-webkit-scrollbar-button:vertical:decrement{height:16px;background:url(assets/ui/if-scroll-up.png) left top/16px 16px no-repeat;}
   .ifScroll::-webkit-scrollbar-button:vertical:increment{height:16px;background:url(assets/ui/if-scroll-down.png) left top/16px 16px no-repeat;}
+  /* Touch-draggable scrollbar (mobile fix): Android Chrome renders the
+     styled ::-webkit-scrollbar above but its thumb cannot be dragged by
+     touch, so every scrollable panel wears this DOM scrollbar instead —
+     the genuine 16px interface track/thumb/arrow sprites at native
+     width, with an invisible hit area expanded to >=44 device px
+     (JS sets --rsHitW/--rsHitH, compensating panel scale) around the
+     thumb and arrows. The native scrollbar is hidden only on panels
+     the JS has taken over (.rsManaged); swipe scrolling with native
+     momentum on the content itself is untouched. */
+  .rsManaged{scrollbar-width:none !important;overscroll-behavior:contain;}
+  .rsManaged::-webkit-scrollbar{display:none !important;width:0;height:0;}
+  .rsBar{position:absolute;z-index:96;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;}
+  .rsBar .rsTrack{position:absolute;top:0;right:0;width:16px;height:100%;background:url(assets/ui/if-scroll-track.png) left top/16px 5px repeat-y #241c11;box-shadow:inset 1px 0 0 #100c07;}
+  .rsBar .rsThumb{position:absolute;right:0;top:0;width:16px;background:url(assets/ui/if-scroll-thumb.png) center/16px 5px repeat-y #5a4a33;border:1px solid #100c07;box-sizing:border-box;cursor:grab;}
+  .rsBar .rsThumb::before{content:'';position:absolute;right:0;top:50%;width:var(--rsHitW,44px);height:var(--rsHitH,44px);transform:translateY(-50%);}
+  .rsBar .rsArrow{position:absolute;right:0;width:16px;height:16px;background-repeat:no-repeat;background-size:16px 16px;z-index:1;}
+  .rsBar .rsArrow::before{content:'';position:absolute;right:0;top:50%;width:var(--rsHitW,44px);height:var(--rsArrowHitH,28px);transform:translateY(-50%);}
+  .rsBar .rsUp{top:0;background-image:url(assets/ui/if-scroll-up.png);}
+  .rsBar .rsDown{bottom:0;background-image:url(assets/ui/if-scroll-down.png);}
+  .rsBar.rsDrag .rsThumb{filter:brightness(1.4);cursor:grabbing;}
+  .rsBar.rsHidden{display:none !important;}
   /* bank/shop overlays are transparent: the panel occupies the game
      view and the sidebar inventory stays live beside it, as in OSRS */
   #bankScreen,#shopScreen{background:none;padding:0;overflow:visible;pointer-events:none;}
@@ -660,7 +699,7 @@
   #chatbox::before{display:none;}
   #chatBg{position:absolute;left:0;top:0;width:519px;height:142px;}
   #chatBtnsBg{position:absolute;left:0;top:142px;width:519px;height:23px;}
-  #chatLines{position:absolute;left:7px;top:4px;width:488px;height:112px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;justify-content:flex-start;pointer-events:auto;touch-action:pan-y;scrollbar-width:thin;}
+  #chatLines{position:absolute;left:7px;top:4px;width:488px;height:112px;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;justify-content:flex-start;pointer-events:auto;touch-action:pan-x pan-y;scrollbar-width:thin;}
   #chatLines canvas{flex:none;margin:0;}
   #chatInput{position:absolute;left:7px;top:120px;width:488px;height:16px;border-top:1px solid #7a6a4f;padding-top:2px;}
   #chatTabs{position:absolute;left:0;top:142px;width:519px;height:23px;}
@@ -677,7 +716,7 @@
   #icHead{display:flex;gap:10px;align-items:center;padding-right:30px;}
   #icIcon{width:44px;height:40px;flex:none;background:url(assets/ui/if-slot.png) left top/44px 40px no-repeat;display:flex;align-items:center;justify-content:center;}
   #icIcon img{width:36px;height:32px;object-fit:contain;image-rendering:pixelated;}
-  #icRows{margin-top:8px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:thin;}
+  #icRows{margin-top:8px;overflow-y:auto;overflow-x:hidden;touch-action:pan-x pan-y;scrollbar-width:thin;}
   .icRow{display:grid;grid-template-columns:1fr 74px 74px 64px;gap:6px;align-items:center;padding:2px 2px;border-bottom:1px solid rgba(0,0,0,.35);}
   .icRow.head{border-bottom:1px solid #574c3a;padding-bottom:4px;}
   .icRow .bf{margin:0;}
@@ -749,7 +788,6 @@
     .orb span{width:24px;min-width:24px;font-size:14px;}
     #blessIcons{width:15px;gap:1px;padding-top:4px;max-height:112px;}
     #blessIcons img{width:13px;height:13px;}
-    .tab img{height:22px;}
   }
 
   /* ===== Minimap + orbs rebuilt exactly per rev242 cache groups 548+160
@@ -881,7 +919,6 @@
      focus, reduced motion beyond the blessing reveal. */
   .bfSr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
   :focus-visible{outline:2px solid #ffd75e;outline-offset:1px;box-shadow:0 0 0 3px #000;}
-  .tab{height:44px;}
   .tabPage .sbtn{min-height:44px;}
   .sbtn{font-size:13px;}
   .btn.small{min-height:44px;}
@@ -986,10 +1023,10 @@
   <div id="itemCompare" class="hidden" role="dialog" aria-label="Item stats"><div id="icPanel">
     <button id="icClose" aria-label="Close"></button>
     <div id="icHead"><div id="icIcon"></div><div id="icTitle"></div></div>
-    <div id="icRows"></div>
+    <div id="icRows" data-rs-gutter="8"></div>
   </div></div>
   <div id="pmPopup" aria-hidden="true"></div>
-  <div id="chatbox"><img id="chatBg" src="assets/ui/if-chat-bg.png" alt=""><div id="chatLines"></div><div id="chatInput"></div><img id="chatBtnsBg" src="assets/ui/if-chat-btns.png" alt=""><div id="chatTabs"></div></div>
+  <div id="chatbox"><img id="chatBg" src="assets/ui/if-chat-bg.png" alt=""><div id="chatLines" data-rs-gutter="16"></div><div id="chatInput"></div><img id="chatBtnsBg" src="assets/ui/if-chat-btns.png" alt=""><div id="chatTabs"></div></div>
 
   <div id="joyLayer">
     <div id="joyBase"><div id="joyKnob"></div></div>
@@ -999,10 +1036,10 @@
 
  <div id="sidebar">
   <div id="tabs">
-    <button class="tab" data-tab="ctrl" title="Menu" aria-label="Menu"><img src="assets/ui/sprite-785.png" data-on="assets/ui/sprite-908.png" data-off="assets/ui/sprite-785.png" alt=""></button>
-    <button class="tab" data-tab="inv" title="Inventory" aria-label="Inventory"><img src="assets/ui/sprite-777.png" data-on="assets/ui/sprite-900.png" data-off="assets/ui/sprite-777.png" alt=""></button>
-    <button class="tab" data-tab="stats" title="Stats" aria-label="Stats"><img src="assets/ui/sprite-775.png" data-on="assets/ui/sprite-898.png" data-off="assets/ui/sprite-775.png" alt=""></button>
-    <button class="tab active" data-tab="equip" title="Equipment" aria-label="Equipment"><img src="assets/ui/sprite-901.png" data-on="assets/ui/sprite-901.png" data-off="assets/ui/sprite-778.png" alt=""></button>
+    <button class="tab" data-tab="ctrl" title="Menu" aria-label="Menu"><img src="assets/ui/sprite-908.png" alt=""></button>
+    <button class="tab" data-tab="inv" title="Inventory" aria-label="Inventory"><img src="assets/ui/sprite-900.png" alt=""></button>
+    <button class="tab" data-tab="stats" title="Stats" aria-label="Stats"><img src="assets/ui/sprite-898.png" alt=""></button>
+    <button class="tab active" data-tab="equip" title="Equipment" aria-label="Equipment"><img src="assets/ui/sprite-901.png" alt=""></button>
   </div>
   <div id="tabBody">
     <div id="equipPanel" class="panel hidden">
@@ -1175,7 +1212,7 @@
       <div class="ifAbs" id="shopTitle" style="left:6px;top:26px;width:476px;"></div>
       <button class="ifBtn ifClose" id="btnShopClose" style="left:458px;top:24px;" title="Close" aria-label="Close shop"></button>
       <div class="ifAbs ifDividerH" style="left:5px;top:54px;width:478px;"></div>
-      <div class="ifAbs" id="shopStockGrid" style="left:6px;top:60px;width:476px;height:200px;"></div>
+      <div class="ifAbs ifScroll" id="shopStockGrid" style="left:6px;top:60px;width:476px;height:200px;"></div>
       <div class="ifAbs" id="shopBottom"></div>
     </div></div>
   </div>
@@ -1184,7 +1221,7 @@
   <div class="overlay hidden" id="heroPickScreen">
     <div class="card">
       <h2>Choose your hero</h2>
-      <p>The Guthix portal turns on the west wall. Pick who walks into Varrock — each hero wields only their own weapon family.</p>
+      <p>Nieve sizes you up. Pick who walks into Varrock — each hero wields only their own weapon family.</p>
       <div class="heroRow" id="hubHeroRow"></div>
       <div style="text-align:center;margin-top:10px;"><button class="btn small" id="btnHeroPickClose">Stay as you are</button></div>
     </div>
@@ -1500,8 +1537,9 @@ function settingsApplyAudio(){
   AUD.masterVol=SETTINGS.masterVol; AUD.musVol=SETTINGS.musVol;
   AUD.sfxVol=SETTINGS.sfxVol; AUD.areaVol=SETTINGS.areaVol;
   AUD.musicOn=!!SETTINGS.musicOn; muted=!!SETTINGS.muted;
-  for(const k in AUD.els) AUD.els[k].volume=AUD.musVol*AUD.masterVol;
-  try{ if(MUS.gain) MUS.gain.gain.value=muted?0:AUD.musVol*AUD.masterVol; }catch(e){} /* MUS defined later */
+  /* single-sourced gain (duck+mute+jingle); MUS/JIN initialise later
+     in this script, so the first apply at boot is a guarded no-op */
+  try{ if(typeof applyMusicGain==='function') applyMusicGain(); }catch(e){}
 }
 function settingsApplyUI(){
   const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=Math.round(v*100); };
@@ -1533,7 +1571,7 @@ function playFile(key,vol){
 function beep(f,d,type,g,slide){
   if(muted||!AUD.unlocked) return;
   try{
-    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+    if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)({sampleRate:22050});
     if(AC.state==='suspended') AC.resume();
     const o=AC.createOscillator(), gn=AC.createGain();
     o.type=type||'square'; o.frequency.value=f;
@@ -1554,6 +1592,16 @@ function beep(f,d,type,g,slide){
    so bindings follow Jagex's GAMEVALS names — named in the Codex. */
 const WEAPON_SFX={"Abyssal bludgeon":{"attack":["warhammer_crush",346]},"Abyssal dagger":{"attack":["stabsword_stab",345]},"Abyssal whip":{"attack":["whip",0]},"Accursed sceptre":{"cast":["shadow_cast",10],"impact":["shadow_barrage_impact",2]},"Adamant 2h sword":{"attack":["2h_slash",346]},"Adamant battleaxe":{"attack":["baxe_slash",495]},"Adamant scimitar":{"attack":["hacksword_slash",346]},"Ancient godsword":{"attack":["godwars_godsword_slash",296]},"Arclight":{"attack":["hacksword_slash",346]},"Armadyl crossbow":{"attack":["crossbow",0]},"Armadyl godsword":{"attack":["godwars_godsword_slash",296]},"Bandos godsword":{"attack":["godwars_godsword_slash",296]},"Barrelchest anchor":{"attack":["brain_anchor_attack",616]},"Blade of Saeldor":{"attack":["crystal_sword_initial_swipe",0]},"Bow of Faerdhinen":{"attack":["crystal_bow",0]},"Bronze sword":{"attack":["stabsword_stab",345]},"Dark bow":{"attack":["darkbow_fire",496]},"Darklight":{"attack":["hacksword_slash",346]},"Dragon 2h sword":{"attack":["2h_slash",346]},"Dragon axe":{"attack":["baxe_slash",495]},"Dragon battleaxe":{"attack":["baxe_slash",495]},"Dragon claws":{"attack":["dragonclaws_normal",345]},"Dragon dagger":{"attack":["stabsword_stab",345]},"Dragon dagger(p++)":{"attack":["stabsword_stab",345]},"Dragon halberd":{"attack":["halberd_swipe",8]},"Dragon hunter lance":{"attack":["bonespear_stab",395]},"Dragon knife":{"attack":["throwingknife",745]},"Dragon longsword":{"attack":["hacksword_slash",346]},"Dragon scimitar":{"attack":["hacksword_slash",346]},"Dragon thrownaxe":{"attack":["throwingaxe",596]},"Dragon warhammer":{"attack":["warhammer_crush",346]},"Elder maul":{"attack":["warhammer_crush",346]},"Eldritch nightmare staff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Ghrazi rapier":{"attack":["stabsword_stab",345]},"Granite maul":{"attack":["granite_maul",0]},"Harmonised nightmare staff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Iron sword":{"attack":["stabsword_stab",345]},"Keris":{"attack":["keris_stab",445]},"Kodai wand":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Leaf-bladed battleaxe":{"attack":["baxe_slash",495]},"Magic longbow":{"attack":["longbow",496]},"Magic shortbow":{"attack":["shortbow",496]},"Mithril scimitar":{"attack":["hacksword_slash",346]},"Mud battlestaff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Mystic fire staff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Oak shortbow":{"attack":["shortbow",496]},"Osmumten’s fang":{"attack":["a_r_osmumtens_fang_sword_stab_01",0]},"Rune 2h sword":{"attack":["2h_slash",346]},"Rune axe":{"attack":["baxe_slash",495]},"Rune battleaxe":{"attack":["baxe_slash",495]},"Rune claws":{"attack":["crabclaw_stab",195]},"Rune crossbow":{"attack":["crossbow",0]},"Rune dagger":{"attack":["stabsword_stab",345]},"Rune knife":{"attack":["throwingknife",745]},"Rune scimitar":{"attack":["hacksword_slash",346]},"Sanguinesti staff":{"cast":["blood_cast",28],"impact":["blood_barrage_impact",0]},"Saradomin godsword":{"attack":["godwars_godsword_slash",296]},"Saradomin sword":{"attack":["hacksword_slash",346]},"Scythe of Vitur":{"attack":["scythe_slash",346]},"Silverlight":{"attack":["hacksword_slash",346]},"Soulreaper axe":{"attack":["baxe_slash",495]},"Staff of air":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Staff of the dead":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Steel sword":{"attack":["stabsword_stab",345]},"Toxic blowpipe":{"attack":["dart",695]},"Toxic staff of the dead":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Training sword":{"attack":["wood_sword_slash",350]},"Trident of the seas":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Trident of the swamp":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Tumeken's shadow":{"cast":["shadow_cast",10],"impact":["shadow_barrage_impact",2]},"Tumeken’s shadow":{"cast":["shadow_cast",10],"impact":["shadow_barrage_impact",2]},"Twisted bow":{"attack":["longbow",496]},"Venator bow":{"attack":["sotn_muspah_venator_bow_fire_01",1]},"Volatile nightmare staff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Warped sceptre":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"Webweaver bow":{"attack":["shortbow",496]},"White longsword":{"attack":["hacksword_slash",346]},"Zamorak godsword":{"attack":["godwars_godsword_slash",296]},"Zamorakian hasta":{"attack":["bonespear_stab",395]},"Zaryte crossbow":{"attack":["crossbow",0]},"Knife":{"attack":["stabsword_stab",345]},"Bronze shortsword":{"attack":["stabsword_stab",345]},"Iron shortsword":{"attack":["stabsword_stab",345]},"Steel shortsword":{"attack":["stabsword_stab",345]},"Training shortsword":{"attack":["stabsword_stab",345]}};
 const CLASS_SFX={"sword":{"attack":["hacksword_slash",346]},"knife":{"attack":["stabsword_stab",345]},"axe":{"attack":["baxe_slash",495]},"greatsword":{"attack":["2h_slash",346]},"bow":{"attack":["shortbow",496]},"crossbow":{"attack":["crossbow",0]},"staff":{"cast":["fireblast_cast_and_fire",0],"impact":["fireblast_hit",0]},"fist":{"attack":["unarmed_punch",445]},"whip":{"attack":["whip",0]},"godsword":{"attack":["godwars_godsword_slash",296]},"halberd":{"attack":["halberd_swipe",8]},"rapier":{"attack":["stabsword_stab",345]},"scythe":{"attack":["scythe_slash",346]}};
+/* Melee crit = the weapon's OSRS special attack (owner rule).
+   [seq, spotanim, spotWhere h=hero/t=target/b=both/d=halberd-directional,
+    [[sfx,delayMs]...], grade]. Genuine rev242 cache seqs/spotanims
+   (spec fragment) + synth sounds by GAMEVALS name; binding is
+   server-side in OSRS. Grades: exact = weapon's own special;
+   cache-named = special-named cache asset (fang, soulreaper);
+   family = family member's special, named fallback; none = no OSRS
+   special exists, genuine class seq + sp_attackglow_red 246 +
+   normal sound. Full list in the Codex. */
+const SPEC_ATK={"Abyssal bludgeon": [3299, 1284, "t", [["warhammer_crush", 346]], "exact"], "Abyssal dagger": [3300, 1283, "t", [["stabsword_stab", 345]], "exact"], "Abyssal whip": [1669, 341, "h", [["energydrain", 0], ["whip", 0]], "exact"], "Adamant 2h sword": [7066, 1214, "t", [["2h_slash", 346]], "family"], "Adamant battleaxe": [1056, 246, "h", [["rampage", 4]], "family"], "Adamant scimitar": [1872, 347, "h", [["sever", 5]], "family"], "Ancient godsword": [7054, 246, "h", [["blood_sacrifice", 0], ["godwars_godsword_special_attack", 145]], "exact"], "Arclight": [390, 483, "h", [["darklight_weaken", 0]], "exact"], "Armadyl godsword": [7054, 1211, "t", [["godwars_godsword_special_attack", 145]], "exact"], "Bandos godsword": [7054, 1212, "t", [["godwars_godsword_special_attack", 145]], "exact"], "Barrelchest anchor": [5870, 1027, "t", [["anchor_sunder", 600]], "exact"], "Blade of Saeldor": [390, 1688, "h", [["crystal_sword_initial_swipe", 0]], "none"], "Bronze sword": [390, 246, "h", [["stabsword_stab", 345]], "none"], "Bronze shortsword": [386, 246, "h", [["stabsword_stab", 345]], "none"], "Darklight": [390, 483, "h", [["darklight_weaken", 0]], "exact"], "Dragon 2h sword": [7066, 1214, "t", [["2h_slash", 346]], "exact"], "Dragon axe": [396, 479, "h", [["dragon_axe_thunder", 0]], "exact-name"], "Dragon battleaxe": [1056, 246, "h", [["rampage", 4]], "exact"], "Dragon claws": [7514, 1171, "t", [["dragonclaws_special_1", 0], ["dragonclaws_special_2", 180], ["dragonclaws_special_3", 360]], "exact"], "Dragon dagger": [1062, 252, "t", [["puncture", 2]], "exact"], "Dragon dagger(p++)": [1062, 252, "t", [["puncture", 2]], "exact"], "Dragon halberd": [1203, 0, "d", [["halberd_swipe", 8]], "exact"], "Dragon hunter lance": [8288, 246, "h", [["bonespear_stab", 395]], "none"], "Dragon longsword": [1058, 248, "t", [["cleave", 3]], "exact"], "Dragon scimitar": [1872, 347, "h", [["sever", 5]], "exact"], "Dragon warhammer": [1378, 1292, "t", [["warhammer_crush", 346]], "exact"], "Elder maul": [11124, 2804, "b", [["elder_maul_special_attack_composite_01", 0]], "exact"], "Ghrazi rapier": [8145, 246, "h", [["stabsword_stab", 345]], "none"], "Granite maul": [1667, 1450, "t", [["quicksmash", 0], ["granite_maul", 0]], "exact"], "Iron sword": [390, 246, "h", [["stabsword_stab", 345]], "none"], "Iron shortsword": [386, 246, "h", [["stabsword_stab", 345]], "none"], "Keris": [386, 2128, "h", [["keris_stab", 445]], "family"], "Knife": [386, 246, "h", [["stabsword_stab", 345]], "none"], "Leaf-bladed battleaxe": [1056, 246, "h", [["rampage", 4]], "family"], "Osmumten’s fang": [11222, 2833, "t", [["a_r_osmumtens_fang_sword_stab_01", 0]], "cache-named"], "Rune 2h sword": [7066, 1214, "t", [["2h_slash", 346]], "family"], "Rune axe": [396, 479, "h", [["dragon_axe_thunder", 0]], "family"], "Rune battleaxe": [1056, 246, "h", [["rampage", 4]], "family"], "Rune claws": [923, 274, "t", [["impale", 51]], "exact"], "Rune dagger": [1062, 252, "t", [["puncture", 2]], "family"], "Rune scimitar": [1872, 3496, "h", [["sever", 5]], "family"], "Saradomin godsword": [7054, 1209, "t", [["godwars_saradomin_special", 0], ["godwars_godsword_special_attack", 145]], "exact"], "Saradomin sword": [1132, 1204, "t", [["godwars_saradomin_special", 0], ["godwars_saradomin_swordglow", 24]], "exact"], "Scythe of Vitur": [8056, 246, "h", [["scythe_double", 28]], "none"], "Silverlight": [390, 483, "h", [["darklight_weaken", 0]], "family"], "Soulreaper axe": [609, 2430, "t", [["weapon_soul_reaper_special_attack", 596]], "cache-named"], "Steel sword": [390, 246, "h", [["stabsword_stab", 345]], "none"], "Steel shortsword": [386, 246, "h", [["stabsword_stab", 345]], "none"], "Training sword": [390, 246, "h", [["wood_sword_slash", 350]], "none"], "Training shortsword": [386, 246, "h", [["wood_sword_stab", 350]], "none"], "White longsword": [1058, 248, "t", [["cleave", 3]], "family"], "Zamorak godsword": [7054, 1210, "t", [["godwars_godsword_special_attack", 145]], "exact"], "Zamorakian hasta": [1710, 2823, "h", [["bonespear_lunge", 0]], "family"], "(fist)": [422, 246, "h", [["unarmed_punch", 445]], "none"], "Mithril scimitar": [1872, 347, "h", [["sever", 5]], "family"]};
 const UI_SFX={"coin":["coins",0],"gem":["found_gem",0],"click":["interface_select1",0],"pickup":["put_down",28],"loot":["toa_loot_reveal_01",0],"lootRare":["toa_loot_reveal_02",0],"block":["human_block_1",0],
 /* fx bundle (placeholder audit): genuine cache recipes */
 "firework":["firework",0],"fanfare":["fanfare",0],"teleportAll":["teleport_all",0],"redemption":["redemption",0],
@@ -1669,6 +1717,7 @@ function sfxLoad(){
   for(const t in MON_SFX) for(const k in MON_SFX[t]) names.add(MON_SFX[t][k][0]);
   for(const t in WEAPON_SFX) for(const k in WEAPON_SFX[t]) names.add(WEAPON_SFX[t][k][0]);
   for(const t in CLASS_SFX) for(const k in CLASS_SFX[t]) names.add(CLASS_SFX[t][k][0]);
+  for(const t in SPEC_ATK) for(const e of SPEC_ATK[t][3]) names.add(e[0]);
   for(const k in UI_SFX) names.add(UI_SFX[k][0]);
   for(const k in EQUIP_SFX) names.add(EQUIP_SFX[k][0]);
   for(const n of BLESS_SFX) names.add(n);
@@ -1680,7 +1729,7 @@ function sfxLoad(){
     while(active<6&&queue.length){
       const n=queue.shift(); active++;
       fetch('assets/audio/sfx/'+n+(SFX_WAV.has(n)?'.wav':'.ogg')).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-        .then(ab=>{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); return AC.decodeAudioData(ab); })
+        .then(ab=>{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)({sampleRate:22050}); return AC.decodeAudioData(ab); })
         .then(buf=>{ SFXB.bufs[n]=buf; })
         .catch(e=>{ SFXB.failed.push(n); warnOnce('sfx:'+n,e); })
         .then(()=>{ active--; if(!queue.length&&!active) SFXB.loading=false; pump(); });
@@ -1885,6 +1934,7 @@ function musPlay(key,fromOffset){
   if(!AC) return;
   const buf=MUS.bufs[key];
   if(!buf){ musLoadBuf(key); return; }
+  for(const k in AUD.els){ try{ AUD.els[k].pause(); }catch(e){} }
   musStopSrc(false);
   try{
     if(!MUS.gain){ MUS.gain=AC.createGain(); MUS.gain.connect(AC.destination); }
@@ -1918,6 +1968,7 @@ function musLoadBuf(key){
 }
 function musPlayFallback(key){
   const u=(typeof AUD_URLS!=='undefined')?AUD_URLS[key]:null; if(!u) return;
+  musStopSrc(true); /* silence the WebAudio path before the element path */
   try{
     if(!AUD.els[key]){ const a=new Audio(u); a.loop=true; a.preload='auto'; AUD.els[key]=a; }
     for(const k of Object.keys(AUD.els)){ if(k!==key){ try{ AUD.els[k].pause(); }catch(e){} } }
@@ -1966,6 +2017,10 @@ function applyMusicGain(){
   const target=(muted||!AUD.musicOn)?0:AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol)*(MUS.duck||1);
   try{ if(MUS.gain&&AC) MUS.gain.gain.setTargetAtTime(target,AC.currentTime,0.08); }catch(e){}
   for(const k in AUD.els){ try{ AUD.els[k].volume=target; }catch(e){} }
+  try{ if(JIN.gain&&AC) JIN.gain.gain.setTargetAtTime((muted||!AUD.musicOn)?0:AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol),AC.currentTime,0.03); }catch(e){}
+  if(muted||!AUD.musicOn){ if(JIN.src){ try{ JIN.src.onended=null; JIN.src.stop(); }catch(e){} JIN.src=null; }
+    if(JIN.el){ try{ JIN.el.pause(); }catch(e){} JIN.el=null; }
+    MUS.duckN=0; MUS.duck=1; }
   return target;
 }
 function musDuck(on){
@@ -1981,19 +2036,26 @@ function musSilenceAll(){
 function playJingle(key){
   if(muted||!AUD.unlocked||!AUD.musicOn) return false;
   const u=(typeof AUD_URLS!=='undefined')?AUD_URLS[key]:null; if(!u) return false;
-  JIN.counts[key]=(JIN.counts[key]||0)+1;
+  const now=performance.now();
+  if(JIN.lastKey===key&&now-(JIN.lastAt||0)<1500) return true; /* coalesce repeats (Buy-10) */
+  JIN.lastKey=key; JIN.lastAt=now;
   const start=buf=>{
+    if(muted||!AUD.musicOn) return;
+    /* single jingle channel: a new jingle replaces the playing one */
+    if(JIN.src){ try{ JIN.src.onended=null; JIN.src.stop(); }catch(e){} JIN.src=null; MUS.duckN=0; MUS.duck=1; }
+    if(JIN.el){ try{ JIN.el.pause(); }catch(e){} JIN.el=null; MUS.duckN=0; MUS.duck=1; }
+    JIN.counts[key]=(JIN.counts[key]||0)+1;
     if(!buf||!AC){ /* media-element fallback, still ducked */
       try{ const a=new Audio(u); a.volume=AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol);
-        musDuck(true); a.onended=()=>musDuck(false);
+        JIN.el=a; musDuck(true); a.onended=()=>{ if(JIN.el===a) JIN.el=null; musDuck(false); };
         const pr=a.play(); if(pr&&pr.catch)pr.catch(()=>musDuck(false));
-        setTimeout(()=>musDuck(false),12000); }catch(e){ musDuck(false); }
+        setTimeout(()=>{ if(JIN.el===a){ JIN.el=null; musDuck(false); } },12000); }catch(e){ musDuck(false); }
       return; }
     try{
-      if(!MUS.gain){ MUS.gain=AC.createGain(); MUS.gain.connect(AC.destination); }
       const src=AC.createBufferSource(); src.buffer=buf;
-      const gn=AC.createGain(); gn.gain.value=AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol);
-      src.connect(gn); gn.connect(AC.destination);
+      if(!JIN.gain){ JIN.gain=AC.createGain(); JIN.gain.connect(AC.destination); }
+      JIN.gain.gain.value=AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol);
+      src.connect(JIN.gain);
       musDuck(true); JIN.src=src; src.onended=()=>{ if(JIN.src===src) JIN.src=null; musDuck(false); };
       src.start();
     }catch(e){ musDuck(false); }
@@ -2035,16 +2097,18 @@ setInterval(()=>{
     if(_musZoneN>=2&&performance.now()-(MUS.lastSwitch||0)>15000){ _musZoneCand=null; _musZoneN=0; MUS.lastSwitch=performance.now(); setMusic(z); }
   }catch(e){}
 },1000);
+function acResume(){ if(!AC) return; try{ const p=AC.resume(); if(p&&p.catch)p.catch(()=>{}); }catch(e){} }
 function unlockAudio(){
-  try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
-    if(AC&&AC.state!=='running') AC.resume(); }catch(e){}
+  try{ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)({sampleRate:22050});
+      AC.onstatechange=()=>{ if(!document.hidden&&AC.state!=='running') acResume(); }; }
+    if(AC&&AC.state!=='running') acResume(); }catch(e){}
   if(AUD.unlocked) return; AUD.unlocked=true;
   try{ sfxLoad(); }catch(e){ warnOnce('sfxLoad',e); }
   try{ ambLoad(); }catch(e){ warnOnce('ambLoad',e); }
   setMusic(AUD.track||'menu');
 }
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&AC&&AC.state!=='running'){ try{ AC.resume(); }catch(e){} }
+  if(!document.hidden&&AC&&AC.state!=='running') acResume();
 });
 document.addEventListener('keydown',e=>{
   const card=e.target&&e.target.closest?e.target.closest('.blessCard,.heroCard'):null;
@@ -2610,11 +2674,175 @@ let joy={x:0,y:0,active:false};
   // stop pull-to-refresh / scroll gestures anywhere inside the game frame:
   // a drag that the browser steals for a page refresh feels exactly like a
   // dead joystick, so no touchmove inside #wrap may ever scroll/refresh.
-  document.addEventListener('touchmove',e=>{ if(e.target&&e.target.closest&&e.target.closest('#wrap')&&!e.target.closest('.overlay, #sidebar, .card, input')) e.preventDefault(); },{passive:false});
+  document.addEventListener('touchmove',e=>{ if(e.target&&e.target.closest&&e.target.closest('#wrap')&&!e.target.closest('.overlay, #sidebar, .card, input, .ifScroll, #chatLines, #icRows')) e.preventDefault(); },{passive:false});
   layer.addEventListener('contextmenu',e=>e.preventDefault());
   const dash=document.getElementById('dashBtn');
   dash.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); if(G&&G.state==='playing'&&!(typeof modalOpen==='function'&&modalOpen())) tryDash(); });
   dash.addEventListener('touchstart',e=>{ e.preventDefault(); },{passive:false});
+})();
+
+/* ===== Touch-draggable OSRS scrollbars (mobile scrollbar fix) =====
+   Root cause of the phone report: the panels' scrollbars were the
+   browser's styled ::-webkit-scrollbar. Desktop can drag that thumb;
+   Android Chrome cannot — touch on it does nothing, and the 14-16px
+   native thumb is far under a fingertip anyway. Every scrollable
+   surface (bank/shop grids, chat log, sidebar tab body =
+   settings/stats/inventory, codex + start/blessing/pause/end/hero/
+   scores overlays and their cards, item-compare rows) now gets a DOM
+   scrollbar in the genuine interface sprites: 16px track
+   (if-scroll-track), thumb (if-scroll-thumb) and end arrows
+   (if-scroll-up/down), exactly where the native bar sat. The thumb
+   and arrows carry an invisible >=44 device-px hit area (expanded
+   leftwards, scale-compensated for the uniformly scaled bank/chat
+   panels), the track tap-jumps and scrubs, arrows step and
+   hold-repeat. Dragging sets scrollTop directly; swiping the content
+   still native-scrolls with momentum (touch-action pan-x pan-y on
+   every scroller, the touchmove guard exempts them all, and
+   overscroll-behavior:contain stops pull-to-refresh chaining).
+   Coordinates are layout-local, so the 90deg CSS-rotated phone frame
+   needs only the pointer conversion in localY(). */
+(function(){
+  var bars=[];
+  function coarse(){ return document.body.classList.contains('touch')||!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches); }
+  function rotated(){ return document.body.classList.contains('cssRotated'); }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+
+  function thumbPos(st){
+    var el=st.el, max=el.scrollHeight-el.clientHeight;
+    st.max=Math.max(0,max);
+    var t=16+(st.trackH-st.thumbH)*(st.max>0?clamp(el.scrollTop/st.max,0,1):0);
+    st.thumbTop=t;
+    st.thumb.style.transform='translateY('+t+'px)';
+    st.bar.setAttribute('aria-valuenow',String(st.max>0?Math.round(100*clamp(el.scrollTop/st.max,0,1)):0));
+  }
+  function sync(st){
+    var el=st.el, bar=st.bar;
+    /* reparent if the offsetParent only became known after layout
+       (panels that start display:none) */
+    if(!st.isOverlay){
+      var op=el.offsetParent;
+      if(op&&op!==st.host){ st.host=op; op.appendChild(bar); }
+    }
+    var max=el.scrollHeight-el.clientHeight;
+    var oy=''; try{ oy=getComputedStyle(el).overflowY; }catch(e){}
+    var vis=max>1&&el.clientWidth>0&&el.clientHeight>40&&/auto|scroll/.test(oy);
+    if(!vis){ bar.classList.add('rsHidden'); st.visible=false; return; }
+    st.visible=true;
+    var rect=el.getBoundingClientRect();
+    var scale=el.offsetWidth>0?((rotated()?rect.height:rect.width)/el.offsetWidth):1;
+    if(!(scale>0)) scale=1;
+    st.scale=scale;
+    var touch=coarse();
+    var barW=Math.max(16,Math.ceil((touch?28:16)/scale));
+    var hitW=Math.max(16,Math.ceil((touch?44:20)/scale));
+    var gutter=parseFloat(el.getAttribute('data-rs-gutter'))||0;
+    bar.style.left=(el.offsetLeft+el.offsetWidth-barW+gutter)+'px';
+    bar.style.top=el.offsetTop+'px';
+    bar.style.width=barW+'px';
+    st.barH=el.offsetHeight;
+    bar.style.height=st.barH+'px';
+    st.trackH=Math.max(10,st.barH-32);
+    var minThumb=Math.min(st.trackH,Math.max(24,Math.ceil((touch?44:24)/scale)));
+    st.thumbH=clamp(Math.round(st.trackH*el.clientHeight/el.scrollHeight),minThumb,st.trackH);
+    st.thumb.style.height=st.thumbH+'px';
+    bar.style.setProperty('--rsHitW',hitW+'px');
+    bar.style.setProperty('--rsHitH',Math.max(st.thumbH,Math.ceil((touch?44:20)/scale))+'px');
+    bar.style.setProperty('--rsArrowHitH',Math.max(16,Math.ceil((touch?28:16)/scale))+'px');
+    bar.classList.remove('rsHidden');
+    thumbPos(st);
+  }
+  function syncAll(){ for(var i=0;i<bars.length;i++) sync(bars[i]); }
+
+  /* Pointer -> layout-local Y along the bar. In the rotated frame
+     local down points at the phone's left edge (see joystick
+     toLocal), so local Y grows as clientX shrinks. */
+  function localY(st,e){
+    var r=st.bar.getBoundingClientRect();
+    if(rotated()) return r.width>0?(r.right-e.clientX)/r.width*st.barH:0;
+    return r.height>0?(e.clientY-r.top)/r.height*st.barH:0;
+  }
+  function applyDrag(st,y){
+    var span=st.trackH-st.thumbH;
+    var frac=span>0?clamp((y-16-st.grab)/span,0,1):0;
+    st.el.scrollTop=frac*st.max;
+    thumbPos(st);
+  }
+  function endDrag(st){
+    st.dragId=null; st.bar.classList.remove('rsDrag');
+    if(st.arrowDelay){ clearTimeout(st.arrowDelay); st.arrowDelay=null; }
+    if(st.arrowTimer){ clearInterval(st.arrowTimer); st.arrowTimer=null; }
+  }
+  function down(st,e){
+    if(e.button!==undefined&&e.button>0) return;
+    sync(st); if(!st.visible) return;
+    e.preventDefault(); e.stopPropagation();
+    try{ st.bar.setPointerCapture(e.pointerId); }catch(err){}
+    var y=localY(st,e);
+    var arrowHit=Math.max(16,Math.ceil((coarse()?28:16)/(st.scale||1)));
+    st.dragId=e.pointerId;
+    if(y<arrowHit||y>st.barH-arrowHit){
+      var dir=y<arrowHit?-1:1, step=Math.max(48,Math.round(st.el.clientHeight*0.25));
+      var tick=function(){ st.el.scrollTop+=dir*step; thumbPos(st); };
+      tick();
+      st.arrowDelay=setTimeout(function(){ st.arrowTimer=setInterval(tick,60); },350);
+      return;
+    }
+    st.grab=(y>=st.thumbTop&&y<=st.thumbTop+st.thumbH)?(y-st.thumbTop):st.thumbH/2;
+    st.bar.classList.add('rsDrag');
+    applyDrag(st,y);
+  }
+  function make(el){
+    if(!el||el.__rsBar) return;
+    var isOverlay=el.classList.contains('overlay');
+    /* An overlay's own bar must live outside it (a child would scroll
+       with the content); it sits in #wrap just above the overlay
+       layer. Every other bar lives in the scroller's offsetParent,
+       so it inherits panel scaling and stacking for free. */
+    var host=isOverlay?document.getElementById('wrap'):(el.offsetParent||el.parentNode);
+    if(!host) return;
+    var bar=document.createElement('div');
+    bar.className='rsBar rsHidden';
+    bar.setAttribute('role','scrollbar');
+    bar.setAttribute('aria-orientation','vertical');
+    bar.setAttribute('aria-valuemin','0');
+    bar.setAttribute('aria-valuemax','100');
+    bar.setAttribute('aria-valuenow','0');
+    bar.innerHTML='<div class="rsTrack"></div><div class="rsThumb"></div><div class="rsArrow rsUp"></div><div class="rsArrow rsDown"></div>';
+    if(isOverlay) bar.style.zIndex='91';
+    host.appendChild(bar);
+    el.classList.add('rsManaged');
+    var st={el:el,bar:bar,thumb:bar.children[1],host:host,isOverlay:isOverlay,
+            visible:false,barH:0,trackH:0,thumbH:0,thumbTop:16,max:0,scale:1,
+            dragId:null,grab:0,arrowDelay:null,arrowTimer:null};
+    el.__rsBar=st; bars.push(st);
+    el.addEventListener('scroll',function(){ if(st.visible) thumbPos(st); },{passive:true});
+    bar.addEventListener('pointerdown',function(e){ down(st,e); });
+    bar.addEventListener('pointermove',function(e){
+      if(st.dragId!==e.pointerId||st.arrowDelay||st.arrowTimer) return;
+      e.preventDefault(); applyDrag(st,localY(st,e));
+    });
+    var up=function(e){ if(st.dragId===e.pointerId) endDrag(st); };
+    bar.addEventListener('pointerup',up);
+    bar.addEventListener('pointercancel',up);
+    bar.addEventListener('lostpointercapture',up);
+    bar.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+    bar.addEventListener('wheel',function(e){
+      e.preventDefault();
+      st.el.scrollTop+=(e.deltaMode?e.deltaY*16:e.deltaY);
+      thumbPos(st);
+    },{passive:false});
+    sync(st);
+  }
+
+  var nodes=document.querySelectorAll('.overlay, .overlay .card, #tabBody, .ifScroll, #chatLines, #icRows');
+  for(var i=0;i<nodes.length;i++) make(nodes[i]);
+  window.addEventListener('resize',syncAll);
+  /* Panels open/close and content grows without scroll/resize events
+     (bank render, chat lines, tab switches): a light geometry poll
+     keeps every bar seated and shown/hidden correctly. */
+  setInterval(syncAll,150);
+  window.__rsScrollbars=bars;
+  window.rsScrollSync=syncAll;
 })();
 function legacy_tryDash(){
   const P=G.P; if(P.dashCd>0||P.dashT>0) return;
@@ -3084,6 +3312,7 @@ function sysGuard(name, fn){
 
 /* ================= MAIN UPDATE ================= */
 function update(dt){
+  try{ doorTick(); }catch(e){}
   const P=G.P;
   G.time+=dt;
   if(G.lootGrace>0){
@@ -3131,10 +3360,24 @@ function update(dt){
   if(mx) P.face=mx>0?1:-1;
   const gemMul=P.gemStacks>0?1+0.005*Bmult('gemhigh')*P.gemStacks:1;
   const spd=(G.mode==='3d'?OSRS_WALK_SIM:P.baseSpd)*(1+P.stats.ms/100)*gemMul*(P.atkMoveT>0&&pickBuffN('stamina')===0?0.8:1)*(P.breathSlowT>0?0.55:1); /* attacking movement penalty 20% — Stone of Stamina sets it to 0% */
-  if(P.dashT>0){ P.dashT-=dt; P.x+=P.dashDx*880*dt; P.y+=P.dashDy*880*dt;
+  if(P.dashT>0){ P.dashT-=dt;
+    /* substepped dash: straight line in the chosen direction, stops
+       AT a wall — never slide-resolved back toward the origin */
+    let remain=880*dt;
+    while(remain>0){
+      const step=Math.min(4,remain); remain-=step;
+      const nx=P.x+P.dashDx*step, ny=P.y+P.dashDy*step;
+      if(G.mode==='3d'&&window.__colReady&&typeof simToTile==='function'){
+        const t0=simToTile(P.x,P.y), t1=simToTile(nx,ny);
+        if(colFlag(t1.tx,t1.ty)&1){ P.dashT=0; break; }
+        const ddx=Math.sign(t1.tx-t0.tx), ddy=Math.sign(t1.ty-t0.ty);
+        if((ddx||ddy)&&!colStep(t0.tx,t0.ty,ddx,ddy)){ P.dashT=0; break; }
+      }
+      P.x=nx; P.y=ny;
+    }
     if(Bmult('charge')){ for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<e.r+18&&!e.dashHit){ e.dashHit=true; damageEnemy(e,P.gear.weapon.dmg*0.6*Bmult('charge'),{}); } }
   } else { P.x+=mx*spd*dt; P.y+=my*spd*dt; }
-  if(G.mode==='3d'&&window.__colReady) g3dSlideMove(P,oldPx,oldPy);
+  if(G.mode==='3d'&&window.__colReady&&P.dashT<=0) g3dSlideMove(P,oldPx,oldPy);
   if(G.mode==='3d') g3dFlowTick();
   P.x=clamp(P.x,26,WORLD.w-26); P.y=clamp(P.y,26,WORLD.h-26);
   if(P.breathSlowT>0) P.breathSlowT-=dt;
@@ -3209,7 +3452,7 @@ function update(dt){
     }
     // touch damage
     e.touchT-=dt;
-    if(d<e.r+P.r && e.touchT<=0 && !(e.st&&(e.st.frozen>0||e.st.stun>0))){ /* frozen/stunned cannot attack */ e.touchT=e.final?2.4:0.7; e.atkPulse=G.time; if(e.final){ e.atkSeq=91; e.shootT=Math.max(e.shootT,2.4); } G.lastHitBy=HS_ENEMY_NAMES[e.spr]||null; monSfx(e,'attack'); hurtPlayer(e.dmg,e.x,e.y); }
+    if(d<e.r+P.r && e.touchT<=0 && !(e.st&&(e.st.frozen>0||e.st.stun>0))){ /* frozen/stunned cannot attack */ e.touchT=e.final?2.4:0.7; e.atkPulse=G.time; e.atkTarget=P; if(e.final){ e.atkSeq=91; e.shootT=Math.max(e.shootT,2.4); } G.lastHitBy=HS_ENEMY_NAMES[e.spr]||null; monSfx(e,'attack'); hurtPlayer(e.dmg,e.x,e.y); }
   }
   G.enemies=G.enemies.filter(e=>!e.dead);
   });
@@ -3356,7 +3599,7 @@ let BLESS_TOK=0;
 function legacy_offerBlessings(){ if(G.over) return;
   G.state='blessing';
   // Reveal lockout: the player is usually tap-spamming click-to-move when
-  // this opens, so the three cards reveal one by one over ~6 seconds and
+  // this opens, so the three cards reveal one by one over ~3 seconds (halved on owner ask) and
   // NOTHING in the overlay can be clicked until the reveal completes.
   // Taps during the reveal neither select nor skip it.
   G.blessLock=true;
@@ -3381,7 +3624,7 @@ function legacy_offerBlessings(){ if(G.over) return;
   document.getElementById('blessScreen').classList.remove('hidden');
   if(fill) requestAnimationFrame(()=>fill.classList.add('run'));
   cards.forEach((d,i)=>{
-    setTimeout(()=>{ if(tok!==BLESS_TOK) return; d.classList.remove('preReveal'); d.classList.add('revealing'); sub.textContent='The gods reveal their blessings… '+(i+1)+' of 3'; }, 150+i*1900);
+    setTimeout(()=>{ if(tok!==BLESS_TOK) return; d.classList.remove('preReveal'); d.classList.add('revealing'); sub.textContent='The gods reveal their blessings… '+(i+1)+' of 3'; }, 75+i*950);
   });
   setTimeout(()=>{
     if(tok!==BLESS_TOK) return;
@@ -3390,7 +3633,7 @@ function legacy_offerBlessings(){ if(G.over) return;
     row.classList.add('unlocked');
     sub.textContent='Choose one blessing. Higher rarities hit harder — and stack with what you already carry.';
     SFX.click();
-  }, 6000);
+  }, 3000);
 }
 function legacy_takeBlessing(bl,m){
   if(G.blessLock) return;
@@ -4623,7 +4866,7 @@ function g3dSyncEnt(rec,o,cam,isPlayer,isAlly){
   const sm=(!isPlayer&&o.flash>0)?1+o.flash*1.6:1;
   const yaw=Math.atan2(cam.position.x-gx,cam.position.z-gz);
   rec.mesh.rotation.y=yaw;
-  const flip=isPlayer?(P.face<0):(isAlly?false:(o.x<P.x));
+  const flip=isPlayer?(P.face<0):(isAlly?(((o.atkTarget&&!o.atkTarget.dead)?o.atkTarget.x:P.x)<o.x):(o.x<P.x));
   rec.mesh.scale.set(flip?-w*sm:w*sm,h*sm,1);
   // hp bar (enemies only)
   if(!isPlayer&&!isAlly&&o.maxHp&&o.hp<o.maxHp&&o.hp>0){
@@ -4803,18 +5046,28 @@ function g3dSyncBars(cam){
   if(!G3D.barPool) G3D.barPool=new Map();
   const P=G.P, now=G.time, seen=new Set();
   const use=(ent,x,y,z,frac,alpha)=>{ let rec=G3D.barPool.get(ent); if(!rec){ rec=g3dMakeBar(); G3D.barPool.set(ent,rec); } seen.add(ent); g3dSyncBar(rec,x,y,z,frac,alpha); };
+  /* Anchor: instance position (ground + flyer hover + bob, as driven)
+     + genuine model bound top x sy x presentation scale + clearance.
+     Hero/clone cap the bound near head height so a raised godsword
+     tip does not float the bar. */
+  const barY=(inst,capKey)=>{
+    let top=inst.modelTop*(inst.sy||1)*(inst.esc||1);
+    if(capKey) top=Math.min(top,(MDL_H[capKey]||1.7)+0.25);
+    return inst.obj.position.y+top+0.28;
+  };
   // player
   {
     const gy=groundH(w2sx(P.x),w2sz(P.y));
     const a=Math.max(barVisible(P.hp,P.stats.maxHp,P.lastHurtT,now), barVisible(P.hp,P.stats.maxHp,P.lastDealtT,now));
-    const topY=gy+(MDL_H[P.hero.id]||1.7)+0.34;
+    const pinst=(typeof ENT!=='undefined'&&ENT.ready)?ENT.playerInst:null;
+    const topY=pinst?barY(pinst,P.hero.id):gy+(MDL_H[P.hero.id]||1.7)+0.34;
     use(P, w2sx(P.x), topY, w2sz(P.y), P.hp/P.stats.maxHp, a);
   }
   // model-driven enemies (ENT.active maps entity -> instance)
   if(ENT.ready&&ENT.active) for(const entry of ENT.active){
     const e=entry[0], inst=entry[1]; if(!G.enemies.includes(e)) continue;
     const a=barVisible(e.hp,e.maxHp,e.lastHurtT,now);
-    use(e, inst.obj.position.x, (inst.gy||0)+(MDL_H[inst.key]||1)*(inst.esc||1)+0.3, inst.obj.position.z, e.hp/e.maxHp, a);
+    use(e, inst.obj.position.x, barY(inst), inst.obj.position.z, e.hp/e.maxHp, a);
   }
   // billboard enemies
   for(const entry of G3D.entRecs){
@@ -4828,7 +5081,7 @@ function g3dSyncBars(cam){
     if(a.maxHp==null) a.maxHp=a.hp;
     const alpha=Math.max(barVisible(a.hp,a.maxHp,a.lastHurtT,now),barVisible(a.hp,a.maxHp,a.lastDealtT,now));
     const inst=(ENT.ready&&ENT.active)?ENT.active.get(a):null;
-    if(inst) use(a, inst.obj.position.x, (inst.gy||0)+(MDL_H[inst.key]||1)*(inst.esc||1)+0.3, inst.obj.position.z, a.hp/a.maxHp, alpha);
+    if(inst) use(a, inst.obj.position.x, barY(inst,a.kind==='clone'?P.hero.id:null), inst.obj.position.z, a.hp/a.maxHp, alpha);
     else { const rec=G3D.entRecs.get(a);
       if(rec) use(a, rec.grp.position.x, rec.grp.position.y+((MDL_H[a.spr]||1.4))+0.16, rec.grp.position.z, a.hp/a.maxHp, alpha);
       else use(a, w2sx(a.x), groundH(w2sx(a.x),w2sz(a.y))+(MDL_H[a.spr]||1.4)+0.3, w2sz(a.y), a.hp/a.maxHp, alpha); }
@@ -5470,7 +5723,7 @@ async function entLoad(){
   /* all fragments fetch in parallel; merging stays sequential so
      offset rebasing is exact */
   const _frag={};
-  for(const n of ['ent','fx','env','ally','hero']){
+  for(const n of ['ent','fx','env','ally','hero','spec','nieve']){
     _frag[n+'j']=fetch('assets/entities2/'+n+'.json').catch(e=>null);
     _frag[n+'b']=fetch('assets/entities2/'+n+'.bin').catch(e=>null);
   }
@@ -5534,7 +5787,7 @@ async function entLoad(){
        placeholder wolf/demon/giant/knight bodies, plus 83 hero
        weapon/block/ready seqs and the genuine NPC shadow-blob
        models. Same fragment encoding, offsets rebased. */
-    for(const frag of ['ally','hero']){
+    for(const frag of ['ally','hero','nieve']){
       try{
         const fj=await _frag[frag+'j'];
         const fb=await _frag[frag+'b'];
@@ -5548,7 +5801,8 @@ async function entLoad(){
             const e=fx.entities[k];
             for(const pt of e.parts){ pt.g+=base; pt.c+=base; }
             ENT.json.npcs[k]={parts:e.parts,sx:(e.wScale||128)/128,sy:(e.hScale||128)/128,
-              clips:{idle:e.seqs.stand,walk:e.seqs.walk,attack:e.seqs.attack,block:e.seqs.block,death:e.seqs.death,spawn:e.seqs.spawn}};
+              clips:e.seqs?{idle:e.seqs.stand,walk:e.seqs.walk,attack:e.seqs.attack,block:e.seqs.block,death:e.seqs.death,spawn:e.seqs.spawn}
+                           :{idle:e.defStand,walk:e.defWalk}}; /* nieve fragment carries def stand/walk */
           }
           if(fx.shadowModels){ ENT.json.shadowModels=fx.shadowModels;
             for(const k in ENT.json.shadowModels) for(const pt of ENT.json.shadowModels[k].parts){ pt.g+=base; pt.c+=base; } }
@@ -5556,6 +5810,21 @@ async function entLoad(){
         }
       }catch(e){ if(window.console) console.warn(frag+' fragment failed to load:',e); }
     }
+    /* spec fragment (rev242 melee specials): 32 genuine special-attack
+       spotanims + 18 player special sequences, same encoding, offsets
+       rebased. Existing seq records keep priority (same cache seq). */
+    try{
+      const fj=await _frag.specj, fb=await _frag.specb;
+      if(fj.ok&&fb.ok){
+        const fx=await fj.json(), fxBin=await fb.arrayBuffer(), base=ENT.bin.byteLength;
+        const merged=new Uint8Array(base+fxBin.byteLength);
+        merged.set(new Uint8Array(ENT.bin),0); merged.set(new Uint8Array(fxBin),base);
+        ENT.bin=merged.buffer;
+        for(const id in (fx.seqs||{})){ if(!ENT.json.seqs[id]){ fx.seqs[id].off+=base; ENT.json.seqs[id]=fx.seqs[id]; } }
+        for(const id in (fx.spotanims||{})){ for(const pt of (fx.spotanims[id].parts||[])){ pt.g+=base; pt.c+=base; } ENT.json.spotanims[id]=fx.spotanims[id]; }
+        if(window.console) console.info('spec fragment ready: '+Object.keys(fx.spotanims||{}).length+' special spotanims');
+      }
+    }catch(e){ if(window.console) console.warn('spec fragment failed to load:',e); }
     ENT.ready=true;
     if(window.console) console.info('ENT ready: client-mechanism entity data ('+Object.keys(ENT.json.npcs).length+' npc types, '+Object.keys(ENT.json.items).length+' worn items, '+Object.keys(ENT.json.seqs).length+' sequences)');
   }catch(e){ ENT.failed=true; if(window.console) console.warn('ENT entity data failed to load - billboard fallback active:',e); }
@@ -5802,7 +6071,14 @@ function entBuild(parts,sx,sy,faceAlpha){
   if(ENT.tex) mat.map=ENT.tex;
   const mesh=new THREE.Mesh(geo,mat); mesh.frustumCulled=false;
   const obj=new THREE.Group(); obj.add(mesh); obj.scale.set(sx,sy,sx); G3D.group.add(obj);
-  const inst={obj,mesh,geo,mat,base,grp,gt,tv,alphaBase,work:new Int32Array(tv*3),workB:new Int32Array(tv*3),cur:-2,seqT:0,atkT:0,attacking:false,lastPulse:-9,yaw:0,sm:0,dying:0,lx:0,lz:0,gy:0,esc:1,sx,sy,clips:null,key:''};
+  /* Model-space top (scene units, before sy/esc): cache +y is DOWN,
+     so the top is -min(cacheY)/128. The overhead HP bar anchors to
+     this genuine bound — the old MDL_H table had no ally entries, so
+     summons fell back to height 1 and flyers' hover was never added:
+     the raven's bar sat inside its body (owner screenshot), and the
+     Greater Demon Champion's bar (esc 1.9, no table entry) likewise. */
+  let _minY=1e9; for(let i=1;i<base.length;i+=3) if(base[i]<_minY)_minY=base[i];
+  const inst={obj,mesh,geo,mat,base,grp,gt,tv,alphaBase,modelTop:-_minY/128,work:new Int32Array(tv*3),workB:new Int32Array(tv*3),cur:-2,seqT:0,atkT:0,attacking:false,lastPulse:-9,yaw:0,sm:0,dying:0,lx:0,lz:0,gy:0,esc:1,sx,sy,clips:null,key:''};
   entWritePose(inst,base,base,0);
   return inst;
 }
@@ -6271,7 +6547,7 @@ const ENT_CLASS_SEQ={sword:390,knife:386,axe:393,greatsword:406,bow:426,crossbow
    per-weapon sequences replacing the class generic where the cache
    has one. Halberd 429 spear_lunge (407 was dhsword_slash), block 431. */
 const ENT_WEAPON_SEQ={'Abyssal bludgeon':3298,'Elder maul':7516,'Barrelchest anchor':5865,'Dragon hunter lance':8288,
- 'Osmumten\u2019s fang':9471,"Osmumten's fang":9471,'Dragon claws':7527,'Rune claws':7527,'Abyssal dagger':3297,
+ 'Osmumten\u2019s fang':9471,"Osmumten\u2019s fang":9471,'Dragon claws':7527,'Rune claws':7527,'Abyssal dagger':3297,
  'Venator bow':9858,'Toxic blowpipe':5061,'Dragon knife':8194,'Rune knife':385,'Dragon warhammer':401,
  'Granite maul':1665,'Dragon dagger':376,'Dragon dagger(p++)':376,'Zamorakian hasta':1710};
 const ENT_WEAPON_BLOCK={'Abyssal whip':1659,'Scythe of Vitur':436,'Elder maul':7517,'Barrelchest anchor':5866,
@@ -6305,8 +6581,15 @@ function entWeaponClass(item){
   if(!arch) arch=(item.style==='r')?'bow':(item.style==='s')?'staff':'sword';
   return ENT_CLASS_SEQ[arch]?arch:'sword';
 }
-function entPlayerAttackSeq(){
+function entPlayerAttackSeq(forClone){
   const it=(typeof G!=='undefined'&&G&&G.P&&G.P.gear)?G.P.gear.weapon:null;
+  /* melee crit: the hero plays the weapon's genuine special-attack
+     sequence for that swing (clone keeps the normal swing — named
+     choice, Codex). specCrit is bound to the attack pulse. */
+  if(!forClone&&typeof G!=='undefined'&&G&&G.P&&G.P.specCrit){
+    if(G.P.specCrit.pulse===G.P.atkPulse&&entSeq(G.P.specCrit.seq)) return G.P.specCrit.seq;
+    if(G.P.specCrit.pulse!==G.P.atkPulse) G.P.specCrit=null;
+  }
   const nm=it?(it.baseName||it.name||''):'';
   if(ENT_WEAPON_SEQ[nm]&&entSeq(ENT_WEAPON_SEQ[nm])) return ENT_WEAPON_SEQ[nm];
   return ENT_CLASS_SEQ[entWeaponClass(it)]||390;
@@ -6380,9 +6663,10 @@ function entDrive(inst,o,isPlayer,dt){
      sequence this frame, and the facing decision below needs to know
      the actor is attacking NOW, not next frame. */
   const pulse=isPlayer?P.atkPulse:o.atkPulse;
-  const atkSeq=(isPlayer||o.kind==='clone')?entPlayerAttackSeq():((o.atkSeq&&entSeq(o.atkSeq))?o.atkSeq:(inst.clips&&inst.clips.attack?inst.clips.attack:-1));
+  const atkSeq=(isPlayer||o.kind==='clone')?entPlayerAttackSeq(o.kind==='clone'):((o.atkSeq&&entSeq(o.atkSeq))?o.atkSeq:(inst.clips&&inst.clips.attack?inst.clips.attack:-1));
+  let freshPulse=false;
   if(pulse!==undefined&&pulse!==inst.lastPulse){
-    inst.lastPulse=pulse;
+    inst.lastPulse=pulse; freshPulse=true;
     if(atkSeq>0){ inst.cur=atkSeq; inst.atkT=0; inst.attacking=true; }
   }
   /* Facing, OSRS-style, in priority order:
@@ -6415,10 +6699,22 @@ function entDrive(inst,o,isPlayer,dt){
     }
   } else if(dist>0.0035){
     inst.tyaw=q8(dx,dz);
-  } else if(!moving&&!isPlayer){
-    inst.tyaw=q8(w2sx(P.x)-gx,w2sz(P.y)-gz);
+  } else if(!moving){
+    /* idle: hero and allies face their current attack target (so the
+       next swing never starts facing away), monsters face the hero */
+    const itgt=isPlayer?P.atkTarget:(o.atkTarget&&!o.atkTarget.dead&&o.atkTarget.hp>0?o.atkTarget:null);
+    if(itgt&&itgt!==o) inst.tyaw=q8(w2sx(itgt.x)-gx,w2sz(itgt.y)-gz);
+    else if(!isPlayer) inst.tyaw=q8(w2sx(P.x)-gx,w2sz(P.y)-gz);
   }
   /* else: hold inst.tyaw — idle facing is the last travel facing */
+  if(freshPulse&&atkHold&&inst.tyaw!==undefined){
+    /* Attack tick: the client turns the actor to its target before
+       the attack lands — snap the facing sector now, so no swing,
+       shot, breath or summon strike ever plays facing the wrong way
+       while the smooth turn catches up. Tracking a moving target
+       through the swing stays smooth below. */
+    inst.yaw=inst.tyaw;
+  }
   if(inst.tyaw!==undefined){
     let d=inst.tyaw-inst.yaw;
     while(d>Math.PI) d-=Math.PI*2; while(d<-Math.PI) d+=Math.PI*2;
@@ -6615,6 +6911,7 @@ function worldLoad(name){
     try{
       const rt=await fetch(dir+'terrain-roofs-client.json'); const jt=await rt.json(); W.troofs=jt.regions||jt; W.troofMeta=jt.meta||null;
     }catch(e){ if(window.console) console.warn(name+' terrain-roofs-client load failed; flat tile roofs will render:',e); }
+    doorReset(name);
     W.loaded=true;
     if(ACTIVE_NAME===name){ COL=W.col; HGT=W.hgt; ROOF=W.roof; TROOF=W.troofs; window.__colReady=!!W.col; window.__hgtReady=!!W.hgt; window.__roofReady=!!W.roof; }
   })();
@@ -7032,6 +7329,51 @@ window.__roofs={
   if(zb) zb.onclick=()=>{ G3D.zoom=1; if(typeof settingsSet==='function') settingsSet({zoom:1}); try{ SFX.click(); }catch(e){} };
 })();
 async function g3dLoadCollision(){ return worldLoad(ACTIVE_NAME); }
+/* ---- doors/gates: genuine cache edges, sealed (door audit) ----
+   Deviation D1 omitted all 106 door/gate wall edges from the shipped
+   grids, so closed doors could be walked (and shot) through. The
+   census below is the rev242 cache itself (plane 0, type 0, clip 2):
+   [x,y,edgeBit,closedInCache,blocksProjectile,name]. Every edge is
+   sealed into the walk grid (and the projectile grid where the def
+   blocksProjectile) exactly as the client collides it — including
+   open-state doors, whose cache edge is the swung-open leaf.
+   Opening: the hero opens a closed door by reaching it (genuine
+   door_open/gate_open/bigdoor_open sounds; the leaf geometry swap is
+   the named remaining deviation — collision and sound are genuine,
+   the drawn leaf stays in its cache pose). Enemies/allies never open
+   doors. Doors reset to cache state on hub entry / run start. */
+const DOORS={"castlewars": [[2444, 3099, 8, 1, 1, "Large door"], [2445, 3089, 16, 1, 1, "Large door"], [2445, 3090, 16, 1, 1, "Large door"]], "varrock": [[3141, 3457, 2, 1, 0, "Gate"], [3142, 3457, 2, 1, 0, "Gate"], [3143, 3443, 2, 1, 1, "Door"], [3144, 3452, 16, 1, 1, "Door"], [3151, 3412, 8, 1, 1, "Door"], [3151, 3435, 8, 1, 1, "Door"], [3152, 3405, 8, 0, 1, "Door"], [3154, 3405, 16, 1, 1, "Door"], [3154, 3409, 16, 1, 1, "Door"], [3155, 3429, 4, 1, 1, "Door"], [3155, 3439, 4, 1, 1, "Door"], [3159, 3442, 8, 1, 1, "Door"], [3160, 3432, 8, 1, 1, "Door"], [3165, 3433, 16, 1, 1, "Door"], [3175, 3424, 16, 0, 1, "Door"], [3181, 3401, 2, 0, 1, "Door"], [3184, 3412, 4, 1, 1, "Door"], [3185, 3388, 8, 1, 1, "Door"], [3186, 3434, 16, 1, 1, "Door"], [3186, 3446, 16, 0, 1, "Door"], [3190, 3384, 16, 1, 1, "Door"], [3191, 3363, 8, 1, 1, "Door"], [3192, 3354, 2, 1, 1, "Door"], [3192, 3403, 8, 0, 1, "Door"], [3195, 3357, 16, 1, 1, "Door"], [3195, 3399, 8, 1, 1, "Door"], [3196, 3384, 16, 1, 1, "Door"], [3203, 3493, 2, 1, 1, "Door"], [3205, 3377, 2, 1, 1, "Door"], [3205, 3432, 16, 1, 1, "Door"], [3205, 3478, 16, 1, 1, "Door"], [3205, 3485, 16, 1, 1, "Door"], [3207, 3472, 16, 1, 1, "Door"], [3208, 3385, 16, 1, 1, "Door"], [3208, 3399, 2, 0, 1, "Door"], [3209, 3415, 16, 1, 1, "Door"], [3210, 3490, 8, 1, 1, "Door"], [3213, 3354, 8, 1, 0, "Gate"], [3214, 3354, 8, 1, 0, "Gate"], [3214, 3415, 8, 0, 1, "Door"], [3214, 3486, 2, 1, 1, "Door"], [3215, 3477, 8, 1, 1, "Door"], [3216, 3395, 8, 0, 1, "Door"], [3217, 3386, 4, 1, 1, "Door"], [3217, 3419, 16, 0, 1, "Door"], [3217, 3492, 4, 1, 1, "Door"], [3218, 3472, 4, 1, 1, "Door"], [3222, 3479, 8, 1, 1, "Door"], [3222, 3491, 8, 1, 1, "Door"], [3224, 3493, 2, 0, 1, "Door"], [3225, 3386, 16, 1, 1, "Door"], [3231, 3387, 8, 1, 1, "Door"], [3233, 3427, 16, 0, 1, "Door"], [3234, 3396, 16, 1, 1, "Door"], [3234, 3426, 4, 1, 1, "Door"], [3235, 3387, 8, 1, 1, "Door"], [3235, 3404, 4, 1, 1, "Door"], [3238, 3450, 8, 1, 1, "Door"], [3239, 3391, 2, 1, 1, "Door"], [3241, 3382, 4, 1, 1, "Door"], [3241, 3406, 16, 1, 1, "Door"], [3242, 3412, 16, 1, 1, "Door"], [3242, 3486, 16, 1, 1, "Door"], [3243, 3450, 16, 1, 1, "Door"], [3243, 3500, 16, 1, 1, "Door"], [3246, 3386, 8, 1, 1, "Door"], [3248, 3411, 8, 1, 1, "Door"], [3249, 3435, 8, 0, 1, "Door"], [3251, 3386, 8, 1, 1, "Door"], [3253, 3399, 4, 0, 1, "Door"], [3253, 3430, 2, 1, 1, "Door"], [3254, 3347, 2, 1, 0, "Gate"], [3254, 3463, 8, 1, 1, "Door"], [3255, 3347, 2, 1, 0, "Gate"], [3255, 3388, 4, 1, 1, "Door"], [3258, 3485, 8, 1, 1, "Door"], [3259, 3400, 4, 1, 1, "Door"], [3261, 3446, 2, 1, 1, "Gate"], [3264, 3405, 16, 1, 0, "Gate"], [3264, 3406, 16, 1, 0, "Gate"], [3264, 3441, 2, 1, 1, "Door"], [3265, 3441, 2, 1, 1, "Door"], [3266, 3456, 8, 1, 1, "Door"], [3267, 3382, 4, 1, 1, "Door"], [3268, 3387, 16, 0, 1, "Door"], [3272, 3380, 8, 1, 1, "Door"], [3274, 3382, 16, 1, 1, "Door"], [3275, 3389, 8, 0, 1, "Door"], [3276, 3421, 2, 0, 1, "Door"], [3278, 3382, 4, 1, 1, "Door"], [3278, 3397, 8, 0, 1, "Door"], [3278, 3404, 8, 0, 1, "Door"], [3281, 3385, 8, 1, 1, "Door"], [3282, 3382, 4, 1, 1, "Bedroom door"], [3283, 3389, 8, 1, 1, "Door"], [3284, 3396, 16, 1, 1, "Door"], [3296, 3428, 16, 1, 0, "Gate"], [3296, 3429, 16, 1, 0, "Gate"], [3302, 3496, 8, 0, 1, "Door"], [3312, 3331, 16, 1, 0, "Gate"], [3312, 3332, 16, 1, 0, "Gate"], [3319, 3467, 4, 1, 0, "Gate"], [3319, 3468, 4, 1, 0, "Gate"]]};
+const DOOR_STATE={};
+function doorApply(name){
+  const W=WD[name]; if(!W||!W.col) return;
+  const list=DOORS[name]||[]; const st=DOOR_STATE[name]||(DOOR_STATE[name]=list.map(d=>!d[3]));
+  list.forEach((d,i)=>{
+    const cx=d[0]-W.col.x0, cy=d[1]-W.col.y0;
+    if(cx<0||cy<0||cx>=W.col.w||cy>=W.col.h) return;
+    const idx=cy*W.col.w+cx;
+    if(st[i]) W.col.data[idx]&=~d[2]; else W.col.data[idx]|=d[2];
+    if(W.proj&&d[4]){ const px=d[0]-W.proj.x0, py=d[1]-W.proj.y0;
+      if(px>=0&&py>=0&&px<W.proj.w&&py<W.proj.h){ const pi=py*W.proj.w+px;
+        if(st[i]) W.proj.data[pi]&=~d[2]; else W.proj.data[pi]|=d[2]; } }
+  });
+}
+function doorReset(name){ const list=DOORS[name]||[]; DOOR_STATE[name]=list.map(d=>!d[3]); doorApply(name); }
+function doorTick(){
+  if(!G||!G.P||typeof ACTIVE_NAME==='undefined') return;
+  const name=ACTIVE_NAME, list=DOORS[name]; if(!list) return;
+  const st=DOOR_STATE[name]; if(!st) return;
+  const t=simToTile(G.P.x,G.P.y);
+  for(let i=0;i<list.length;i++){
+    if(st[i]||!list[i][3]) continue;
+    const d=list[i];
+    if(Math.abs(d[0]-t.tx)<=1&&Math.abs(d[1]-t.ty)<=1){
+      st[i]=true; doorApply(name);
+      const snd=/gate/i.test(d[5])?'gate_open':(/large/i.test(d[5])?'bigdoor_open':'door_open');
+      try{ sfxPlay(snd,0.8,0,200); }catch(e){}
+      if(typeof chat==='function') chat('You open the '+d[5].toLowerCase()+'.','#c8b88a');
+    }
+  }
+}
 function colFlag(wx,wy){
   if(!COL) return 1;
   if(wx<COL.x0||wy<COL.y0||wx>=COL.x0+COL.w||wy>=COL.y0+COL.h) return 1;
@@ -7208,7 +7550,7 @@ function g3dSlideMove(ent,ox,oy){
    & music — extracted at build time and shipped as local files under
    assets/, so nothing depends on an external CDN at runtime. The hand-drawn
    pixel maps remain only as a safety net if a file ever fails to load. */
-const ITEM_PATHS={"Abyssal whip": "assets/items/abyssal-whip.png", "Adamant boots": "assets/items/adamant-boots.png", "Adamant full helm": "assets/items/adamant-full-helm.png", "Adamant gloves": "assets/items/adamant-gloves.png", "Adamant platebody": "assets/items/adamant-platebody.png", "Adamant scimitar": "assets/items/adamant-scimitar.png", "Amulet of accuracy": "assets/items/amulet-of-accuracy.png", "Amulet of blood fury": "assets/items/amulet-of-blood-fury.png", "Amulet of fury": "assets/items/amulet-of-fury.png", "Amulet of glory": "assets/items/amulet-of-glory.png", "Amulet of power": "assets/items/amulet-of-power.png", "Amulet of strength": "assets/items/amulet-of-strength.png", "Amulet of torture": "assets/items/amulet-of-torture.png", "Ancestral hat": "assets/items/ancestral-hat.png", "Ancestral robe top": "assets/items/ancestral-robe-top.png", "Ancient statuette": "assets/items/ancient-statuette.png", "Barrows gloves": "assets/items/barrows-gloves.png", "Berserker ring": "assets/items/berserker-ring.png", "Bronze full helm": "assets/items/bronze-full-helm.png", "Bronze platebody": "assets/items/bronze-platebody.png", "Bronze sword": "assets/items/bronze-sword.png", "Dark bow": "assets/items/dark-bow.png", "Dragon boots": "assets/items/dragon-boots.png", "Dragon claws": "assets/items/dragon-claws.png", "Dragon full helm": "assets/items/dragon-full-helm.png", "Dragon gloves": "assets/items/dragon-gloves.png", "Dragon platebody": "assets/items/dragon-platebody.png", "Dragon scimitar": "assets/items/dragon-scimitar.png", "Dragonstone": "assets/items/dragonstone.png", "Ferocious gloves": "assets/items/ferocious-gloves.png", "Helm of Neitiznot": "assets/items/helm-of-neitiznot.png", "Iron boots": "assets/items/iron-boots.png", "Iron full helm": "assets/items/iron-full-helm.png", "Iron gloves": "assets/items/iron-gloves.png", "Iron platebody": "assets/items/iron-platebody.png", "Iron sword": "assets/items/iron-sword.png", "Justiciar chestguard": "assets/items/justiciar-chestguard.png", "Leather boots": "assets/items/leather-boots.png", "Leather gloves": "assets/items/leather-gloves.png", "Magic shortbow": "assets/items/magic-shortbow.png", "Mithril boots": "assets/items/mithril-boots.png", "Mithril full helm": "assets/items/mithril-full-helm.png", "Mithril gloves": "assets/items/mithril-gloves.png", "Mithril platebody": "assets/items/mithril-platebody.png", "Mithril scimitar": "assets/items/mithril-scimitar.png", "Mystic fire staff": "assets/items/mystic-fire-staff.png", "Necklace of anguish": "assets/items/necklace-of-anguish.png", "Oak shortbow": "assets/items/oak-shortbow.png", "Occult necklace": "assets/items/occult-necklace.png", "Pegasian boots": "assets/items/pegasian-boots.png", "Primordial boots": "assets/items/primordial-boots.png", "Ranger boots": "assets/items/ranger-boots.png", "Ring of suffering": "assets/items/ring-of-suffering.png", "Ring of wealth": "assets/items/ring-of-wealth.png", "Rune boots": "assets/items/rune-boots.png", "Rune full helm": "assets/items/rune-full-helm.png", "Rune gloves": "assets/items/rune-gloves.png", "Rune platebody": "assets/items/rune-platebody.png", "Rune scimitar": "assets/items/rune-scimitar.png", "Scythe of Vitur": "assets/items/scythe-of-vitur.png", "Sinister key": "assets/items/sinister-key.png", "Staff of air": "assets/items/staff-of-air.png", "Steel boots": "assets/items/steel-boots.png", "Steel full helm": "assets/items/steel-full-helm.png", "Steel gloves": "assets/items/steel-gloves.png", "Steel platebody": "assets/items/steel-platebody.png", "Steel sword": "assets/items/steel-sword.png", "Torva full helm": "assets/items/torva-full-helm.png", "Torva platebody": "assets/items/torva-platebody.png", "Twisted bow": "assets/items/twisted-bow.png", "Ultor ring": "assets/items/ultor-ring.png", "Warrior ring": "assets/items/warrior-ring.png", "Blue Partyhat": "assets/items/blue-partyhat.png", "Ring of Life": "assets/items/ring-of-life.png", "Trident of the seas": "assets/items/trident-of-the-seas.png", "3rd age amulet": "assets/items/3rd-age-amulet.png", "3rd age platebody": "assets/items/3rd-age-platebody.png", "Abyssal bludgeon": "assets/items/abyssal-bludgeon.png", "Abyssal dagger": "assets/items/abyssal-dagger.png", "Accursed sceptre": "assets/items/accursed-sceptre.png", "Adamant 2h sword": "assets/items/adamant-2h-sword.png", "Adamant battleaxe": "assets/items/adamant-battleaxe.png", "Ahrim's robetop": "assets/items/ahrims-robetop.png", "Amethyst": "assets/items/amethyst.png", "Amulet of defence": "assets/items/amulet-of-defence.png", "Amulet of eternal glory": "assets/items/amulet-of-eternal-glory.png", "Amulet of magic": "assets/items/amulet-of-magic.png", "Amulet of the damned": "assets/items/amulet-of-the-damned.png", "Ancient crystal": "assets/items/ancient-crystal.png", "Ancient emblem": "assets/items/ancient-emblem.png", "Ancient platebody": "assets/items/ancient-platebody.png", "Ancient shard": "assets/items/ancient-shard.png", "Archers ring": "assets/items/archers-ring.png", "Arclight": "assets/items/arclight.png", "Armadyl godsword": "assets/items/armadyl-godsword.png", "Bandos boots": "assets/items/bandos-boots.png", "Bandos chestplate": "assets/items/bandos-chestplate.png", "Bandos godsword": "assets/items/bandos-godsword.png", "Barrelchest anchor": "assets/items/barrelchest-anchor.png", "Basilisk jaw": "assets/items/basilisk-jaw.png", "Basket": "assets/items/basket.png", "Berserker necklace": "assets/items/berserker-necklace.png", "Blade of Saeldor": "assets/items/blade-of-saeldor.png", "Blood shard": "assets/items/blood-shard.png", "Blue d'hide body": "assets/items/blue-dhide-body.png", "Blue dragon scale": "assets/items/blue-dragon-scale.png", "Book of balance": "assets/items/book-of-balance.png", "Boots of lightness": "assets/items/boots-of-lightness.png", "Bow of Faerdhinen": "assets/items/bow-of-faerdhinen.png", "Brass key": "assets/items/brass-key.png", "Brimstone ring": "assets/items/brimstone-ring.png", "Broomstick": "assets/items/broomstick.png", "Bucket of sand": "assets/items/bucket-of-sand.png", "Bullseye lantern": "assets/items/bullseye-lantern.png", "Cactus spine": "assets/items/cactus-spine.png", "Casket": "assets/items/casket.png", "Chaos gauntlets": "assets/items/chaos-gauntlets.png", "Climbing boots": "assets/items/climbing-boots.png", "Coal bag": "assets/items/coal-bag.png", "Combat bracelet": "assets/items/combat-bracelet.png", "Cooking gauntlets": "assets/items/cooking-gauntlets.png", "Crystal ball": "assets/items/crystal-ball.png", "Crystal key": "assets/items/crystal-key.png", "Darklight": "assets/items/darklight.png", "Desert robe": "assets/items/desert-robe.png", "Dharok's platebody": "assets/items/dharoks-platebody.png", "Diamond": "assets/items/diamond.png", "Dragon 2h sword": "assets/items/dragon-2h-sword.png", "Dragon axe": "assets/items/dragon-axe.png", "Dragon battleaxe": "assets/items/dragon-battleaxe.png", "Dragon chainbody": "assets/items/dragon-chainbody.png", "Dragon dagger": "assets/items/dragon-dagger.png", "Dragon dagger(p++)": "assets/items/dragon-dagger-p.png", "Dragon halberd": "assets/items/dragon-halberd.png", "Dragon hunter lance": "assets/items/dragon-hunter-lance.png", "Dragon knife": "assets/items/dragon-knife.png", "Dragon longsword": "assets/items/dragon-longsword.png", "Dragon med helm": "assets/items/dragon-med-helm.png", "Dragon thrownaxe": "assets/items/dragon-thrownaxe.png", "Dragon warhammer": "assets/items/dragon-warhammer.png", "Dragonbone necklace": "assets/items/dragonbone-necklace.png", "Dusty key": "assets/items/dusty-key.png", "Easter egg": "assets/items/easter-egg.png", "Elder maul": "assets/items/elder-maul.png", "Elite void top": "assets/items/elite-void-top.png", "Elysian sigil": "assets/items/elysian-sigil.png", "Emerald": "assets/items/emerald.png", "Enchanted gem": "assets/items/enchanted-gem.png", "Feather": "assets/items/feather.png", "Fez": "assets/items/fez.png", "Fighter torso": "assets/items/fighter-torso.png", "Fish barrel": "assets/items/fish-barrel.png", "Games necklace": "assets/items/games-necklace.png", "Garden pie": "assets/items/garden-pie.png", "Gem bag": "assets/items/gem-bag.png", "Ghrazi rapier": "assets/items/ghrazi-rapier.png", "Giant pouch": "assets/items/giant-pouch.png", "Granite body": "assets/items/granite-body.png", "Granite gloves": "assets/items/granite-gloves.png", "Granite maul": "assets/items/granite-maul.png", "Granite ring": "assets/items/granite-ring.png", "Granite shield": "assets/items/granite-shield.png", "Guardian boots": "assets/items/guardian-boots.png", "Guthan's platebody": "assets/items/guthans-platebody.png", "Guthix stole": "assets/items/guthix-stole.png", "Hammer": "assets/items/hammer.png", "Hardleather body": "assets/items/hardleather-body.png", "Herb sack": "assets/items/herb-sack.png", "Holy book": "assets/items/holy-book.png", "Holy sandals": "assets/items/holy-sandals.png", "Ice gloves": "assets/items/ice-gloves.png", "Infinity hat": "assets/items/infinity-hat.png", "Initiate sallet": "assets/items/initiate-sallet.png", "Jade": "assets/items/jade.png", "Karil's leathertop": "assets/items/karils-leathertop.png", "Keris": "assets/items/keris.png", "Knife": "assets/items/knife.png", "Kodai wand": "assets/items/kodai-wand.png", "Large pouch": "assets/items/large-pouch.png", "Leaf-bladed battleaxe": "assets/items/leaf-bladed-battleaxe.png", "Lederhosen top": "assets/items/lederhosen-top.png", "Log basket": "assets/items/log-basket.png", "Loop half of key": "assets/items/loop-half-of-key.png", "Looting bag": "assets/items/looting-bag.png", "Magic longbow": "assets/items/magic-longbow.png", "Magus ring": "assets/items/magus-ring.png", "Medium pouch": "assets/items/medium-pouch.png", "Monk's robe top": "assets/items/monks-robe-top.png", "Mud battlestaff": "assets/items/mud-battlestaff.png", "Muddy key": "assets/items/muddy-key.png", "Mystic gloves": "assets/items/mystic-gloves.png", "Obsidian platebody": "assets/items/obsidian-platebody.png", "Oil lamp": "assets/items/oil-lamp.png", "Onyx": "assets/items/onyx.png", "Opal": "assets/items/opal.png", "Orange salamander": "assets/items/orange-salamander.png", "Osmumten's fang": "assets/items/osmumtens-fang.png", "Papyrus": "assets/items/papyrus.png", "Pirate hat": "assets/items/pirate-hat.png", "Premade veg batta": "assets/items/premade-veg-batta.png", "Proboscis": "assets/items/proboscis.png", "Rainbow scarf": "assets/items/rainbow-scarf.png", "Red halloween mask": "assets/items/red-halloween-mask.png", "Red topaz": "assets/items/red-topaz.png", "Regen bracelet": "assets/items/regen-bracelet.png", "Ring of charos": "assets/items/ring-of-charos.png", "Ring of dueling": "assets/items/ring-of-dueling.png", "Ring of recoil": "assets/items/ring-of-recoil.png", "Ring of visibility": "assets/items/ring-of-visibility.png", "Rogue top": "assets/items/rogue-top.png", "Rope": "assets/items/rope.png", "Ruby": "assets/items/ruby.png", "Rune 2h sword": "assets/items/rune-2h-sword.png", "Rune axe": "assets/items/rune-axe.png", "Rune battleaxe": "assets/items/rune-battleaxe.png", "Rune claws": "assets/items/rune-claws.png", "Rune crossbow": "assets/items/rune-crossbow.png", "Rune dagger": "assets/items/rune-dagger.png", "Rune knife": "assets/items/rune-knife.png", "Rune pouch": "assets/items/rune-pouch.png", "Salve amulet": "assets/items/salve-amulet.png", "Sanguinesti staff": "assets/items/sanguinesti-staff.png", "Sapphire": "assets/items/sapphire.png", "Saradomin godsword": "assets/items/saradomin-godsword.png", "Saradomin stole": "assets/items/saradomin-stole.png", "Saradomin sword": "assets/items/saradomin-sword.png", "Seed box": "assets/items/seed-box.png", "Seers ring": "assets/items/seers-ring.png", "Seren statuette": "assets/items/seren-statuette.png", "Serpentine helm": "assets/items/serpentine-helm.png", "Silverlight": "assets/items/silverlight.png", "Slayer helmet": "assets/items/slayer-helmet.png", "Small pouch": "assets/items/small-pouch.png", "Soulreaper axe": "assets/items/soulreaper-axe.png", "Staff of the dead": "assets/items/staff-of-the-dead.png", "Steel gauntlets": "assets/items/steel-gauntlets.png", "Tooth half of key": "assets/items/tooth-half-of-key.png", "Tormented bracelet": "assets/items/tormented-bracelet.png", "Toxic blowpipe": "assets/items/toxic-blowpipe.png", "Toxic staff of the dead": "assets/items/toxic-staff-of-the-dead.png", "Training sword": "assets/items/training-sword.png", "Treasonous ring": "assets/items/treasonous-ring.png", "Trident of the swamp": "assets/items/trident-of-the-swamp.png", "Tumeken's shadow": "assets/items/tumekens-shadow.png", "Tyrannical ring": "assets/items/tyrannical-ring.png", "Uncut dragonstone": "assets/items/uncut-dragonstone.png", "Uncut emerald": "assets/items/uncut-emerald.png", "Uncut jade": "assets/items/uncut-jade.png", "Uncut onyx": "assets/items/uncut-onyx.png", "Uncut opal": "assets/items/uncut-opal.png", "Uncut ruby": "assets/items/uncut-ruby.png", "Uncut sapphire": "assets/items/uncut-sapphire.png", "Venator bow": "assets/items/venator-bow.png", "Verac's brassard": "assets/items/veracs-brassard.png", "Void knight top": "assets/items/void-knight-top.png", "Webweaver bow": "assets/items/webweaver-bow.png", "White boots": "assets/items/white-boots.png", "White longsword": "assets/items/white-longsword.png", "Wizard boots": "assets/items/wizard-boots.png", "Wizard hat": "assets/items/wizard-hat.png", "Zamorak d'hide body": "assets/items/zamorak-dhide-body.png", "Zamorak godsword": "assets/items/zamorak-godsword.png", "Zamorak stole": "assets/items/zamorak-stole.png", "Zamorakian hasta": "assets/items/zamorakian-hasta.png", "Zaryte crossbow": "assets/items/zaryte-crossbow.png", "Zenyte": "assets/items/zenyte.png", "Ancient godsword": "assets/items/ancient-godsword.png", "Neitiznot faceguard": "assets/items/neitiznot-faceguard.png", "Saradomin brew": "assets/items/saradomin-brew-4.png", "Tackle box": "assets/items/tackle-box.png", "Warped sceptre": "assets/items/warped-sceptre.png", "Volatile nightmare staff": "assets/items/volatile-nightmare-staff.png", "Harmonised nightmare staff": "assets/items/harmonised-nightmare-staff.png", "Eldritch nightmare staff": "assets/items/eldritch-nightmare-staff.png", "Boots of brimstone": "assets/items/boots-of-brimstone.png", "Bandage": "assets/items/bandage.png", "Eyepatch": "assets/items/eyepatch.png", "Book of the dead": "assets/items/book-of-the-dead.png", "Ghostly robe top": "assets/items/ghostly-robe-top.png", "Amulet of ghostspeak": "assets/items/amulet-of-ghostspeak.png", "Gold nugget": "assets/items/gold-nugget.png",
+const ITEM_PATHS={"Abyssal whip": "assets/items/abyssal-whip.png", "Adamant boots": "assets/items/adamant-boots.png", "Adamant full helm": "assets/items/adamant-full-helm.png", "Adamant gloves": "assets/items/adamant-gloves.png", "Adamant platebody": "assets/items/adamant-platebody.png", "Adamant scimitar": "assets/items/adamant-scimitar.png", "Amulet of accuracy": "assets/items/amulet-of-accuracy.png", "Amulet of blood fury": "assets/items/amulet-of-blood-fury.png", "Amulet of fury": "assets/items/amulet-of-fury.png", "Amulet of glory": "assets/items/amulet-of-glory.png", "Amulet of power": "assets/items/amulet-of-power.png", "Amulet of strength": "assets/items/amulet-of-strength.png", "Amulet of torture": "assets/items/amulet-of-torture.png", "Ancestral hat": "assets/items/ancestral-hat.png", "Ancestral robe top": "assets/items/ancestral-robe-top.png", "Ancient statuette": "assets/items/ancient-statuette.png", "Barrows gloves": "assets/items/barrows-gloves.png", "Berserker ring": "assets/items/berserker-ring.png", "Bronze full helm": "assets/items/bronze-full-helm.png", "Bronze platebody": "assets/items/bronze-platebody.png", "Bronze sword": "assets/items/bronze-sword.png", "Dark bow": "assets/items/dark-bow.png", "Dragon boots": "assets/items/dragon-boots.png", "Dragon claws": "assets/items/dragon-claws.png", "Dragon full helm": "assets/items/dragon-full-helm.png", "Dragon gloves": "assets/items/dragon-gloves.png", "Dragon platebody": "assets/items/dragon-platebody.png", "Dragon scimitar": "assets/items/dragon-scimitar.png", "Dragonstone": "assets/items/dragonstone.png", "Ferocious gloves": "assets/items/ferocious-gloves.png", "Helm of Neitiznot": "assets/items/helm-of-neitiznot.png", "Iron boots": "assets/items/iron-boots.png", "Iron full helm": "assets/items/iron-full-helm.png", "Iron gloves": "assets/items/iron-gloves.png", "Iron platebody": "assets/items/iron-platebody.png", "Iron sword": "assets/items/iron-sword.png", "Justiciar chestguard": "assets/items/justiciar-chestguard.png", "Leather boots": "assets/items/leather-boots.png", "Leather gloves": "assets/items/leather-gloves.png", "Magic shortbow": "assets/items/magic-shortbow.png", "Mithril boots": "assets/items/mithril-boots.png", "Mithril full helm": "assets/items/mithril-full-helm.png", "Mithril gloves": "assets/items/mithril-gloves.png", "Mithril platebody": "assets/items/mithril-platebody.png", "Mithril scimitar": "assets/items/mithril-scimitar.png", "Mystic fire staff": "assets/items/mystic-fire-staff.png", "Necklace of anguish": "assets/items/necklace-of-anguish.png", "Oak shortbow": "assets/items/oak-shortbow.png", "Occult necklace": "assets/items/occult-necklace.png", "Pegasian boots": "assets/items/pegasian-boots.png", "Primordial boots": "assets/items/primordial-boots.png", "Ranger boots": "assets/items/ranger-boots.png", "Ring of suffering": "assets/items/ring-of-suffering.png", "Ring of wealth": "assets/items/ring-of-wealth.png", "Rune boots": "assets/items/rune-boots.png", "Rune full helm": "assets/items/rune-full-helm.png", "Rune gloves": "assets/items/rune-gloves.png", "Rune platebody": "assets/items/rune-platebody.png", "Rune scimitar": "assets/items/rune-scimitar.png", "Scythe of Vitur": "assets/items/scythe-of-vitur.png", "Sinister key": "assets/items/sinister-key.png", "Staff of air": "assets/items/staff-of-air.png", "Steel boots": "assets/items/steel-boots.png", "Steel full helm": "assets/items/steel-full-helm.png", "Steel gloves": "assets/items/steel-gloves.png", "Steel platebody": "assets/items/steel-platebody.png", "Steel sword": "assets/items/steel-sword.png", "Torva full helm": "assets/items/torva-full-helm.png", "Torva platebody": "assets/items/torva-platebody.png", "Twisted bow": "assets/items/twisted-bow.png", "Ultor ring": "assets/items/ultor-ring.png", "Warrior ring": "assets/items/warrior-ring.png", "Blue Partyhat": "assets/items/blue-partyhat.png", "Ring of Life": "assets/items/ring-of-life.png", "Trident of the seas": "assets/items/trident-of-the-seas.png", "3rd age amulet": "assets/items/3rd-age-amulet.png", "3rd age platebody": "assets/items/3rd-age-platebody.png", "Abyssal bludgeon": "assets/items/abyssal-bludgeon.png", "Abyssal dagger": "assets/items/abyssal-dagger.png", "Accursed sceptre": "assets/items/accursed-sceptre.png", "Adamant 2h sword": "assets/items/adamant-2h-sword.png", "Adamant battleaxe": "assets/items/adamant-battleaxe.png", "Ahrim's robetop": "assets/items/ahrims-robetop.png", "Amethyst": "assets/items/amethyst.png", "Amulet of defence": "assets/items/amulet-of-defence.png", "Amulet of eternal glory": "assets/items/amulet-of-eternal-glory.png", "Amulet of magic": "assets/items/amulet-of-magic.png", "Amulet of the damned": "assets/items/amulet-of-the-damned.png", "Ancient crystal": "assets/items/ancient-crystal.png", "Ancient emblem": "assets/items/ancient-emblem.png", "Ancient platebody": "assets/items/ancient-platebody.png", "Ancient shard": "assets/items/ancient-shard.png", "Archers ring": "assets/items/archers-ring.png", "Arclight": "assets/items/arclight.png", "Armadyl godsword": "assets/items/armadyl-godsword.png", "Bandos boots": "assets/items/bandos-boots.png", "Bandos chestplate": "assets/items/bandos-chestplate.png", "Bandos godsword": "assets/items/bandos-godsword.png", "Barrelchest anchor": "assets/items/barrelchest-anchor.png", "Basilisk jaw": "assets/items/basilisk-jaw.png", "Basket": "assets/items/basket.png", "Berserker necklace": "assets/items/berserker-necklace.png", "Blade of Saeldor": "assets/items/blade-of-saeldor.png", "Blood shard": "assets/items/blood-shard.png", "Blue d'hide body": "assets/items/blue-dhide-body.png", "Blue dragon scale": "assets/items/blue-dragon-scale.png", "Book of balance": "assets/items/book-of-balance.png", "Boots of lightness": "assets/items/boots-of-lightness.png", "Bow of Faerdhinen": "assets/items/bow-of-faerdhinen.png", "Brass key": "assets/items/brass-key.png", "Brimstone ring": "assets/items/brimstone-ring.png", "Broomstick": "assets/items/broomstick.png", "Bucket of sand": "assets/items/bucket-of-sand.png", "Bullseye lantern": "assets/items/bullseye-lantern.png", "Cactus spine": "assets/items/cactus-spine.png", "Casket": "assets/items/casket.png", "Chaos gauntlets": "assets/items/chaos-gauntlets.png", "Climbing boots": "assets/items/climbing-boots.png", "Coal bag": "assets/items/coal-bag.png", "Combat bracelet": "assets/items/combat-bracelet.png", "Cooking gauntlets": "assets/items/cooking-gauntlets.png", "Crystal ball": "assets/items/crystal-ball.png", "Crystal key": "assets/items/crystal-key.png", "Darklight": "assets/items/darklight.png", "Desert robe": "assets/items/desert-robe.png", "Dharok's platebody": "assets/items/dharoks-platebody.png", "Diamond": "assets/items/diamond.png", "Dragon 2h sword": "assets/items/dragon-2h-sword.png", "Dragon axe": "assets/items/dragon-axe.png", "Dragon battleaxe": "assets/items/dragon-battleaxe.png", "Dragon chainbody": "assets/items/dragon-chainbody.png", "Dragon dagger": "assets/items/dragon-dagger.png", "Dragon dagger(p++)": "assets/items/dragon-dagger-p.png", "Dragon halberd": "assets/items/dragon-halberd.png", "Dragon hunter lance": "assets/items/dragon-hunter-lance.png", "Dragon knife": "assets/items/dragon-knife.png", "Dragon longsword": "assets/items/dragon-longsword.png", "Dragon med helm": "assets/items/dragon-med-helm.png", "Dragon thrownaxe": "assets/items/dragon-thrownaxe.png", "Dragon warhammer": "assets/items/dragon-warhammer.png", "Dragonbone necklace": "assets/items/dragonbone-necklace.png", "Dusty key": "assets/items/dusty-key.png", "Easter egg": "assets/items/easter-egg.png", "Elder maul": "assets/items/elder-maul.png", "Elite void top": "assets/items/elite-void-top.png", "Elysian sigil": "assets/items/elysian-sigil.png", "Emerald": "assets/items/emerald.png", "Enchanted gem": "assets/items/enchanted-gem.png", "Feather": "assets/items/feather.png", "Fez": "assets/items/fez.png", "Fighter torso": "assets/items/fighter-torso.png", "Fish barrel": "assets/items/fish-barrel.png", "Games necklace": "assets/items/games-necklace.png", "Garden pie": "assets/items/garden-pie.png", "Gem bag": "assets/items/gem-bag.png", "Ghrazi rapier": "assets/items/ghrazi-rapier.png", "Giant pouch": "assets/items/giant-pouch.png", "Granite body": "assets/items/granite-body.png", "Granite gloves": "assets/items/granite-gloves.png", "Granite maul": "assets/items/granite-maul.png", "Granite ring": "assets/items/granite-ring.png", "Granite shield": "assets/items/granite-shield.png", "Guardian boots": "assets/items/guardian-boots.png", "Guthan's platebody": "assets/items/guthans-platebody.png", "Guthix stole": "assets/items/guthix-stole.png", "Hammer": "assets/items/hammer.png", "Hardleather body": "assets/items/hardleather-body.png", "Herb sack": "assets/items/herb-sack.png", "Holy book": "assets/items/holy-book.png", "Holy sandals": "assets/items/holy-sandals.png", "Ice gloves": "assets/items/ice-gloves.png", "Infinity hat": "assets/items/infinity-hat.png", "Initiate sallet": "assets/items/initiate-sallet.png", "Jade": "assets/items/jade.png", "Karil's leathertop": "assets/items/karils-leathertop.png", "Keris": "assets/items/keris.png", "Knife": "assets/items/knife.png", "Kodai wand": "assets/items/kodai-wand.png", "Large pouch": "assets/items/large-pouch.png", "Leaf-bladed battleaxe": "assets/items/leaf-bladed-battleaxe.png", "Lederhosen top": "assets/items/lederhosen-top.png", "Log basket": "assets/items/log-basket.png", "Loop half of key": "assets/items/loop-half-of-key.png", "Looting bag": "assets/items/looting-bag.png", "Magic longbow": "assets/items/magic-longbow.png", "Magus ring": "assets/items/magus-ring.png", "Medium pouch": "assets/items/medium-pouch.png", "Monk's robe top": "assets/items/monks-robe-top.png", "Mud battlestaff": "assets/items/mud-battlestaff.png", "Muddy key": "assets/items/muddy-key.png", "Mystic gloves": "assets/items/mystic-gloves.png", "Obsidian platebody": "assets/items/obsidian-platebody.png", "Oil lamp": "assets/items/oil-lamp.png", "Onyx": "assets/items/onyx.png", "Opal": "assets/items/opal.png", "Orange salamander": "assets/items/orange-salamander.png", "Osmumten\u2019s fang": "assets/items/osmumtens-fang.png", "Papyrus": "assets/items/papyrus.png", "Pirate hat": "assets/items/pirate-hat.png", "Premade veg batta": "assets/items/premade-veg-batta.png", "Proboscis": "assets/items/proboscis.png", "Rainbow scarf": "assets/items/rainbow-scarf.png", "Red halloween mask": "assets/items/red-halloween-mask.png", "Red topaz": "assets/items/red-topaz.png", "Regen bracelet": "assets/items/regen-bracelet.png", "Ring of charos": "assets/items/ring-of-charos.png", "Ring of dueling": "assets/items/ring-of-dueling.png", "Ring of recoil": "assets/items/ring-of-recoil.png", "Ring of visibility": "assets/items/ring-of-visibility.png", "Rogue top": "assets/items/rogue-top.png", "Rope": "assets/items/rope.png", "Ruby": "assets/items/ruby.png", "Rune 2h sword": "assets/items/rune-2h-sword.png", "Rune axe": "assets/items/rune-axe.png", "Rune battleaxe": "assets/items/rune-battleaxe.png", "Rune claws": "assets/items/rune-claws.png", "Rune crossbow": "assets/items/rune-crossbow.png", "Rune dagger": "assets/items/rune-dagger.png", "Rune knife": "assets/items/rune-knife.png", "Rune pouch": "assets/items/rune-pouch.png", "Salve amulet": "assets/items/salve-amulet.png", "Sanguinesti staff": "assets/items/sanguinesti-staff.png", "Sapphire": "assets/items/sapphire.png", "Saradomin godsword": "assets/items/saradomin-godsword.png", "Saradomin stole": "assets/items/saradomin-stole.png", "Saradomin sword": "assets/items/saradomin-sword.png", "Seed box": "assets/items/seed-box.png", "Seers ring": "assets/items/seers-ring.png", "Seren statuette": "assets/items/seren-statuette.png", "Serpentine helm": "assets/items/serpentine-helm.png", "Silverlight": "assets/items/silverlight.png", "Slayer helmet": "assets/items/slayer-helmet.png", "Small pouch": "assets/items/small-pouch.png", "Soulreaper axe": "assets/items/soulreaper-axe.png", "Staff of the dead": "assets/items/staff-of-the-dead.png", "Steel gauntlets": "assets/items/steel-gauntlets.png", "Tooth half of key": "assets/items/tooth-half-of-key.png", "Tormented bracelet": "assets/items/tormented-bracelet.png", "Toxic blowpipe": "assets/items/toxic-blowpipe.png", "Toxic staff of the dead": "assets/items/toxic-staff-of-the-dead.png", "Training sword": "assets/items/training-sword.png", "Treasonous ring": "assets/items/treasonous-ring.png", "Trident of the swamp": "assets/items/trident-of-the-swamp.png", "Tumeken's shadow": "assets/items/tumekens-shadow.png", "Tyrannical ring": "assets/items/tyrannical-ring.png", "Uncut dragonstone": "assets/items/uncut-dragonstone.png", "Uncut emerald": "assets/items/uncut-emerald.png", "Uncut jade": "assets/items/uncut-jade.png", "Uncut onyx": "assets/items/uncut-onyx.png", "Uncut opal": "assets/items/uncut-opal.png", "Uncut ruby": "assets/items/uncut-ruby.png", "Uncut sapphire": "assets/items/uncut-sapphire.png", "Venator bow": "assets/items/venator-bow.png", "Verac's brassard": "assets/items/veracs-brassard.png", "Void knight top": "assets/items/void-knight-top.png", "Webweaver bow": "assets/items/webweaver-bow.png", "White boots": "assets/items/white-boots.png", "White longsword": "assets/items/white-longsword.png", "Wizard boots": "assets/items/wizard-boots.png", "Wizard hat": "assets/items/wizard-hat.png", "Zamorak d'hide body": "assets/items/zamorak-dhide-body.png", "Zamorak godsword": "assets/items/zamorak-godsword.png", "Zamorak stole": "assets/items/zamorak-stole.png", "Zamorakian hasta": "assets/items/zamorakian-hasta.png", "Zaryte crossbow": "assets/items/zaryte-crossbow.png", "Zenyte": "assets/items/zenyte.png", "Ancient godsword": "assets/items/ancient-godsword.png", "Neitiznot faceguard": "assets/items/neitiznot-faceguard.png", "Saradomin brew": "assets/items/saradomin-brew-4.png", "Tackle box": "assets/items/tackle-box.png", "Warped sceptre": "assets/items/warped-sceptre.png", "Volatile nightmare staff": "assets/items/volatile-nightmare-staff.png", "Harmonised nightmare staff": "assets/items/harmonised-nightmare-staff.png", "Eldritch nightmare staff": "assets/items/eldritch-nightmare-staff.png", "Boots of brimstone": "assets/items/boots-of-brimstone.png", "Bandage": "assets/items/bandage.png", "Eyepatch": "assets/items/eyepatch.png", "Book of the dead": "assets/items/book-of-the-dead.png", "Ghostly robe top": "assets/items/ghostly-robe-top.png", "Amulet of ghostspeak": "assets/items/amulet-of-ghostspeak.png", "Gold nugget": "assets/items/gold-nugget.png",
 /* rev242 sword renames (same item IDs/models): alias entries so
    name-based icon lookup resolves under either name */
 "Training shortsword": "assets/items/training-sword.png", "Bronze shortsword": "assets/items/bronze-sword.png", "Iron shortsword": "assets/items/iron-sword.png", "Steel shortsword": "assets/items/steel-sword.png", "Sack": "assets/items/herb-sack.png", "Toy horse": "assets/items/toy-horse-brown.png", "Brown toy horsey": "assets/items/toy-horse-brown.png", "Ardougne diary": "assets/items/pink-diary.png", "Diary": "assets/items/pink-diary.png"};
@@ -7316,8 +7658,7 @@ checkOrient();
 let activeTab='equip';
 function selectTab(t){ activeTab=t; syncTabs(); }
 function syncTabs(){
-  document.querySelectorAll('#tabs .tab').forEach(b=>{ const on=b.getAttribute('data-tab')===activeTab; b.classList.toggle('active',on);
-    const im=b.querySelector('img'); if(im&&im.dataset.on) im.src=on?im.dataset.on:im.dataset.off; });
+  document.querySelectorAll('#tabs .tab').forEach(b=>{ const on=b.getAttribute('data-tab')===activeTab; b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false'); });
   const ep=$('equipPanel'); if(ep) ep.classList.toggle('hidden',activeTab!=='equip');
   const sp=$('statsPage'); if(sp) sp.classList.toggle('hidden',activeTab!=='stats');
   const cp=$('ctrlPage'); if(cp) cp.classList.toggle('hidden',activeTab!=='ctrl');
@@ -8374,7 +8715,8 @@ function damageEnemy(e,amount,opts){
   if(s4HasFx('godOfWarLite')) mul*=1.25; /* Fall of the King: deal more, take more */
   amount*=mul;
   let crit=false;
-  if(!opts.noCrit){
+  if(opts.forceCrit){ crit=true; amount*=3; } /* pre-rolled by playerAttack so the special-attack presentation matches the damage */
+  else if(!opts.noCrit){
     let cc=(s.crit||0)+(opts.type==='cast'?(s.critCast||0):(opts.type==='status'?0:(s.critAtk||0)));
     if(S.guideCrit&&(opts.type==='attack'||!opts.type)){ cc=100; S.guideCrit=false; }
     if(Math.random()*100<cc){ crit=true; amount*=3; } // wiki: critical hits deal 300%
@@ -8526,10 +8868,34 @@ function playerAttack(dt){
       if(typeof spotFx==='function') spotFx(/sanguinesti/i.test(w.baseName||w.name||'')?1540:129,P.x,P.y,{follow:true,h:'ground'});
     }
   } else {
-    damageEnemy(best,dmgBase,{fromAttack:true,type:'attack',kb:{x:(best.x-P.x)*2.4*kbMul,y:(best.y-P.y)*2.4*kbMul}});
+    /* Melee crit pre-roll (same formula as damageEnemy; guideCrit
+       consumed exactly once, here): a crit swing IS the weapon's
+       OSRS special attack — genuine seq/spotanim/SFX from SPEC_ATK.
+       Cleave secondary hits roll their own crits and never retrigger
+       the special presentation. */
+    let cc=(s.crit||0)+(s.critAtk||0);
+    if(S.guideCrit){ cc=100; S.guideCrit=false; }
+    const specCrit=Math.random()*100<cc;
+    const specRec=specCrit?(SPEC_ATK[w.baseName||w.name||'']||SPEC_ATK['(fist)']):null;
+    P.specCrit=specRec?{pulse:P.atkPulse,seq:specRec[0]}:null;
+    damageEnemy(best,dmgBase,{fromAttack:true,type:'attack',forceCrit:specCrit,noCrit:!specCrit,kb:{x:(best.x-P.x)*2.4*kbMul,y:(best.y-P.y)*2.4*kbMul}});
     const cleaveR=range*0.72*(1+((s.atkArea||0)+(s.area||0))/100); /* Attack Area affix wired (was dead) */
     for(const e2 of G.enemies){ if(e2!==best&&!e2.dead&&Math.hypot(e2.x-P.x,e2.y-P.y)<cleaveR+e2.r) damageEnemy(e2,dmgBase*0.5,{fromAttack:true,type:'attack',noRider:true,kb:{x:(e2.x-P.x)*1.4,y:(e2.y-P.y)*1.4}}); }
-    SFX.hit(w);
+    if(specRec){
+      for(const e of specRec[3]) sfxPlay(e[0],e[0]==='blood_sacrifice'?0.5:0.85,(e[1]||0)/1000,60);
+      if(typeof spotFx==='function'){
+        const where=specRec[2];
+        if(where==='d'){ /* dragon halberd Sweep: genuine directional arc by facing quadrant (sim y+ = south) */
+          const dx=best.x-P.x, dy=best.y-P.y;
+          const sid=Math.abs(dx)>Math.abs(dy)?(dx>0?1172:1231):(dy>0?478:506);
+          spotFx(sid,P.x,P.y,{h:1.0});
+        } else {
+          if(where==='h'||where==='b') spotFx(specRec[1],P.x,P.y,{follow:true,h:1.0});
+          if(where==='t') spotFx(specRec[1],best.x,best.y,{h:1.1});
+          if(where==='b') spotFx(2805,best.x,best.y,{h:1.1}); /* elder maul impact */
+        }
+      }
+    } else SFX.hit(w);
   }
   const wr=s4BlessRec('warped');
   if(wr&&(S.hitCount%3===0)) G.gems.push({x:best.x+rand(-12,12),y:best.y+rand(-12,12),v:1,t:rand(0,6),fly:false});
@@ -8972,6 +9338,9 @@ function tryDash(){
   if(!dx&&!dy&&G.mode==='3d'&&G.walkDir){ dx=G.walkDir.x; dy=G.walkDir.y; }
   if(!dx&&!dy){ dx=P.face; dy=0; }
   const m=Math.hypot(dx,dy); P.dashDx=dx/m; P.dashDy=dy/m;
+  /* dash cancels click-to-move: the old waypoint behind the hero
+     steered him back toward the dash origin after landing */
+  G.walkTarget=null; G.walkPath=null;
   const distMul=1+(P.stats.dashDist||0)/100;
   P.dashT=0.17*distMul; P.dashCd=P.stats.dashCdMax; P.invuln=Math.max(P.invuln,0.24);
   if(dashCap()>1) S.dashPool--;
@@ -9132,8 +9501,8 @@ function offerBlessings(){ if(G.over) return;
       sub.textContent='Choose one blessing. Higher rarities hit harder — and stack with what you already carry.';
       blessSkipShow(false);
       SFX.click(); };
-    cards.forEach((d,i)=>{ timers.push(setTimeout(()=>{ if(tok!==BLESS_TOK) return; d.classList.remove('preReveal'); d.classList.add('revealing'); sub.textContent='The gods reveal their blessings… '+(i+1)+' of 3'; },150+i*1900)); });
-    timers.push(setTimeout(finishReveal,6000));
+    cards.forEach((d,i)=>{ timers.push(setTimeout(()=>{ if(tok!==BLESS_TOK) return; d.classList.remove('preReveal'); d.classList.add('revealing'); sub.textContent='The gods reveal their blessings… '+(i+1)+' of 3'; },75+i*950)); });
+    timers.push(setTimeout(finishReveal,3000));
     blessSkipShow(true,finishReveal);
     return cards;
   };
@@ -10070,7 +10439,7 @@ function shopRender(){
   (META.stock||[]).forEach((e,i)=>{
     const el=invSlotEl(e.item, ()=>shopBuy(i), e.price);
     el.style.left=(12+(i%8)*48)+'px';
-    el.style.top=(4+Math.floor(i/8)*40)+'px';
+    el.style.top=(4+Math.floor(i/8)*54)+'px';
     st.appendChild(el);
   });
 }
@@ -10087,11 +10456,11 @@ function shopBuyOne(i){ const e=(META.stock||[])[i]; if(!e) return;
   toast('Bought: '+itemDisplayName(e.item), getRarColor(e.item.rar));
   try{ sfxPlay('ge_place_item',0.6,0,80); SFX.coin(); if(typeof playJingle==='function') playJingle('jinGe'); }catch(e2){} shopRender(); }
 function shopBuy(i){
-  let bought=0;
-  while(bought<SHOP_QTY){ const e0=(META.stock||[])[i]; if(!e0) break;
-    if(META.gold<e0.price||invFree()<0) break;
-    shopBuyOne(i); bought++; }
-  if(bought) return;
+  /* stock slots are unique items: quantity buys cap at 1 per slot
+     (the old loop spliced the slot and bought the NEXT distinct
+     items — Buy-10 bought ten different things) */
+  const e0=(META.stock||[])[i];
+  if(e0&&META.gold>=e0.price&&invFree()>=0){ shopBuyOne(i); return; }
   const e=(META.stock||[])[i]; if(!e) return;
   if(META.gold<e.price){ toast('Not enough gold — that costs '+fmt(e.price)+' gp','#ff5147'); try{ sfxPlay('ge_trade_error',0.7,0,120); }catch(e2){} return; }
   if(invFree()<0){ toast('Inventory full — no room to buy','#ff5147'); try{ sfxPlay('ge_trade_error',0.7,0,120); }catch(e2){} return; }
@@ -10138,7 +10507,8 @@ const HUB_SPAWN={tx:2443,ty:3090}; // inside the east doors, facing the Guthix p
    against the object's own geometry (see hubPickRay). */
 const HUB_SPOTS=[
   {key:'portalZam',  id:'portalZam',  action:'Enter',      label:'Zamorak Portal', more:2,   tile:{tx:2436,ty:3082}, fw:2, fh:2, stand:{tx:2438,ty:3083}},
-  {key:'heroes',     id:'heroes',     action:'Enter',      label:'Guthix Portal', more:2,    tile:{tx:2436,ty:3089}, fw:2, fh:2, stand:{tx:2438,ty:3090}},
+  {key:'heroes',     id:'guthix',     action:'Enter',      label:'Guthix Portal', more:2,    tile:{tx:2436,ty:3089}, fw:2, fh:2, stand:{tx:2438,ty:3090}},
+  {key:'nieve',      id:'nieve',      action:'Talk-to',    label:'Nieve', more:4, npc:true, tile:{tx:2440,ty:3090}, fw:1, fh:1, stand:{tx:2441,ty:3090}},
   {key:'portalSara', id:'portalSara', action:'Enter',      label:'Saradomin Portal', more:2, tile:{tx:2436,ty:3096}, fw:2, fh:2, stand:{tx:2438,ty:3096}},
   {key:'scoresS',    id:'scores',     action:'View', label:'Scoreboard', more:3, tile:{tx:2437,ty:3086}, fw:1, fh:1, stand:{tx:2438,ty:3086}},
   {key:'scoresN',    id:'scores',     action:'View', label:'Scoreboard', more:3, tile:{tx:2437,ty:3093}, fw:1, fh:1, stand:{tx:2438,ty:3093}},
@@ -10222,7 +10592,7 @@ function hubPickRay(rc){
   // exact geometry: portal + Lanthus models
   const actorSpots=[
     [HUB3D.portals.zamorak,'portalZam'],[HUB3D.portals.guthix,'heroes'],
-    [HUB3D.portals.saradomin,'portalSara'],[HUB3D.lanthus,'shop']
+    [HUB3D.portals.saradomin,'portalSara'],[HUB3D.lanthus,'shop'],[HUB3D.nieve,'nieve']
   ];
   for(const pair of actorSpots){
     const inst=pair[0]; if(!inst||!inst.obj||!inst.obj.visible) continue;
@@ -10338,6 +10708,24 @@ function buildHubActors(){
       HUB3D.lanthus=inst;
     }
   }
+  const nv=ENT.json.npcs&&ENT.json.npcs.nieve;
+  if(nv){
+    const inst=adopt(entBuild(nv.parts,nv.sx||1,nv.sy||1));
+    if(inst){
+      const c=tileCenterSim(2440,3090);
+      inst.obj.position.set(w2sx(c.x),groundH(w2sx(c.x),w2sz(c.y)),w2sz(c.y));
+      inst.obj.rotation.y=-Math.PI/2;
+      inst.key='nieve'; inst.clips=nv.clips;
+      HUB3D.nieve=inst;
+    }
+  }
+  /* lobby NPCs wander as NPCs do: random adjacent-tile steps inside a
+     home radius on genuine collision, genuine walk/stand sequences,
+     8-direction facing. Lanthus home (2443,3086) r3, Nieve (2440,3090) r3. */
+  HUB3D.wander=[
+    {inst:HUB3D.lanthus,home:{tx:2443,ty:3086},tx:2443,ty:3086,r:3,wait:2,move:null,yaw:Math.PI,spot:'shop'},
+    {inst:HUB3D.nieve,home:{tx:2440,ty:3090},tx:2440,ty:3090,r:3,wait:1,move:null,yaw:-Math.PI/2,spot:'nieve'}
+  ].filter(w=>w.inst);
   for(const pt of HUB_PORTALS){
     const def=ENT.json.portals&&ENT.json.portals[pt.key];
     if(!def) continue;
@@ -10369,7 +10757,37 @@ function hubActorsTick(){
   if(!HUB.in) return;
   if(!HUB3D.actors){ buildHubActors(); if(!HUB3D.actors) return; }
   const t=(performance.now()-(HUB3D.t0||0))/1000;
-  if(HUB3D.lanthus) entPose(HUB3D.lanthus,(HUB3D.lanthus.clips&&HUB3D.lanthus.clips.idle)||808,t,true);
+  const now=performance.now()/1000, dt=Math.min(0.1,now-(HUB3D.lastTick||now)); HUB3D.lastTick=now;
+  for(const w of (HUB3D.wander||[])){
+    const inst=w.inst, clips=inst.clips||{};
+    if(w.move){
+      const m=w.move; m.t+=dt/0.6; /* one tile per 0.6s tick, genuine walk speed */
+      const k=Math.min(1,m.t);
+      const c0=tileCenterSim(m.fx,m.fy), c1=tileCenterSim(m.tx,m.ty);
+      const x=c0.x+(c1.x-c0.x)*k, y=c0.y+(c1.y-c0.y)*k;
+      inst.obj.position.set(w2sx(x),groundH(w2sx(x),w2sz(y)),w2sz(y));
+      inst.obj.rotation.y=w.yaw;
+      entPose(inst,clips.walk||819,t,true);
+      if(k>=1){ w.tx=m.tx; w.ty=m.ty; w.move=null; w.wait=1.5+Math.random()*4;
+        const sp=HUB_SPOTS.find(s=>s.key===w.spot); if(sp){ sp.tile.tx=w.tx; sp.tile.ty=w.ty; sp.stand.tx=w.tx; sp.stand.ty=w.ty; } }
+    } else {
+      entPose(inst,clips.idle||808,t,true);
+      w.wait-=dt;
+      if(w.wait<=0&&window.__colReady){
+        w.wait=0.6;
+        const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+        const d=dirs[Math.floor(Math.random()*dirs.length)];
+        const nx=w.tx+d[0], ny=w.ty+d[1];
+        if(Math.abs(nx-w.home.tx)<=w.r&&Math.abs(ny-w.home.ty)<=w.r&&
+           !(nx>=2436&&nx<=2437&&ny>=3082&&ny<=3097)&&!(nx===2444&&ny===3083)&&
+           colStep(w.tx,w.ty,d[0],d[1])&&!(colFlag(nx,ny)&1)){
+          const c0=tileCenterSim(w.tx,w.ty), c1=tileCenterSim(nx,ny);
+          w.yaw=Math.round(Math.atan2(w2sx(c1.x)-w2sx(c0.x),w2sz(c1.y)-w2sz(c0.y))/(Math.PI/4))*(Math.PI/4);
+          w.move={fx:w.tx,fy:w.ty,tx:nx,ty:ny,t:0};
+        } else if(Math.random()<0.4){ w.yaw=Math.round(Math.random()*8)*(Math.PI/4); inst.obj.rotation.y=w.yaw; w.wait=2+Math.random()*3; }
+      }
+    }
+  }
   for(const k in HUB3D.portals) entPose(HUB3D.portals[k],504,t,true);
 }
 async function enterHub(){
@@ -10412,7 +10830,8 @@ async function enterHub(){
   try{ setMusic('hub'); }catch(e){} /* Melodrama, the Castle Wars lobby track */
   try{
     chat('Welcome to Castle Wars.','');
-    chat('Enter the Zamorak or Saradomin portal to fight in Varrock. The Guthix portal changes your hero, Lanthus trades, and the bank chest holds your stash.','#b3a077');
+    chat('Zamorak portal: Varrock. Saradomin portal: the Wilderness (being built).','#b3a077');
+    chat('Nieve changes your hero. Lanthus trades. Bank chest holds your stash.','#b3a077');
   }catch(e){}
 }
 function returnToHub(){
@@ -10428,7 +10847,8 @@ function returnToHub(){
 function openHubSpot(id){
   if(id==='bank') openBank();
   else if(id==='shop') openShop();
-  else if(id==='heroes') openHeroPick();
+  else if(id==='guthix'){ chat('The Guthix Portal hums, but does not open. Something is coming through it — not yet.','#b3a077'); try{ sfxPlay('portal_loop_1',0.5,0,300); }catch(e){} }
+  else if(id==='nieve'){ chat('Nieve: Another one for the mountain? Choose your discipline — melee, ranged or magic — and I will see you equipped for it.','#7dd3fc'); openHeroPick(); }
   else if(id==='scores'){ $('scoresScreen').classList.remove('hidden'); }
   else if(id==='portalZam'||id==='portalSara'){
     document.body.classList.remove('inHub');
@@ -10446,6 +10866,7 @@ function openHubSpot(id){
 function hubUpdate(dt){
   if(!G||!G.P) return;
   try{ hubActorsTick(); }catch(e){}
+  try{ doorTick(); }catch(e){}
   const P=G.P; G.time+=dt;
   const oldPx=P.x, oldPy=P.y;
   let mx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0)+joy.x;
@@ -10607,7 +11028,7 @@ setInterval(()=>{
   const div=document.createElement('div');
   div.innerHTML=
   '<h3>Castle Wars — the hub</h3>'+
-  '<p>You begin in the <b>Castle Wars lobby</b>. Tap the objects themselves to use them, exactly as in the old game — the mouse-over text names the action, you walk into range, and it triggers. Enter the <b>Zamorak Portal</b> (south) or the <b>Saradomin Portal</b> (north) on the west wall to start the Varrock run; when a run ends, you return here with your inventory, gold and bank intact. The <b>Guthix Portal</b> between them is where you change hero. <b>Lanthus</b> runs the shop: he buys anything in your inventory at the stated price, and his stock rotates after each finished run and never includes unique items — those drop from elites and bosses only. The <b>bank chest</b> opens your stash: deposit loot there and it persists between visits, for any hero. The <b>scoreboards</b> show the hiscores.</p>'+
+  '<p>You begin in the <b>Castle Wars lobby</b>. Tap the objects themselves to use them, exactly as in the old game — the mouse-over text names the action, you walk into range, and it triggers. Enter the <b>Zamorak Portal</b> (south) on the west wall to start the Varrock run; the <b>Saradomin Portal</b> (north) is the Wilderness run, being built from the genuine cache regions and roster. When a run ends, you return here with your inventory, gold and bank intact. <b>Nieve</b> (NPC 6797, genuine model and animations) is where you change hero — melee, ranged or magic; she and Lanthus wander the lobby as NPCs do. The <b>Guthix Portal</b> between the others is reserved for a future run and does not open yet. <b>Lanthus</b> runs the shop: he buys anything in your inventory at the stated price, and his stock rotates after each finished run and never includes unique items — those drop from elites and bosses only. The <b>bank chest</b> opens your stash: deposit loot there and it persists between visits, for any hero. The <b>scoreboards</b> show the hiscores.</p>'+
   '<h4>Class-locked weapons</h4>'+
   '<p>Any weapon can drop on any run — a scimitar <i>can</i> fall into a Mage\u2019s hands. But equipping is locked by class: the <b>Warrior</b> wields melee only, the <b>Ranger</b> ranged only, the <b>Mage</b> magic only. An off-class weapon stays in your inventory, to be banked for the right hero or sold to Lanthus. The lock applies everywhere equipping can happen. Non-weapon gear is not class-locked.</p>'+
   '<h4>The inventory</h4>'+
@@ -10627,7 +11048,7 @@ setInterval(()=>{
   '9. Morph destination state: quest-state decor (386 locations \u2014 trail markers, posters, balloons, canopy) is hidden to the genuine default state by owner decision, collision removed with it so nothing invisible blocks; every model rendered is genuine, the state choice is ours.<br>'+
   '10. Diagonal wall decorations (43 locations): seated at a=48+wallDisp/2, the wallDisp-consistent formula \u2014 at the exporter\u2019s a=48 the Castle Wars banners sat inside the wall slab (proven by occlusion audit); models genuine, seating formula client code derived from cache geometry. Type-5 wall decor (166 placements) likewise reseated by the client offset rule.<br>'+
   '11. Terrain-merge re-export (2026-12-16): sharelight two-pass normal sharing, mirror opcode 62, untyped multi-model merge, type-2 L-wall second arm, hillskew terrain heights, sentinel tiles, type-5 decor seating and the deck-stone repaint are now inside the exporter, wholesale. Named deviations inside it: hillskew heights quantised to 1/32 tile, ground-contour fade beyond 80 units, sharelight continuity across 317 panel joins is the client\u2019s algorithm reimplemented (client code, not cache data), type-2 arm orientation +1, fountain/sunken-floor lifts (exception 17), footprint size-swap is orientation-only. Alpha priority-bucket ordering for blended faces remains exporter-side and unapplied (exception 14).<br>'+
-  '23. Sky and fog: OSRS renders a black void beyond the scene; RogueScape keeps a blue sky and distance fog by owner decision (2026-12-16) \u2014 a named presentation deviation, no cache asset involved. Collision follows the genuine client rules (2026-12-16 audit): corner locs block diagonally only, clip-0 walls pass, ground decor with clip 1 blocks, bridge decks collide at deck level, doors/gates passable and void tiles blocked are named deviations, morph-resolved defs match the rendered state; KBD breaths are gated by the genuine blocksProjectile layer; hero arrows and spells do not test line of sight and pass through walls \u2014 a named deviation. Varrock 27,133 tiles reachable, Castle Wars 162, fountain centre walkable as in OSRS.<br>'+
+  '23. Sky and fog: OSRS renders a black void beyond the scene; RogueScape keeps a blue sky and distance fog by owner decision (2026-12-16) \u2014 a named presentation deviation, no cache asset involved. Collision follows the genuine client rules (2026-12-16 audit): corner locs block diagonally only, clip-0 walls pass, ground decor with clip 1 blocks, bridge decks collide at deck level, void tiles blocked is a named deviation; doors/gates collide on their genuine cache edges (106 census, sealed in walk and projectile grids) and the hero opens a closed door by reaching it with the genuine door/gate sounds — the leaf geometry swap is the named remaining deviation, enemies never open doors, doors reset on hub entry/run start, morph-resolved defs match the rendered state; KBD breaths are gated by the genuine blocksProjectile layer; hero arrows and spells do not test line of sight and pass through walls \u2014 a named deviation. Varrock 21,079 tiles reachable with all doors closed (27,133 with doors open), Castle Wars 124 closed / 162 open, fountain centre walkable as in OSRS.<br>'+
   '12. Ground-contoured objects (fences and the like on slopes) use a fade approximation of the client\u2019s draping; the exact weighting is not in the cache files.<br>'+
   '13. Animated environment objects now play their genuine cache sequences (2026-12-16): 771 animated locs, 65 defs, 38 sequences — fountain 6492, wheat 6470, oil lamps, mill sails, signs, candles, morph ground decor — posed by the client’s own vertex-group animate() with per-face cache alpha and type-5 alpha translators, the static copies suppressed and roof-hide inherited exactly. Named inferences: exact animation phase is client code (randomizeAnimStart locs get a deterministic phase spread, the rest start in sync), and texture 17 (the one animated texture in scope, speed 2 / direction 1 in its cache def; fountain and drain faces) scrolls at the cache SPEED rate (0.78125 tex/s); scroll sign is phone-checked. The 372 morph ground-decor instances are hidden with the rest of the quest-state decor (exception 9). Face-count guard (2026-12-16 hovering-objects fix): 25 env rows whose static GLB variant merges extra models beyond the animated part (washing lines 4058/4487, candles 14883, signs 2297, lathe/hearth/fireplace/oven, fountain 3641, Castle Wars 4906/4907, 2454/24552\\u201354) are never suppressed \\u2014 their complete static geometry stays seated and those locs do not animate until the env bundle is re-exported with complete geometry; suppressing them left hovering ropes and fragments. Wall-decor env copies hide with their supporting wall cluster, and plane\\u22651 env copies hide in Always mode.<br>'+
   '14. Face render priorities and painter sorting are client code; WebGL depth testing approximates them. Alpha priority-bucket render order is exporter-side and not yet applied \u2014 blended faces may sort wrongly where they overlap.<br>'+
@@ -10639,7 +11060,7 @@ setInterval(()=>{
   '21. The hero\u2019s unarmoured body is the genuine default identity kit (kits 0/10/18/26/33/36/42: bald, goatee, khaki shirt, green trousers, brown shoes); which kit parts an item hides follows the cache wearPos rules for all 202 worn items. Default kit selection and colour index 0 are character-creation defaults, not stored in the cache. One anomaly followed as the cache def says: Desert robe is a legs item in OSRS (wearPos 7) though RogueScape slots it as torso, so it hides the trousers kit and leaves the shirt visible.<br>'+
   '20. World, entity and animated-environment geometry renders front-side only, as the client culls back faces (2026-12-16: double-sided rendering showed down-facing ceiling quads as black roof slabs \u2014 the Cooks\u2019 Guild mill). The party balloon (19130) is hollow from above in the genuine model \u2014 that is the cache geometry, not a defect. Distant textures are mipmapped against shimmer; close-up magnification stays nearest, as the client.<br>'+
   '22. Attacks: every attack animation is the genuine cache sequence (hero by weapon class — sword 390, knife 386, axe 393, greatsword 406, bow 426, crossbow 4230, staff cast 1162, fist 422, whip 1658, godsword 7054, halberd 429, rapier 8145, scythe 8056; monsters their own family sequences, corrected attack/death/block sets per exception 3), and attacker and target facing follows the client\\u2019s 8 directions with a smooth capped turn, held through the animation; a bow/staff shot is loosed only once the hero has turned to the target. Named deviations: attack rates are the roguelike\\u2019s, faster than OSRS weapon speeds, so a long sequence (bow, crossbow, staff) is restarted by the next swing before it finishes, as the client restarts it per attack; the hero auto-attacks while moving, where OSRS stops to attack; melee and monster touch damage with its hitsplat lands at the start of the swing while the genuine attack sound\\u2019s audible part is timed to the impact frame; arrow, bolt, dart, spell and dragonfire projectiles are the cache\\u2019s genuine spotanim models and sequences (rune arrow 15, crossbow bolt 27, rune dart 231, fireblast casting/travel/impact 129/130/131, sanguinesti 1540/1539/1541, firebreath 54 — GAMEVALS names in the cache), flown tip-first along their velocity, with casting graphics on the hero and impact graphics on the target; which graphic a weapon uses is server-side in OSRS, so the binding follows those names — every bow looses the rune arrow (RogueScape has no ammunition) and every staff but the sanguinesti casts the fireblast set its sounds belong to; blessing projectiles use genuine spotanims (phantom ghostly grasp 1856, fireball torcher 646\u2013648); which sequence is a monster\\u2019s attack is server-side in OSRS, so those bindings come from the same-framemap search over the cache, frame-render verified. The King Black Dragon fights with its complete cache attack set: melee sequence 91 with dragon_attack (408) in touch range, and fire/poison/freeze/shock breaths (sequences 81\\u201384, one per head; the sequences are the four heads (all/left/right/middle) and the element is the spotanim/sound, launching at frame 15 (880ms)) with their genuine breath sounds (585/587/586/584) triggered at sequence start plus lead delay, spotanims 393\\u2013396 launching at frame 15 with the embedded frameSound stomp (3752), travel spotanim 54 and the hitsplat on impact, on the OSRS 4-tick cadence; poison, freeze and shock apply their effects. Breath sequences 81-84 play with launch spotanims 393-396 (model 17550, sequence 1990 looping, toxic/ice/lightning recolours from the cache defs) as the projectile, breath-start spotanim 1 at the mouth for fire, then travel spotanim 54.<br>'+
-  '24. Inert chrome: bank tabs/quantity/search/placeholders and the chat Report button are genuine interface art with no RogueScape function \u2014 tapping them says so. Bank capacity 816 is enforced. Shop quantity (1/5/10/50) is wired; trades are one item per stock slot. The doll cape/shield/legs positions and the special-attack orb are decoration; the sidebar is four tabs wearing genuine icons over RogueScape panels. The Call follower button (interface 387, sprite 1343) is wired: it recalls every ally summon to reachable tiles beside the hero by cache-collision BFS, never into or across a wall; no dedicated call-follower sound ships in the bundle, so the genuine summon_npc cache sound is the recall cue (category mapping) with the genuine summon-floor spotanim 481 at each arrival.<br>'+
+  '24. Inert chrome: bank tabs/quantity/search/placeholders and the chat Report button are genuine interface art with no RogueScape function \u2014 tapping them says so. Bank capacity 816 is enforced. Shop quantity (1/5/10/50) is wired; trades are one item per stock slot. The doll cape/shield/legs positions are decoration; the special-attack orb is decoration too — melee critical hits ARE the weapon\u2019s OSRS special attack (genuine cache sequence, spotanim and synth sound per weapon: exact for 24 weapons incl. godswords, dragon claws/dagger/halberd, whip, elder/granite maul; cache-named special assets for Osmumten\u2019s fang and Soulreaper axe; family fallbacks named for adamant/rune/mithril tiers, Silverlight, Keris, Zamorakian hasta; weapons with no OSRS special play their genuine class sequence with the genuine sp_attackglow_red 246 and normal sound — never an invented special). Hero only; the clone keeps the normal swing, cleave crits do not retrigger, ranged/magic crits unchanged, no energy stat; the sidebar is four tabs wearing genuine icons over RogueScape panels. The Call follower button (interface 387, sprite 1343) is wired: it recalls every ally summon to reachable tiles beside the hero by cache-collision BFS, never into or across a wall; no dedicated call-follower sound ships in the bundle, so the genuine summon_npc cache sound is the recall cue (category mapping) with the genuine summon-floor spotanim 481 at each arrival.<br>'+
   '25. Dead effects: 30 unique effects and 25 stats are consumed by nothing, Alacrity and Purification are dead blessings, and there is no god selection (favour stats are meaningless) \u2014 named, not hidden. Three uniques (The Code, Leather Belt, Genie Ring) are broken in the design wiki itself.<br>'+
   '26. Persistence is local only: hiscores are a device-local top 10, saves are localStorage on this device, there is no cloud save, export or migration yet. Corrupt saves are quarantined before overwrite; a run interrupted by closing the page is recorded as Abandoned.<br>'+
   '27. The boss bar follows the genuine hpbar_hud interface (group 303: name backing, orange font-494 name, green remaining over dark-green sliding damage over dark-red depleted, HP text). Elites are larger, named-modifier variants of genuine NPCs, not distinct cache NPCs. After 8:30 the horde enrages (+100% per minute) \u2014 a roguelike rule, not OSRS.<br>'+
