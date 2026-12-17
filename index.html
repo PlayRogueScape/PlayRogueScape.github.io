@@ -1594,6 +1594,52 @@ const CLASS_SFX={"sword":{"attack":["hacksword_slash",346]},"knife":{"attack":["
    special exists, genuine class seq + sp_attackglow_red 246 +
    normal sound. Full list in the Codex. */
 const SPEC_ATK={"Abyssal bludgeon": [3299, 1284, "t", [["warhammer_crush", 346]], "exact"], "Abyssal dagger": [3300, 1283, "t", [["stabsword_stab", 345]], "exact"], "Abyssal whip": [1669, 341, "h", [["energydrain", 0], ["whip", 0]], "exact"], "Adamant 2h sword": [7066, 1214, "t", [["2h_slash", 346]], "family"], "Adamant battleaxe": [1056, 246, "h", [["rampage", 4]], "family"], "Adamant scimitar": [1872, 347, "h", [["sever", 5]], "family"], "Ancient godsword": [7054, 246, "h", [["blood_sacrifice", 0], ["godwars_godsword_special_attack", 145]], "exact"], "Arclight": [390, 483, "h", [["darklight_weaken", 0]], "exact"], "Armadyl godsword": [7054, 1211, "t", [["godwars_godsword_special_attack", 145]], "exact"], "Bandos godsword": [7054, 1212, "t", [["godwars_godsword_special_attack", 145]], "exact"], "Barrelchest anchor": [5870, 1027, "t", [["anchor_sunder", 600]], "exact"], "Blade of Saeldor": [390, 1688, "h", [["crystal_sword_initial_swipe", 0]], "none"], "Bronze sword": [390, 246, "h", [["stabsword_stab", 345]], "none"], "Bronze shortsword": [386, 246, "h", [["stabsword_stab", 345]], "none"], "Darklight": [390, 483, "h", [["darklight_weaken", 0]], "exact"], "Dragon 2h sword": [7066, 1214, "t", [["2h_slash", 346]], "exact"], "Dragon axe": [396, 479, "h", [["dragon_axe_thunder", 0]], "exact-name"], "Dragon battleaxe": [1056, 246, "h", [["rampage", 4]], "exact"], "Dragon claws": [7514, 1171, "t", [["dragonclaws_special_1", 0], ["dragonclaws_special_2", 180], ["dragonclaws_special_3", 360]], "exact"], "Dragon dagger": [1062, 252, "t", [["puncture", 2]], "exact"], "Dragon dagger(p++)": [1062, 252, "t", [["puncture", 2]], "exact"], "Dragon halberd": [1203, 0, "d", [["halberd_swipe", 8]], "exact"], "Dragon hunter lance": [8288, 246, "h", [["bonespear_stab", 395]], "none"], "Dragon longsword": [1058, 248, "t", [["cleave", 3]], "exact"], "Dragon scimitar": [1872, 347, "h", [["sever", 5]], "exact"], "Dragon warhammer": [1378, 1292, "t", [["warhammer_crush", 346]], "exact"], "Elder maul": [11124, 2804, "b", [["elder_maul_special_attack_composite_01", 0]], "exact"], "Ghrazi rapier": [8145, 246, "h", [["stabsword_stab", 345]], "none"], "Granite maul": [1667, 1450, "t", [["quicksmash", 0], ["granite_maul", 0]], "exact"], "Iron sword": [390, 246, "h", [["stabsword_stab", 345]], "none"], "Iron shortsword": [386, 246, "h", [["stabsword_stab", 345]], "none"], "Keris": [386, 2128, "h", [["keris_stab", 445]], "family"], "Knife": [386, 246, "h", [["stabsword_stab", 345]], "none"], "Leaf-bladed battleaxe": [1056, 246, "h", [["rampage", 4]], "family"], "Osmumten’s fang": [11222, 2833, "t", [["a_r_osmumtens_fang_sword_stab_01", 0]], "cache-named"], "Rune 2h sword": [7066, 1214, "t", [["2h_slash", 346]], "family"], "Rune axe": [396, 479, "h", [["dragon_axe_thunder", 0]], "family"], "Rune battleaxe": [1056, 246, "h", [["rampage", 4]], "family"], "Rune claws": [923, 274, "t", [["impale", 51]], "exact"], "Rune dagger": [1062, 252, "t", [["puncture", 2]], "family"], "Rune scimitar": [1872, 3496, "h", [["sever", 5]], "family"], "Saradomin godsword": [7054, 1209, "t", [["godwars_saradomin_special", 0], ["godwars_godsword_special_attack", 145]], "exact"], "Saradomin sword": [1132, 1204, "t", [["godwars_saradomin_special", 0], ["godwars_saradomin_swordglow", 24]], "exact"], "Scythe of Vitur": [8056, 246, "h", [["scythe_double", 28]], "none"], "Silverlight": [390, 483, "h", [["darklight_weaken", 0]], "family"], "Soulreaper axe": [609, 2430, "t", [["weapon_soul_reaper_special_attack", 596]], "cache-named"], "Steel sword": [390, 246, "h", [["stabsword_stab", 345]], "none"], "Steel shortsword": [386, 246, "h", [["stabsword_stab", 345]], "none"], "Training sword": [390, 246, "h", [["wood_sword_slash", 350]], "none"], "Training shortsword": [386, 246, "h", [["wood_sword_stab", 350]], "none"], "White longsword": [1058, 248, "t", [["cleave", 3]], "family"], "Zamorak godsword": [7054, 1210, "t", [["godwars_godsword_special_attack", 145]], "exact"], "Zamorakian hasta": [1710, 2823, "h", [["bonespear_lunge", 0]], "family"], "(fist)": [422, 246, "h", [["unarmed_punch", 445]], "none"], "Mithril scimitar": [1872, 347, "h", [["sever", 5]], "family"]};
+/* Ranged/magic crit = the weapon's OSRS special attack (owner rule,
+   same as melee). [seq, heroSpot, travelSpot, impactSpot, sfx, grade]
+   Genuine rev242 cache seqs/spotanims (spec2 fragment, exported
+   2026-12-17) + synth sounds by GAMEVALS name; binding is
+   server-side in OSRS. Grades as SPEC_ATK. Weapons with no OSRS
+   special wear the genuine sp_attackglow (246 red ranged / 247 blue
+   magic / 2073 black shadow) + their own genuine cast/travel set —
+   never another weapon's special. Dark bow crit looses a second
+   arrow (its special identity); only the first projectile carries
+   the forced crit. Normal-attack sets that were fireblast/rune-arrow
+   placeholders are wired from the same export (volatile/eldritch/
+   warped cast+impact, venator/webweaver/faerdhinen launch+travel,
+   dragon/rune knife + dragon thrownaxe travel). */
+const SPEC_RM={
+ 'Dark bow':[0,1113,1099,1100,'darkbow_doublefire','exact'],
+ 'Magic shortbow':[1074,256,249,0,'snapshot','exact'],
+ 'Oak shortbow':[1074,256,249,0,'snapshot','family'],
+ 'Magic longbow':[0,250,249,0,'powershot','exact'],
+ 'Armadyl crossbow':[1714,301,1181,0,'godwars_armadyl_spec','exact'],
+ 'Rune crossbow':[0,246,27,0,null,'none'],
+ 'Zaryte crossbow':[0,246,1468,0,null,'none'],
+ 'Toxic blowpipe':[876,1043,231,0,null,'exact'],
+ 'Dragon knife':[8186,246,699,0,null,'exact'],
+ 'Rune knife':[0,246,218,0,null,'family'],
+ 'Dragon thrownaxe':[7521,1317,1318,0,null,'cache-named'],
+ 'Webweaver bow':[9964,2354,15,2355,null,'cache-named'],
+ 'Venator bow':[0,2289,2291,0,'sotn_muspah_venator_bow_ricochet_p1_01','none'],
+ 'Bow of Faerdhinen':[0,1888,1887,0,'crystal_bow2','cache-named'],
+ 'Twisted bow':[0,246,15,0,null,'none'],
+ 'Staff of the dead':[7083,1228,130,131,null,'exact'],
+ 'Toxic staff of the dead':[1720,1228,130,131,null,'exact'],
+ 'Volatile nightmare staff':[8532,1760,130,1759,null,'exact'],
+ 'Eldritch nightmare staff':[8532,1762,130,1761,null,'exact'],
+ 'Harmonised nightmare staff':[0,247,130,131,null,'none'],
+ 'Accursed sceptre':[9961,2073,380,383,null,'cache-named'],
+ 'Sanguinesti staff':[0,1542,1539,1541,null,'none'],
+ "Tumeken's shadow":[0,2073,2126,2127,null,'none'],
+ 'Tumeken\u2019s shadow':[0,2073,2126,2127,null,'none'],
+ 'Warped sceptre':[0,247,2569,2568,null,'none'],
+ 'Trident of the seas':[0,247,130,131,null,'none'],
+ 'Trident of the swamp':[0,247,130,131,null,'none'],
+ 'Kodai wand':[0,247,130,131,null,'none'],
+ 'Staff of air':[0,247,130,131,null,'none'],
+ 'Mystic fire staff':[0,247,130,131,null,'none'],
+ 'Mud battlestaff':[0,247,130,131,null,'none']};
+const SPEC_RM_EXTRA_SFX=['darkbow_impact','crossbow_diamond','blood_travel'];
 const UI_SFX={"coin":["coins",0],"gem":["found_gem",0],"click":["interface_select1",0],"pickup":["put_down",28],"loot":["toa_loot_reveal_01",0],"lootRare":["toa_loot_reveal_02",0],"block":["human_block_1",0],
 /* fx bundle (placeholder audit): genuine cache recipes */
 "firework":["firework",0],"fanfare":["fanfare",0],"teleportAll":["teleport_all",0],"redemption":["redemption",0],
@@ -1757,6 +1803,8 @@ function sfxLoad(){
   for(const t in WEAPON_SFX) for(const k in WEAPON_SFX[t]) names.add(WEAPON_SFX[t][k][0]);
   for(const t in CLASS_SFX) for(const k in CLASS_SFX[t]) names.add(CLASS_SFX[t][k][0]);
   for(const t in SPEC_ATK) for(const e of SPEC_ATK[t][3]) names.add(e[0]);
+  for(const t in SPEC_RM) if(SPEC_RM[t][4]) names.add(SPEC_RM[t][4]);
+  for(const n of SPEC_RM_EXTRA_SFX) names.add(n);
   for(const k in UI_SFX) names.add(UI_SFX[k][0]);
   for(const k in EQUIP_SFX) names.add(EQUIP_SFX[k][0]);
   for(const n of BLESS_SFX) names.add(n);
@@ -3649,11 +3697,19 @@ function updateAllies(dt){
          (bow/staff clones strike from range), same attack sequence
          (entDrive binds entPlayerAttackSeq for kind 'clone'), same
          per-weapon sound as the player's own swing */
-      const cloneRange=a.kind==='clone'?((typeof entWeaponClass==='function'&&['bow','crossbow','staff'].indexOf(entWeaponClass(P.gear&&P.gear.weapon))>=0)?300:best.r+a.r+2):best.r+a.r+2;
+      const cloneRange=a.archer?260:(a.kind==='clone'?((typeof entWeaponClass==='function'&&['bow','crossbow','staff'].indexOf(entWeaponClass(P.gear&&P.gear.weapon))>=0)?300:best.r+a.r+2):best.r+a.r+2);
       if(d>cloneRange){ a.x+=dx*a.spd*dt; a.y+=dy*a.spd*dt; }
       else if(a.atkT<=0){ a.atkT=0.7/Math.max(0.3,1+((P.stats.sumSpd||0))/100); /* Summon Attack Speed wired (was dead) */ a.atkPulse=G.time; a.lastDealtT=G.time; a.atkTarget=best; /* attack pulse: genuine attack sequence plays, ally faces its target through it */
         const mul=(a.kind==='clone'||a.kind==='wyrm')?1:1.6; /* summon% counted once, at spawn; x1.6 balance base */
-        damageEnemy(best, a.dmg*mul*rand(.9,1.1), {col:'#bfe3ff',fromAlly:true});
+        if(a.archer){ G.projs.push({x:a.x,y:a.y-10,vx:0,vy:0,spd:520,dmg:a.dmg*mul*rand(.9,1.1),from:'phantom',spot:15,life:1.2,r:5,col:'#e8e4d8',target:best}); }
+        else damageEnemy(best, a.dmg*mul*((a.kind==='arbiter'&&best.st&&best.st.stun>0)?1+0.15*s4Inf('servantslaw'):1)*rand(.9,1.1), {col:'#bfe3ff',fromAlly:true});
+        /* summon Infusion riders on ally hits */
+        if(a.spr==='frostwolf'){ const _bf=s4Inf('biteoffrost'); if(_bf>0&&Math.random()<0.1+0.1*_bf) applyStatus(best,'frozen'); }
+        if(a.kind==='raven'){ const _cd=s4Inf('creaturesdark'); if(_cd>0&&Math.random()<0.25) healPlayer(0.5*_cd,true); }
+        if(a.kind==='arbiter'){ const _sl=s4Inf('servantslaw'); if(_sl>0&&Math.random()<0.1+0.1*_sl) applyStatus(best,'smite'); }
+        if(a.kind==='golem'&&s4Inf('thetitan')>0){ const _S=s4P(); _S.lifeBuff=Math.min(60,(_S.lifeBuff||0)+1); _S.lifeBuffT=6; }
+        if(a.tag==='b:swordofjustice:proc'){ const _bl=s4Inf('bindinglight'); if(_bl>0&&Math.random()<0.1+0.1*_bl) applyStatus(best,'pacify'); }
+        if(a.tag==='b:bloodswords:proc'&&s4Inf('wareffort')>0&&Math.random()<0.08){ if(typeof spotFx==='function') spotFx(4180,P.x,P.y,{h:1.1}); splat(P.x,P.y-30,'Enemy sword!','#ff6b8a',12); hurtPlayer(6,a.x,a.y); }
         if(a.kind==='clone'){ const w=P.gear&&P.gear.weapon, wc=(typeof entWeaponClass==='function')?entWeaponClass(w):'sword';
           if(wc==='bow'||wc==='crossbow') SFX.arrow(wc,w&&(w.baseName||w.name)); else if(wc==='staff') SFX.cast(w); else SFX.hit(w); }
         else allySfx(a,'attack');
@@ -3676,6 +3732,10 @@ function updateAllies(dt){
         if(typeof spotFx==='function') try{ spotFx(481,a.x,a.y,{h:'ground'}); }catch(e){} } }
     else a._stuckT=0;
     a._wx=a.x; a._wy=a.y;
+  }
+  for(const a of G.allies){
+    if(a.kind==='fireelemental'&&s4Inf('fireway')>0){ a.pathT=(a.pathT||0)-dt; if(a.pathT<=0){ a.pathT=0.9; s4MakeZone(a.x,a.y,42,1.6,'fire',30,1); } } /* Fire Way */
+    if(a.kind==='deer'){ const _sg=s4Inf('snowstormguide'); if(_sg>0&&Math.hypot(P.x-a.x,P.y-a.y)<140) healPlayer(0.35*_sg*dt,true); } /* Snowstorm Guide */
   }
   for(const a of G.allies) if(a.life<=0){ if(a.kind==='terracotta') magnetizeRoll(a.x,a.y); if(!a._deathSfx){ a._deathSfx=1; allySfx(a,'death'); } }
   G.allies=G.allies.filter(a=>a.life>0);
@@ -3881,11 +3941,23 @@ function update(dt){
       /* genuine travel spotanim by weapon: crossbow bolt 27, rune dart
          231 (blowpipe), rune arrow 15; sanguinesti 1539, else the
          fireblast set the cast/impact sounds already belong to (130) */
-      const sang=/sanguinesti/i.test(ps.wname||'');
-      const spot=(ps.arch==='bow'||ps.arch==='thrown')?(ps.wclass==='crossbow'?27:(/blowpipe/i.test(ps.wname||'')?231:15)):(sang?1539:(/tumeken/i.test(ps.wname||'')?2126:130));
+      const wn=ps.wname||'', sang=/sanguinesti/i.test(wn);
+      /* genuine travel spotanim by weapon (normal set); a crit swaps
+         in the special's travel/impact set from SPEC_RM */
+      let spot, impactSpot=0;
+      if(ps.arch==='bow'||ps.arch==='thrown'){
+        spot=/venator/i.test(wn)?2291:(/faerdhinen/i.test(wn)?1887:(/dragon knife/i.test(wn)?28:(/rune knife/i.test(wn)?218:(/thrownaxe/i.test(wn)?1319:(/blowpipe/i.test(wn)?231:(ps.wclass==='crossbow'?(/armadyl/i.test(wn)?1181:27):15))))));
+        impactSpot=/webweaver/i.test(wn)?2355:0;
+      } else {
+        spot=sang?1539:(/tumeken/i.test(wn)?2126:(/warped/i.test(wn)?2569:(/accursed/i.test(wn)?380:130)));
+        impactSpot=sang?1541:(/tumeken/i.test(wn)?2127:(/volatile/i.test(wn)?1759:(/eldritch/i.test(wn)?1761:(/warped/i.test(wn)?2568:(/accursed/i.test(wn)?383:131)))));
+      }
+      if(ps.specRM){ if(ps.specRM[2]) spot=ps.specRM[2]; if(ps.specRM[3]) impactSpot=ps.specRM[3]; }
       for(let i=0;i<ps.n;i++){ const a=Math.atan2(tgt.y-P.y,tgt.x-P.x)+(i-(ps.n-1)/2)*0.07;
-        G.projs.push({x:P.x,y:P.y,vx:Math.cos(a)*ps.spd,vy:Math.sin(a)*ps.spd,spd:ps.spd,dmg:ps.dmg,from:ps.arch==='staff'?'magic':'arrow',life:0.7,r:5,col:ps.arch==='bow'?'#e8e4d8':'#7db3ff',target:tgt,kb:ps.kb,spot:spot,wname:ps.wname,impactSpot:(ps.arch==='bow'||ps.arch==='thrown')?0:(sang?1541:(/tumeken/i.test(ps.wname||'')?2127:131)),specCrit:!!ps.specCrit,bounce:Math.floor((P.stats&&P.stats.atkBounce)||0),born:performance.now()/1000}); }
-      if(ps.arch==='bow'||ps.arch==='thrown') SFX.arrow(ps.wclass,ps.wname); /* genuine release sound at launch, by weapon */
+        G.projs.push({x:P.x,y:P.y,vx:Math.cos(a)*ps.spd,vy:Math.sin(a)*ps.spd,spd:ps.spd,dmg:ps.dmg,from:ps.arch==='staff'?'magic':'arrow',life:0.7,r:5,col:ps.arch==='bow'?'#e8e4d8':'#7db3ff',target:tgt,kb:ps.kb,spot:spot,wname:ps.wname,impactSpot:impactSpot,impactSfx:ps.specRM?(/dark bow/i.test(wn)?'darkbow_impact':(ps.wclass==='crossbow'?'crossbow_diamond':null)):null,specCrit:!!ps.specCrit&&i===0,bounce:Math.floor((P.stats&&P.stats.atkBounce)||0),born:performance.now()/1000}); }
+      if(ps.specRM&&ps.specRM[4]) sfxPlay(ps.specRM[4],0.9,0,60); /* genuine special sound instead of the normal release */
+      if(sang) sfxPlay('blood_travel',0.6,0,90); /* sanguinesti projectile travel, genuine recipe */
+      else if(ps.arch==='bow'||ps.arch==='thrown') SFX.arrow(ps.wclass,ps.wname); /* genuine release sound at launch, by weapon */
     }
     G.pendingShots=keep;
   }
@@ -3925,8 +3997,11 @@ function update(dt){
           const kb=pr.kb||1;
           if(pr.from==='magic'){ if(!playWeaponSfx(pr.wname,'impact',0.7,90)) sfxPlay('fireblast_hit',0.7,0,90); /* genuine impact sound, on impact with the hitsplat */
             if(pr.impactSpot&&typeof spotFx==='function') spotFx(pr.impactSpot,e.x,e.y,{yaw:Math.atan2(-pr.vx,-pr.vy)}); }
+          else if(pr.from==='arrow'){ if(pr.impactSpot&&typeof spotFx==='function') spotFx(pr.impactSpot,e.x,e.y,{yaw:Math.atan2(-pr.vx,-pr.vy)});
+            if(pr.impactSfx) sfxPlay(pr.impactSfx,0.85,0,90); }
           damageEnemy(e,pr.dmg,{kb:{x:pr.vx*0.012*kb,y:pr.vy*0.012*kb},fromPhantom:pr.from==='phantom',fromAttack:pr.from==='arrow'||pr.from==='magic',forceCrit:!!pr.specCrit,noCrit:pr.specCrit?false:undefined});
           if(pr.curseResolve&&!e.dead) applyStatus(e,'curse'); /* Black Serpents curse on hit */
+          if(pr.splash) for(const e2 of G.enemies){ if(e2!==e&&!e2.dead&&Math.hypot(e2.x-e.x,e2.y-e.y)<70) damageEnemy(e2,pr.dmg*pr.splash,{type:'strike',noRider:true}); }
           if(pr.bounce>0&&pr.from==='arrow'){ let nx=null,bd2=1e18; for(const e2 of G.enemies){ if(e2===e||e2.dead) continue; const d2=dist2(e,e2); if(d2<bd2){bd2=d2;nx=e2;} }
             if(nx&&bd2<220*220){ const ba=Math.atan2(nx.y-e.y,nx.x-e.x); G.projs.push({x:e.x,y:e.y,vx:Math.cos(ba)*pr.spd,vy:Math.sin(ba)*pr.spd,spd:pr.spd,dmg:pr.dmg*0.7,from:'arrow',life:0.5,r:5,col:pr.col,target:nx,kb:pr.kb,spot:pr.spot,wname:pr.wname,bounce:pr.bounce-1,born:performance.now()/1000}); } } /* Bouncing Boots */
           if(pr.from==='magic') for(const e2 of G.enemies){ if(e2!==e&&!e2.dead&&Math.hypot(e2.x-e.x,e2.y-e.y)<70) damageEnemy(e2,pr.dmg*0.5,{noRider:true,col:'#7db3ff'}); } /* staff splash */
@@ -3993,7 +4068,7 @@ function legacy_gainXp(v){ if(G.over) return; /* resurrection race guard */
   const P=G.P;
   const real=v*(1+P.stats.xp/100)*(1+0.6*pickBuffN('experience')); /* Stone of Experience pickup: +60% XP per stack */
   P.xp+=real; P.totalXp+=real;
-  while(P.xp>=P.xpNext){ P.xp-=P.xpNext; P.lvl++; P.xpNext=Math.round(8+P.lvl*5.2*Math.pow(1.13,P.lvl)); levelUp(); if(!G||G.state!=='playing') break; }
+  while(P.xp>=P.xpNext){ P.xp-=P.xpNext; P.lvl++; S.levelUps=(S.levelUps||0)+1; P.xpNext=Math.round(8+P.lvl*5.2*Math.pow(1.13,P.lvl)); levelUp(); if(!G||G.state!=='playing') break; }
 }
 function levelUp(){
   const P=G.P;
@@ -6618,7 +6693,7 @@ async function entLoad(){
   /* all fragments fetch in parallel; merging stays sequential so
      offset rebasing is exact */
   const _frag={};
-  for(const n of ['ent','fx','env','ally','hero','spec','nieve']){ /* wild/underground fragments load lazily on a Wilderness run (entLoadWild) */
+  for(const n of ['ent','fx','env','ally','hero','spec','spec2','nieve']){ /* wild/underground fragments load lazily on a Wilderness run (entLoadWild) */
     _frag[n+'j']=fetch('assets/entities2/'+n+'.json').catch(e=>null);
     _frag[n+'b']=fetch('assets/entities2/'+n+'.bin').catch(e=>null);
   }
@@ -6720,6 +6795,23 @@ async function entLoad(){
         if(window.console) console.info('spec fragment ready: '+Object.keys(fx.spotanims||{}).length+' special spotanims');
       }
     }catch(e){ if(window.console) console.warn('spec fragment failed to load:',e); }
+
+    /* spec2 fragment (rev242 ranged/magic specials): 38 genuine
+       special-attack/normal-set spotanims + 16 player special/cast
+       sequences, same encoding, offsets rebased. Existing seq
+       records keep priority. */
+    try{
+      const fj=await _frag.spec2j, fb=await _frag.spec2b;
+      if(fj&&fb&&fj.ok&&fb.ok){
+        const fx=await fj.json(), fxBin=await fb.arrayBuffer(), base=ENT.bin.byteLength;
+        const merged=new Uint8Array(base+fxBin.byteLength);
+        merged.set(new Uint8Array(ENT.bin),0); merged.set(new Uint8Array(fxBin),base);
+        ENT.bin=merged.buffer;
+        for(const id in (fx.seqs||{})){ if(!ENT.json.seqs[id]){ fx.seqs[id].off+=base; ENT.json.seqs[id]=fx.seqs[id]; } }
+        for(const id in (fx.spotanims||{})){ for(const pt of (fx.spotanims[id].parts||[])){ pt.g+=base; pt.c+=base; } ENT.json.spotanims[id]=fx.spotanims[id]; }
+        if(window.console) console.info('spec2 fragment ready: '+Object.keys(fx.spotanims||{}).length+' ranged/magic special spotanims');
+      }
+    }catch(e){ if(window.console) console.warn('spec2 fragment failed to load:',e); }
 
     /* Wilderness fragments (rev242): 69 regular monsters, 22 boss/add
        entities, 38 boss spotanims, AnimMaya-baked Callisto/Vet'ion
@@ -7583,7 +7675,7 @@ const ENT_CLASS_SEQ={sword:390,knife:386,thrown:386,axe:393,greatsword:406,bow:4
 const ENT_WEAPON_SEQ={'Abyssal bludgeon':3298,'Elder maul':7516,'Barrelchest anchor':5865,'Dragon hunter lance':8288,
  'Osmumten\u2019s fang':9471,"Osmumten\u2019s fang":9471,'Dragon claws':7527,'Rune claws':7527,'Abyssal dagger':3297,
  'Venator bow':9858,'Toxic blowpipe':5061,'Dragon knife':8194,'Rune knife':385,'Dragon warhammer':401,
- 'Granite maul':1665,'Dragon dagger':376,'Dragon dagger(p++)':376,'Zamorakian hasta':1710};
+ 'Granite maul':1665,'Volatile nightmare staff':8546,'Eldritch nightmare staff':8548,'Warped sceptre':10501,'Dragon dagger':376,'Dragon dagger(p++)':376,'Zamorakian hasta':1710};
 const ENT_WEAPON_BLOCK={'Abyssal whip':1659,'Scythe of Vitur':436,'Elder maul':7517,'Barrelchest anchor':5866,
  'Abyssal dagger':3295,'Dragon warhammer':403,'Dragon halberd':431};
 /* Corrected creature clips (rev242 placeholder audit): 8 of 13 shipped
@@ -8815,7 +8907,7 @@ const WEAPON_ARCH={
   'Rune crossbow':'bow','Armadyl crossbow':'bow','Zaryte crossbow':'bow','Toxic blowpipe':'thrown','Dragon knife':'thrown','Rune knife':'thrown','Dragon thrownaxe':'thrown',
   'Magic longbow':'bow','Rune battleaxe':'axe','Venator bow':'bow','Webweaver bow':'bow','Dragon halberd':'halberd',
   'Abyssal bludgeon':'axe','Barrelchest anchor':'axe','Dragon hunter lance':'sword','Zamorakian hasta':'sword',
-  'Accursed sceptre':'staff','Eldritch nightmare staff':'staff','Harmonised nightmare staff':'staff',
+  'Accursed sceptre':'staff','Toxic staff of the dead':'staff','Warped sceptre':'staff','Eldritch nightmare staff':'staff','Harmonised nightmare staff':'staff',
   'Volatile nightmare staff':'staff','Staff of the dead':'staff','Mystic fire staff':'staff','Mud battlestaff':'staff',
 };
 
@@ -9487,6 +9579,59 @@ INF('risefromtomb','Rise From Your Tomb','necromancy');
 INF('creaturesdark','Creatures of Darkness','ravens');
 INF('bindinglight','Binding Light','swordofjustice');
 INF('servantslaw','Servants of The Law','arbiters');
+/* Infusion riders (Moirai): every one of the 46 carries its rider
+   beyond the generic +35%/level. Magnitudes the design wiki does
+   not publish are chosen values, stated on the card and scaling
+   with Infusion level (I/II/III). Slot-defined riders (Elemental
+   Force, Burst from Within) count blessing types you do NOT own,
+   this game having no type slots — named on the card. */
+const INF_RIDER={
+ soulmirror:'Soulstealers phantoms deal +25% base Strike damage per Infusion level.',
+ onestrike:'Earth Spike can critically strike: 35/50/65% chance by Infusion level.',
+ deepice:'Ice Shards deal +8% damage per Chilled stack on the foe per Infusion level, and +30% per level against Frozen foes.',
+ cyclonehelix:'Tornadoes pull harder and deal damage faster, scaling with Infusion level.',
+ energyrelease:'Energy Missiles fly as true homing missiles, faster with each Infusion level.',
+ maelstrom:'Dashing can open a Whirlpool where you stood: 60/80/100% chance by Infusion level.',
+ dethrone:'Chains of War deal +20% damage per Infusion level to elites and bosses.',
+ furyofagod:'Shurikens deal +20% damage per Infusion level to foes below half life.',
+ tidalforce:'Dashing can crash a Tidal Wave at your landing: 60/80/100% chance by Infusion level.',
+ arclightning:'Chain Lightning deals +20% damage per Infusion level to elites and bosses.',
+ dragonfire:'Breath of Fire can breathe again: 35/50/65% multicast chance by Infusion level.',
+ thoroughharvest:'Sickles fly as true projectiles, faster and +20% damage per Infusion level.',
+ spreadofdarkness:'A Cursed enemy dying can trigger Black Serpents: 50/70/90% chance by Infusion level.',
+ icecover:'An enemy thawing from Frozen can open a Frost Zone beneath it: 50/70/90% chance by Infusion level.',
+ fistbyfist:'Rock Hands pummel for a share of your final Attack damage, growing with Infusion level.',
+ sunkenbounty:'Gush can shake loose a pile of gold: 50/70/90% chance by Infusion level.',
+ electricfield:'Lightning Orbs explode the instant they appear.',
+ blademaster:'Blades deal +20% damage per Infusion level while you stand still.',
+ chronology:'Time Field returns 20% faster per Infusion level, smaller and shorter-lived.',
+ buildingacase:'Light Rays grow +2% damage per Infusion level for every level you have gained this run.',
+ cycleofwater:'Water Nova knocks enemies back far harder, scaling with Infusion level.',
+ tectonicresponse:'Being hit can answer with Landslide: 40/60/80% chance by Infusion level.',
+ firefromabove:'Meteor fire dissipates instantly — no burning ground — and meteors hit +15% harder per Infusion level.',
+ obedience:'Grappling Hook hooks +1 additional enemy per Infusion level.',
+ firestorm:'Flare bounces to another nearby enemy, +1 bounce per Infusion level.',
+ firstandlast:'Lightning Bolts deal +25% damage per Infusion level to undamaged foes.',
+ elementalforce:'Water Octopus deals +6% damage per Infusion level for each blessing type you do not own.',
+ gemobelisks:'Force periodically spawns a large XP gem away from you, richer with Infusion level.',
+ burstfromwithin:'Combust explosions deal +8% damage per Infusion level for each blessing type you do not own.',
+ legday:'Rock Shield rocks orbit faster with each Infusion level.',
+ iceencapsulation:'Dashing chills enemies at your landing, and from Infusion II the ring also damages and can freeze.',
+ jumpscare:'Fear aura damage rises the closer a foe stands, scaling with Infusion level.',
+ conviction:'Radiance deals +20% damage per Infusion level to foes above 70% life.',
+ magnetize:'A fallen Terracotta Soldier can leave a Magnet: 40/60/80% chance by Infusion level.',
+ biteoffrost:'Frost Wolf bites can Freeze: 20/30/40% chance by Infusion level.',
+ twobecomeone:'Your Clone strikes for a share of your final Attack damage, growing with Infusion level, and cannot be charmed.',
+ itsallenergy:'Lightning Lynx kills can drop a Wing at the published chances, rising with Infusion level and blessing rarity.',
+ greaterserpent:'Your Sea Serpent grows longer: bigger, faster, harder-hitting with each Infusion level.',
+ thetitan:'Stone Golem attacks raise your maximum life for a time; it cannot be charmed.',
+ wareffort:'Blood Sword attacks can provoke an enemy sword to slash at you — war cuts both ways.',
+ fireway:'Fire Elementals leave a burning path behind them.',
+ snowstormguide:'The Crystalline Deer aura also heals you while you stand near it, scaling with Infusion level.',
+ risefromtomb:'Every few Necromancy skeletons rise as archers, shooting from range.',
+ creaturesdark:'Raven attacks can restore your life, scaling with Infusion level.',
+ bindinglight:'Sword of Justice attacks can Charm foes pacified: 20/30/40% chance by Infusion level.',
+ servantslaw:'Arbiter attacks can Smite, and Arbiters hit stunned foes harder, scaling with Infusion level.'};
 const S4_BLESS_BY_ID={}; BLESSINGS.forEach(b=>S4_BLESS_BY_ID[b.id]=b);
 const S4_INF_BY_ID={}; INFUSIONS.forEach(b=>S4_INF_BY_ID[b.id]=b);
 /* ================= STAGE 4 ENGINE ================= */
@@ -9552,12 +9697,12 @@ const S4_FX_TXT={hitStun:'Attack hits can Stun',hitFear:'Attack hits can apply F
  msToAtk:'Attack Damage draws on your Movement Speed',armorToLife:'Armor bonuses convert to Life',regenToDmg:'Regeneration converts to Damage — but you cannot heal',
  packBoots:'Movement Speed draws on Summon speed',loreDmg:'Damage grows with every Unique you have claimed',heroDmg:'Pure Damage — at the cost of every other blessing type',
  godOfWarLite:'Deal +25% damage — and take +25% damage',strikeAgain:'Strikes have a chance to trigger again',allGods:'Favored by all gods: better blessing offers of every tier',
- hitHealPickup:'Being hit can drop a Heart pickup',notInForm:'While not in a druid form: its bonuses stand (this game\u2019s heroes hold no forms)',skeletonXp:'Skeletons can drop extra XP shards',
- bearForm:'While in Bear form: its bonuses stand (this game\u2019s heroes hold no forms)',maxBlessUp:'Max-level blessings deal +50% more',evadeShift:'Evading can trade Armor for Evasion',
+ hitHealPickup:'Being hit can drop a Heart pickup',notInForm:'While not in a form: +15% Attack Speed',skeletonXp:'Skeletons can drop extra XP shards',
+ bearForm:'Bear Form: every 24s you take bear shape for 8s — +30% Damage, +40 Armor, double knockback',maxBlessUp:'Max-level blessings deal +50% more',evadeShift:'Evading can trade Armor for Evasion',
  noWeaponAtk:'Attack Damage while no weapon is equipped (your hands are never empty here)',
  noHeal:'You cannot restore life',noXp:'You cannot gain experience',noSummonSlots:'No Summon slots — the lone wolf needs none',noOtherSlots:'Only Dash blessings may be offered',
  noFatesNoDice:'Fate cannot reach you: no Fates blessings, no dice',noMasterOffers:'Master blessings will not be offered',noAlterReroll:'Infinite Banishes — but no Alterations or Rerolls',
- sumSlotsNote:'',octopusUp:'Your Water Octopus strikes faster',serpentUp:'Your Sea Serpent grows longer',penitent:'Attackers can be Pacified; enemies act and aim worse',
+ sumSlotsNote:'',octopusUp:'Your Water Octopus strikes faster',serpentUp:'Your Sea Serpent grows longer (bigger, faster, harder-hitting); without the blessing, a lesser sea serpent answers instead',penitent:'Attackers can be Pacified; enemies act and aim worse',
  interactHeal:'Interacting with the world restores you',expertPower:'Your Expert blessings deal more damage',summonToAtk:'Attack Damage draws on your Summon Damage bonus'};
 function s4FxText(fx){ return S4_FX_TXT[fx]||('Unique effect — '+fx); }
 /* ---------- player stage-4 state (lazy) ---------- */
@@ -9599,6 +9744,7 @@ function recalc(){
   if(s4HasFx('regenToDmg')) s.dmg+=s.regen*8;
   if(s4HasFx('packBoots')) s.msf+= (s.sumMs||0)*2;
   if(s4HasFx('evadeShift')){ s.evasion+=(S.misE||0); s.armor=Math.max(0,s.armor-(S.misA||0)); } /* Misstep: evades trade Armor for Evasion */
+  if(s4HasFx('notInForm')&&!(S.bearT>0)) s.aspd+=15; /* Madness: while not in a form, +15% Attack Speed */
   if(s4HasFx('loreDmg')){ let n=0; for(const sl in P.gear) if(P.gear[sl]&&P.gear[sl].unique) n++; s.dmg+=n*3; }
   s.dmg+=S.perm.dmg+(S.goldDmg||0)+(S.slothDmg||0)+(S.sharpen||0);
   s.status+=S.perm.status; s.power+=S.perm.power; s.cast+=S.perm.cast; s.summon+=S.perm.summon+(S.summonPerm||0);
@@ -9710,7 +9856,8 @@ function s4StatusTick(dt){
     if(e.dead||e.hp<=0) continue; s4Enemy(e); const S=e.st;
     for(const k of ['burn','rupt','poison','mark','weak','fear','immob','chrono','pacify']) if(S[k]>0){ S[k]-=dt;
       if(S[k]<=0){ const pu=s4BlessRec('purification'); if(pu&&G.time-(e.purifT||0)>1&&s4Proc(30*s4Scale(pu))){ e.purifT=G.time; applyStatus(e,'smite'); } } } /* Purification: losing a status can Smite (1s per-enemy ICD stops smite-stun chains) */
-    if(S.frozen>0){ S.frozen-=dt; if(S.frozen<=0) e.frostImmT=3; }
+    if(S.frozen>0){ S.frozen-=dt; if(S.frozen<=0){ e.frostImmT=3;
+      const _ic=s4Inf('icecover'); if(_ic>0&&Math.random()<0.3+0.2*_ic){ const _fz=s4BlessRec('frostzones'); if(_fz) s4MakeZone(e.x,e.y,74,3,'frostzone',40,s4Scale(_fz)); } } }
     if(S.stun>0){ S.stun-=dt; if(S.stun<=0) e.stunImmT=6; }
     if(e.frostImmT>0)e.frostImmT-=dt; if(e.stunImmT>0)e.stunImmT-=dt;
     if(e.chillT>0){ e.chillT-=dt; if(e.chillT<=0) e.chillStacks=0; }
@@ -9745,6 +9892,7 @@ function s4TypeMul(t){
   if(s4HasFx('heroDmg')) pct+=40;
   if(s4HasFx('expertPower')){ for(const id in P.bless){ if(P.bless[id].rar>=2){ pct+=25; break; } } } /* Pink Snapper: Expert+ blessings empower you */
   if(s4HasFx('dashingDmg')&&P.dashT>0) pct+=40;
+  if(S.bearT>0) pct+=30; /* Bear Form */
   if(s4HasFx('whistling')&&t==='attack') pct+=15;
   if(P.gemStacks>0) pct+=0.5*Bmult('gemhigh')*P.gemStacks;
   pct+=(S.dynAtk||0)+(S.fanaticT>0?S.fanatic*2:0);
@@ -9831,7 +9979,7 @@ function s4OnAttackHit(e,dmg,crit,opts){
   /* Blood Swords (was dead in the shadowed legacy damageEnemy) */
   const bs=s4BlessRec('bloodswords');
   if(bs&&s4Proc(15*s4Scale(bs))&&G.allies.filter(a=>a.kind==='sword').length<3){
-    G.allies.push({kind:'sword',spr:'skeletonAlly',x:P.x+rand(-24,24),y:P.y+rand(-24,24),r:12,hp:80,dmg:20*(1+P.stats.summon/100),spd:230,atkT:0,life:14});
+    G.allies.push({kind:'sword',tag:'b:bloodswords:proc',spr:'skeletonAlly',x:P.x+rand(-24,24),y:P.y+rand(-24,24),r:12,hp:80,dmg:20*(1+P.stats.summon/100),spd:230,atkT:0,life:14});
     if(typeof spotFx==='function') spotFx(4180,P.x,P.y,{h:1.1});
   }
   if((s.healHit||0)>0&&s4Proc(s.healHit)) healPlayer(1,true); /* gear affix: heal 1 on attack hit */
@@ -9858,26 +10006,39 @@ function s4StrikeEff(eff,e,mult,sc,status){
   if(!s4StrikeEff._again&&s4HasFx('strikeAgain')&&s4Proc(20)){ s4StrikeEff._again=true; s4StrikeEff(eff,e,mult,sc,status); s4StrikeEff._again=false; splat(e.x,e.y-30,'Again!','#ffb52e',12); } /* Scorpion Queen: strikes can trigger again */
   const R=(92)*(1+(P.stats.area+P.stats.strikeArea||0)/100);
   if(status) applyStatus(e,status);
-  if(eff==='breath'){ for(const e2 of G.enemies){ const dx=e2.x-P.x, dy=e2.y-P.y; if(Math.hypot(dx,dy)<170*R/92&&dx*P.face>0){ damageEnemy(e2,base,{type:'strike',noRider:true,col:'#ff8c3a'}); applyStatus(e2,'burn'); } } if(typeof spotFx==='function'){ spotFx(1,P.x,P.y,{h:1.4}); spotFx(54,e.x,e.y,{h:1.1}); } blessSfx('flames_of_zamorak',0.8,500); }
-  else if(eff==='chains'){ if(typeof spotFx==='function') spotFx(1356,P.x,P.y,{h:'ground'}); blessSfx('earthwave_hit',0.7,500); for(const e2 of G.enemies) if(Math.hypot(e2.x-P.x,e2.y-P.y)<125*R/92) { damageEnemy(e2,base,{type:'strike',noRider:true,kb:{x:(e2.x-P.x)*2,y:(e2.y-P.y)*2}}); applyStatus(e2,'rupt'); } }
+  if(eff==='breath'){ for(const e2 of G.enemies){ const dx=e2.x-P.x, dy=e2.y-P.y; if(Math.hypot(dx,dy)<170*R/92&&dx*P.face>0){ damageEnemy(e2,base,{type:'strike',noRider:true,col:'#ff8c3a'}); applyStatus(e2,'burn'); } } if(typeof spotFx==='function'){ spotFx(1,P.x,P.y,{h:1.4}); spotFx(54,e.x,e.y,{h:1.1}); } blessSfx('flames_of_zamorak',0.8,500); const _df=s4Inf('dragonfire'); if(_df>0&&!s4StrikeEff._df&&Math.random()<0.2+0.15*_df){ s4StrikeEff._df=true; s4StrikeEff('breath',e,mult,sc,status); s4StrikeEff._df=false; } }
+  else if(eff==='chains'){ if(typeof spotFx==='function') spotFx(1356,P.x,P.y,{h:'ground'}); blessSfx('earthwave_hit',0.7,500); const _dth=s4Inf('dethrone'); for(const e2 of G.enemies) if(Math.hypot(e2.x-P.x,e2.y-P.y)<125*R/92) { damageEnemy(e2,base*((e2.elite||e2.boss)?1+0.2*_dth:1),{type:'strike',noRider:true,kb:{x:(e2.x-P.x)*2,y:(e2.y-P.y)*2}}); applyStatus(e2,'rupt'); } }
   else if(eff==='chain'){ let targets=[e], cur=e; const hit=new Set([e]);
-    for(let i=0;i<4;i++){ if(!cur) break; damageEnemy(cur,base*(i?0.75:1),{type:'strike',noRider:true,col:'#ffe83d'}); if(typeof spotFx==='function'){ spotFx(76,cur.x,cur.y,{h:'ground'}); spotFx(82,cur.x,cur.y,{h:1.1}); } blessSfx('saradomin_strike',0.7,400);
+    const _arc=s4Inf('arclightning'); for(let i=0;i<4;i++){ if(!cur) break; damageEnemy(cur,base*(i?0.75:1)*((cur.elite||cur.boss)?1+0.2*_arc:1),{type:'strike',noRider:true,col:'#ffe83d'}); if(typeof spotFx==='function'){ spotFx(76,cur.x,cur.y,{h:'ground'}); spotFx(82,cur.x,cur.y,{h:1.1}); } blessSfx('saradomin_strike',0.7,400);
       let nx=null,bd=1e12; for(const e2 of G.enemies){ if(hit.has(e2)) continue; const d=dist2(cur,e2); if(d<bd){bd=d;nx=e2;} } hit.add(nx); cur=(nx&&bd<200*200)?nx:null; } }
-  else if(eff==='phantom'){ G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:330,dmg:base,from:'phantom',spot:1856,life:1.6,r:7,col:'#c05cff',target:e}); applyStatus(e,'curse'); e.hp-=e.hp*0.02; }
-  else if(eff==='shards'||eff==='sickles'||eff==='missiles'||eff==='shuriken'){ damageEnemy(e,base,{type:'strike',noRider:true,col:eff==='shards'?'#aee6ff':'#d6ebff'});
+  else if(eff==='phantom'){ const _sm=s4Inf('soulmirror'); G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:330,dmg:base+(w?w.dmg:20)*s4TypeMul('strike')*0.25*_sm,from:'phantom',spot:1856,life:1.6,r:7,col:'#c05cff',target:e}); applyStatus(e,'curse'); e.hp-=e.hp*0.02; }
+  else if(eff==='shards'||eff==='sickles'||eff==='missiles'||eff==='shuriken'){
     /* shards: peng_icelord_icicle_proj 1017 + ice_rush_impact 361;
        shuriken: proven absent from every archive — coa_throwaxe_arrav
        3014 spinning thrown weapon; sickles: silver sickle (b) item
        2963 model in fx bundle, thrown-blade spotanim 1921 + genuine
        sickle_slash; missiles: tumekens_shadow_travel 2126 */
-    if(typeof spotFx==='function'){ if(eff==='shards'){ spotFx(1017,e.x,e.y,{h:1.1}); spotFx(361,e.x,e.y,{h:1.1}); blessSfx('ice_rush_impact',0.65,400); }
-      else if(eff==='missiles'){ spotFx(2126,e.x,e.y,{h:1.1}); spotFx(2127,e.x,e.y,{h:1.1}); blessSfx('shadow_barrage_impact',0.65,400); }
-      else if(eff==='shuriken'){ spotFx(3014,e.x,e.y,{h:1.1}); blessSfx('throwingaxe',0.7,350); }
-      else { spotFx(1921,e.x,e.y,{h:1.1}); blessSfx('sickle_slash',0.7,350); } }
-    for(const e2 of G.enemies){ if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<70*R/92) damageEnemy(e2,base*0.6,{type:'strike',noRider:true}); } }
-  else if(eff==='spike'){ damageEnemy(e,base,{type:'strike',noRider:true,col:'#d8a24a'}); applyStatus(e,'stun'); if(typeof spotFx==='function'){ spotFx(2324,e.x,e.y,{h:'ground'}); spotFx(2508,e.x,e.y,{h:'ground'}); } blessSfx('earthsurge_hit',0.7,450); }
+    if(eff==='missiles'){ /* Energy Release: true homing missiles, velocity scales with Infusion level */
+      const _er=s4Inf('energyrelease');
+      G.projs.push({x:P.x,y:P.y-12,vx:0,vy:0,spd:380+140*_er,dmg:base,from:'phantom',spot:2126,life:1.6,r:6,col:'#d6ebff',target:e,splash:0.6});
+      blessSfx('shadow_barrage_impact',0.65,400);
+    } else if(eff==='sickles'){ /* Thorough Harvest: sickles fly, faster and harder per Infusion level */
+      const _th=s4Inf('thoroughharvest');
+      G.projs.push({x:P.x,y:P.y-12,vx:0,vy:0,spd:420+120*_th,dmg:base*(1+0.2*_th),from:'phantom',spot:1921,life:1.4,r:6,col:'#d6ebff',target:e,splash:0.6});
+      blessSfx('sickle_slash',0.7,350);
+    } else {
+      let _dmg=base;
+      if(eff==='shards'){ const _di=s4Inf('deepice'); if(_di>0) _dmg*=1+0.08*_di*(e.chillStacks||0)+((e.st&&e.st.frozen>0)?0.3*_di:0); } /* Deep Ice */
+      if(eff==='shuriken'){ const _fg=s4Inf('furyofagod'); if(_fg>0&&e.hp<e.maxHp*0.5) _dmg*=1+0.2*_fg; } /* Fury of a God */
+      damageEnemy(e,_dmg,{type:'strike',noRider:true,col:eff==='shards'?'#aee6ff':'#d6ebff'});
+      if(typeof spotFx==='function'){ if(eff==='shards'){ spotFx(1017,e.x,e.y,{h:1.1}); spotFx(361,e.x,e.y,{h:1.1}); blessSfx('ice_rush_impact',0.65,400); }
+        else { spotFx(3014,e.x,e.y,{h:1.1}); blessSfx('throwingaxe',0.7,350); } }
+      for(const e2 of G.enemies){ if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<70*R/92) damageEnemy(e2,_dmg*0.6,{type:'strike',noRider:true}); }
+    }
+  }
+  else if(eff==='spike'){ const _os=s4Inf('onestrike'); damageEnemy(e,base,{type:'strike',noRider:true,col:'#d8a24a',forceCrit:_os>0&&Math.random()<0.2+0.15*_os}); applyStatus(e,'stun'); if(typeof spotFx==='function'){ spotFx(2324,e.x,e.y,{h:'ground'}); spotFx(2508,e.x,e.y,{h:'ground'}); } blessSfx('earthsurge_hit',0.7,450); }
   else if(eff==='wave'){ if(typeof spotFx==='function'){ spotFx(162,P.x+P.face*90,P.y,{h:1.0}); spotFx(163,P.x+P.face*170,P.y,{h:1.0}); } blessSfx('waterwave_cast_and_fire',0.75,500); for(const e2 of G.enemies){ const dx=e2.x-P.x; if(Math.abs(e2.y-P.y)<90&&dx*P.face>0&&Math.abs(dx)<240){ damageEnemy(e2,base,{type:'strike',noRider:true,kb:{x:P.face*160,y:0},col:'#4dc3ff'}); } } }
-  else if(eff==='tornado'){ s4MakeZone(e.x,e.y,95*R/92,2.6,'tornado',mult,sc); }
+  else if(eff==='tornado'){ const _z=s4MakeZone(e.x,e.y,95*R/92,2.6,'tornado',mult,sc); if(_z) _z.helix=s4Inf('cyclonehelix'); }
   else if(eff==='hurricane'){ s4MakeZone(e.x,e.y,150*R/92,3.6,'tornado',mult,sc); }
   else if(eff==='whirlpool'){ s4MakeZone(e.x,e.y,110*R/92,2.8,'whirlpool',mult,sc); }
   else damageEnemy(e,base,{type:'strike',noRider:true});
@@ -9892,7 +10053,7 @@ function s4StrikeEff(eff,e,mult,sc,status){
 function s4MakeZone(x,y,r,dur,kind,mult,sc){
   if(!G.zones) G.zones=[];
   dur=dur*(1+(((G.P&&G.P.stats&&G.P.stats.dur)||0))/100); /* Duration affix wired (was dead) */
-  G.zones.push({x,y,r,t:0,dur,kind,mult,sc:sc||1,tickT:0});
+  const _z={x,y,r,t:0,dur,kind,mult,sc:sc||1,tickT:0}; G.zones.push(_z);
   if(kind==='tornado'){ blessSfx('varl_pm_boss_blue_tornado_spawn_01',0.85,600); blessSfx('varl_pm_boss_blue_tornado_loop_01',0.6,1500); }
   else if(kind==='whirlpool'||kind==='vortex') blessSfx('whirlpool',0.8,700);
   else if(kind==='fire') blessSfx('zamorak_flame',0.55,500);
@@ -9902,6 +10063,7 @@ function s4MakeZone(x,y,r,dur,kind,mult,sc){
   else if(kind==='wall') blessSfx('earthwave_hit',0.7,700);
   else if(kind==='timefield') blessSfx('clock_tick_1',0.7,900);
   if(G.zones.length>40) G.zones.shift();
+  return _z;
 }
 /* ================= PLAYER ATTACK (weapon archetypes) ================= */
 function playerAttack(dt){
@@ -9917,7 +10079,7 @@ function playerAttack(dt){
   if(!best||bd>range*range) return;
   P.atkT=rate; P.swingT=0.14; P.atkMoveT=0.3; P.face=best.x>=P.x?1:-1; P.atkPulse=G.time; P.atkTarget=best;
   const dmgBase=w.dmg*playerDamageMul()*rand(.9,1.12)*(arch==='staff'?(1+(s.cast||0)/100):1); /* staff basics use Cast% */
-  const kbMul=1+(s.kb||0)/100;
+  const kbMul=(1+(s.kb||0)/100)*((S.bearT>0)?2:1); /* Bear Form mauls */
   if(A.proj){
     let n=1+Math.floor((s.projAtk||0)+(w.projBase?w.projBase-1:0)+(S.geminiArm?1:0)); S.geminiArm=false;
     /* Ranged/magic crit pre-roll (owner rule, as melee): the crit is
@@ -9941,15 +10103,24 @@ function playerAttack(dt){
        Already facing the target: loosed the same frame. The cast
        sound starts with the cast animation; the arrow/crossbow
        release sound plays at launch, with the projectile. */
+    const wname2=w.baseName||w.name||'';
+    const specRM=specCrit2?(SPEC_RM[wname2]||null):null;
+    if(specRM&&specRM[0]) P.specCrit={pulse:P.atkPulse,seq:specRM[0]}; /* hero plays the genuine special sequence */
     const pend=G.pendingShots||(G.pendingShots=[]);
-    pend.push({t0:G.time,arch:arch,n:n,spd:spd,dmg:dmgBase,kb:kbMul,target:best,wclass:entWeaponClass(w),wname:w.baseName||w.name||'',specCrit:specCrit2});
+    pend.push({t0:G.time,arch:arch,n:n,spd:spd,dmg:dmgBase,kb:kbMul,target:best,wclass:entWeaponClass(w),wname:wname2,specCrit:specCrit2,specRM:specRM});
     if(pend.length>3) pend.shift();
     if(arch==='staff'){ SFX.cast(w);
       /* genuine casting spotanim on the hero, with the cast animation:
-         sanguinesti 1540, else fireblast_casting 129 */
-      if(typeof spotFx==='function') spotFx(/sanguinesti/i.test(w.baseName||w.name||'')?1540:(/tumeken/i.test(w.baseName||w.name||'')?2125:129),P.x,P.y,{follow:true,h:'ground'});
+         sanguinesti 1540, tumeken 2125, volatile 1760, eldritch 1762,
+         warped 2567, else fireblast_casting 129 (generic set, named) */
+      const castSpot=/sanguinesti/i.test(wname2)?1540:(/tumeken/i.test(wname2)?2125:(/volatile/i.test(wname2)?1760:(/eldritch/i.test(wname2)?1762:(/warped/i.test(wname2)?2567:129))));
+      if(typeof spotFx==='function') spotFx(castSpot,P.x,P.y,{follow:true,h:'ground'});
     }
-    if(specCrit2&&(arch==='bow'||arch==='thrown')&&typeof spotFx==='function') spotFx(246,P.x,P.y,{follow:true,h:1.0}); /* genuine special-attack glow */
+    if(specRM&&typeof spotFx==='function'){
+      if(specRM[1]) spotFx(specRM[1],P.x,P.y,{follow:true,h:1.0}); /* genuine special launch/glow spotanim */
+      if(/staff of the dead/i.test(wname2)) spotFx(1229,P.x,P.y,{follow:true,h:1.0}); /* sotd_special_extra overlay */
+      if(/sanguinesti/i.test(wname2)) healPlayer(P.stats.maxHp*0.02,true); /* its passive identity: the crit heals */
+    } else if(specCrit2&&typeof spotFx==='function') spotFx(arch==='staff'?247:246,P.x,P.y,{follow:true,h:1.0}); /* genuine special-attack glow */
   } else {
     /* Melee crit pre-roll (same formula as damageEnemy; guideCrit
        consumed exactly once, here): a crit swing IS the weapon's
@@ -9995,7 +10166,7 @@ function hurtPlayer(amount,srcx,srcy){
     if(s4HasFx('evadeBuff')){ S.evadePowT=3; } if(s4HasFx('evadeShift')&&Math.random()<0.4){ S.misE=(S.misE||0)+2; S.misA=(S.misA||0)+1; } return; }
   if(s4HasFx('turtleBlock')&&Math.random()*100<(s.armor||0)/100){ splat(P.x,P.y,'Blocked!','#ffd75e',13); P.invuln=0.4; burst(P.x,P.y,'#ffd75e',8,110,3); return; }
   if(P.shieldUp){ if(s4HasFx('blockDashDmg')) s4P().blockDashArm=true; P.shieldUp=false; P.shieldT=12; splat(P.x,P.y,'Blocked!','#6fc2ff',14); P.invuln=0.5; SFX.block(); playUiSfx('redemption',0.8,150); if(typeof spotFx==='function') spotFx(436,P.x,P.y,{follow:true,h:'ground'}); return; }
-  let armor=s.armor||0; if(S.catT>0) armor+=30; if(S.iceT>0) armor+=80;
+  let armor=s.armor||0; if(S.catT>0) armor+=30; if(S.iceT>0) armor+=80; if(S.bearT>0) armor+=40; /* Bear Form hide */
   let dmg=amount*(1-Math.min(75,armor*0.25+(s.dmgTakenDown||0))/100);
   if(s.takenUp) dmg*=1+s.takenUp/100;
   if(s4HasFx('godOfWarLite')) dmg*=1.25; /* Fall of the King: take more, too */
@@ -10017,8 +10188,8 @@ function hurtPlayer(amount,srcx,srcy){
     if(s4HasFx('forgiver')){ src.forgiven=(src.forgiven||0)+0.1; }
     const fr=s4BlessRec('fear'); if(fr&&Math.random()<0.5) applyStatus(src,'fear');
     const rp=s4BlessRec('reprisal'); if(rp&&s4Proc(30*s4Scale(rp)*0.5)) applyStatus(src,'smite');
-    const sj=s4BlessRec('swordofjustice'); if(sj&&s4Proc(20*s4Scale(sj)*0.5)) G.allies.push({kind:'sword',spr:'skeletonAlly',x:P.x+rand(-24,24),y:P.y+rand(-24,24),r:12,hp:80,dmg:14*(1+s.summon/100),spd:230,atkT:0,life:14});
-    if(s4Inf('tectonicresponse')>0&&s4BlessRec('landslide')) s4CastEff('landslide',src,55,s4Scale(P.bless['landslide']));
+    const sj=s4BlessRec('swordofjustice'); if(sj&&s4Proc(20*s4Scale(sj)*0.5)) G.allies.push({kind:'sword',tag:'b:swordofjustice:proc',spr:'skeletonAlly',x:P.x+rand(-24,24),y:P.y+rand(-24,24),r:12,hp:80,dmg:14*(1+s.summon/100),spd:230,atkT:0,life:14});
+    { const _tr=s4Inf('tectonicresponse'); if(_tr>0&&s4BlessRec('landslide')&&G.time-(s4P().tectT||0)>3&&Math.random()<0.2+0.2*_tr){ s4P().tectT=G.time; s4CastEff('landslide',src,55,s4Scale(P.bless['landslide']),null,'landslide'); } }
   }
   if(P.hp<=0){
     if(P.revivals>0){ P.revivals--; P.revivalsSpent=(P.revivalsSpent||0)+1; P.hp=P.stats.maxHp*0.5; P.invuln=2;
@@ -10066,14 +10237,16 @@ function killEnemy(e){
   /* necromancy (Mort) */
   const nm=s4BlessRec('necromancy');
   if(nm&&s4Proc(6*s4Scale(nm))){ const sk=G.allies.filter(a=>a.kind==='skeleton').length;
-    if(sk<4) G.allies.push({kind:'skeleton',spr:'skeletonAlly',x:e.x,y:e.y,r:13,hp:60,dmg:9*(1+P.stats.summon/100),spd:180,atkT:0,life:(e.st&&e.st.curse>0)?40:25}); }
+    if(sk<4){ S.necroN=(S.necroN||0)+1; const _arch=s4Inf('risefromtomb')>0&&(S.necroN%3===0); /* Rise From Your Tomb: every 3rd rises an archer */
+      G.allies.push({kind:'skeleton',spr:'skeletonAlly',x:e.x,y:e.y,r:13,hp:60,dmg:9*(1+P.stats.summon/100),spd:180,atkT:0,archer:_arch,life:(e.st&&e.st.curse>0)?40:25});
+      if(_arch) splat(e.x,e.y-30,'Skeleton archer!','#c05cff',12); } }
   /* malady: the dying spread their statuses */
   if(s4BlessRec('malady')){ for(const e2 of G.enemies){ if(e2===e||e2.dead) continue; if(Math.hypot(e2.x-e.x,e2.y-e.y)>130) continue;
     for(const k of ['burn','poison','rupt','mark','weak','chrono']) if(e.st[k]>0&&!(e2.st[k]>0)) applyStatus(e2,k); if(e.chillStacks>0&&e2.chillStacks===0) applyStatus(e2,'chill'); } }
   /* incineration / combust */
   if(e.st&&e.st.burn>0){ const inc=s4BlessRec('incineration'); if(inc) s4MakeZone(e.x,e.y,58,2.5,'fire',40,s4Scale(inc));
     const cb=s4BlessRec('combust'); if(cb){ S.combustN++; if(S.combustN>=5){ S.combustN=0; const sc=s4Scale(cb);
-      burst(e.x,e.y,'#ff8c3a',18,190,4); for(const e2 of G.enemies){ if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<95) damageEnemy(e2,(P.gear.weapon?P.gear.weapon.dmg:20)*s4TypeMul('power')*1.2*sc,{type:'power',noRider:true,kb:{x:(e2.x-e.x)*2,y:(e2.y-e.y)*2},col:'#ff8c3a'}); } } } }
+      burst(e.x,e.y,'#ff8c3a',18,190,4); const _bfw=1+0.08*s4Inf('burstfromwithin')*s4EmptyTypes(); for(const e2 of G.enemies){ if(e2!==e&&Math.hypot(e2.x-e.x,e2.y-e.y)<95) damageEnemy(e2,(P.gear.weapon?P.gear.weapon.dmg:20)*s4TypeMul('power')*1.2*sc*_bfw,{type:'power',noRider:true,kb:{x:(e2.x-e.x)*2,y:(e2.y-e.y)*2},col:'#ff8c3a'}); } } } }
   /* mayhem: cursed elite/boss deaths feed permanent Status damage */
   if(s4BlessRec('mayhem')&&(e.elite||e.boss)&&e.st&&e.st.curse>0){ S.perm.status+=3*s4Scale(s4BlessRec('mayhem')); recalc(); toast('Mayhem: permanent Status Damage grows','#c05cff'); }
   /* frozen treasure */
@@ -10086,6 +10259,7 @@ function killEnemy(e){
   } else if(Math.random()<0.016){
     G.loots.push({x:e.x,y:e.y,item:s4GenGear(pick(S4_SLOT_ORDER),Math.random()<0.6?0:1),t:0});
   }
+  { const _sod=s4Inf('spreadofdarkness'); if(_sod>0&&e.st&&e.st.curse>0&&G.time-(S.sodT||0)>1.5&&Math.random()<0.3+0.2*_sod){ S.sodT=G.time; const _bs=s4BlessRec('blackserpents'); if(_bs) s4CastEff('serpents',e,65,s4Scale(_bs),'curse','blackserpents'); } }
   maybeCondenseGems(e.x,e.y); /* an over-full gem field condenses into a Red Gem */
   e.dead=true;
 }
@@ -10200,19 +10374,21 @@ function magnetizeRoll(x,y){
 }
 /* ================= ZONES / CASTS / POWERS / SUMMONS ================= */
 function s4Inf(id){ const S=G&&G.P?G.P.s4:null; return (S&&S.infLevels&&S.infLevels[id])||0; }
+function s4EmptyTypes(){ if(!G||!G.P.bless) return 6; const seen={}; for(const id in G.P.bless){ const d=S4_BLESS_BY_ID[id]; if(d) seen[d.type]=1; }
+  return ['attack','dash','strike','cast','power','summon'].filter(t=>!seen[t]).length; } /* slot-defined riders count unowned types (no type slots here) */
 function s4ZoneTick(dt){
   const P=G.P, w=P.gear.weapon, wd=w?w.dmg:20;
   for(const z of (G.zones||[])){
     z.t+=dt; z.tickT-=dt;
-    if(z.tickT<=0){ z.tickT=0.3;
+    if(z.tickT<=0){ z.tickT=z.helix?0.3/(1+0.3*z.helix):0.3;
       const tickMul=(z.mult||40)/100*z.sc*0.3;
       for(const e of G.enemies){ if(e.dead) continue; const d=Math.hypot(e.x-z.x,e.y-z.y);
-        if(z.kind==='tornado'||z.kind==='whirlpool'){ if(d<z.r+e.r&&d>6){ e.x-=(e.x-z.x)/d*26; e.y-=(e.y-z.y)/d*26; } if(d<z.r) damageEnemy(e,wd*s4TypeMul('strike')*tickMul,{type:'strike',noRider:true,noCrit:true,silent:true}); }
+        if(z.kind==='tornado'||z.kind==='whirlpool'){ if(d<z.r+e.r&&d>6){ const _pull=26*(1+0.4*(z.helix||0)); e.x-=(e.x-z.x)/d*_pull; e.y-=(e.y-z.y)/d*_pull; } if(d<z.r) damageEnemy(e,wd*s4TypeMul('strike')*tickMul,{type:'strike',noRider:true,noCrit:true,silent:true}); }
         else if(d<z.r+e.r){
           if(z.kind==='fire'){ damageEnemy(e,wd*s4TypeMul('power')*tickMul,{type:'power',noRider:true,noCrit:true,silent:true}); if(Math.random()<0.4) applyStatus(e,'burn'); }
           else if(z.kind==='frostzone'){ damageEnemy(e,wd*s4TypeMul('cast')*tickMul,{type:'cast',noRider:true,noCrit:true,silent:true}); applyStatus(e,'chill'); }
           else if(z.kind==='timefield'){ damageEnemy(e,wd*s4TypeMul('cast')*tickMul,{type:'cast',noRider:true,noCrit:true,silent:true}); applyStatus(e,'chrono'); }
-          else if(z.kind==='hands'){ damageEnemy(e,wd*s4TypeMul('cast')*tickMul,{type:'cast',noRider:true,silent:true}); }
+          else if(z.kind==='hands'){ damageEnemy(e,z.fist?wd*playerDamageMul()*(0.35+0.15*z.fist)*z.sc*0.3:wd*s4TypeMul('cast')*tickMul,{type:'cast',noRider:true,silent:true}); }
           else if(z.kind==='ray'){ damageEnemy(e,wd*s4TypeMul('cast')*tickMul*1.6,{type:'cast',noRider:true,silent:true}); }
           else if(z.kind==='wall'){ damageEnemy(e,wd*0.3,{type:'dash',noRider:true,noCrit:true,silent:true,kb:{x:(e.x-z.x)*1.5,y:(e.y-z.y)*1.5}}); }
           else if(z.kind==='vortex'){ if(d>8){ e.x-=(e.x-z.x)/d*20; e.y-=(e.y-z.y)/d*20; } damageEnemy(e,wd*s4TypeMul('dash')*tickMul,{type:'dash',noRider:true,noCrit:true,silent:true}); }
@@ -10227,26 +10403,26 @@ function s4ZoneTick(dt){
   G.zones=(G.zones||[]).filter(z=>z.t<z.dur);
 }
 function s4CastDamage(mult,sc){ const P=G.P; return (P.gear.weapon?P.gear.weapon.dmg:20)*s4TypeMul('cast')*mult/100*sc; }
-function s4CastEff(eff,target,mult,sc,status){
+function s4CastEff(eff,target,mult,sc,status,srcId){
   const P=G.P, s=P.stats;
   const areaMul=1+((s.area||0)+(s.castArea||0))/100;
   const dmg=s4CastDamage(mult,sc);
   const hitList=[];
   const aoe=(x,y,r,d,type)=>{ for(const e of G.enemies){ if(Math.hypot(e.x-x,e.y-y)<r+e.r){ const dd=s4HasFx('castPerStatus')?d*(1+0.08*countStatuses(e)):d; damageEnemy(e,dd,{type:type||'cast',noRider:true}); hitList.push(e); } } };
-  if(eff==='nova'){ if(typeof spotFx==='function'){ spotFx(157,P.x,P.y,{h:'ground'}); spotFx(1347,P.x,P.y,{h:'ground'}); } blessSfx('firewave_cast_and_fire',0.8,600); aoe(P.x,P.y,135*areaMul,dmg); for(const e of hitList){ e.kbx+=(e.x-P.x)*2.2; e.kby+=(e.y-P.y)*2.2; } }
-  else if(eff==='meteors'){ for(let i=0;i<5;i++){ const t=pick(G.enemies.length?G.enemies:[P]); const x=t.x||P.x, y=t.y||P.y; if(typeof spotFx==='function'){ spotFx(3271,x,y,{h:2.2}); spotFx(3270,x,y,{h:'ground'}); } blessSfx('yama_meteor_impact',0.8,350); aoe(x,y,62*areaMul,dmg); s4MakeZone(x,y,44,2,'fire',30,sc); } }
+  if(eff==='nova'){ if(typeof spotFx==='function'){ spotFx(157,P.x,P.y,{h:'ground'}); spotFx(1347,P.x,P.y,{h:'ground'}); } blessSfx('firewave_cast_and_fire',0.8,600); aoe(P.x,P.y,135*areaMul,dmg); const _kb=2.2*(srcId==='waternova'?(1+0.8*s4Inf('cycleofwater')):1); for(const e of hitList){ e.kbx+=(e.x-P.x)*_kb; e.kby+=(e.y-P.y)*_kb; } }
+  else if(eff==='meteors'){ const _ffa=s4Inf('firefromabove'); for(let i=0;i<5;i++){ const t=pick(G.enemies.length?G.enemies:[P]); const x=t.x||P.x, y=t.y||P.y; if(typeof spotFx==='function'){ spotFx(3271,x,y,{h:2.2}); spotFx(3270,x,y,{h:'ground'}); } blessSfx('yama_meteor_impact',0.8,350); aoe(x,y,62*areaMul,dmg*(1+0.15*_ffa)); if(!_ffa) s4MakeZone(x,y,44,2,'fire',30,sc); } }
   else if(eff==='serpents'){ if(typeof spotFx==='function') spotFx(3353,P.x,P.y,{h:'ground'}); blessSfx('curse_hit',0.7,600); for(let i=0;i<3;i++) G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:340,dmg,from:'phantom',spot:1856,life:1.8,r:7,col:'#4dff6a',target:target||null,curseResolve:true}); }
   else if(eff==='suddenDeath'){ for(const e of G.enemies){ if(!e.elite&&!e.boss&&Math.hypot(e.x-P.x,e.y-P.y)<290) damageEnemy(e,1e9,{noCrit:true,type:'cast',noRider:true,col:'#c05cff'}); } if(typeof spotFx==='function'){ spotFx(383,P.x,P.y,{h:'ground'}); spotFx(86,P.x,P.y,{h:'ground'}); } blessSfx('shadow_barrage_impact',0.85,700); }
   else if(eff==='frostzones'){ const near=G.enemies.slice().sort((a,b)=>dist2(P,a)-dist2(P,b)).slice(0,3); for(const e of near) s4MakeZone(e.x,e.y,74*areaMul,3,'frostzone',mult,sc); if(!near.length) s4MakeZone(P.x+P.face*90,P.y,74*areaMul,3,'frostzone',mult,sc); }
-  else if(eff==='orbs'){ for(let i=0;i<3;i++) s4MakeZone(P.x+rand(-130,130),P.y+rand(-130,130),58,3.2,'orb',mult,sc); }
-  else if(eff==='rays'){ const near=G.enemies.slice().sort((a,b)=>dist2(P,a)-dist2(P,b)).slice(0,3); for(const e of near){ s4MakeZone(e.x,e.y,52,2,'ray',mult,sc); if(typeof spotFx==='function') spotFx(1221,e.x,e.y,{h:1.1}); } }
+  else if(eff==='orbs'){ const _ef=s4Inf('electricfield'); for(let i=0;i<3;i++) s4MakeZone(P.x+rand(-130,130),P.y+rand(-130,130),58,_ef?0.01:3.2,'orb',mult,sc); }
+  else if(eff==='rays'){ const _bac=1+0.02*s4Inf('buildingacase')*(s4P().levelUps||0); const near=G.enemies.slice().sort((a,b)=>dist2(P,a)-dist2(P,b)).slice(0,3); for(const e of near){ s4MakeZone(e.x,e.y,52,2,'ray',mult*_bac,sc); if(typeof spotFx==='function') spotFx(1221,e.x,e.y,{h:1.1}); } }
   else if(eff==='shield'){ P.shieldUp=true; toast('Divine Shield','#6fc2ff'); }
   else if(eff==='judgment'){ for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<720){ damageEnemy(e,dmg,{type:'cast',noRider:true,col:'#ffe9a8'}); if(typeof spotFx==='function') spotFx(4011,e.x,e.y,{h:'ground'}); } if(typeof spotFx==='function') spotFx(353,P.x,P.y,{h:'ground'}); blessSfx('saradomin_strike',0.85,700); }
   else if(eff==='quake'){ for(const e of G.enemies){ damageEnemy(e,dmg,{type:'cast',noRider:true,col:'#d8a24a'}); applyStatus(e,'stun'); } if(typeof spotFx==='function'){ spotFx(1356,P.x,P.y,{h:'ground'}); spotFx(60,P.x,P.y,{h:'ground'}); } blessSfx('earthsurge_hit',0.85,700); G.shake=Math.min(10,G.shake+5); }
   else if(eff==='landslide'){ s4MakeZone(P.x,P.y,300,3.2,'landslide',mult,sc); }
-  else if(eff==='rockhands'){ s4MakeZone(P.x,P.y,120*areaMul,(eff&&mult)?5:5,'hands',mult,sc); const z=G.zones[G.zones.length-1]; if(z) z.follow=true; }
-  else if(eff==='timefield'){ s4MakeZone(P.x,P.y,130*areaMul,4,'timefield',mult,sc); }
-  else if(eff==='gush'){ const near=G.enemies.slice().sort(()=>Math.random()-0.5).slice(0,3); if(typeof spotFx==='function') spotFx(1841,P.x,P.y,{h:'ground'}); blessSfx('waterwave_hit',0.75,600); for(const e of near){ if(typeof spotFx==='function'){ spotFx(1842,e.x,e.y,{h:1.2}); spotFx(1843,e.x,e.y,{h:'ground'}); } damageEnemy(e,dmg,{type:'cast',noRider:true,col:'#4dc3ff'}); } }
+  else if(eff==='rockhands'){ const z=s4MakeZone(P.x,P.y,120*areaMul,5,'hands',mult,sc); if(z){ z.follow=true; z.fist=s4Inf('fistbyfist'); } }
+  else if(eff==='timefield'){ const _ch=s4Inf('chronology'); s4MakeZone(P.x,P.y,130*areaMul*Math.max(0.5,1-0.15*_ch),4*Math.max(0.5,1-0.2*_ch),'timefield',mult,sc); }
+  else if(eff==='gush'){ const _sb=s4Inf('sunkenbounty'); if(_sb>0&&Math.random()<0.3+0.2*_sb){ const _g=irand(15,40)*_sb; P.coins+=_g; splat(P.x,P.y-30,'+'+_g+' gold','#ffd75e',13); SFX.coin(); } const near=G.enemies.slice().sort(()=>Math.random()-0.5).slice(0,3); if(typeof spotFx==='function') spotFx(1841,P.x,P.y,{h:'ground'}); blessSfx('waterwave_hit',0.75,600); for(const e of near){ if(typeof spotFx==='function'){ spotFx(1842,e.x,e.y,{h:1.2}); spotFx(1843,e.x,e.y,{h:'ground'}); } damageEnemy(e,dmg,{type:'cast',noRider:true,col:'#4dc3ff'}); } }
   else if(eff==='blades'){ const S=s4P(); S.bladesT=(mult?6:6); S.bladesMult=mult; S.bladesSc=sc; if(P.bless.blades) P.bless.blades.active=true; }
   else if(eff==='summoner'){ const S=s4P(); S.summonPerm=Math.min(200,(S.summonPerm||0)+6*sc); if(typeof spotFx==='function'){ spotFx(480,P.x,P.y,{h:'ground'}); spotFx(481,P.x,P.y,{h:'ground'}); } recalc(); }
   if(status) for(const e of hitList) if(!e.dead) applyStatus(e,status); /* cast status rider from the blessing def (Inferno burns, Water Nova does not) */
@@ -10263,10 +10439,10 @@ function s4CastTick(dt){
   for(const id in P.bless){ const rec=P.bless[id], def=rec.def||S4_BLESS_BY_ID[id]; if(!def||!def.spec.cast) continue;
     const cs=def.spec.cast, sc=s4Scale(rec);
     S.castT[id]=(S.castT[id]===undefined?rand(0.5,1.5):S.castT[id])-dt;
-    if(S.castT[id]<=0){ S.castT[id]=Math.max(2,cs.cd*(1-Math.min(60,P.stats.cdr||0)/100));
+    if(S.castT[id]<=0){ S.castT[id]=Math.max(1.2,cs.cd*(1-Math.min(60,P.stats.cdr||0)/100)*(id==='timefield'?Math.max(0.4,1-0.2*s4Inf('chronology')):1));
       let tgt=null,bd=1e18; for(const e of G.enemies){ const d=dist2(P,e); if(d<bd){bd=d;tgt=e;} }
-      s4CastEff(cs.eff,tgt,cs.mult||50,sc,cs.status);
-      const sb=s4BlessRec('secondbolt'); if(sb&&s4Proc(25*s4Scale(sb)*0.4)) s4CastEff(cs.eff,tgt,(cs.mult||50)*0.7,sc,cs.status);
+      s4CastEff(cs.eff,tgt,cs.mult||50,sc,cs.status,id);
+      const sb=s4BlessRec('secondbolt'); if(sb&&s4Proc(25*s4Scale(sb)*0.4)) s4CastEff(cs.eff,tgt,(cs.mult||50)*0.7,sc,cs.status,id);
     }
   }
   /* orbiting blades (Bandos Cast) contact damage while active */
@@ -10275,7 +10451,7 @@ function s4CastTick(dt){
     const n=2;
     for(let i=0;i<n;i++){ const a=G.time*4.4+i*3.14, bx=P.x+Math.cos(a)*58, by=P.y+Math.sin(a)*58;
       for(const e of G.enemies){ if(e.bladeT&&G.time-e.bladeT<0.38) continue;
-        if(Math.hypot(e.x-bx,e.y-by)<e.r+13){ e.bladeT=G.time; damageEnemy(e,(P.gear.weapon?P.gear.weapon.dmg:20)*s4TypeMul('cast')*(S.bladesMult||45)/100*(S.bladesSc||1)*0.5,{type:'cast',noRider:true,kb:{x:(e.x-P.x)*1.6,y:(e.y-P.y)*1.6}}); applyStatus(e,'rupt'); } } }
+        if(Math.hypot(e.x-bx,e.y-by)<e.r+13){ e.bladeT=G.time; damageEnemy(e,(P.gear.weapon?P.gear.weapon.dmg:20)*s4TypeMul('cast')*(S.bladesMult||45)/100*(S.bladesSc||1)*0.5*((S.stillT||0)>0.4?1+0.2*s4Inf('blademaster'):1),{type:'cast',noRider:true,kb:{x:(e.x-P.x)*1.6,y:(e.y-P.y)*1.6}}); applyStatus(e,'rupt'); } } }
   }
 }
 function s4PowerTick(dt){
@@ -10291,22 +10467,24 @@ function s4PowerTick(dt){
   }
   const fearB=s4BlessRec('fear');
   if(fearB){ const sc=s4Scale(fearB); S.pwT.fear=(S.pwT.fear||0)+dt;
-    if(S.pwT.fear>0.6){ S.pwT.fear=0; for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<115) damageEnemy(e,wd*s4TypeMul('power')*0.2*sc,{type:'power',noRider:true,noCrit:true,silent:true,col:'#c05cff'}); } }
+    if(S.pwT.fear>0.6){ S.pwT.fear=0; const _js=s4Inf('jumpscare'); for(const e of G.enemies){ const _d=Math.hypot(e.x-P.x,e.y-P.y); if(_d<115) damageEnemy(e,wd*s4TypeMul('power')*0.2*sc*(1+_js*0.25*Math.max(0,1-_d/115)),{type:'power',noRider:true,noCrit:true,silent:true,col:'#c05cff'}); } } }
   const rad=s4BlessRec('radiance');
   if(rad){ const sc=s4Scale(rad); S.pwT.rad=(S.pwT.rad||0)+dt;
-    if(S.pwT.rad>0.5){ S.pwT.rad=0; for(const e of G.enemies){ if(Math.hypot(e.x-P.x,e.y-P.y)<120){ e.radT=(e.radT||0)+0.5; damageEnemy(e,wd*s4TypeMul('power')*0.25*sc*(1+e.radT*0.15),{type:'power',noRider:true,noCrit:true,silent:true,col:'#ffe9a8'}); } else e.radT=0; } } }
+    if(S.pwT.rad>0.5){ S.pwT.rad=0; for(const e of G.enemies){ if(Math.hypot(e.x-P.x,e.y-P.y)<120){ e.radT=(e.radT||0)+0.5; damageEnemy(e,wd*s4TypeMul('power')*0.25*sc*(1+e.radT*0.15)*(e.hp>e.maxHp*0.7?1+0.2*s4Inf('conviction'):1),{type:'power',noRider:true,noCrit:true,silent:true,col:'#ffe9a8'}); } else e.radT=0; } } }
   const oct=s4BlessRec('wateroctopus');
   if(oct){ S.pwT.oct=(S.pwT.oct||0)+dt; const cd=s4HasFx('octopusUp')?0.8:1.15;
     if(S.pwT.oct>cd){ S.pwT.oct=0; const sc=s4Scale(oct); const near=G.enemies.filter(e=>Math.hypot(e.x-P.x,e.y-P.y)<200).slice(0,2);
-      for(const e of near){ damageEnemy(e,wd*s4TypeMul('power')*0.45*sc,{type:'power',noRider:true,col:'#4dc3ff'}); burst(e.x,e.y,'#4dc3ff',4,110,2); } } }
+      const _efm=1+0.06*s4Inf('elementalforce')*s4EmptyTypes(); for(const e of near){ damageEnemy(e,wd*s4TypeMul('power')*0.45*sc*_efm,{type:'power',noRider:true,col:'#4dc3ff'}); burst(e.x,e.y,'#4dc3ff',4,110,2); } } }
   const rs=s4BlessRec('rockshield');
   if(rs){ const sc=s4Scale(rs);
-    for(let i=0;i<3;i++){ const a=G.time*3.1+i*2.09, bx=P.x+Math.cos(a)*52, by=P.y+Math.sin(a)*52;
+    S.rockA=(S.rockA||0)+dt*3.1*(1+0.35*s4Inf('legday')); /* Leg Day: rocks orbit faster per Infusion level */
+    for(let i=0;i<3;i++){ const a=S.rockA+i*2.09, bx=P.x+Math.cos(a)*52, by=P.y+Math.sin(a)*52;
       for(const e of G.enemies){ if(e.rockT&&G.time-e.rockT<0.4) continue; if(Math.hypot(e.x-bx,e.y-by)<e.r+12){ e.rockT=G.time; damageEnemy(e,wd*s4TypeMul('power')*0.35*sc,{type:'power',noRider:true,kb:{x:(e.x-P.x)*1.4,y:(e.y-P.y)*1.4}}); } } } }
   /* distance bolts (Leigong) + walking uniques */
   const moved=Math.hypot(P.x-(S.lastPX||P.x),P.y-(S.lastPY||P.y)); S.lastPX=P.x; S.lastPY=P.y; S.walkAcc=(S.walkAcc||0)+moved;
+  S.stillT=moved<1.5?(S.stillT||0)+dt:0; /* Blade Master: standing still empowers the blades */
   const bolts=s4BlessRec('lightningbolts');
-  if(bolts&&S.walkAcc>240){ S.walkAcc=0; const sc=s4Scale(bolts); if(G.enemies.length){ const e=pick(G.enemies); splat(e.x,e.y-16,'⚡','#ffe83d',13); damageEnemy(e,wd*s4TypeMul('power')*0.7*sc,{type:'power',noRider:true,col:'#ffe83d'}); } }
+  if(bolts&&S.walkAcc>240){ S.walkAcc=0; const sc=s4Scale(bolts); if(G.enemies.length){ const e=pick(G.enemies); splat(e.x,e.y-16,'⚡','#ffe83d',13); damageEnemy(e,wd*s4TypeMul('power')*0.7*sc*(e.hp>=e.maxHp?1+0.25*s4Inf('firstandlast'):1),{type:'power',noRider:true,col:'#ffe83d'}); } }
   if(s4HasFx('walkStomp')&&S.walkAcc>280){ S.walkAcc=0; burst(P.x,P.y,'#d8a24a',12,160,3); for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<95) damageEnemy(e,wd*0.5,{type:'power',noRider:true,kb:{x:(e.x-P.x)*2,y:(e.y-P.y)*2}}); }
   if(s4HasFx('walkExpert')&&S.walkAcc>500){ S.walkAcc=0; S.walkExpert=Math.min(10,(S.walkExpert||0)+1); }
   /* enemy-start-attack procs: Flare / Grappling Hook on a slow cadence */
@@ -10314,8 +10492,13 @@ function s4PowerTick(dt){
   if(S.pwT.proc>1.4){ S.pwT.proc=0;
     const near=G.enemies.filter(e=>Math.hypot(e.x-P.x,e.y-P.y)<340);
     if(near.length){ const e=pick(near);
-      const fl=s4BlessRec('flare'); if(fl&&s4Proc(30*s4Scale(fl)*0.5)){ damageEnemy(e,wd*s4TypeMul('power')*0.5*s4Scale(fl),{type:'power',noRider:true,col:'#ff8c3a'}); applyStatus(e,'burn'); }
-      const hk=s4BlessRec('grapplinghook'); if(hk&&s4Proc(25*s4Scale(hk)*0.5)){ damageEnemy(e,wd*s4TypeMul('power')*0.6*s4Scale(hk),{type:'power',noRider:true}); e.kbx+=(P.x-e.x)*3; e.kby+=(P.y-e.y)*3; }
+      const fl=s4BlessRec('flare'); if(fl&&s4Proc(30*s4Scale(fl)*0.5)){ damageEnemy(e,wd*s4TypeMul('power')*0.5*s4Scale(fl),{type:'power',noRider:true,col:'#ff8c3a'}); applyStatus(e,'burn');
+        let _cur=e; const _bn=s4Inf('firestorm'); /* Firestorm: the firebolt bounces */
+        for(let _b=0;_b<_bn;_b++){ let _nx=null,_bd=1e12; for(const e2 of G.enemies){ if(e2===_cur||e2.dead) continue; const _d=dist2(_cur,e2); if(_d<_bd){_bd=_d;_nx=e2;} }
+          if(!_nx||_bd>220*220) break; damageEnemy(_nx,wd*s4TypeMul('power')*0.5*s4Scale(fl)*0.6,{type:'power',noRider:true,col:'#ff8c3a'}); applyStatus(_nx,'burn'); _cur=_nx; } }
+      const hk=s4BlessRec('grapplinghook'); if(hk&&s4Proc(25*s4Scale(hk)*0.5)){ const _ob=s4Inf('obedience'); /* Obedience: +1 hooked enemy per Infusion level */
+        const _targets=near.slice().sort((a,b)=>dist2(P,a)-dist2(P,b)).slice(0,1+_ob);
+        for(const _t of _targets){ damageEnemy(_t,wd*s4TypeMul('power')*0.6*s4Scale(hk),{type:'power',noRider:true}); _t.kbx+=(P.x-_t.x)*3; _t.kby+=(P.y-_t.y)*3; } }
     }
   }
   /* periodic world effects */
@@ -10326,6 +10509,8 @@ function s4PowerTick(dt){
     if(s4BlessRec('tasteoftime')) for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<230) applyStatus(e,'aging');
     { const infB=s4BlessRec('influence'); if(infB&&G.allies.length){ S.summonPerm=Math.min(200,(S.summonPerm||0)+5*s4Scale(infB)); recalc(); } } /* Influence: +5%*scale, shared 200 cap with The Summoner (never clamps it down) */
     const gd=s4BlessRec('guidance'); if(gd) S.guideCrit=true;
+    { const _go=s4Inf('gemobelisks'); if(_go>0&&s4BlessRec('force')){ const _a=rand(0,6.283),_d=rand(260,380);
+      G.gems.push({x:P.x+Math.cos(_a)*_d,y:P.y+Math.sin(_a)*_d,v:5+5*_go,t:rand(0,6),fly:false}); } } /* Gem Obelisks */
   }
   /* inner peace */
   const ip=s4BlessRec('innerpeace');
@@ -10342,6 +10527,12 @@ function s4PowerTick(dt){
   if(s4HasFx('auraDps')||s4HasFx('lightAura')){ S.pwT.aura=(S.pwT.aura||0)+dt;
     if(S.pwT.aura>0.5){ S.pwT.aura=0; for(const e of G.enemies) if(Math.hypot(e.x-P.x,e.y-P.y)<125) damageEnemy(e,(9+G.time*0.04),{noCrit:true,type:'status',noRider:true,silent:true,col:'#d8c491'}); } }
   if(s4HasFx('magnetus')) for(const e of G.enemies){ const d=Math.hypot(e.x-P.x,e.y-P.y); if(d<210&&d>30){ e.x-=(e.x-P.x)/d*22*dt; e.y-=(e.y-P.y)/d*22*dt; } }
+  /* Bear Paw: Bear Form — periodic stance, +30% damage, +40 armor,
+     double knockback while it lasts (no druid forms in OSRS; the
+     form is this unique's own, named in the Codex) */
+  if(s4HasFx('bearForm')){ S.bearCd=(S.bearCd===undefined?4:S.bearCd)-dt;
+    if(S.bearCd<=0&&!(S.bearT>0)){ S.bearT=8; S.bearCd=24; splat(P.x,P.y-34,'Bear Form!','#d8a24a',15);
+      if(typeof spotFx==='function') spotFx(480,P.x,P.y,{h:'ground'}); sfxPlay('lore_wolf_howl',0.7,0,300); } }
   /* frost trail (Path of Frost) */
   if(s4BlessRec('pathoffrost')&&moved>4&&Math.random()<0.4) s4MakeZone(P.x,P.y,40,1.8,'frostzone',18,1);
 }
@@ -10352,7 +10543,7 @@ function s4SummonTick(dt){
   /* Reconcile: companions whose source blessing/unique is gone
      (unequip swap, Alteration temp expiry) despawn instead of
      lingering forever and holding their slot. */
-  { const fxKeep={parrots:'fx:parrot',genie:'fx:genie',summonTerracotta:'fx:terraamulet',redDragon:'fx:dragon',skeletalArmy:'fx:army'};
+  { const fxKeep={parrots:'fx:parrot',genie:'fx:genie',summonTerracotta:'fx:terraamulet',redDragon:'fx:dragon',skeletalArmy:'fx:army',serpentUp:'fx:serpentjewel'};
     G.allies=G.allies.filter(a=>{ if(!a.tag) return true;
       if(a.tag.startsWith('b:')){ const id=a.tag.split(':')[1];
         if(P.bless[id]) return true;
@@ -10378,7 +10569,10 @@ function s4SummonTick(dt){
     const sprByBless={frostwolves:'frostwolf',frostdragon:'frostdragon',firedragon:'firedragon'}[id];
     if(sprByBless) for(const a of G.allies) if(a.tag&&a.tag.startsWith('b:'+id)) a.spr=sprByBless;
     const mine=G.allies.filter(a=>a.tag&&a.tag.startsWith('b:'+id));
-    for(const a of mine){ a.dmg=sm.dmg*sc*(1+P.stats.summon/100); if(sm.cold) a.cold=true; if(sm.aura==='chill'&&Math.random()<0.5) for(const e of G.enemies) if(Math.hypot(e.x-a.x,e.y-a.y)<80) applyStatus(e,'chill'); }
+    for(const a of mine){ a.dmg=sm.dmg*sc*(1+P.stats.summon/100);
+      if(id==='clone'){ const _tbo=s4Inf('twobecomeone'); if(_tbo>0) a.dmg=(P.gear.weapon?P.gear.weapon.dmg:20)*playerDamageMul()*(0.35+0.15*_tbo); }
+      if(id==='seaserpent'){ const _gs=s4Inf('greaterserpent')+(s4HasFx('serpentUp')?1:0); a.r=13+4*_gs; a.spd=200+25*_gs; a.dmg*=1+0.25*_gs; }
+      if(sm.cold) a.cold=true; if(sm.aura==='chill'&&Math.random()<0.5) for(const e of G.enemies) if(Math.hypot(e.x-a.x,e.y-a.y)<80) applyStatus(e,'chill'); }
   }
   /* unique companions */
   if(s4HasFx('skeletalArmy')){ const cur=G.allies.filter(a=>a.tag==='fx:army').length;
@@ -10389,6 +10583,7 @@ function s4SummonTick(dt){
   if(s4HasFx('summonTerracotta')){ const cur=G.allies.filter(a=>a.tag==='fx:terraamulet').length;
     if(cur<2) G.allies.push({kind:'terracotta',tag:'fx:terraamulet',spr:'terracotta',x:P.x+rand(-30,30),y:P.y+rand(-30,30),r:13,hp:110,dmg:10*(1+P.stats.summon/100),spd:200,atkT:0,life:99999}); }
   if(s4HasFx('redDragon')) spawnAlly('fx:dragon','dragon',28,460,99999);
+  if(s4HasFx('serpentUp')&&!P.bless.seaserpent) spawnAlly('fx:serpentjewel','serpent',16,240,99999); /* Second Tide Jewel: lesser serpent without the blessing */
   if(s4HasFx('monsterSkeletons')&&G.allies.filter(a=>a.tag==='fx:monster').length<5&&Math.random()<0.5) G.allies.push({kind:'skeleton',tag:'fx:monster',spr:'skeletonAlly',x:P.x+rand(-40,40),y:P.y+rand(-40,40),r:13,hp:55,dmg:9,spd:180,atkT:0,life:22});
   if(s4HasFx('summonSkeletons')&&G.allies.filter(a=>a.tag==='fx:summoner').length<5&&Math.random()<0.4) G.allies.push({kind:'skeleton',tag:'fx:summoner',spr:'skeletonAlly',x:P.x+rand(-30,30),y:P.y+rand(-30,30),r:13,hp:60,dmg:10,spd:180,atkT:0,life:24});
   /* cold allies chill on touch */
@@ -10396,7 +10591,7 @@ function s4SummonTick(dt){
 }
 function s4BuffTick(dt){
   const P=G.P, S=s4P(), s=P.stats;
-  for(const k of ['rampageT','vehemT','fanaticT','castBuffT','healBuffT','lifeBuffT','catT','iceT','evadePowT','procBoostT','celestT','hasteT','speedT']) if(S[k]>0) S[k]-=dt;
+  for(const k of ['rampageT','vehemT','fanaticT','castBuffT','healBuffT','lifeBuffT','catT','iceT','evadePowT','procBoostT','celestT','hasteT','speedT','bearT']) if(S[k]>0) S[k]-=dt;
   if(S.fanaticT<=0) S.fanatic=0;
   if(S.lifeBuffT<=0) S.lifeBuff=0;
   if(S.alacrityT>0){ S.alacrityT-=dt; if(S.alacrityT<=0) S.alacrity=0; }
@@ -10488,9 +10683,10 @@ function tryDash(){
   if(s4HasFx('dashSpeedBuff')&&Math.random()<0.35) S.speedT=2.5;
   if(s4HasFx('dashStrike')&&G.enemies.length){ const e=G.enemies[0]; s4StrikeEff(pick(['shards','spike','missiles']),e,50,1,''); }
   if((P.stats.dashProj||0)>0&&G.enemies.length){ const dn=Math.min(6,Math.round(P.stats.dashProj)); for(let i=0;i<dn;i++){ const te=G.enemies[i%G.enemies.length]; G.projs.push({x:P.x,y:P.y-10,vx:0,vy:0,spd:420,dmg:(P.gear.weapon?P.gear.weapon.dmg:20)*0.5,from:'phantom',spot:1856,life:1.4,r:6,col:'#ffe9a8',target:te}); } } /* Wings of Color / Strider dash projectiles */
-  if(s4Inf('maelstrom')>0&&s4BlessRec('whirlpool')) s4MakeZone(sx,sy,110,2.8,'whirlpool',50,s4Scale(P.bless.whirlpool));
-  if(s4Inf('tidalforce')>0&&s4BlessRec('tidalwave')) s4StrikeEff('wave',G.enemies[0]||{x:ex,y:ey},60,s4Scale(P.bless.tidalwave),'');
-  if(s4Inf('iceencapsulation')>0&&s4BlessRec('frostring')){ for(const e of G.enemies) if(Math.hypot(e.x-ex,e.y-ey)<100) applyStatus(e,'chill'); }
+  { const _ml=s4Inf('maelstrom'); if(_ml>0&&s4BlessRec('whirlpool')&&Math.random()<0.4+0.2*_ml) s4MakeZone(sx,sy,110,2.8,'whirlpool',50,s4Scale(P.bless.whirlpool)); }
+  { const _tf=s4Inf('tidalforce'); if(_tf>0&&s4BlessRec('tidalwave')&&Math.random()<0.4+0.2*_tf){ let _nt=null,_bd=1e18; for(const e of G.enemies){ const _d=dist2({x:ex,y:ey},e); if(_d<_bd){_bd=_d;_nt=e;} } s4StrikeEff('wave',_nt||{x:ex,y:ey},60,s4Scale(P.bless.tidalwave),''); } }
+  { const _ie=s4Inf('iceencapsulation'); if(_ie>0&&s4BlessRec('frostring')){ for(const e of G.enemies) if(Math.hypot(e.x-ex,e.y-ey)<100){ applyStatus(e,'chill');
+      if(_ie>=2){ damageEnemy(e,(P.gear.weapon?P.gear.weapon.dmg:20)*s4TypeMul('power')*0.2*_ie,{type:'power',noRider:true,col:'#aee6ff'}); if(Math.random()<0.15*_ie) applyStatus(e,'frozen'); } } } }
 }
 /* ================= BLESSING OFFERS (wiki chances, dice, reveal safeguard) ================= */
 function s4RollRarity(){
@@ -10544,16 +10740,24 @@ function s4BuildOffer(avoidGods,usedIds){
   const rarPool=BLESSINGS.filter(b=>P.bless[b.id]&&P.bless[b.id].rar<rarCap&&!S.banished[b.id]&&!(usedIds&&usedIds[b.id])&&godOk(b.god));
   const infPool=INFUSIONS.filter(f=>P.bless[f.target]&&s4Inf(f.id)<3&&!S.banished[f.id]&&!(usedIds&&usedIds[f.id])&&godOk((S4_BLESS_BY_ID[f.target]||{}).god));
   const newAny=BLESSINGS.filter(b=>!P.bless[b.id]&&!S.banished[b.id]&&!(usedIds&&usedIds[b.id])&&godOk(b.god));
+  /* God favour (Fate Stone / Cheap Boots / Fish Scales): the favoured
+     god's blessings and infusions are weighted in every pool;
+     Fates favour also raises the Infusion kind chance. */
+  const favW=g=>1+((g==='Guthix'?(P.stats.fatesUp||0):g==='Saradomin'?(P.stats.justiceUp||0):g==='Elidinis'?(P.stats.aegirUp||0):0)/50);
+  const wpick=(pool,gf)=>{ let tot=0; const ws=pool.map(x=>{ const w=favW(gf(x)); tot+=w; return w; });
+    let r=Math.random()*tot; for(let i=0;i<pool.length;i++){ r-=ws[i]; if(r<=0) return pool[i]; } return pool[pool.length-1]; };
+  const infPick=()=>{ let tot=0; const ws=infPool.map(f=>{ const w=favW((S4_BLESS_BY_ID[f.target]||{}).god)+((P.stats.fatesUp||0)/50); tot+=w; return w; });
+    let r=Math.random()*tot; for(let i=0;i<infPool.length;i++){ r-=ws[i]; if(r<=0) return infPool[i]; } return infPool[infPool.length-1]; };
   const roll=Math.random();
-  if(infPool.length&&roll<0.12){ const f=pick(infPool); return {def:f,rar:P.bless[f.target].rar,kind:'infusion'}; }
-  if(rarPool.length&&roll<0.25+((P.stats.offRarityUp||0)/120)){ const b=pick(rarPool); return {def:b,rar:P.bless[b.id].rar+1,kind:'rarity'}; }
-  if(lvlPool.length&&roll<0.58){ const b=pick(lvlPool); return {def:b,rar:P.bless[b.id].rar,kind:'level'}; }
+  if(infPool.length&&roll<Math.min(0.3,0.12+(P.stats.fatesUp||0)/500)){ const f=infPick(); return {def:f,rar:P.bless[f.target].rar,kind:'infusion'}; }
+  if(rarPool.length&&roll<0.25+((P.stats.offRarityUp||0)/120)){ const b=wpick(rarPool,x=>x.god); return {def:b,rar:P.bless[b.id].rar+1,kind:'rarity'}; }
+  if(lvlPool.length&&roll<0.58){ const b=wpick(lvlPool,x=>x.god); return {def:b,rar:P.bless[b.id].rar,kind:'level'}; }
   if(newAny.length){ let rar=s4RollRarity();
     while(rar>=0){ const pool=newAny.filter(b=>s4OfferAllowed(b,rar));
-      if(pool.length){ const b=pick(pool); return {def:b,rar,kind:'new'}; } rar--; } }
-  if(lvlPool.length){ const b=pick(lvlPool); return {def:b,rar:P.bless[b.id].rar,kind:'level'}; }
-  if(infPool.length){ const f=pick(infPool); return {def:f,rar:P.bless[f.target].rar,kind:'infusion'}; }
-  if(rarPool.length){ const b=pick(rarPool); return {def:b,rar:P.bless[b.id].rar+1,kind:'rarity'}; }
+      if(pool.length){ const b=wpick(pool,x=>x.god); return {def:b,rar,kind:'new'}; } rar--; } }
+  if(lvlPool.length){ const b=wpick(lvlPool,x=>x.god); return {def:b,rar:P.bless[b.id].rar,kind:'level'}; }
+  if(infPool.length){ const f=infPick(); return {def:f,rar:P.bless[f.target].rar,kind:'infusion'}; }
+  if(rarPool.length){ const b=wpick(rarPool,x=>x.god); return {def:b,rar:P.bless[b.id].rar+1,kind:'rarity'}; }
   return null;
 }
 let S4_OFFERS=[], S4_BANISH_ARM=false;
@@ -10597,7 +10801,7 @@ function offerBlessings(){ if(G.over) return;
       let head=def.god+' · '+def.type.toUpperCase()+(def.dmd&&def.dmd!==def.god?' · of '+def.dmd:'');
       let title=def.name, body='', rarTxt=R.n+' blessing';
       if(o.kind==='infusion'){ const t=S4_BLESS_BY_ID[def.target]; title='Infusion: '+def.name; head='Guthix · INFUSION'; rarTxt='Infusion';
-        body='Empower <b>'+(t?t.name:def.target)+'</b>: +35% power (level '+((s4Inf(def.id)||0)+1)+' of 3).'; }
+        body='Empower <b>'+(t?t.name:def.target)+'</b>: +35% power (level '+((s4Inf(def.id)||0)+1)+' of 3). '+(INF_RIDER[def.id]||''); }
       else if(o.kind==='level'){ body=def.desc(s4Scale(Object.assign({},owned,{lvl:owned.lvl+1}))); rarTxt=R.n+' · Level '+(owned.lvl+1); }
       else if(o.kind==='rarity'){ body=def.desc(owned.lvl*BRAR[o.rar].m*(1+0.35*(owned.inf||0))); rarTxt='Rarity upgrade → '+R.n; }
       else { body=def.desc(BRAR[o.rar].m); }
@@ -10649,7 +10853,7 @@ function offerBlessingsInstant(avoidGods){
     const d=document.createElement('div'); d.className='blessCard '+R.b; d.setAttribute('role','button'); d.tabIndex=0;
     const gIcon=(typeof GOD_ICON!=='undefined')?GOD_ICON[def.god]:null;
     let title=def.name, body='', rarTxt=R.n+' blessing';
-    if(o.kind==='infusion'){ const t=S4_BLESS_BY_ID[def.target]; title='Infusion: '+def.name; rarTxt='Infusion'; body='Empower <b>'+(t?t.name:def.target)+'</b>: +35% power.'; }
+    if(o.kind==='infusion'){ const t=S4_BLESS_BY_ID[def.target]; title='Infusion: '+def.name; rarTxt='Infusion'; body='Empower <b>'+(t?t.name:def.target)+'</b>: +35% power (level '+((s4Inf(def.id)||0)+1)+' of 3). '+(INF_RIDER[def.id]||''); }
     else if(o.kind==='level'){ body=def.desc(s4Scale(Object.assign({},owned,{lvl:owned.lvl+1}))); rarTxt=R.n+' · Level '+(owned.lvl+1); }
     else if(o.kind==='rarity'){ body=def.desc(owned.lvl*BRAR[o.rar].m); rarTxt='Rarity upgrade → '+R.n; }
     else body=def.desc(BRAR[o.rar].m);
@@ -10890,7 +11094,7 @@ function updateHUD(){
   '<h4>Rolled gear — the Point Capacity engine</h4>'+
   '<p>Non-unique drops are rolled from a <b>Point Capacity</b> set by rarity and slot (a Simple weapon rolls 12–22 points; a Mythic weapon a fixed 143). Points are spent on the slot\u2019s <b>Guaranteed</b> affixes first (Feet always carry Move Speed, Hands always Pull Area), then on its <b>Optional</b> pool at the wiki\u2019s per-point values — Attack Damage +1.1%/pt, Attack Speed +0.66%/pt, Critical Chance +0.08%/pt, Luck +0.6%/pt, status-on-hit chances, and more. Some stats only roll on their slots: <b>Revivals only on Torso</b>, Life/Armor/Evasion on their defensive slots. An item\u2019s name is its rolls: <i>prefix</i> base <i>of suffix</i>.</p>'+
   '<h4>Blessing offers &amp; tiers</h4>'+
-  '<p>Published offer chances: <b>Novice 85.6% · Adept 9.5% · Expert 3.2% · Master 1.7%</b>. <b>Legend</b> blessings never appear directly — 25.5% of Master offers upgrade into Legend. Each tier multiplies a blessing\u2019s effect (verified pattern ≈ ×1.0 / ×1.3 / ×1.63 / ×2.0). Where the wiki states a blessing\u2019s exact per-tier numbers, those are used; the rest follow that verified pattern and are marked pattern-derived in the game data. Rerolls, Banishes and Alterations come from gear dice affixes and the Fates\u2019 own blessings. <b>Moirai\u2019s Infusions</b> are in: an Infusion offer empowers one owned blessing by +35% per level (3 levels).</p>'+
+  '<p>Published offer chances: <b>Novice 85.6% · Adept 9.5% · Expert 3.2% · Master 1.7%</b>. <b>Legend</b> blessings never appear directly — 25.5% of Master offers upgrade into Legend. Each tier multiplies a blessing\u2019s effect (verified pattern ≈ ×1.0 / ×1.3 / ×1.63 / ×2.0). Where the wiki states a blessing\u2019s exact per-tier numbers, those are used; the rest follow that verified pattern and are marked pattern-derived in the game data. Rerolls, Banishes and Alterations come from gear dice affixes and the Fates\u2019 own blessings. <b>Moirai\u2019s Infusions</b> are in: an Infusion offer empowers one owned blessing by +35% per level (3 levels) and carries that Infusion\u2019s own rider, stated on the card — all 46 riders are live.</p>'+
   '<table><tr><th>Archetype god</th><th>Here</th><th>Domain</th><th style="text-align:right">Crown of Thorns → Blue partyhat: +4 Revivals</th></tr>'+
   '<tr><td>Summer</td><td>Tumeken</td><td>Sun &amp; desert</td><td></td></tr>'+
   '<tr><td>Krom</td><td>Bandos</td><td>War &amp; might</td><td></td></tr>'+
@@ -12197,8 +12401,8 @@ setInterval(()=>{
   '21. The hero\u2019s unarmoured body is the genuine default identity kit (kits 0/10/18/26/33/36/42: bald, goatee, khaki shirt, green trousers, brown shoes); which kit parts an item hides follows the cache wearPos rules for all 202 worn items. Default kit selection and colour index 0 are character-creation defaults, not stored in the cache. One anomaly followed as the cache def says: Desert robe is a legs item in OSRS (wearPos 7) though RogueScape slots it as torso, so it hides the trousers kit and leaves the shirt visible.<br>'+
   '20. World, entity and animated-environment geometry renders front-side only, as the client culls back faces (2026-12-16: double-sided rendering showed down-facing ceiling quads as black roof slabs \u2014 the Cooks\u2019 Guild mill). The party balloon (19130) is hollow from above in the genuine model \u2014 that is the cache geometry, not a defect. Distant textures are mipmapped against shimmer; close-up magnification stays nearest, as the client.<br>'+
   '22. Attacks: every attack animation is the genuine cache sequence (hero by weapon class — sword 390, knife 386, axe 393, greatsword 406, bow 426, crossbow 4230, staff cast 1162, fist 422, whip 1658, godsword 7054, halberd 429, rapier 8145, scythe 8056; monsters their own family sequences, corrected attack/death/block sets per exception 3), and attacker and target facing follows the client\\u2019s 8 directions with a smooth capped turn, held through the animation; a bow/staff shot is loosed only once the hero has turned to the target. Named deviations: attack rates are the roguelike\\u2019s, faster than OSRS weapon speeds, so a long sequence (bow, crossbow, staff) is restarted by the next swing before it finishes, as the client restarts it per attack; the hero auto-attacks while moving, where OSRS stops to attack; melee and monster touch damage with its hitsplat lands at the start of the swing while the genuine attack sound\\u2019s audible part is timed to the impact frame; arrow, bolt, dart, spell and dragonfire projectiles are the cache\\u2019s genuine spotanim models and sequences (rune arrow 15, crossbow bolt 27, rune dart 231, fireblast casting/travel/impact 129/130/131, sanguinesti 1540/1539/1541, firebreath 54 — GAMEVALS names in the cache), flown tip-first along their velocity, with casting graphics on the hero and impact graphics on the target; which graphic a weapon uses is server-side in OSRS, so the binding follows those names — every bow looses the rune arrow (RogueScape has no ammunition) and every staff but the sanguinesti casts the fireblast set its sounds belong to; blessing projectiles use genuine spotanims (phantom ghostly grasp 1856, fireball torcher 646\u2013648); which sequence is a monster\\u2019s attack is server-side in OSRS, so those bindings come from the same-framemap search over the cache, frame-render verified. The King Black Dragon fights with its complete cache attack set: melee sequence 91 with dragon_attack (408) in touch range, and fire/poison/freeze/shock breaths (sequences 81\\u201384, one per head; the sequences are the four heads (all/left/right/middle) and the element is the spotanim/sound, launching at frame 15 (880ms)) with their genuine breath sounds (585/587/586/584) triggered at sequence start plus lead delay, spotanims 393\\u2013396 launching at frame 15 with the embedded frameSound stomp (3752), travel spotanim 54 and the hitsplat on impact, on the OSRS 4-tick cadence; poison, freeze and shock apply their effects. Breath sequences 81-84 play with launch spotanims 393-396 (model 17550, sequence 1990 looping, toxic/ice/lightning recolours from the cache defs) as the projectile, breath-start spotanim 1 at the mouth for fire, then travel spotanim 54.<br>'+
-  '24. Inert chrome: bank tabs/quantity/search/placeholders and the chat Report button are genuine interface art with no RogueScape function \u2014 tapping them says so. Bank capacity 816 is enforced. Shop quantity (1/5/10/50) is wired; trades are one item per stock slot. The doll cape/shield/legs positions are decoration; the special-attack orb is decoration too — melee critical hits ARE the weapon\u2019s OSRS special attack (genuine cache sequence, spotanim and synth sound per weapon: exact for 24 weapons incl. godswords, dragon claws/dagger/halberd, whip, elder/granite maul; cache-named special assets for Osmumten\u2019s fang and Soulreaper axe; family fallbacks named for adamant/rune/mithril tiers, Silverlight, Keris, Zamorakian hasta; weapons with no OSRS special play their genuine class sequence with the genuine sp_attackglow_red 246 and normal sound — never an invented special). Hero only; the clone keeps the normal swing, cleave crits do not retrigger, no energy stat. Ranged/magic critical hits are pre-rolled at attack start like melee: the Dark bow special looses a second arrow, other ranged crits wear the genuine sp_attackglow_red 246, magic crits keep the staff\u2019s own genuine cast/travel/impact set (Tumeken\u2019s shadow 2125/2126/2127 wired), and blowpipe/knives/thrownaxe projectiles actually fly. Ranged/magic special sequences and spotanims not present in the cache export (Snapshot 1074/256, Armadyl Eye 1714/301, Toxic Siphon 876/1043, Power of Death 7083/1228, nightmare-staff specials) are named gaps \u2014 never substituted with another weapon\u2019s special; the sidebar is four tabs wearing genuine icons over RogueScape panels. The Call follower button (interface 387, sprite 1343) is wired: it recalls every ally summon to reachable tiles beside the hero by cache-collision BFS, never into or across a wall; no dedicated call-follower sound ships in the bundle, so the genuine summon_npc cache sound is the recall cue (category mapping) with the genuine summon-floor spotanim 481 at each arrival.<br>'+
-  '25. Dead effects, re-audited 2026-12-17: the formerly dead blessings (Purification, Rampage, Alacrity, Outreach), the It\u2019s All Energy infusion, Lifedrainer, and most formerly dead unique effects/stats are now wired. Still named dead: bearForm/notInForm (no forms exist), noWeaponAtk (hands are never empty), serpentUp (no Sea Serpent blessing), Ancient Hieroglyph (empty preset), favour stats (no god selection), and 40 of 46 Moirai infusion riders beyond the generic +35%/level \u2014 named, not hidden. Three uniques (The Code, Leather Belt, Genie Ring) are broken in the design wiki itself.<br>'+
+  '24. Inert chrome: bank tabs/quantity/search/placeholders and the chat Report button are genuine interface art with no RogueScape function \u2014 tapping them says so. Bank capacity 816 is enforced. Shop quantity (1/5/10/50) is wired; trades are one item per stock slot. The doll cape/shield/legs positions are decoration; the special-attack orb is decoration too — melee critical hits ARE the weapon\u2019s OSRS special attack (genuine cache sequence, spotanim and synth sound per weapon: exact for 24 weapons incl. godswords, dragon claws/dagger/halberd, whip, elder/granite maul; cache-named special assets for Osmumten\u2019s fang and Soulreaper axe; family fallbacks named for adamant/rune/mithril tiers, Silverlight, Keris, Zamorakian hasta; weapons with no OSRS special play their genuine class sequence with the genuine sp_attackglow_red 246 and normal sound — never an invented special). Hero only; the clone keeps the normal swing, cleave crits do not retrigger, no energy stat. Ranged/magic critical hits are pre-rolled at attack start like melee and ARE the weapon\u2019s OSRS special attack (genuine rev242 cache sequence, spotanim and synth sound, spec2 fragment exported 2026-12-17): Dark bow looses a second dragon-head arrow (1113/1099/1100, darkbow_doublefire), Magic shortbow Snapshot (1074/256, snapshot sound), Magic longbow Powershot (250/249, powershot), Armadyl crossbow Armadyl Eye (1714/301/1181; its sound godwars_armadyl_spec is a godwars-named inference), Toxic blowpipe Toxic Siphon (876/1043), Dragon knife Duality (8186/699), Dragon thrownaxe (7521/1317/1318, cache-named), Webweaver (9964/2354/2355, cache-named), Bow of Faerdhinen (1888/1887, cache-named), Staff of the dead Power of Death (7083, toxic 1720, overlay 1228/1229), Volatile/Eldritch nightmare specials (8532 with 1760/1759 and 1762/1761; their normal casts wear genuine seqs 8546/8548), Accursed sceptre (9961, black glow 2073, shadow travel/impact 380/383, cache-named). Oak shortbow and Rune knife wear their family special (named fallback). Weapons with no OSRS special (Rune/Zaryte crossbow, Twisted/Venator bow, Harmonised nightmare, Sanguinesti, Tumeken\u2019s shadow, Warped sceptre, tridents, Kodai, elemental staves) wear the genuine sp_attackglow (246 red / 247 blue / 2073 black) with their own genuine cast/travel/impact set \u2014 never another weapon\u2019s special; Sanguinesti\u2019s crit also heals, its passive identity. Only the first projectile of a volley carries the forced crit; blowpipe/knives/thrownaxe projectiles actually fly with genuine travel spotanims; the sidebar is four tabs wearing genuine icons over RogueScape panels. The Call follower button (interface 387, sprite 1343) is wired: it recalls every ally summon to reachable tiles beside the hero by cache-collision BFS, never into or across a wall; no dedicated call-follower sound ships in the bundle, so the genuine summon_npc cache sound is the recall cue (category mapping) with the genuine summon-floor spotanim 481 at each arrival.<br>'+
+  '25. Dead effects, re-audited 2026-12-17: the formerly dead blessings (Purification, Rampage, Alacrity, Outreach), the It\u2019s All Energy infusion, Lifedrainer, and most formerly dead unique effects/stats are now wired. All 46 Moirai infusion riders are now wired beyond the generic +35%/level (2026-12-17), each stated on its card with chosen magnitudes where the design wiki publishes none; slot-defined riders (Elemental Force, Burst from Within) count blessing types you do not own, this game having no type slots. Bear Paw\u2019s Bear Form is a periodic stance (+30% damage, +40 armor, double knockback, 8s every 24s \u2014 no druid forms exist in OSRS, so the form is the unique\u2019s own); Madness pays +15% Attack Speed while not in a form; the Second Tide Jewel grows your Sea Serpent or answers with a lesser one; god-favour stats (Fates/Justice/Aegir) weight that god\u2019s blessings and infusions in every offer pool, Fates favour also raising the Infusion chance. Still named dead: noWeaponAtk (hands are never empty) and Ancient Hieroglyph (empty preset). Three uniques (The Code, Leather Belt, Genie Ring) are broken in the design wiki itself.<br>'+
   '26. Persistence is local only: hiscores are a device-local top 10, saves are localStorage on this device, there is no cloud save, export or migration yet. Corrupt saves are quarantined before overwrite; a run interrupted by closing the page is recorded as Abandoned.<br>'+
   '27. The boss bar follows the genuine hpbar_hud interface (group 303: name backing, orange font-494 name, green remaining over dark-green sliding damage over dark-red depleted, HP text). Elites are larger, named-modifier variants of genuine NPCs, not distinct cache NPCs. After 8:30 the horde enrages (+100% per minute) \u2014 a roguelike rule, not OSRS.<br>'+
   '28. There is no right-click menu; uptext is hub-only. The chatbox keeps 200 lines with All/Game/Public/Private/Channel/Clan filters and scrollback; announcements are Game lines, typed chat is Public (local only until Neon social lands \u2014 Private/Channel/Clan are legitimately empty until then), with a private-message style popup while the chatbox is hidden. There are no XP drops.<br>'+
