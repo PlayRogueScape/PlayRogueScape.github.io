@@ -1159,6 +1159,8 @@
       </table>
       <h4>Enemies — weakest to strongest</h4>
       <p>The horde's fodder is played by Gielinor's weakest monsters: <b style="color:#fff">Chickens, Giant Rats, Goblins and Cows</b> first, then Spiders, Skeletons, Zombies and fast Wolves. Mid-game brings Hill Giants, Moss Giants and Black Knights. Elites are Lesser and Greater Demons; the mini-boss is a Greater Demon Champion; and the final boss is the <b style="color:#fff">King Black Dragon</b>.</p>
+      <h4>The Wilderness — Saradomin portal</h4>
+      <p>The Saradomin portal opens the full rev242 Wilderness surface (49 regions, ditch to Frozen Waste), streamed at most 9 regions at a time, spawning at Ferox Enclave. Every monster and boss is the genuine cache model with its own animations, attack spotanims and sounds — revenants, dragons, demons, giants, rogues, chaos druids and the rest, with Callisto/Artio, Venenatis/Spindel, Vet'ion/Calvar'ion, Scorpia, the Chaos Elemental, Chaos Fanatic, Crazy archaeologist, Revenant maledictus and the King Black Dragon rotating as bosses. Callisto and Vet'ion animate from their genuine AnimMaya archives, decoded and baked; Vet'ion's shield/sword attachment and spline timing are approximations. Named gaps: underground areas (Revenant Caves, Slayer Cave, Wilderness God Wars, boss lairs) are surface entrances only and do not open; a few underground-only species are absent; there is no PvP, skulling, teleblock or safe-area rule; Chaos Elemental equipment-unequip and Callisto trap placement are omitted; some attack/sound bindings are GAMEVALS family inference (server-side in OSRS) and a few creatures have no named sound; revenant/ghost transparency is per-creature opacity, not per-face; music zone rectangles are inference and three corner tracks fall back to neighbouring genuine tracks; spawn tiers, depth gating/scaling and boss rotation are RogueScape systems.</p>
       <div style="text-align:center;margin-top:14px;position:sticky;bottom:8px;z-index:3;"><button class="btn" id="btnCodexClose">Back</button></div>
     </div>
   </div>
@@ -1698,6 +1700,19 @@ const SFX={
    decode, no allocation beyond the source node, throttled per sound
    with a voice cap so a 50-monster pile-up cannot clip or churn. */
 const MON_SFX={"chicken":{"attack":["chicken_attack",0],"death":["chicken_death",0],"hit":["chicken_hit",0]},"rat":{"attack":["rat_attack",347],"death":["rat_death",0],"hit":["rat_hit",0]},"goblin":{"attack":["goblin_attack",445],"death":["goblin_death",0],"hit":["goblin_hit",0]},"cow":{"attack":["cow_attack",0],"death":["cow_death",0],"hit":["cow_hit",0]},"spider":{"attack":["small_spider_attack",36],"death":["small_spider_death",0],"hit":["small_spider_hit",0]},"skeleton":{"attack":["skeleton_attack",445],"death":["skeleton_death",0],"hit":["skelly_hit",0]},"zombie":{"attack":["zombie_attack",0],"death":["zombie_death",0],"hit":["zombie_hit",0]},"wolf":{"attack":["wolf_attack",296],"death":["wolf_death",0],"hit":["wolf_hit",0]},"hillgiant":{"attack":["giant_attack",345],"death":["giant_death",0],"hit":["giant_hit",0]},"mossgiant":{"attack":["moss_giant_attack",0],"death":["giant_death",0],"hit":["giant_hit",0]},"blackknight":{"attack":["sword_hit",0],"death":["human_death",0],"hit":["human_hit",0]},"lesserdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"greaterdemon":{"attack":["demon_attack",345],"death":["demon_death",0],"hit":["demon_hit",0]},"champion":{"attack":["demon_champion_attack",0],"death":["demon_champion_death",0],"hit":["demon_champion_hit",0]},"kbd":{"attack":["dragon_attack",345],"death":["dragon_death",0],"hit":["dragon_hit",0],"breath_fire":["dragonbreath",345],"breath_poison":["toxicbreath",345],"breath_freeze":["kingicebreath",345],"breath_shock":["lightningbreath",195],"stomp":["dragonslayer_dragonstomp3",0]}};
+/* Wilderness monster/boss sounds (rev242 recipes): binding grades
+   A cache frameSounds, B GAMEVALS family, C inference, D none named
+   in Codex. FrameSounds trigger at their frame (20ms cycles). */
+const _WILD_SFX={"callisto":{"attack":["wbr_callisto_attack_melee_growl_intro_01",0],"death":["wbr_callisto_death_roar_01",0]},"artio":{"attack":["wbr_callisto_attack_melee_growl_intro_01",0],"death":["wbr_callisto_death_roar_01",0]},"venenatis":{"attack":["wbr_venenatis_step_02",0],"death":["wbr_venenatis_death_screech_01",0]},"spindel":{"attack":["wbr_venenatis_step_02",0],"death":["wbr_venenatis_death_screech_01",0]},"vetion1":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"calvarion1":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"chaoselemental":{"attack":["chaos_elemental_attack",0],"hit":["chaos_elemental_hit",0],"death":["chaos_elemental_death",0]},"scorpia":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"chaosfanatic":{"hit":["human_hit",0],"death":["human_death",0]},"crazyarchaeologist":{"hit":["human_hit",0],"death":["human_death",0]},"kbd":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"scorpiaoffspring":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"skeletonhellhound":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"venenatisspiderling":{"attack":["wbr_venenatis_spiderling_attack_screech_01",0]},"revenantimp":{"attack":["imp_attack",445],"hit":["imp_hit",0],"death":["imp_death",0]},"revenantgoblin":{"attack":["goblin_attack",0],"hit":["goblin_hit",0],"death":["goblin_death",0]},"revenantpyrefiend":{"attack":["pyrefiend_attack",0],"hit":["pyrefiend_hit",0],"death":["pyrefiend_death",0]},"revenantcyclops":{"attack":["giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"revenanthellhound":{"attack":["dog_attack",246],"hit":["dog_hit",0],"death":["dog_death",0]},"revenantdemon":{"attack":["demon_attack",0],"hit":["demon_hit",0],"death":["demon_death",0]},"revenantdarkbeast":{"attack":["dark_beast_attack",0],"hit":["dark_beast_hit",345],"death":["dark_beast_death",346]},"revenantknight":{"hit":["human_hit",0],"death":["human_death",0]},"revenantdragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"abyssaldemon":{"attack":["abyssal_attack",0],"hit":["abyssal_hit",0],"death":["abyssal_death",0]},"ankou":{"hit":["human_hit",0],"death":["human_death",0]},"aviansie":{"attack":["godwars_armadyl_ranged",496],"hit":["godwars_armadyl_hit",0],"death":["godwars_armadyl_death",0]},"bandit":{"hit":["human_hit",0],"death":["human_death",0]},"grizzlybear":{"attack":["bear_attack",345],"hit":["bear_hit",0],"death":["bear_death",0]},"blackdemon":{"attack":["black_demon_attack",345],"hit":["black_demon_hit",0],"death":["black_demon_death",0]},"blackdragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"blackknight":{"hit":["human_hit",0],"death":["human_death",0]},"bloodveld":{"attack":["bloodveld_attack",34],"hit":["bloodveld_hit",0],"death":["bloodveld_death",14]},"chaosdruid":{"attack":["windstrike_cast_and_fire",113],"hit":["human_hit",0],"death":["human_death",0]},"chaosdruidwarrior":{"hit":["human_hit",0],"death":["human_death",0]},"elderchaosdruid":{"attack":["fireblast_cast_and_fire",0],"hit":["human_hit",0],"death":["human_death",0]},"darkwarrior":{"hit":["human_hit",0],"death":["human_death",0]},"dustdevil":{"attack":["dust_devil_attack",6],"hit":["dust_devil_hit",0],"death":["dust_devil_death",0]},"earthwarrior":{"hit":["human_hit",0],"death":["human_death",0]},"ent":{"attack":["lore_ent_attack",352],"death":["lore_ent_death",0]},"firegiant":{"attack":["fire_giant_attack",345],"hit":["giant_hit",0],"death":["giant_death",0]},"greaterdemon":{"attack":["demon_attack",0],"hit":["demon_hit",0],"death":["demon_death",0]},"greendragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"hellhound":{"attack":["dog_attack",246],"hit":["dog_hit",0],"death":["dog_death",0]},"hillgiant":{"attack":["giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"icegiant":{"attack":["giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"icewarrior":{"hit":["ice_warrior_hit",0],"death":["ice_warrior_death",0]},"jelly":{"attack":["jelly_attack",0],"hit":["jelly_hit",0],"death":["jelly_death",0]},"lavadragon":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]},"lesserdemon":{"attack":["demon_attack",0],"hit":["demon_hit",0],"death":["demon_death",0]},"magicaxe":{"attack":["baxe_slash",0]},"mammoth":{"attack":["mammoth_attack",349],"hit":["mammoth_hit",0],"death":["mammoth_death",0]},"mossgiant":{"attack":["moss_giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"nechryael":{"attack":["nechrayel_attack",0],"hit":["nechrayel_hit",0],"death":["nechrayel_death",4]},"pirate":{"hit":["human_hit",0],"death":["human_death",0]},"zombiepirate":{"attack":["zombie_pirate_attack",0],"hit":["zombie_pirate_hit",0],"death":["zombie_pirate_death",1]},"rogue":{"hit":["human_hit",0],"death":["human_death",0]},"scorpion":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"kingscorpion":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"poisonscorpion":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"skeleton":{"attack":["skeleton_attack",0],"death":["skeleton_death",0]},"spiritualwarrior":{"hit":["godwars_spirit_hit",0],"death":["godwars_spirit_death",0]},"spiritualranger":{"attack":["longbow",0],"hit":["godwars_spirit_hit",0],"death":["godwars_spirit_death",0]},"spiritualmage":{"attack":["fireblast_cast_and_fire",0],"hit":["godwars_spirit_hit",0],"death":["godwars_spirit_death",0]},"zombie":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"blackunicorn":{"attack":["godwars_unicorn_attack",0],"hit":["godwars_unicorn_hit",0],"death":["godwars_unicorn_death",0]},"whitewolf":{"attack":["wolf_attack",0],"hit":["wolf_hit",0],"death":["wolf_death",0]},"ghost":{"attack":["ghost_attack",349],"hit":["ghost_hit",0],"death":["ghost_death",0]},"chaosdwarf":{"attack":["dwarf_attack",0],"hit":["dwarf_hit",0],"death":["dwarf_death",0]},"cyclops":{"attack":["giant_attack",0],"hit":["giant_hit",0],"death":["giant_death",0]},"runitegolem":{"attack":["golem_attack",0],"hit":["golem_hit",0],"death":["golem_death",0]},"vetion2":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"calvarion2":{"attack":["wbr_vention_attack_high_pitch_sword_swipe_01",45],"death":["wbr_vention_death_bass_01",0]},"greaterskeletonhellhound":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"scorpiaguardian":{"attack":["scorpion_attack",49],"hit":["scorpion_hit",0],"death":["scorpion_death",0]},"zombie_dragging":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"zombie_normal":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"zombie_weapon":{"attack":["zombie_attack",0],"hit":["zombie_hit",0],"death":["zombie_death",0]},"skeletonarmed":{"attack":["skeleton_attack",0],"death":["skeleton_death",0]},"ghost_tendrill":{"attack":["ghost_attack",349],"hit":["ghost_hit",0],"death":["ghost_death",0]},"ghost_normal":{"attack":["ghost_attack",349],"hit":["ghost_hit",0],"death":["ghost_death",0]},"blackknight_f":{"hit":["human_hit",0],"death":["human_death",0]},"pirate1":{"hit":["human_hit",0],"death":["human_death",0]},"pirate_aggressive":{"hit":["human_hit",0],"death":["human_death",0]},"pirate_lady":{"hit":["human_hit",0],"death":["human_death",0]},"rogue_wilderness":{"hit":["human_hit",0],"death":["human_death",0]},"firegiant_sword":{"attack":["fire_giant_attack",345],"hit":["giant_hit",0],"death":["giant_death",0]},"darkwizard7":{"attack":["windstrike_cast_and_fire",113],"hit":["human_hit",0],"death":["human_death",0]},"darkwizard20":{"attack":["windstrike_cast_and_fire",113],"hit":["human_hit",0],"death":["human_death",0]},"reddragon":{"attack":["dragon_attack",345],"death":["dragon_death",0]},"blackbear":{"attack":["bear_attack",0]},"unicorn":{"attack":["godwars_unicorn_attack",0]},"imp":{"attack":["imp_attack",0],"death":["imp_death",0]},"spiderling":{"attack":["wbr_venenatis_spiderling_attack_screech_01",0]},"hellhoundjnr":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"hellhoundsnr":{"attack":["wbr_vention_hellhound_attack_bark_01",0],"death":["wbr_vention_hellhound_death_01",0]},"lavadragon2":{"attack":["dragon_attack",0],"hit":["dragon_hit",0],"death":["dragon_death",0]}};
+for(const _t in _WILD_SFX){ MON_SFX[_t]=Object.assign({},_WILD_SFX[_t],MON_SFX[_t]||{}); }
+const WILD_FRAME_SFX={"10012":[[2,"wbr_callisto_attack_melee_growl_intro_01"],[37,"wbr_callisto_attack_melee_first_hand_impact_01"],[25,"wbr_callisto_attack_melee_roar_01"],[26,"wbr_callisto_attack_melee_scratch_01"],[45,"wbr_callisto_attack_melee_second_hand_impact_01"]],"10013":[[32,"wbr_callisto_attack_melee_first_hand_impact_01"],[4,"wbr_callisto_attack_melee_ranged_roar_01"],[25,"wbr_callisto_attack_melee_range_throw_01"],[26,"wbr_callisto_curved_proj_02"],[29,"wbr_callisto_attack_melee_range_scratch_01"]],"10014":[[33,"wbr_callisto_attack_magic_roar_03"],[54,"wbr_callisto_white_proj_02"],[73,"wbr_callisto_attack_ranged_stepback_02"],[11,"wbr_callisto_attack_magic_backstep_01"]],"10015":[[16,"wbr_callisto_attack_magic_howl_02"],[98,"wbr_callisto_attack_ranged_stepback_04"],[5,"wbr_callisto_attack_enraged_roar_02"]],"10017":[[2,"wbr_callisto_death_roar_01"],[50,"toa_zebak_attack_special_final_hand_impact_01"],[99,"wbr_callisto_final_floor_impact_01"],[87,"toa_zebak_death_second_floor_hit_02"]],"9991":[[16,"wbr_venenatis_step_02"],[4,"wbr_venenatis_melee_attack_screech_01"],[5,"wbr_venenatis_melee_attack_woosh_02"],[9,"wbr_venenatis_melee_attack_legs_in_ground_01"],[14,"wbr_venenatis_step_01"]],"9989":[[1,"wbr_venenatis_attack_intro_screech_01"],[4,"wbr_venenatis_attack_screech_01"],[9,"wbr_venenatis_spider_web_grid_proj_01"]],"9990":[[2,"wbr_venenatis_mage_charge_01"],[7,"wbr_venenatis_range_attack_projectile_01"],[10,"wbr_venenatis_magic_proj_01"]],"9993":[[1,"wbr_venenatis_spawn_web_01"],[17,"wbr_venenatis_spawn_web_landing_02"],[2,"wbr_venenatis_spawn_web_creak_01"],[25,"wbr_venenatis_spawn_web_landing_01"]],"9992":[[1,"wbr_venenatis_death_screech_01"],[36,"wbr_venenatis_death_evaporate_01"]],"9971":[[38,"wbr_vention_attack_high_pitch_sword_swipe_01"],[39,"wbr_vention_attack_thick_sword_swipe_01"],[40,"wbr_vetion_sword_silce_02"],[13,"wbr_vetion_attack_melee_woosh_sword_back_02"],[62,"wbr_vention_attack_magic_stomp_01"]],"9969":[[48,"wbr_vetion_attack_magic_final_arm_movement_01"],[6,"wbr_vetion_attack_magic_first_arm_movement_01"],[23,"wbr_vetion_attack_magic_second_arm_movement_01"],[24,"toa_zebak_death_first_floor_hit_01"],[26,"wbr_vention_attack_magic_sword_shriek_01"]],"9978":[[6,"wbr_vetion_attack_magic_first_arm_movement_01"],[23,"wbr_vetion_attack_magic_second_arm_movement_01"],[24,"toa_zebak_death_first_floor_hit_01"],[26,"wbr_vention_attack_magic_sword_shriek_quiter_03"],[27,"wbr_vention_enrage_power_up_03"]],"9980":[[2,"wbr_vention_death_bass_01"],[3,"wbr_vention_death_screech_01"],[99,"wbr_vetion_death_disintergrate_01"],[37,"wbr_vention_death_fall_to_kness_01"]],"81":[[15,"dragonslayer_dragonstomp3"]],"82":[[15,"dragonslayer_dragonstomp3"]],"83":[[15,"dragonslayer_dragonstomp3"]],"84":[[15,"dragonslayer_dragonstomp3"]],"11756":[[4,"wbr_vention_hellhound_attack_bark_01"]],"11754":[[2,"wbr_vention_hellhound_death_01"],[7,"toa_zebak_attack_hand_stomp_first_01"]],"10039":[[1,"wbr_venenatis_spiderling_attack_screech_01"]],"80":[[9,"dragonslayer_dragonstomp3"]]};
+function wildFrameSfx(e,seqId){
+  const rows=WILD_FRAME_SFX[String(seqId)]; if(!rows||!G||!G.P) return;
+  const tiles=Math.hypot(e.x-G.P.x,e.y-G.P.y)/38.24;
+  const gain=0.95*Math.max(Math.max(0,1-tiles/16),e.boss?0.55:0);
+  if(gain<=0.02) return;
+  for(const r of rows) sfxPlay(r[1],gain,r[0]*0.02,0);
+}
 const BLESS_SFX=['firewave_cast_and_fire','firewave_hit','flames_of_zamorak','zamorak_flame','yama_meteor_impact',
  'blood_rush_all','curse_cast_and_fire','curse_hit','shadow_barrage_impact','ice_rush_impact','ice_barrage_impact',
  'saradomin_strike','varl_pm_boss_blue_tornado_spawn_01','varl_pm_boss_blue_tornado_loop_01','dt2_levboss_tornado_impact_01',
@@ -1762,6 +1777,10 @@ function monSfx(e,kind){
   const tiles=Math.hypot(e.x-G.P.x,e.y-G.P.y)/38.24;
   const gain=Math.max(0,1-tiles/16);
   if(gain<=0.02&&!e.boss) return;
+  if((kind==='attack'||kind==='death')&&typeof WILD_FRAME_SFX!=='undefined'){
+    const seqId=(kind==='attack')?e.atkSeq:e.deathSeqId;
+    if(seqId&&WILD_FRAME_SFX[String(seqId)]){ wildFrameSfx(e,seqId); return; }
+  }
   const delay=(kind==='hit'||kind==='death')?0:(entry[1]||0)/1000;
   const throttle=kind==='hit'?170:(kind==='death'?70:90);
   sfxPlay(entry[0],0.95*Math.max(gain,e.boss?0.55:0),delay,throttle);
@@ -1797,6 +1816,11 @@ function ambLoad(){
   if(AMB.loaded) return; AMB.loaded=true;
   try{ fetch('assets/audio/ambient.json').then(r=>r.json()).then(j=>{
     AMB.defs={}; for(const d of j.defs) AMB.defs[d.defId]=d; AMB.locs=j.locs;
+    /* register every genuine emitter sound for decode (Wilderness
+       lava/fire emitters included) */
+    try{ for(const d of j.defs){ if(d.loopSoundName) EXTRA_SFX.push(d.loopSoundName);
+      for(const n of (d.randomSoundNames||[])) EXTRA_SFX.push(n); }
+      if(typeof sfxLoad==='function') sfxLoad(); }catch(e){}
   }).catch(()=>{}); }catch(e){}
 }
 function ambLoopSet(map,key,name,target){
@@ -1845,7 +1869,7 @@ function ambTick(){
       if(dist>d.distance) continue;
       if(d.soundVisibility===1&&underRoof) continue;
       const g=Math.max(0,1-dist/d.distance);
-      if(d.loopSoundName&&(perSound[d.loopSoundName]||0)<8){
+      if(d.loopSoundName&&(perSound[d.loopSoundName]||0)<(ACTIVE_NAME==='wilderness'?3:8)){
         perSound[d.loopSoundName]=(perSound[d.loopSoundName]||0)+1;
         want.set('loc'+i,{name:d.loopSoundName,gain:g*0.8,dx:dx,dist:d.distance});
       }
@@ -1859,6 +1883,11 @@ function ambTick(){
         }
       }
     }
+    /* voice cap: Wilderness lava-gas/fire emitter density would
+       otherwise stack dozens of loops — nearest 12 only (named) */
+    const cap=(typeof ACTIVE_NAME!=='undefined'&&ACTIVE_NAME==='wilderness')?12:24;
+    if(want.size>cap){ const sorted=Array.from(want.entries()).sort((a,b)=>b[1].gain-a[1].gain).slice(0,cap);
+      want.clear(); for(const [k,w] of sorted) want.set(k,w); }
     for(const k of Array.from(AMB.loops.keys())) if(!want.has(k)) ambLoopSet(AMB.loops,k,'',0);
     for(const [k,w] of want){ ambLoopSet(AMB.loops,k,w.name,w.gain); ambPan(AMB.loops.get(k),w.dx,w.dist); }
   }
@@ -1910,10 +1939,10 @@ window.__amb={counts:()=>Object.assign({},AMB.counts),loops:()=>AMB.loops.size+A
    one persistent element per track, created once, never recreated. */
 const MUS_NAMES={musMenu:'Scape Main',musGarden:'Garden',musMedieval:'Medieval',musAdventure:'Adventure',
 musDoorways:'Doorways',musChurch:'Church Music 1',musChurch2:'Church Music 2',musCellar:'Cellar Song',
-musMelodrama:'Melodrama',musCastleWars:'Castle Wars'};
+musMelodrama:'Melodrama',musCastleWars:'Castle Wars',musEnclave:'The Enclave',musMageArena:'Mage Arena',musRegal:'Regal',musDeepWildy:'Deep Wildy',musLegion:'Legion',musArmyDarkness:'Army of Darkness',musFaithless:'Faithless',musWilderness:'Wilderness',musDeadCanDance:'Dead Can Dance',musScapeSad:'Scape Sad',musScorpia:'Scorpia Dances',musRevCave:'Revenant Slayer Cave',musAttack5:'Attack 5',musTroubled:'Troubled'};
 const MUS_TRACK_KEY={menu:'musMenu',hub:'musMelodrama',game:'musGarden',garden:'musGarden',
 medieval:'musMedieval',adventure:'musAdventure',doorways:'musDoorways',church:'musChurch',
-church2:'musChurch2',cellar:'musCellar',castlewars:'musCastleWars'};
+church2:'musChurch2',cellar:'musCellar',castlewars:'musCastleWars',enclave:'musEnclave',magearena:'musMageArena',regal:'musRegal',deepwildy:'musDeepWildy',legion:'musLegion',armydarkness:'musArmyDarkness',faithless:'musFaithless',wilderness:'musWilderness',deadcandance:'musDeadCanDance',scapesad:'musScapeSad',scorpia:'musScorpia',revcave:'musRevCave',attack5:'musAttack5',troubled:'musTroubled'};
 const MUS={bufs:{},fails:{},src:null,gain:null,key:null,startedAt:0,offset:0,dur:0,loading:{}};
 function musKey(){ return MUS_TRACK_KEY[AUD.track]||null; }
 function musPos(){
@@ -2078,6 +2107,25 @@ function playJingle(key){
    A candidate must hold for two 1s ticks before switching, and the
    same track never restarts (setMusic guard). */
 let _musZoneCand=null,_musZoneN=0;
+/* Wilderness classic zones (genuine track identities; rectangles are
+   named inference anchored on the real features). Pirates of Peril /
+   Serene / Witching were not in the rendered probe bundle: their
+   corners fall back to Deep Wildy / Wilderness / Dead Can Dance,
+   named in the Codex — never a substituted identity claim. */
+function wildMusZoneFor(hx,hy){
+  if(hx>=3100&&hx<=3179&&hy>=3595&&hy<=3647) return 'enclave';
+  if(hx>=3072&&hx<=3160&&hy>=3880) return 'magearena';
+  if(hx>=3240&&hx<=3327&&hy>=3880) return 'regal';
+  if(hx>=3328&&hy>=3840) return 'scapesad';
+  if(hy>=3904&&hx<3072) return 'deepwildy';
+  if(hy>=3776&&hx>=3136&&hx<=3263) return 'deadcandance';
+  if(hy>=3776) return 'deepwildy';
+  if(hx>=3072&&hx<=3199&&hy>=3648&&hy<=3711) return 'deadcandance';
+  if(hx>=3008&&hx<=3199&&hy>=3712&&hy<=3775) return 'legion';
+  if(hx>=2944&&hx<=3071&&hy>=3584&&hy<=3775) return 'armydarkness';
+  if(hx>=3200&&hx<=3327&&hy>=3584&&hy<=3711) return 'faithless';
+  return 'wilderness';
+}
 function musZoneFor(hx,hy){
   if(hx>=3242&&hx<=3268&&hy>=3468&&hy<=3498) return 'church';
   if(hx>=3178&&hx<=3198&&hy>=3430&&hy<=3446) return 'cellar';
@@ -2089,9 +2137,9 @@ function musZoneFor(hx,hy){
 setInterval(()=>{
   try{
     if(!G||!G.P||G.state!=='playing'||G.mode!=='3d') return;
-    if(typeof ACTIVE_NAME!=='undefined'&&ACTIVE_NAME!=='varrock') return;
+    if(typeof ACTIVE_NAME!=='undefined'&&ACTIVE_NAME!=='varrock'&&ACTIVE_NAME!=='wilderness') return;
     const hx=ABX+w2sx(G.P.x), hy=ABY-w2sz(G.P.y);
-    const z=musZoneFor(hx,hy);
+    const z=(ACTIVE_NAME==='wilderness')?wildMusZoneFor(hx,hy):musZoneFor(hx,hy);
     if(z===AUD.track){ _musZoneCand=null; _musZoneN=0; return; }
     if(z===_musZoneCand) _musZoneN++; else { _musZoneCand=z; _musZoneN=1; }
     if(_musZoneN>=2&&performance.now()-(MUS.lastSwitch||0)>15000){ _musZoneCand=null; _musZoneN=0; MUS.lastSwitch=performance.now(); setMusic(z); }
@@ -2391,6 +2439,33 @@ const SPAWN_TIERS=[
   {t:300, pool:[['wolf',3],['hillgiant',3],['mossgiant',3],['blackknight',3],['lesserdemon',1]]},
   {t:360, pool:[['hillgiant',2],['mossgiant',3],['blackknight',3],['lesserdemon',2],['greaterdemon',1]]},
 ];
+
+
+/* ---- Wilderness roster (rev242): every regular monster and boss
+   from the exported bundles, genuine models/animations/sounds.
+   Stats are RogueScape director numbers scaled from cache combat
+   levels (named); attack styles/spotanims are the cache families.
+   Depth gating by Wilderness level keeps the deep roster deep. */
+const WILD_ENEMIES={"revenantimp":{"name":"Revenant imp","hp":32,"dmg":3.8,"spd":64,"xp":10,"r":20,"dh":78,"spr":"revenantimp","cb":7,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":12},"revenantgoblin":{"name":"Revenant goblin","hp":53,"dmg":4.7,"spd":67,"xp":17,"r":20,"dh":78,"spr":"revenantgoblin","cb":15,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":16},"revenantpyrefiend":{"name":"Revenant pyrefiend","hp":149,"dmg":8.7,"spd":80,"xp":50,"r":20,"dh":78,"spr":"revenantpyrefiend","cb":52,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":20},"revenanthobgoblin":{"name":"Revenant hobgoblin","hp":170,"dmg":9.6,"spd":83,"xp":58,"r":20,"dh":78,"spr":"revenanthobgoblin","cb":60,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":24},"revenantcyclops":{"name":"Revenant cyclops","hp":227,"dmg":12.0,"spd":90,"xp":77,"r":34,"dh":130,"spr":"revenantcyclops","cb":82,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":28},"revenanthellhound":{"name":"Revenant hellhound","hp":248,"dmg":12.9,"spd":93,"xp":85,"r":34,"dh":130,"spr":"revenanthellhound","cb":90,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":30},"revenantdemon":{"name":"Revenant demon","hp":268,"dmg":13.8,"spd":96,"xp":92,"r":34,"dh":130,"spr":"revenantdemon","cb":98,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":32},"revenantork":{"name":"Revenant ork","hp":287,"dmg":14.6,"spd":98,"xp":98,"r":34,"dh":130,"spr":"revenantork","cb":105,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":35},"revenantdarkbeast":{"name":"Revenant dark beast","hp":326,"dmg":16.2,"spd":104,"xp":112,"r":34,"dh":130,"spr":"revenantdarkbeast","cb":120,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":38},"revenantknight":{"name":"Revenant knight","hp":341,"dmg":16.9,"spd":106,"xp":117,"r":20,"dh":78,"spr":"revenantknight","cb":126,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":40},"revenantdragon":{"name":"Revenant dragon","hp":365,"dmg":17.9,"spd":109,"xp":125,"r":48,"dh":182,"spr":"revenantdragon","cb":135,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":45},"revenantmaledictus":{"name":"Revenant maledictus","hp":6500,"dmg":28,"spd":96,"xp":2166,"r":48,"dh":182,"spr":"revenantmaledictus","cb":397,"boss":true,"atk":{"style":"boss","kind":"maledictus"}},"hellhound":{"name":"Hellhound","hp":331,"dmg":16.4,"spd":104,"xp":113,"r":27,"dh":104,"spr":"hellhound","cb":122,"minLvl":35},"skeletonhellhound":{"name":"Skeleton Hellhound","hp":518,"dmg":24.3,"spd":110,"xp":178,"r":27,"dh":104,"spr":"skeletonhellhound","cb":194},"greaterskeletonhellhound":{"name":"Greater Skeleton Hellhound","hp":614,"dmg":28.4,"spd":110,"xp":211,"r":27,"dh":104,"spr":"greaterskeletonhellhound","cb":231},"lesserdemon":{"name":"Lesser demon","hp":227,"dmg":12.0,"spd":90,"xp":77,"r":27,"dh":104,"spr":"lesserdemon","cb":82,"minLvl":20},"greaterdemon":{"name":"Greater demon","hp":253,"dmg":13.1,"spd":94,"xp":86,"r":34,"dh":130,"spr":"greaterdemon","cb":92,"minLvl":30},"blackdemon":{"name":"Black demon","hp":461,"dmg":21.9,"spd":110,"xp":158,"r":34,"dh":130,"spr":"blackdemon","cb":172,"minLvl":40},"greendragon":{"name":"Green dragon","hp":219,"dmg":11.7,"spd":89,"xp":75,"r":41,"dh":156,"spr":"greendragon","cb":79,"atk":{"style":"dragonfire","range":280,"cd":3.0,"spot":54,"impact":0},"minLvl":12},"reddragon":{"name":"Red dragon","hp":409,"dmg":19.7,"spd":110,"xp":140,"r":41,"dh":156,"spr":"reddragon","cb":152,"atk":{"style":"dragonfire","range":280,"cd":3.0,"spot":54,"impact":0},"minLvl":30},"blackdragon":{"name":"Black dragon","hp":604,"dmg":28.0,"spd":110,"xp":208,"r":41,"dh":156,"spr":"blackdragon","cb":227,"atk":{"style":"dragonfire","range":280,"cd":3.0,"spot":54,"impact":0},"minLvl":38},"lavadragon":{"name":"Lava dragon","hp":2664,"dmg":22.8,"spd":96,"xp":1380,"r":41,"dh":156,"spr":"lavadragon","cb":252,"minLvl":36},"ankou":{"name":"Ankou","hp":237,"dmg":12.5,"spd":92,"xp":81,"r":20,"dh":78,"spr":"ankou","cb":86,"minLvl":14},"skeleton":{"name":"Skeleton","hp":71,"dmg":5.4,"spd":69,"xp":23,"r":20,"dh":78,"spr":"skeleton","cb":22},"skeletonarmed":{"name":"Skeleton","hp":79,"dmg":5.8,"spd":70,"xp":26,"r":20,"dh":78,"spr":"skeletonarmed","cb":25},"zombie_dragging":{"name":"Zombie","hp":60,"dmg":5.0,"spd":68,"xp":20,"r":20,"dh":78,"spr":"zombie_dragging","cb":18},"zombie_normal":{"name":"Zombie","hp":60,"dmg":5.0,"spd":68,"xp":20,"r":20,"dh":78,"spr":"zombie_normal","cb":18},"zombie_weapon":{"name":"Zombie","hp":60,"dmg":5.0,"spd":68,"xp":20,"r":20,"dh":78,"spr":"zombie_weapon","cb":18},"ghost_tendrill":{"name":"Ghost","hp":63,"dmg":5.1,"spd":68,"xp":21,"r":20,"dh":78,"spr":"ghost_tendrill","cb":19},"ghost_normal":{"name":"Ghost","hp":63,"dmg":5.1,"spd":68,"xp":21,"r":20,"dh":78,"spr":"ghost_normal","cb":19},"spider":{"name":"Spider","hp":16,"dmg":3.1,"spd":62,"xp":4,"r":20,"dh":78,"spr":"spider","cb":1},"poisonspider":{"name":"Poison spider","hp":180,"dmg":10.0,"spd":84,"xp":61,"r":20,"dh":78,"spr":"poisonspider","cb":64},"scorpion":{"name":"Scorpion","hp":50,"dmg":4.5,"spd":66,"xp":16,"r":27,"dh":104,"spr":"scorpion","cb":14},"kingscorpion":{"name":"King Scorpion","hp":97,"dmg":6.5,"spd":73,"xp":32,"r":27,"dh":104,"spr":"kingscorpion","cb":32},"blackbear":{"name":"Black bear","hp":63,"dmg":5.1,"spd":68,"xp":21,"r":27,"dh":104,"spr":"blackbear","cb":19},"grizzlybear":{"name":"Grizzly bear","hp":229,"dmg":12.1,"spd":91,"xp":78,"r":27,"dh":104,"spr":"grizzlybear","cb":83},"wolf":{"name":"Wolf","hp":180,"dmg":10.0,"spd":84,"xp":61,"r":27,"dh":104,"spr":"wolf","cb":64},"whitewolf":{"name":"White wolf","hp":112,"dmg":7.2,"spd":75,"xp":38,"r":27,"dh":104,"spr":"whitewolf","cb":38},"unicorn":{"name":"Unicorn","hp":53,"dmg":4.7,"spd":67,"xp":17,"r":27,"dh":104,"spr":"unicorn","cb":15},"blackunicorn":{"name":"Black unicorn","hp":84,"dmg":6.0,"spd":71,"xp":28,"r":27,"dh":104,"spr":"blackunicorn","cb":27},"giantbat":{"name":"Giant bat","hp":84,"dmg":6.0,"spd":71,"xp":28,"r":27,"dh":104,"spr":"giantbat","cb":27},"mammoth":{"name":"Mammoth","hp":222,"dmg":11.8,"spd":90,"xp":76,"r":34,"dh":130,"spr":"mammoth","cb":80,"minLvl":8},"darkwizard7":{"name":"Dark wizard","hp":32,"dmg":3.8,"spd":64,"xp":10,"r":20,"dh":78,"spr":"darkwizard7","cb":7,"atk":{"style":"magic","range":300,"cd":2.6,"spot":130,"impact":131}},"darkwizard20":{"name":"Dark wizard","hp":66,"dmg":5.2,"spd":69,"xp":22,"r":20,"dh":78,"spr":"darkwizard20","cb":20,"atk":{"style":"magic","range":300,"cd":2.6,"spot":130,"impact":131}},"bandit":{"name":"Bandit","hp":352,"dmg":17.3,"spd":107,"xp":121,"r":20,"dh":78,"spr":"bandit","cb":130},"rogue":{"name":"Rogue","hp":53,"dmg":4.7,"spd":67,"xp":17,"r":20,"dh":78,"spr":"rogue","cb":15},"rogue_wilderness":{"name":"Rogue","hp":365,"dmg":17.9,"spd":109,"xp":125,"r":20,"dh":78,"spr":"rogue_wilderness","cb":135,"minLvl":40},"chaosdruid":{"name":"Chaos druid","hp":47,"dmg":4.4,"spd":66,"xp":15,"r":20,"dh":78,"spr":"chaosdruid","cb":13,"atk":{"style":"magic","range":300,"cd":2.6,"spot":130,"impact":131}},"chaosdruidwarrior":{"name":"Chaos druid warrior","hp":110,"dmg":7.1,"spd":74,"xp":37,"r":20,"dh":78,"spr":"chaosdruidwarrior","cb":37},"elderchaosdruid":{"name":"Elder Chaos druid","hp":349,"dmg":17.2,"spd":107,"xp":120,"r":20,"dh":78,"spr":"elderchaosdruid","cb":129,"atk":{"style":"magic","range":300,"cd":2.6,"spot":130,"impact":131},"minLvl":12},"earthwarrior":{"name":"Earth warrior","hp":146,"dmg":8.6,"spd":79,"xp":49,"r":20,"dh":78,"spr":"earthwarrior","cb":51,"minLvl":16},"darkwarrior":{"name":"Dark warrior","hp":391,"dmg":18.9,"spd":110,"xp":134,"r":20,"dh":78,"spr":"darkwarrior","cb":145,"minLvl":12},"blackknight":{"name":"Black Knight","hp":99,"dmg":6.6,"spd":73,"xp":33,"r":20,"dh":78,"spr":"blackknight","cb":33},"blackknight_f":{"name":"Black Knight","hp":99,"dmg":6.6,"spd":73,"xp":33,"r":20,"dh":78,"spr":"blackknight_f","cb":33},"pirate1":{"name":"Pirate","hp":73,"dmg":5.5,"spd":70,"xp":24,"r":20,"dh":78,"spr":"pirate1","cb":23},"pirate_aggressive":{"name":"Pirate","hp":81,"dmg":5.9,"spd":71,"xp":27,"r":20,"dh":78,"spr":"pirate_aggressive","cb":26,"minLvl":45},"pirate_lady":{"name":"Pirate","hp":73,"dmg":5.5,"spd":70,"xp":24,"r":20,"dh":78,"spr":"pirate_lady","cb":23,"minLvl":45},"chaosdwarf":{"name":"Chaos dwarf","hp":138,"dmg":8.3,"spd":78,"xp":47,"r":20,"dh":78,"spr":"chaosdwarf","cb":48,"minLvl":18},"hillgiant":{"name":"Hill Giant","hp":86,"dmg":6.1,"spd":71,"xp":29,"r":27,"dh":104,"spr":"hillgiant","cb":28},"mossgiant":{"name":"Moss giant","hp":123,"dmg":7.6,"spd":76,"xp":41,"r":27,"dh":104,"spr":"mossgiant","cb":42},"icegiant":{"name":"Ice giant","hp":151,"dmg":8.8,"spd":80,"xp":51,"r":27,"dh":104,"spr":"icegiant","cb":53,"minLvl":40},"firegiant":{"name":"Fire giant","hp":237,"dmg":12.5,"spd":92,"xp":81,"r":27,"dh":104,"spr":"firegiant","cb":86,"minLvl":35},"firegiant_sword":{"name":"Fire giant","hp":237,"dmg":12.5,"spd":92,"xp":81,"r":27,"dh":104,"spr":"firegiant_sword","cb":86},"ent":{"name":"Ent","hp":276,"dmg":14.1,"spd":97,"xp":94,"r":27,"dh":104,"spr":"ent","cb":101,"minLvl":10},"imp":{"name":"Imp","hp":19,"dmg":3.2,"spd":62,"xp":5,"r":20,"dh":78,"spr":"imp","cb":2},"hobgoblin":{"name":"Hobgoblin","hp":123,"dmg":7.6,"spd":76,"xp":41,"r":20,"dh":78,"spr":"hobgoblin","cb":42,"minLvl":24},"magicaxe":{"name":"Magic axe","hp":123,"dmg":7.6,"spd":76,"xp":41,"r":20,"dh":78,"spr":"magicaxe","cb":42,"minLvl":50},"runitegolem":{"name":"Runite Golem","hp":443,"dmg":21.1,"spd":110,"xp":152,"r":20,"dh":78,"spr":"runitegolem","cb":165,"minLvl":35},"goblin":{"name":"Goblin","hp":19,"dmg":3.2,"spd":62,"xp":5,"r":20,"dh":78,"spr":"goblin","cb":2},"callisto":{"name":"Callisto","hp":11500,"dmg":34,"spd":96,"xp":2562,"r":48,"dh":182,"spr":"callisto","cb":470,"boss":true,"atk":{"style":"boss","kind":"callisto"}},"artio":{"name":"Artio","hp":5200,"dmg":26,"spd":96,"xp":1752,"r":34,"dh":130,"spr":"artio","cb":320,"boss":true,"atk":{"style":"boss","kind":"callisto"}},"venenatis":{"name":"Venenatis","hp":10500,"dmg":32,"spd":96,"xp":2526,"r":41,"dh":156,"spr":"venenatis","cb":464,"boss":true,"atk":{"style":"boss","kind":"venenatis"}},"spindel":{"name":"Spindel","hp":4800,"dmg":25,"spd":96,"xp":1650,"r":41,"dh":156,"spr":"spindel","cb":302,"boss":true,"atk":{"style":"boss","kind":"venenatis"}},"spiderling":{"name":"Venenatis' Spiderling","hp":3000,"dmg":24.5,"spd":96,"xp":1644,"r":20,"dh":78,"spr":"spiderling","cb":300,"boss":true},"vetion1":{"name":"Vet'ion","hp":11000,"dmg":33,"spd":96,"xp":2472,"r":34,"dh":130,"spr":"vetion1","cb":454,"boss":true,"atk":{"style":"boss","kind":"vetion"}},"vetion2":{"name":"Vet'ion","hp":11000,"dmg":33,"spd":96,"xp":2472,"r":34,"dh":130,"spr":"vetion2","cb":454,"boss":true,"atk":{"style":"boss","kind":"vetion"}},"calvarion1":{"name":"Calvar'ion","hp":5000,"dmg":26,"spd":96,"xp":1446,"r":34,"dh":130,"spr":"calvarion1","cb":264,"boss":true,"atk":{"style":"boss","kind":"vetion"}},"calvarion2":{"name":"Calvar'ion","hp":5000,"dmg":26,"spd":96,"xp":1446,"r":34,"dh":130,"spr":"calvarion2","cb":264,"boss":true,"atk":{"style":"boss","kind":"vetion"}},"hellhoundjnr":{"name":"Skeleton Hellhound","hp":3000,"dmg":24.5,"spd":96,"xp":1644,"r":27,"dh":104,"spr":"hellhoundjnr","cb":300,"boss":true},"hellhoundsnr":{"name":"Greater Skeleton Hellhound","hp":3000,"dmg":24.5,"spd":96,"xp":1644,"r":27,"dh":104,"spr":"hellhoundsnr","cb":300,"boss":true},"chaoselemental":{"name":"Chaos Elemental","hp":10000,"dmg":30,"spd":96,"xp":1668,"r":34,"dh":130,"spr":"chaoselemental","cb":305,"boss":true,"atk":{"style":"boss","kind":"chaoselemental"}},"scorpia":{"name":"Scorpia","hp":9000,"dmg":31,"spd":96,"xp":1236,"r":48,"dh":182,"spr":"scorpia","cb":225,"boss":true,"atk":{"style":"boss","kind":"scorpia"}},"scorpiaoffspring":{"name":"Scorpia's offspring","hp":1005,"dmg":14.5,"spd":67,"xp":102,"r":20,"dh":78,"spr":"scorpiaoffspring","cb":15},"scorpiaguardian":{"name":"Scorpia's guardian","hp":1400,"dmg":24.5,"spd":96,"xp":1644,"r":20,"dh":78,"spr":"scorpiaguardian","cb":300},"chaosfanatic":{"name":"Chaos Fanatic","hp":3400,"dmg":24,"spd":96,"xp":1110,"r":20,"dh":78,"spr":"chaosfanatic","cb":202,"boss":true,"atk":{"style":"magic","range":320,"cd":2.4,"spot":130,"impact":131}},"crazyarchaeologist":{"name":"Crazy archaeologist","hp":3200,"dmg":24,"spd":96,"xp":1122,"r":20,"dh":78,"spr":"crazyarchaeologist","cb":204,"boss":true,"atk":{"style":"ranged","range":320,"cd":2.4,"spot":1259,"impact":1260}},"kbd":{"name":"King Black Dragon","hp":2832,"dmg":23.7,"spd":96,"xp":1512,"r":48,"dh":182,"spr":"kbd","cb":276,"boss":true},"lavadragon2":{"name":"Lava dragon","hp":2664,"dmg":22.8,"spd":96,"xp":1380,"r":41,"dh":156,"spr":"lavadragon2","cb":252,"boss":true}};
+for(const k in WILD_ENEMIES){ if(!ENEMIES[k]) ENEMIES[k]=WILD_ENEMIES[k];
+  else if(WILD_ENEMIES[k].atk&&!ENEMIES[k].atk) ENEMIES[k].atk=WILD_ENEMIES[k].atk; }
+const WILD_TIERS=[
+ {t:0,   pool:[['rat',4],['goblin',3],['spider',3],['scorpion',3],['darkwizard7',2],['skeleton',2],['imp',2],['blackbear',1],['wolf',2]]},
+ {t:40,  pool:[['goblin',3],['spider',3],['scorpion',3],['skeleton',3],['zombie_normal',2],['ghost_normal',2],['darkwizard20',2],['bandit',2],['blackunicorn',1],['unicorn',1],['grizzlybear',2],['whitewolf',2],['chaosdruid',2],['mammoth',1]]},
+ {t:90,  pool:[['skeleton',3],['skeletonarmed',2],['zombie_dragging',2],['zombie_weapon',2],['ghost_tendrill',2],['poisonspider',2],['kingscorpion',2],['chaosdruidwarrior',2],['darkwarrior',2],['blackknight',2],['blackknight_f',2],['hillgiant',2],['ent',1],['ankou',1],['elderchaosdruid',1],['giantbat',1],['chaosdwarf',1]]},
+ {t:150, pool:[['hillgiant',2],['mossgiant',2],['blackknight',2],['greendragon',1],['lesserdemon',1],['hobgoblin',2],['earthwarrior',2],['rogue',1],['revenantimp',1],['revenantgoblin',1],['revenantpyrefiend',1]]},
+ {t:215, pool:[['mossgiant',2],['lesserdemon',2],['greaterdemon',1],['hellhound',1],['icegiant',1],['firegiant',1],['firegiant_sword',1],['revenanthobgoblin',1],['revenantcyclops',1],['revenanthellhound',1],['rogue_wilderness',1],['pirate1',1]]},
+ {t:285, pool:[['greaterdemon',2],['blackdemon',1],['hellhound',2],['reddragon',1],['blackdragon',1],['lavadragon',1],['revenantdemon',1],['revenantork',1],['revenantdarkbeast',1],['magicaxe',1],['runitegolem',1],['pirate_aggressive',1],['pirate_lady',1]]},
+ {t:360, pool:[['greaterdemon',2],['blackdemon',2],['lavadragon',1],['blackdragon',1],['revenantknight',1],['revenantdragon',1],['skeletonhellhound',1],['greaterskeletonhellhound',1],['hellhound',2],['icegiant',1]]},
+];
+const WILD_ELITES=['elderchaosdruid','lavadragon','revenantknight','revenantdragon','blackdemon','runitegolem','greaterdemon','hellhound','revenantmaledictus'];
+const WILD_MINI_BOSSES=['chaosfanatic','crazyarchaeologist','scorpia','spindel','artio','calvarion1'];
+const WILD_FINAL_BOSSES=['chaoselemental','callisto','vetion1','venenatis','kbd'];
+function wildLevelAt(x,y){
+  if(typeof simToTile!=='function') return 1;
+  const t=simToTile(x,y);
+  return Math.max(1,Math.min(56,Math.floor((t.ty-3520)/8)+1));
+}
 
 /* ================= GEAR =================
    DMD affix system on OSRS items. Rarity ladder:
@@ -3048,17 +3123,23 @@ function bossBarShow(e,name){
   const fill=document.getElementById('bossFill'); if(fill) fill.style.width='100%';
   const sl=document.getElementById('bossSlide'); if(sl) sl.style.width='100%'; if(G) G.bossSlidePct=100;
 }
-function spawnEnemy(type,elite,x,y){
+function spawnEnemy(type,elite,x,y,opts){ opts=opts||{};
   const b=ENEMIES[type]; if(!b) return null;
   const t=G.time, enrage=t>510?1+(t-510)/60:1, scaleHp=(1+t/120)*enrage, scaleDmg=Math.min(2,1+t/300)*enrage; /* director smoothing; 8:30 enrage named */
   const p=(x!==undefined)?{x,y}:spawnPos();
   const e={type, name:b.name, x:p.x, y:p.y, r:b.r*(b.scale||1), spr:b.spr, dh:(b.dh||60)*(b.scale||1), snd:b.snd||'generic',
     hp:elite?Math.min(4500,b.hp*scaleHp*3):b.hp*(b.boss?1:scaleHp), maxHp:0, dmg:b.dmg*scaleDmg*(elite?1.35:1),
-    spd:b.spd*rand(.85,1.15)*(1+Math.min(0.12,Math.max(0,t-180)/60*0.02)), xp:b.xp*(elite?6:1), elite:!!elite, boss:!!b.boss, final:!!b.final,
+    spd:b.spd*rand(.85,1.15)*(1+Math.min(0.12,Math.max(0,t-180)/60*0.02)), xp:b.xp*(elite?6:1), elite:!!elite, boss:!!b.boss, final:(opts.final!==undefined?!!opts.final:!!b.final),
     hitT:0, touchT:0, slow:0, burn:0, burnT:0, kbx:0, kby:0, flash:0, shootT:rand(1,3), wx:rand(0,6.29)};
+  /* Wilderness depth scaling (named RogueScape system): the deeper
+     the hero stands when a monster spawns, the tougher it is */
+  if(G.runKind==='wild'&&!e.boss){
+    const L=wildLevelAt(G.P.x,G.P.y), over=Math.max(0,L-8);
+    e.hp*=1+0.005*over; e.dmg*=1+0.003*over; e.xp*=1+0.01*over;
+  }
   e.maxHp=e.hp; G.enemies.push(e);
-  if(e.final){ G.boss=e; bossBarShow(e,'KING BLACK DRAGON'); SFX.boss('kbd');
-    toast('The King Black Dragon has come for you!','#ff6b6b'); }
+  if(e.final){ G.boss=e; bossBarShow(e,b.name.toUpperCase()); SFX.boss(type);
+    toast('The '+b.name+' has come for you!','#ff6b6b'); }
   if(elite){ e.r*=1.15; e.eliteMod=pick(['Swift','Brutal','Armoured','Vampiric']);
     if(e.eliteMod==='Swift') e.spd*=1.25; else if(e.eliteMod==='Brutal') e.dmg*=1.25;
     else if(e.eliteMod==='Armoured'){ e.hp*=1.4; e.maxHp=e.hp; }
@@ -3073,17 +3154,128 @@ function spawnTick(dt){
   const interval=Math.max(0.40, 1.5 - t*0.0028); /* director smoothing: no 2:00/4:00 inflow cliffs */
   if(G.spawnT<=0 && G.enemies.length<170){
     G.spawnT=interval;
-    let tier=SPAWN_TIERS[0]; for(const tr of SPAWN_TIERS) if(t>=tr.t) tier=tr;
-    let tot=0; for(const w of tier.pool) tot+=w[1];
-    let roll=rand(0,tot), type=tier.pool[0][0];
-    for(const w of tier.pool){ roll-=w[1]; if(roll<=0){ type=w[0]; break; } }
+    const tiers=(G.runKind==='wild')?WILD_TIERS:SPAWN_TIERS;
+    let tier=tiers[0]; for(const tr of tiers) if(t>=tr.t) tier=tr;
+    let pool=tier.pool;
+    if(G.runKind==='wild'){
+      const L=wildLevelAt(G.P.x,G.P.y);
+      const gated=pool.filter(w=>!(ENEMIES[w[0]]&&ENEMIES[w[0]].minLvl>L));
+      if(gated.length) pool=gated;
+    }
+    let tot=0; for(const w of pool) tot+=w[1];
+    let roll=rand(0,tot), type=pool[0][0];
+    for(const w of pool){ roll-=w[1]; if(roll<=0){ type=w[0]; break; } }
     const batch=t>240?irand(2,4):(t>120?irand(1,3):1);
     for(let i=0;i<batch;i++) spawnEnemy(type);
   }
   G.eliteT-=dt;
-  if(G.eliteT<=0){ G.eliteT=rand(48,68); const pool=G.time<150?['blackknight','mossgiant']:G.time<300?['lesserdemon','blackknight','mossgiant']:['lesserdemon','greaterdemon','blackknight','mossgiant']; spawnEnemy(pick(pool),true); } /* elite tier gating: no 0:55 greater-demon wall */
-  if(!G.miniDone && t>=295){ G.miniDone=true; const e=spawnEnemy('champion'); if(e){ bossBarShow(e,'GREATER DEMON CHAMPION'); toast('MINI-BOSS: Greater Demon Champion!','#ff4040'); SFX.boss('champion'); } }
-  if(!G.bossSpawned && t>=420){ G.bossSpawned=true; spawnEnemy('kbd'); }
+  if(G.eliteT<=0){ G.eliteT=rand(48,68);
+    const pool=(G.runKind==='wild')
+      ?(G.time<150?['elderchaosdruid','greaterdemon','hellhound']:WILD_ELITES)
+      :(G.time<150?['blackknight','mossgiant']:G.time<300?['lesserdemon','blackknight','mossgiant']:['lesserdemon','greaterdemon','blackknight','mossgiant']);
+    spawnEnemy(pick(pool),true); } /* elite tier gating: no 0:55 greater-demon wall */
+  if(G.runKind==='wild'){
+    /* Wilderness bosses rotate: a lesser boss at 3:00, a mini-boss at
+       4:55, a final boss at 7:00 — every Wilderness boss surfaces
+       across runs, all genuine models/animations/sounds */
+    if(!G.wildBoss1Done && t>=180){ G.wildBoss1Done=true;
+      const type=pick(WILD_MINI_BOSSES); const e=spawnEnemy(type,false,undefined,undefined,{final:false});
+      if(e){ bossBarShow(e,ENEMIES[type].name.toUpperCase()); toast('WILDERNESS BOSS: '+ENEMIES[type].name+'!','#ff4040'); SFX.boss(type); } }
+    if(!G.miniDone && t>=295){ G.miniDone=true;
+      const type=pick(WILD_MINI_BOSSES); const e=spawnEnemy(type,false,undefined,undefined,{final:false});
+      if(e){ bossBarShow(e,ENEMIES[type].name.toUpperCase()); toast('MINI-BOSS: '+ENEMIES[type].name+'!','#ff4040'); SFX.boss(type); } }
+    if(!G.bossSpawned && t>=420){ G.bossSpawned=true;
+      const type=pick(WILD_FINAL_BOSSES); spawnEnemy(type,false,undefined,undefined,{final:true}); }
+  } else {
+    if(!G.miniDone && t>=295){ G.miniDone=true; const e=spawnEnemy('champion'); if(e){ bossBarShow(e,'GREATER DEMON CHAMPION'); toast('MINI-BOSS: Greater Demon Champion!','#ff4040'); SFX.boss('champion'); } }
+    if(!G.bossSpawned && t>=420){ G.bossSpawned=true; spawnEnemy('kbd'); }
+  }
+}
+
+
+/* Wilderness enemy attacks. Styles, sequences, spotanims and sounds
+   are the cache families (frameSounds where the cache binds them);
+   cadence/range/damage are RogueScape director numbers, named.
+   Chaos Elemental equipment-unequip and Callisto trap placement are
+   omitted mechanics, named in the Codex — never faked. */
+try{ EXTRA_SFX.push('chaos_elemental_madness_cast','chaos_elemental_madness_impact','chaos_elemental_confusion_cast','chaos_elemental_confusion_impact','chaos_elemental_discord_cast','chaos_elemental_discord_impact','dragonbreath'); }catch(e){}
+function wildShoot(e,spot,impact,dmgMul,special,impactSfx){
+  const P=G.P, a=Math.atan2(P.y-e.y,P.x-e.x);
+  G.projs.push({x:e.x,y:e.y,vx:Math.cos(a)*380,vy:Math.sin(a)*380,spd:380,
+    dmg:e.dmg*(dmgMul||0.85),from:'wild',life:2.2,r:9,col:'#c05cff',enemy:true,
+    spot:spot,impactSpot:impact||0,special:special||null,impactSfx:impactSfx||null,
+    spotH:1.4,born:performance.now()/1000});
+}
+function wildEnemyAttack(e,dt,d){
+  const b=ENEMIES[e.type]; if(!b||!b.atk) return;
+  if(e.st&&(e.st.frozen>0||e.st.stun>0)) return;
+  const P=G.P, atk=b.atk;
+  e.shootT-=dt;
+  const los=(typeof losClear!=='function')||losClear(e.x,e.y,P.x,P.y);
+  const pulse=(seq)=>{ e.atkPulse=G.time; e.atkSeq=seq||0; e.atkTarget=P; };
+  if(atk.style==='magic'||atk.style==='ranged'||atk.style==='dragonfire'){
+    if(e.shootT<=0&&d>e.r+P.r+8&&d<(atk.range||300)&&los){
+      e.shootT=atk.cd||2.6; pulse(0); monSfx(e,'attack');
+      if(atk.style==='dragonfire'){ if(typeof spotFx==='function') spotFx(1,e.x,e.y,{h:2.2});
+        sfxPlay('dragonbreath',0.85,0.3,200); wildShoot(e,54,0,0.8); }
+      else wildShoot(e,atk.spot,atk.impact,0.85);
+    }
+    return;
+  }
+  if(atk.style!=='boss') return;
+  /* boss adds / phase timers */
+  e.addT=(e.addT===undefined?rand(10,16):e.addT-dt);
+  if(atk.kind==='scorpia'&&e.addT<=0){ e.addT=rand(14,20);
+    spawnEnemy('scorpiaoffspring',false,e.x+rand(-60,60),e.y+rand(-60,60),{final:false});
+    spawnEnemy('scorpiaguardian',false,e.x+rand(-60,60),e.y+rand(-60,60),{final:false});
+    toast("Scorpia's offspring swarm!",'#ff9a3d'); }
+  if(atk.kind==='venenatis'&&e.addT<=0){ e.addT=rand(14,20);
+    for(let i=0;i<3;i++) spawnEnemy('spiderling',false,e.x+rand(-70,70),e.y+rand(-70,70),{final:false});
+    toast("Venenatis' spiderlings hatch!",'#ff9a3d'); }
+  if(atk.kind==='vetion'){
+    if(!e.phase2&&e.hp<e.maxHp*0.5){ e.phase2=true;
+      const t2=(e.type==='vetion1')?'vetion2':(e.type==='calvarion1'?'calvarion2':e.type);
+      e.type=t2; e.spr=t2; pulse(e.type==='vetion2'?9979:9979);
+      if(typeof spotFx==='function') spotFx(2349,e.x,e.y,{h:1.6});
+      toast(e.name+' enrages — phase two!','#ff4040'); monSfx(e,'attack'); }
+    if(e.addT<=0){ e.addT=rand(16,22);
+      spawnEnemy(e.phase2?'hellhoundsnr':'hellhoundjnr',false,e.x+rand(-70,70),e.y+rand(-70,70),{final:false});
+      toast(e.name+' summons a Skeleton Hellhound!','#ff9a3d'); }
+  }
+  if(atk.kind==='callisto'&&!e.enraged&&e.hp<e.maxHp*0.35){ e.enraged=true;
+    pulse(10015); if(typeof spotFx==='function') spotFx(2353,e.x,e.y,{h:2.0});
+    e.dmg*=1.25; e.spd*=1.15; toast(e.name+' is enraged!','#ff4040'); monSfx(e,'attack'); }
+  if(e.shootT>0||d<e.r+P.r+8||d>380||!los) return;
+  const roll=Math.random();
+  if(atk.kind==='callisto'){
+    e.shootT=2.6;
+    if(roll<0.5){ pulse(10013); monSfx(e,'attack'); wildShoot(e,2350,2351,0.9); }
+    else { pulse(10014); monSfx(e,'attack'); wildShoot(e,2352,2351,0.95); }
+  } else if(atk.kind==='venenatis'){
+    e.shootT=2.6;
+    if(roll<0.45){ pulse(9989); monSfx(e,'attack'); wildShoot(e,2360,2361,0.8,'web'); }
+    else { pulse(9990); monSfx(e,'attack'); wildShoot(e,2358,2359,0.95); }
+  } else if(atk.kind==='vetion'){
+    e.shootT=2.8; pulse(e.phase2?9970:9969); monSfx(e,'attack');
+    if(typeof spotFx==='function') spotFx(2344,e.x,e.y,{h:1.8});
+    wildShoot(e,2337,2346,0.95);
+  } else if(atk.kind==='chaoselemental'){
+    e.shootT=2.8;
+    if(roll<0.4){ pulse(3149); sfxPlay('chaos_elemental_madness_cast',0.9,0,150);
+      wildShoot(e,551,552,0.9,'madness','chaos_elemental_madness_impact'); }
+    else if(roll<0.7){ pulse(3149); sfxPlay('chaos_elemental_confusion_cast',0.9,0,150);
+      wildShoot(e,553,554,0.9,null,'chaos_elemental_confusion_impact'); }
+    else { pulse(3148); sfxPlay('chaos_elemental_discord_cast',0.9,0,150);
+      wildShoot(e,556,558,0.85,'discord','chaos_elemental_discord_impact'); }
+  } else if(atk.kind==='maledictus'){
+    e.shootT=2.6;
+    if(roll<0.55){ pulse(9277); wildShoot(e,1415,1454,0.95); }
+    else if(roll<0.8){ pulse(9278); if(typeof spotFx==='function') spotFx(2033,P.x,P.y,{h:1.2});
+      P.breathSlowT=Math.max(P.breathSlowT||0,2.0); splat(P.x,P.y-30,'Stunned!','#c05cff',13); }
+    else { pulse(9279); e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.04);
+      if(typeof spotFx==='function') spotFx(2034,e.x,e.y,{h:1.6});
+      splat(e.x,e.y-e.r-10,'+heal','#4dff6a',13); }
+  }
 }
 
 /* ================= COMBAT ================= */
@@ -3420,7 +3612,7 @@ function update(dt){
     if(G.mode==='3d'&&window.__colReady) g3dSlideMove(e,eox,eoy);
     e.kbx*=Math.pow(0.0018,dt); e.kby*=Math.pow(0.0018,dt);
     e.wx+=dt*3;
-    if(e.final){ /* KBD complete attack set (cache NPC 239): melee seq 91 +
+    if(e.final&&e.type==='kbd'){ /* KBD complete attack set (cache NPC 239): melee seq 91 +
        dragon_attack 408 in touch range; breaths seqs 81-84 (one per head,
        assignment unlabelled in cache) with genuine breath sounds 585
        dragonbreath / 587 toxicbreath / 586 kingicebreath / 584
@@ -3450,9 +3642,12 @@ function update(dt){
         monSfx(e,'breath_'+br.type);
       }
     }
+    /* Wilderness attacks: genuine ranged/magic/dragonfire styles and
+       boss specials (spotanims + frameSounds from the cache) */
+    if(typeof wildEnemyAttack==='function') wildEnemyAttack(e,dt,d);
     // touch damage
     e.touchT-=dt;
-    if(d<e.r+P.r && e.touchT<=0 && !(e.st&&(e.st.frozen>0||e.st.stun>0))){ /* frozen/stunned cannot attack */ e.touchT=e.final?2.4:0.7; e.atkPulse=G.time; e.atkTarget=P; if(e.final){ e.atkSeq=91; e.shootT=Math.max(e.shootT,2.4); } G.lastHitBy=HS_ENEMY_NAMES[e.spr]||null; monSfx(e,'attack'); hurtPlayer(e.dmg,e.x,e.y); }
+    if(d<e.r+P.r && e.touchT<=0 && !(e.st&&(e.st.frozen>0||e.st.stun>0))){ /* frozen/stunned cannot attack */ e.touchT=(e.final&&e.type==='kbd')?2.4:0.7; e.atkPulse=G.time; e.atkTarget=P; e.atkSeq=0; if(e.final&&e.type==='kbd'){ e.atkSeq=91; e.shootT=Math.max(e.shootT,2.4); } G.lastHitBy=(HS_ENEMY_NAMES[e.spr]||(typeof HS_ENEMY_NAMES_WILD!=='undefined'?HS_ENEMY_NAMES_WILD[e.type]:null))||e.name||null; monSfx(e,'attack'); hurtPlayer(e.dmg,e.x,e.y); }
   }
   G.enemies=G.enemies.filter(e=>!e.dead);
   });
@@ -3499,7 +3694,12 @@ function update(dt){
     pr.x+=pr.vx*dt; pr.y+=pr.vy*dt;
     if(pr.enemy){
       if(Math.hypot(pr.x-P.x,pr.y-P.y)<P.r+pr.r){
+        if(pr.impactSpot&&typeof spotFx==='function') spotFx(pr.impactSpot,P.x,P.y,{h:1.1});
+        if(pr.impactSfx) sfxPlay(pr.impactSfx,0.8,0,90);
         const hpBefore=P.hp; hurtPlayer(pr.dmg,pr.x,pr.y); pr.life=0;
+        if(P.hp<hpBefore&&pr.special==='web'){ P.breathSlowT=Math.max(P.breathSlowT||0,2.5); splat(P.x,P.y-30,'Webbed!','#e8e4d8',13); }
+        if(P.hp<hpBefore&&pr.special==='discord'){ P.dashCd=Math.max(P.dashCd,P.stats.dashCdMax); splat(P.x,P.y-30,'Discord!','#c05cff',13); }
+        if(P.hp<hpBefore&&pr.special==='madness'){ P.invuln=Math.max(P.invuln,0.2); splat(P.x,P.y-30,'Madness!','#ff6b6b',13); }
         if(P.hp<hpBefore&&pr.breath){ /* KBD special breaths, as in OSRS */
           if(pr.breath==='poison'){ P.poisonT=6; P.poisonTick=0; splat(P.x,P.y-30,'Poisoned!','#7dd35f',13); }
           else if(pr.breath==='freeze'){ P.breathSlowT=2.5; splat(P.x,P.y-30,'Frozen!','#aee6ff',13); }
@@ -3849,7 +4049,7 @@ let MAPCITY_IMG=null; // legacy MapImageDumper render, superseded by the genuine
    in client order. Wall/door hexes #EEEEEE/#EE0000 are the named
    approximation (exact hex is client code). */
 const MM_BAKE={}; const MM_AREA={list:null,imgs:{}};
-for(const w of ['varrock','castlewars']){ const im=new Image(); im.src='assets/'+w+'/minimap-bake.png'; MM_BAKE[w]=im; }
+for(const w of ['varrock','castlewars','wilderness']){ const im=new Image(); im.src='assets/'+w+'/minimap-bake.png'; MM_BAKE[w]=im; }
 try{ fetch('assets/ui/maparea.json').then(r=>r.json()).then(j=>{ MM_AREA.list=j;
   for(const p of j){ if(!MM_AREA.imgs[p.s]){ const im=new Image(); im.src='assets/ui/maparea/'+p.s+'.png'; MM_AREA.imgs[p.s]=im; } }
 }).catch(()=>{}); }catch(e){}
@@ -3870,7 +4070,7 @@ function drawMinimap(){
   if(G.mode==='3d'){
     const world=(typeof ACTIVE_NAME!=='undefined')?ACTIVE_NAME:'varrock';
     const img=MM_BAKE[world];
-    const bx0=(world==='castlewars')?2432:3136, by1=(world==='castlewars')?3136:3520;
+    const bx0=(world==='castlewars')?2432:(world==='wilderness'?2944:3136), by1=(world==='castlewars')?3136:(world==='wilderness'?3968:3520);
     const fx=ABX+w2sx(P.x), fy=ABY-w2sz(P.y); /* fractional world tile */
     mmx.fillStyle='#000'; mmx.fillRect(0,0,W,H);
     if(img&&img.complete&&img.naturalWidth){
@@ -3957,8 +4157,8 @@ function legacy_updateHUD(){
   $('reviveTxt').textContent=P.revivals>0?' ♥×'+P.revivals:'';
   $('reviveTxt').style.color='#4dff6a'; $('reviveTxt').style.fontWeight='800';
   $('timer').textContent=fmtTime(G.time);
-  $('waveNote').textContent= !G.bossSpawned ? (G.time<420?'King Black Dragon at 7:00':'') :
-    (G.boss&&!G.boss.dead?'SLAY THE KING BLACK DRAGON':'');
+  $('waveNote').textContent= !G.bossSpawned ? (G.time<420?(G.runKind==='wild'?'Wilderness boss at 7:00':'King Black Dragon at 7:00'):'') :
+    (G.boss&&!G.boss.dead?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())):'');
   if(!G.bossSpawned&&G.time>=420) $('waveNote').textContent='';
   $('xpDrop').innerHTML='Total XP: <b>'+fmt(P.totalXp)+'</b>';
   $('lvlTxt').textContent=P.lvl; $('killTxt').textContent=fmt(P.kills); $('coinTxt').textContent=fmt(P.coins);
@@ -3968,7 +4168,7 @@ function legacy_updateHUD(){
   orbRender(P,hpPct,dp);
   // run line under the minimap cluster: timer + kills + boss note (the
   // top-left overlay that used to carry these is gone by design)
-  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? 'King Black Dragon at 7:00' : ((G.boss&&!G.boss.dead)?'SLAY THE KING BLACK DRAGON!':'The dragon has fallen'));
+  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? (G.runKind==='wild'?'Wilderness boss at 7:00':'King Black Dragon at 7:00') : ((G.boss&&!G.boss.dead)?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())+'!'):'The boss has fallen'));
   // active blessings ride as small god icons beside the orbs, only while held
   const bi=$('blessIcons'); if(bi){ const bk2=Object.keys(P.bless).map(id=>id+'x'+P.bless[id].count).join(',');
     if(bi._k!==bk2){ bi._k=bk2; bi.innerHTML=Object.keys(P.bless).map(id=>{ const b=BLESSINGS.find(x=>x.id===id); const gi=(typeof GOD_ICON!=='undefined'&&b)?GOD_ICON[b.god]:null; return gi?'<img data-wfile="'+gi+'" alt="'+b.name+'" title="'+b.name+' x'+P.bless[id].count+'">':''; }).join(''); if(typeof applyWikiImages==='function') applyWikiImages(); } }
@@ -4054,8 +4254,8 @@ function victory(){
   G.lootGrace=25; G._graceShown=-1;
   G.enemies.length=0; /* horde despawns; boss loot stays on the ground */
   const bb=document.getElementById('bossBar'); if(bb) bb.style.display='none';
-  try{ chat('The King Black Dragon falls! Collect its loot \u2014 25 seconds.','#4dff6a'); }catch(e){}
-  toast('Collect the dragon\u2019s loot!','#4dff6a');
+  try{ chat('The '+((G.boss&&G.boss.name)||'King Black Dragon')+' falls! Collect its loot \u2014 25 seconds.','#4dff6a'); }catch(e){}
+  toast('Collect the loot!','#4dff6a');
   const el=document.getElementById('lootGrace');
   if(el){
     el.classList.add('on');
@@ -4073,6 +4273,7 @@ function victory(){
    victories first, then longest survival, then most kills. The board
    lives in this device's local storage only — a static page has no
    server to share scores between devices, and the panel says so. */
+const HS_ENEMY_NAMES_WILD={}; for(const k in WILD_ENEMIES) HS_ENEMY_NAMES_WILD[k]=WILD_ENEMIES[k].name;
 const HS_ENEMY_NAMES={chicken:'Chicken',rat:'Giant rat',goblin:'Goblin',cow:'Cow',spider:'Spider',skeleton:'Skeleton',zombie:'Zombie',wolf:'Wolf',hillgiant:'Hill giant',mossgiant:'Moss giant',blackknight:'Black Knight',lesserdemon:'Lesser demon',greaterdemon:'Greater demon',kbd:'King Black Dragon',skeletonAlly:'Skeleton',wolfAlly:'Wolf'};
 const HS={key:'osrs-roguelike-hiscores-v1',nameKey:'osrs-roguelike-name-v1',list:[],name:'Hero'};
 function hsSort(){ HS.list.sort((a,b)=>((b.win?1:0)-(a.win?1:0))||(b.time-a.time)||(b.kills-a.kills)); }
@@ -4099,7 +4300,7 @@ function hsSave(){ try{ localStorage.setItem(HS.nameKey,HS.name); }catch(e){} }
 function hsRecord(victory){
   if(!G||!G.P) return null;
   const P=G.P;
-  const e={id:Date.now()+''+Math.floor(Math.random()*1e6),name:HS.name||'Hero',time:Math.floor(G.time||0),kills:P.kills|0,lvl:P.lvl|0,win:!!victory,outcome:victory?'Victory':('Slain by '+(G.lastHitBy||'the horde'))};
+  const e={id:Date.now()+''+Math.floor(Math.random()*1e6),name:HS.name||'Hero',time:Math.floor(G.time||0),kills:P.kills|0,lvl:P.lvl|0,win:!!victory,outcome:(victory?'Victory':('Slain by '+(G.lastHitBy||'the horde')))+(G.runKind==='wild'?' (Wilderness)':'')};
   HS_STORE.submit(e);
   HS.list=HS_STORE.fetchTop(); hsSort(); hsRender();
   return e;
@@ -4206,7 +4407,7 @@ $('setBright').addEventListener('input',e=>{ settingsSet({brightness:e.target.va
 settingsApplyUI(); settingsApplyBrightness();
 document.addEventListener('click',e=>{ if(e.target.closest('.btn,.sbtn,.heroCard,.blessCard')) SFX.click(); });
 $('btnResume').onclick=()=>resumeGame();
-$('btnRestart2').onclick=()=>{ $('pauseScreen').classList.add('hidden'); if(G&&G.mode==='3d') startRun3D(G.P.hero); else startRun(G.P.hero); };
+$('btnRestart2').onclick=()=>{ $('pauseScreen').classList.add('hidden'); if(G&&G.mode==='3d') startRun3D(G.P.hero,G.runKind); else startRun(G.P.hero); };
 /* Leaving a run now returns to the Castle Wars hub (inventory, gold and
    bank intact); the old start screen is only the fallback if the hub
    module is unavailable. */
@@ -4219,7 +4420,7 @@ function quitToHubOrMenu(){
   $('startScreen').classList.remove('hidden'); setMusic('menu');
 }
 $('btnQuit2').onclick=()=>{ quitToHubOrMenu(); };
-$('btnRestart').onclick=()=>{ if(G&&G.mode==='3d') startRun3D(G.P.hero); else startRun(G?G.P.hero:HEROES[0]); };
+$('btnRestart').onclick=()=>{ if(G&&G.mode==='3d') startRun3D(G.P.hero,G.runKind); else startRun(G?G.P.hero:HEROES[0]); };
 $('btnQuit').onclick=()=>{ quitToHubOrMenu(); };
 
 /* ================= 3D VARROCK VIEWER (stage 2a: full city) =================
@@ -4516,6 +4717,159 @@ function v3dPrepRegion(root,rid){
   });
   (V3D.regionMeshes=V3D.regionMeshes||{})[rid]=list;
 }
+
+/* ---- Wilderness region streaming (max 9 resident) ----
+   49 genuine rev242 surface regions, ~4MB GLB each: never all
+   resident. Load rectangle around the hero tile: 88 north, 24 south,
+   60 east/west (camera looks north); unload beyond +16 hysteresis;
+   concurrency 2; hard cap 9 resident (nearest win). The shared
+   external atlas texture is never disposed. Unload disposes
+   geometry/materials and invalidates roof/env/troof state for the
+   region so a later reload rebinds cleanly. Morph-hide: 48 Deadman
+   safe-zone indicators whose genuine default state is hidden are
+   zero-scaled on load (morph-hide.json). */
+const WILD_STREAM={resident:new Set(),loading:new Set(),queue:[],active:0,morph:null,lastCheck:0,maxSeen:0};
+function wildRegionOf(tx,ty){ return String(((tx>>6)<<8)|(ty>>6)); }
+function wildDesired(tx,ty,pad){
+  const want=new Set();
+  const x0=tx-60-pad,x1=tx+60+pad,y0=ty-24-pad,y1=ty+88+pad;
+  for(let rx=Math.floor(x0/64);rx<=Math.floor(x1/64);rx++)
+    for(let ry=Math.floor(y0/64);ry<=Math.floor(y1/64);ry++){
+      const id=String((rx<<8)|ry);
+      if(WORLD_DEFS.wilderness.ids.indexOf(id)>=0) want.add(id);
+    }
+  return want;
+}
+function wildApplyMorph(rid,root){
+  if(rid!=='13116') return;
+  const apply=(spec)=>{
+    try{
+      let kids=root.children||[];
+      if(kids.length===1&&!kids[0].isInstancedMesh&&(kids[0].children||[]).length) kids=kids[0].children||[];
+      const units=[];
+      for(const ch of kids){
+        if(ch.isInstancedMesh) units.push([ch]);
+        else if(ch.children&&ch.children.length){ const ms=[]; ch.traverse(m=>{ if(m.isInstancedMesh) ms.push(m); }); if(ms.length) units.push(ms); }
+      }
+      let n=0;
+      const rows=[];
+      for(const h of (spec.hide||[])) for(const pl of (h.placements||[])) rows.push(pl);
+      for(const row of rows){
+        if(String(row.region)!==rid) continue;
+        const meshes=units[row.v]; if(!meshes) continue;
+        for(const m of meshes){
+          if(!m.instanceMatrix||row.inst>=m.count) continue;
+          const arr=m.instanceMatrix.array,o=row.inst*16;
+          for(let k=0;k<16;k++) arr[o+k]=0;
+          m.instanceMatrix.needsUpdate=true;
+          const orig=m.userData&&m.userData.__roofOrig;
+          if(orig) for(let k=0;k<16;k++) orig[o+k]=0;
+          n++;
+        }
+      }
+      if(window.console) console.info('[wild] morph-hide applied: '+n+' Deadman indicators hidden');
+    }catch(e){ if(window.console) console.warn('[wild] morph-hide failed',e); }
+  };
+  if(WILD_STREAM.morph) apply(WILD_STREAM.morph);
+  else fetch('assets/wilderness/morph-hide.json').then(r=>r.json()).then(j=>{ WILD_STREAM.morph=j; apply(j); }).catch(()=>{});
+}
+function wildDisposeRegion(rid){
+  const root=V3D.regions&&V3D.regions[rid]; if(!root) return;
+  try{ V3D.scene.remove(root); }catch(e){}
+  const shared=V3D.sharedTexByWorld&&V3D.sharedTexByWorld.wilderness;
+  root.traverse(o=>{
+    if(o.geometry) try{ o.geometry.dispose(); }catch(e){}
+    const mats=Array.isArray(o.material)?o.material:(o.material?[o.material]:[]);
+    for(const m of mats){ if(!m) continue;
+      for(const k in m){ const t=m[k]; if(t&&t.isTexture&&t!==shared) try{ t.dispose(); }catch(e){} }
+      try{ m.dispose(); }catch(e){}
+    }
+  });
+  delete V3D.regions[rid];
+  if(V3D.regionMeshes) delete V3D.regionMeshes[rid];
+  if(V3D.regionCenter) delete V3D.regionCenter[rid];
+  WILD_STREAM.resident.delete(rid);
+  /* invalidate roof/env/troof state bound to the disposed meshes */
+  try{
+    const W=WD.wilderness;
+    if(W.roof){ delete W.roof.regionBound[rid]; delete W.roof.regions[rid];
+      if(W.roof.vMap) delete W.roof.vMap[rid];
+      W.roof.byCluster=null; W.roof.alwaysPlaneList=null; W.roof.activeKey=-1; }
+    if(typeof TROOF_STATE!=='undefined') delete TROOF_STATE[rid];
+    if(typeof ENV!=='undefined'){
+      delete ENV.builtRegions[rid];
+      for(let i=ENV.groups.length-1;i>=0;i--){ const g=ENV.groups[i];
+        if(g.rid===rid){ try{ V3D.scene.remove(g.mesh); g.geo.dispose(); g.mesh.material.dispose(); }catch(e){} ENV.groups.splice(i,1); } }
+      if(ENV.roofMaps) delete ENV.roofMaps.wilderness;
+      if(ENV.hideKey) delete ENV.hideKey.wilderness;
+    }
+  }catch(e){}
+}
+async function wildLoadRegion(rid){
+  if(WILD_STREAM.resident.has(rid)||WILD_STREAM.loading.has(rid)) return;
+  WILD_STREAM.loading.add(rid);
+  try{
+    const gltf=await new THREE.GLTFLoader().loadAsync('assets/wilderness/wilderness-'+rid+'.glb');
+    gltf.scene.traverse(o=>{ if(o.isInstancedMesh){ try{
+      const geo=o.geometry; if(!geo.boundingSphere) geo.computeBoundingSphere();
+      const gr=(geo.boundingSphere?geo.boundingSphere.radius:2)||2;
+      const arr=o.instanceMatrix?o.instanceMatrix.array:null;
+      if(arr&&o.count>0){
+        let minx=1e9,miny=1e9,minz=1e9,maxx=-1e9,maxy=-1e9,maxz=-1e9;
+        for(let ii=0;ii<o.count;ii++){ const x=arr[ii*16+12],y=arr[ii*16+13],z=arr[ii*16+14];
+          if(x<minx)minx=x; if(y<miny)miny=y; if(z<minz)minz=z; if(x>maxx)maxx=x; if(y>maxy)maxy=y; if(z>maxz)maxz=z; }
+        const cen=new THREE.Vector3((minx+maxx)/2,(miny+maxy)/2,(minz+maxz)/2);
+        let rad=0;
+        for(let ii=0;ii<o.count;ii++){ const dx=arr[ii*16+12]-cen.x,dy=arr[ii*16+13]-cen.y,dz=arr[ii*16+14]-cen.z;
+          const dd=dx*dx+dy*dy+dz*dz; if(dd>rad)rad=dd; }
+        geo.boundingSphere=new THREE.Sphere(cen,Math.sqrt(rad)+gr+0.5);
+        o.frustumCulled=true;
+      } else o.frustumCulled=false;
+    }catch(e){ o.frustumCulled=false; } } });
+    v3dShareAtlas(gltf.scene,'wilderness');
+    gltf.scene.visible=(ACTIVE_NAME==='wilderness');
+    V3D.scene.add(gltf.scene);
+    (V3D.regions=V3D.regions||{})[rid]=gltf.scene;
+    v3dPrepRegion(gltf.scene,rid);
+    const idn=parseInt(rid,10);
+    (V3D.regionCenter=V3D.regionCenter||{})[rid]={x:(idn>>8)*64+32-2944, z:-(((idn&255)*64+32)-3520)};
+    wildApplyMorph(rid,gltf.scene);
+    WILD_STREAM.resident.add(rid);
+    WILD_STREAM.maxSeen=Math.max(WILD_STREAM.maxSeen,WILD_STREAM.resident.size);
+    /* new geometry: roof index + always list must rebuild */
+    try{ const W=WD.wilderness; if(W.roof){ W.roof.byCluster=null; W.roof.alwaysPlaneList=null; W.roof.activeKey=-1; }
+      if(typeof ENV!=='undefined'&&ENV.roofMaps) delete ENV.roofMaps.wilderness; }catch(e){}
+  }catch(e){ if(window.console) console.warn('[wild] region '+rid+' load failed',e); }
+  WILD_STREAM.loading.delete(rid);
+}
+function wildStreamTick(){
+  if(ACTIVE_NAME!=='wilderness'||!G||!G.P||!V3D.scene) return;
+  const now=performance.now();
+  if(now-WILD_STREAM.lastCheck<400) return;
+  WILD_STREAM.lastCheck=now;
+  const t=simToTile(G.P.x,G.P.y);
+  const want=wildDesired(t.tx,t.ty,0);
+  const keep=wildDesired(t.tx,t.ty,16);
+  /* unload beyond hysteresis first (frees the cap) */
+  for(const rid of Array.from(WILD_STREAM.resident)) if(!keep.has(rid)) wildDisposeRegion(rid);
+  /* queue missing, nearest first, cap 9 resident+loading */
+  const missing=Array.from(want).filter(id=>!WILD_STREAM.resident.has(id)&&!WILD_STREAM.loading.has(id));
+  missing.sort((a,b)=>{
+    const d=id=>{ const n=parseInt(id,10); return Math.hypot((n>>8)*64+32-t.tx,(n&255)*64+32-t.ty); };
+    return d(a)-d(b);
+  });
+  for(const id of missing){
+    if(WILD_STREAM.resident.size+WILD_STREAM.loading.size>=9) break;
+    if(WILD_STREAM.active>=2) break;
+    WILD_STREAM.active++;
+    wildLoadRegion(id).then(()=>{ WILD_STREAM.active--; WILD_STREAM.lastCheck=0; });
+  }
+  window.__wildResident=WILD_STREAM.resident.size;
+}
+window.__wild={resident:()=>Array.from(WILD_STREAM.resident),maxSeen:()=>WILD_STREAM.maxSeen,
+  level:()=>{ if(!G||!G.P) return 0; const t=simToTile(G.P.x,G.P.y);
+    return Math.max(1,Math.min(56,Math.floor((t.ty-3520)/8)+1)); }};
+
 async function v3dInit(){
   if(V3D.ready||V3D.loading) return;
   V3D.loading=true;
@@ -4700,9 +5054,14 @@ let ACTIVE_NAME='varrock';
 let ABX=3136, ABY=3328;
 const WORLD_DEFS={
   varrock:{bx:3136, by:3328, ox:4, oz:-192, s:136/5200, groundY:2.0, dir:'assets/varrock/', ids:['12596','12597','12598','12852','12853','12854','13108','13109','13110']},
-  castlewars:{bx:2432, by:3072, ox:0, oz:-64, s:1/(5200/136), groundY:3.375, dir:'assets/castlewars/', ids:['9776']}
+  castlewars:{bx:2432, by:3072, ox:0, oz:-64, s:1/(5200/136), groundY:3.375, dir:'assets/castlewars/', ids:['9776']},
+  /* Wilderness (rev242, 49 surface regions rx46-52 x ry55-61, tiles
+     x2944-3391 y3520-3967): streamed, max 9 resident — see
+     wildStreamTick. Sim frame: tile (2944,3520) at scene (0,-448),
+     +x east, -z north; sim world 448 tiles square. */
+  wilderness:{bx:2944, by:3520, ox:0, oz:-448, s:136/5200, groundY:2.56, dir:'assets/wilderness/', tiles:448, ids:['11831','11832','11833','11834','11835','11836','11837','12087','12088','12089','12090','12091','12092','12093','12343','12344','12345','12346','12347','12348','12349','12599','12600','12601','12602','12603','12604','12605','12855','12856','12857','12858','12859','12860','12861','13111','13112','13113','13114','13115','13116','13117','13367','13368','13369','13370','13371','13372','13373']}
 };
-const WD={ varrock:{col:null,hgt:null,roof:null,loaded:false,loading:null}, castlewars:{col:null,hgt:null,roof:null,loaded:false,loading:null} };
+const WD={ varrock:{col:null,hgt:null,roof:null,loaded:false,loading:null}, castlewars:{col:null,hgt:null,roof:null,loaded:false,loading:null}, wilderness:{col:null,hgt:null,roof:null,loaded:false,loading:null} };
 function setActiveWorld(name){
   const def=WORLD_DEFS[name]; if(!def) return;
   /* leaving a world restores any roof hidden there — each world owns
@@ -5341,6 +5700,7 @@ function render3D(){
     }
   }
   g3dSyncAll(cam);
+  sysGuard('wildstream', ()=>{ if(typeof wildStreamTick==='function') wildStreamTick(); });
   sysGuard('roofs', g3dRoofTick);
   sysGuard('env', ()=>envTick(px,pz));
   /* Minimap at 10Hz: a full canvas redraw every frame for dots that
@@ -5362,12 +5722,14 @@ function ensureCity3D(){
     setTimeout(()=>{ clearInterval(iv); if(V3D.ready) res(); else rej(new Error('3d load timeout')); },180000);
   });
 }
-function setupPlayScene(){
-  setActiveWorld('varrock');
-  try{ worldLoad('varrock'); }catch(e){}
+function setupPlayScene(kind){
+  const world=(kind==='wild')?'wilderness':'varrock';
+  setActiveWorld(world);
+  try{ worldLoad(world); }catch(e){}
   V3D.playMode=true;
   $('play3dWrap').appendChild(V3D.renderer.domElement);
-  if(V3D.regions){ for(const id in V3D.regions) V3D.regions[id].visible=true; } // every district is reachable now — nothing hides
+  if(V3D.regions){ const ids=WORLD_DEFS[world].ids;
+    for(const id in V3D.regions) V3D.regions[id].visible=ids.indexOf(id)>=0; }
   if(V3D.scene&&V3D.scene.fog){ if(!G3D.savedFog) G3D.savedFog={near:V3D.scene.fog.near,far:V3D.scene.fog.far}; V3D.scene.fog.near=48; V3D.scene.fog.far=118; /* OSRS-scale draw distance: the client fogs out well inside the 78-tile cull radius */ }
   V3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5)); // same density as the hub — at 1 the city upscales blurry on a phone
   if(!G3D.group){ G3D.group=new THREE.Group(); V3D.scene.add(G3D.group); g3dBuildStatics(); }
@@ -5375,18 +5737,30 @@ function setupPlayScene(){
   try{ entLoad(); g3dLoadCollision(); g3dLoadHeights(); g3dLoadRoofs(); }catch(e){}
   v3dResize();
 }
-async function startRun3D(hero){
+async function startRun3D(hero,kind){ kind=(kind==='wild')?'wild':'varrock';
   if(G3D.starting) return; G3D.starting=true;
   $('startScreen').classList.add('hidden'); $('endScreen').classList.add('hidden');
   setPageState(true);
   $('play3d').classList.remove('hidden');
   $('play3dBack').classList.remove('hidden');
-  if(!V3D.ready) loadScreenShow(true); /* the genuine OSRS loading screen gates the run until the city is truly ready */
+  if(!V3D.ready||kind==='wild') loadScreenShow(true); /* genuine loading screen gates until the world is truly ready */
   if(G3D.loadPoll) clearInterval(G3D.loadPoll);
   G3D.loadPoll=setInterval(()=>{ loadScreenTick(); },150);
   try{
     await ensureCity3D();
-    setupPlayScene();
+    setupPlayScene(kind);
+    if(kind==='wild'){
+      /* blocking tier: Ferox Enclave spawn regions + sidecars, real
+         progress on the loading screen; failure returns to the hub */
+      await worldLoad('wilderness');
+      if(!WD.wilderness.col||!WD.wilderness.hgt) throw new Error('wilderness sidecars failed');
+      setActiveWorld('wilderness');
+      V3D.loadFrac=0.1; loadScreenTick();
+      await Promise.all([wildLoadRegion('12344'),wildLoadRegion('12600')]);
+      V3D.loadFrac=0.85; loadScreenTick();
+      if(!WILD_STREAM.resident.has('12344')) throw new Error('wilderness spawn region failed');
+      V3D.loadFrac=1; loadScreenTick();
+    }
     if(G3D.loadPoll){ clearInterval(G3D.loadPoll); G3D.loadPoll=null; }
     loadScreenShow(false);
     $('play3dBack').classList.add('hidden'); play3dSetMsg('');
@@ -5398,17 +5772,26 @@ async function startRun3D(hero){
     try{ resize(); }catch(e){}
     // The 3D sim world is bigger (Varrock's districts need the room); the
     // classic game restores 2600 on exit / on a 2D start.
-    window.__g3dBigWorld=true; WORLD.w=5200; WORLD.h=5200;
+    window.__g3dBigWorld=true;
+    if(kind==='wild'){ WORLD.w=Math.round(448*TILE_SIM); WORLD.h=Math.round(448*TILE_SIM); }
+    else { WORLD.w=5200; WORLD.h=5200; }
     let started=false;
     try{ newGame(hero); started=true; }catch(e){ try{ newGame(hero); started=true; }catch(e2){} }
-    if(G){ G.mode='3d'; G.P.x=G3D_PLAYER_SPAWN.x; G.P.y=G3D_PLAYER_SPAWN.y; }
+    if(G){ G.mode='3d'; G.runKind=kind;
+      if(kind==='wild'){ const sp=tileCenterSim(3130,3630); G.P.x=sp.x; G.P.y=sp.y; }
+      else { G.P.x=G3D_PLAYER_SPAWN.x; G.P.y=G3D_PLAYER_SPAWN.y; } }
     cv.style.display='none';
     G3D.active=true; G3D.camPos=null; G3D.camTgt=null; G3D.lastSync=0; G3D.markerShowT=0; G3D.markerPos=null;
     if(G3D.playerRec) G3D.playerRec.mapKey=''; // force hero texture refresh
-    try{ unlockAudio(); setMusic('game'); }catch(e){}
+    try{ unlockAudio(); setMusic(kind==='wild'?'enclave':'game'); }catch(e){}
     try{
-      chat('Welcome to Varrock.','');
-      toast(hero.name+' — survive in Varrock Square to 7:00, then slay the King Black Dragon!','#ffe83d');
+      if(kind==='wild'){
+        chat('The Wilderness. The deeper you go, the worse it gets.','#ff9a3d');
+        toast(hero.name+' — survive the Wilderness to 7:00, then slay its boss!','#ffe83d');
+      } else {
+        chat('Welcome to Varrock.','');
+        toast(hero.name+' — survive in Varrock Square to 7:00, then slay the King Black Dragon!','#ffe83d');
+      }
     }catch(e){}
     void started;
     v3dResize(); v3dRenderOnce();
@@ -5416,7 +5799,7 @@ async function startRun3D(hero){
     if(G3D.loadPoll){ clearInterval(G3D.loadPoll); G3D.loadPoll=null; }
     loadScreenShow(false);
     $('play3dBack').classList.remove('hidden');
-    play3dSetMsg('The 3D city could not be loaded on this device. Use Back to return to hero select and try again.');
+    play3dSetMsg('The 3D world could not be loaded on this device. Use Back to return to the lobby and try again.');
     if(window.console) console.warn('3D run failed:',err);
   }
   G3D.starting=false;
@@ -5427,7 +5810,8 @@ function exit3DRun(){
   window.__g3dBigWorld=false; WORLD.w=2600; WORLD.h=2600;
   document.body.classList.remove('g3d');
   if(G3D.loadPoll){ clearInterval(G3D.loadPoll); G3D.loadPoll=null; }
-  if(V3D.regions){ for(const id in V3D.regions) V3D.regions[id].visible=true; }
+  if(V3D.regions){ const ids=WORLD_DEFS[ACTIVE_NAME].ids;
+    for(const id in V3D.regions) V3D.regions[id].visible=ids.indexOf(id)>=0; }
   if(V3D.scene&&V3D.scene.fog&&G3D.savedFog){ V3D.scene.fog.near=G3D.savedFog.near; V3D.scene.fog.far=G3D.savedFog.far; G3D.savedFog=null; }
   if(V3D.renderer) V3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   V3D.playMode=false;
@@ -5713,6 +6097,7 @@ const ENT_ENEMY={chicken:'chicken',rat:'rat',goblin:'goblin',cow:'cow',spider:'s
 /* presentation scale/hover per ally body: frost dragon is a size-4
    adult scaled down, fox is half wolf height scaled up, ravens and
    parrots fly (named presentation calls, Codex) */
+for(const k in WILD_ENEMIES){ if(!ENT_ENEMY[k]) ENT_ENEMY[k]=WILD_ENEMIES[k].spr||k; }
 const ENT_ALLY_ESC={frostdragon:0.42,fox:1.35,deer:1.05,raven:1.15,parrot:1.2,fireelemental:1.1};
 const ENT_ALLY_HOVER={raven:1.25,parrot:1.35};
 const ENT_YAW={}; // no per-type yaw offset: entWritePose maps cache space honestly, rest pose faces south as in the client
@@ -5723,11 +6108,12 @@ async function entLoad(){
   /* all fragments fetch in parallel; merging stays sequential so
      offset rebasing is exact */
   const _frag={};
-  for(const n of ['ent','fx','env','ally','hero','spec','nieve']){
+  for(const n of ['ent','fx','env','ally','hero','spec','nieve','wildmon','wildboss','maya','wildenv']){
     _frag[n+'j']=fetch('assets/entities2/'+n+'.json').catch(e=>null);
     _frag[n+'b']=fetch('assets/entities2/'+n+'.bin').catch(e=>null);
   }
   _frag.instances=fetch('assets/entities2/instances.json').catch(e=>null);
+  _frag.wildenvInstances=fetch('assets/entities2/wildenv-instances.json').catch(e=>null);
   try{
     const rj=await _frag.entj;
     const rb=await _frag.entb;
@@ -5825,6 +6211,70 @@ async function entLoad(){
         if(window.console) console.info('spec fragment ready: '+Object.keys(fx.spotanims||{}).length+' special spotanims');
       }
     }catch(e){ if(window.console) console.warn('spec fragment failed to load:',e); }
+
+    /* Wilderness fragments (rev242): 69 regular monsters, 22 boss/add
+       entities, 38 boss spotanims, AnimMaya-baked Callisto/Vet'ion
+       sequences (genuine maya archives decoded and baked into the
+       classic translator encoding; vertex groups rewritten from
+       animayaGroups), and 1,348 animated Wilderness locs. Existing
+       shipped entities/seqs keep priority on collision (clip fixes
+       stay); everything new is cache geometry/sequences. */
+    const WILD_ALPHA={revenantimp:0.55,revenantgoblin:0.55,revenantpyrefiend:0.55,revenanthobgoblin:0.55,
+      revenantcyclops:0.55,revenanthellhound:0.55,revenantdemon:0.55,revenantork:0.55,revenantdarkbeast:0.55,
+      revenantknight:0.55,revenantdragon:0.55,revenantmaledictus:0.75,ankou:0.6,ghost_tendrill:0.5,
+      ghost_normal:0.5,magicaxe:0.7,icegiant:0.92};
+    for(const frag of ['wildmon','wildboss','maya']){
+      try{
+        const fj=await _frag[frag+'j'], fb=await _frag[frag+'b'];
+        if(fj&&fb&&fj.ok&&fb.ok){
+          const fx=await fj.json(), fxBin=await fb.arrayBuffer(), base=ENT.bin.byteLength;
+          const merged=new Uint8Array(base+fxBin.byteLength);
+          merged.set(new Uint8Array(ENT.bin),0); merged.set(new Uint8Array(fxBin),base);
+          ENT.bin=merged.buffer;
+          for(const id in (fx.seqs||{})){ if(!ENT.json.seqs[id]){ fx.seqs[id].off+=base; ENT.json.seqs[id]=fx.seqs[id]; } }
+          for(const id in (fx.spotanims||{})){
+            if(!ENT.json.spotanims[id]){
+              for(const pt of (fx.spotanims[id].parts||[])){ pt.g+=base; pt.c+=base; }
+              ENT.json.spotanims[id]=fx.spotanims[id];
+            }
+          }
+          for(const k in (fx.entities||{})){
+            if(ENT.json.npcs[k]) continue; /* shipped row + clip fixes win */
+            const e=fx.entities[k];
+            for(const pt of e.parts){ pt.g+=base; pt.c+=base; }
+            const q=e.seqs||{};
+            ENT.json.npcs[k]={parts:e.parts,sx:(e.wScale||128)/128,sy:(e.hScale||128)/128,
+              alpha:WILD_ALPHA[k]||0,
+              clips:{idle:q.stand,walk:q.walk,run:q.run,attack:q.attack,attack2:q.attack2,
+                attackRanged:q.attackRanged,attackMagic:q.attackMagic,block:q.block,death:q.death,
+                spawn:q.spawn,enrage:q.enrage,discord:q.discord,stun:q.stun,heal:q.heal,dot:q.dot,breath:q.breath}};
+          }
+          if(window.console) console.info(frag+' fragment ready');
+        }
+      }catch(e){ if(window.console) console.warn(frag+' fragment failed to load:',e); }
+    }
+    try{
+      const fj=await _frag.wildenvj, fb=await _frag.wildenvb, fi=await _frag.wildenvInstances;
+      if(fj&&fb&&fi&&fj.ok&&fb.ok&&fi.ok){
+        const fx=await fj.json(), fxBin=await fb.arrayBuffer(), inst=await fi.json(), base=ENT.bin.byteLength;
+        const merged=new Uint8Array(base+fxBin.byteLength);
+        merged.set(new Uint8Array(ENT.bin),0); merged.set(new Uint8Array(fxBin),base);
+        ENT.bin=merged.buffer;
+        for(const id in (fx.seqs||{})){ if(!ENT.json.seqs[id]){ fx.seqs[id].off+=base; ENT.json.seqs[id]=fx.seqs[id]; } }
+        if(ENV.ready){
+          for(const did in (fx.defs||{})){
+            for(const pt of (fx.defs[did].parts||[])){ pt.g+=base; pt.c+=base; }
+            if(!ENV.defs[did]) ENV.defs[did]=fx.defs[did];
+            else { const have=new Set((ENV.defs[did].parts||[]).map(pt=>pt.type));
+              for(const pt of fx.defs[did].parts) if(!have.has(pt.type)) ENV.defs[did].parts.push(pt); }
+          }
+          for(const id in (fx.seqMeta||{})) if(!ENV.seqMeta[id]) ENV.seqMeta[id]=fx.seqMeta[id];
+          const rows=inst.instances||inst;
+          if(Array.isArray(rows)) ENV.instances=ENV.instances.concat(rows);
+          if(window.console) console.info('wildenv fragment ready: '+ENV.instances.length+' animated locs total');
+        }
+      }
+    }catch(e){ if(window.console) console.warn('wildenv fragment failed to load:',e); }
     ENT.ready=true;
     if(window.console) console.info('ENT ready: client-mechanism entity data ('+Object.keys(ENT.json.npcs).length+' npc types, '+Object.keys(ENT.json.items).length+' worn items, '+Object.keys(ENT.json.seqs).length+' sequences)');
   }catch(e){ ENT.failed=true; if(window.console) console.warn('ENT entity data failed to load - billboard fallback active:',e); }
@@ -6176,11 +6626,11 @@ function envPartGeometry(defId,def,part){
 function envBuildRegion(rid){
   const grp=V3D.regions&&V3D.regions[rid];
   if(!grp||ENV.builtRegions[rid]||!ENV.ready) return;
-  const world=(rid==='9776')?'castlewars':'varrock';
+  const world=(rid==='9776')?'castlewars':(WORLD_DEFS.wilderness.ids.indexOf(rid)>=0?'wilderness':'varrock');
   if(ACTIVE_NAME!==world) return;
   if(!ROOF||!ROOF.byCluster) return; /* wait for roof binding: hide membership must be exact */
   ENV.builtRegions[rid]=true;
-  const bx=(rid==='9776')?2432:3136, by=(rid==='9776')?3072:3328;
+  const bx=WORLD_DEFS[world].bx, by=WORLD_DEFS[world].by;
   let kids=grp.children||[];
   if(kids.length===1&&!kids[0].isInstancedMesh&&(kids[0].children||[]).length) kids=kids[0].children||[];
   const units=[];
@@ -6384,7 +6834,7 @@ function envPoseGroup(group,t){
 function envTick(px,pz){
   if(!ENV.ready||!V3D.scene||!window.THREE) return;
   const world=ACTIVE_NAME;
-  for(const rid of WORLD_DEFS[world].ids){ if(!ENV.builtRegions[rid]){ envBuildRegion(rid); break; } } /* build budget: one region per tick */
+  for(const rid of WORLD_DEFS[world].ids){ if(!ENV.builtRegions[rid]&&V3D.regions&&V3D.regions[rid]){ envBuildRegion(rid); break; } } /* build budget: one resident region per tick */
   envApplyHide(world);
   const t=performance.now()/1000;
   if(typeof ENV_SCROLL!=='undefined') ENV_SCROLL.value=(t*TEX_ANIM_PX_PER_CYCLE/128)%1; /* texture 17: SPEED 2 x 50/128 tex/s (fields audit); sign = droplets fall, phone check */
@@ -6605,7 +7055,7 @@ function entClaim(key){
   let inst=pool.pop();
   if(inst){
     inst.obj.visible=true; inst.dying=0; inst.attacking=false; inst.cur=-2; inst.seqT=0;
-    inst.mat.opacity=1; inst.mat.transparent=false;
+    inst.mat.opacity=inst.baseAlpha||1; inst.mat.transparent=!!inst.baseAlpha;
     if(inst.shadowMesh) inst.shadowMesh.material.opacity=1;
     inst.obj.rotation.set(0,inst.yaw||0,0);
     inst.obj.scale.set(inst.sx*(inst.esc||1),inst.sy*(inst.esc||1),inst.sx*(inst.esc||1));
@@ -6616,6 +7066,9 @@ function entClaim(key){
   inst=entBuild(def.parts,def.sx,def.sy);
   if(!inst) return null;
   inst.key=key; inst.clips=Object.assign({},def.clips,ENT_CLIP_FIX[key]||{});
+  /* all-alpha-face cache models (revenants, ghosts, ankou, magic
+     axe): per-entity opacity stands in for per-face alpha, named */
+  if(def.alpha){ inst.baseAlpha=def.alpha; inst.mat.transparent=true; inst.mat.opacity=def.alpha; }
   /* genuine NPC ground-shadow models from the defs (rat 18888,
      giants 17460, demons 17390, KBD 17423) with their cache face
      alpha — the client's shadow primitive, not a drawn blob */
@@ -6843,7 +7296,7 @@ function entSyncModels(cam){
     if(inst.dying>fadeAt){ inst.mat.transparent=true; inst.mat.opacity=Math.max(0,1-(inst.dying-fadeAt)/0.25);
       if(inst.shadowMesh) inst.shadowMesh.material.opacity=inst.mat.opacity; }
     if(inst.dying>inst.deathDur){
-      inst.obj.rotation.x=0; inst.mat.opacity=1; inst.mat.transparent=false; inst.dying=0;
+      inst.obj.rotation.x=0; inst.mat.opacity=inst.baseAlpha||1; inst.mat.transparent=!!inst.baseAlpha; inst.dying=0;
       if(inst.shadowMesh) inst.shadowMesh.material.opacity=1;
       ENT.active.delete(o); entRelease(inst);
     }
@@ -7158,7 +7611,8 @@ function g3dRoofTick(){
   if(ROOF&&ROOF.data){
     g3dRoofBind();
     if(ROOF.bound){
-      if(!ROOF.byCluster) g3dRoofIndexBuild();
+      const boundN=Object.keys(ROOF.regionBound).length;
+      if(!ROOF.byCluster||ROOF._indexedBound!==boundN){ ROOF._indexedBound=boundN; g3dRoofIndexBuild(); }
       let key=-1;
       if(ROOF_MODE==='always') key='all';
       else {
@@ -7561,7 +8015,7 @@ const AUD_URLS={"fireblast":"assets/audio/fire-blast.ogg","teleport":"assets/aud
 "musMedieval":"assets/audio/music/medieval.ogg","musAdventure":"assets/audio/music/adventure.ogg",
 "musDoorways":"assets/audio/music/doorways.ogg","musChurch":"assets/audio/music/church_music_1.ogg",
 "musChurch2":"assets/audio/music/church_music_2.ogg","musCellar":"assets/audio/music/cellar_song.ogg",
-"musMelodrama":"assets/audio/music/melodrama.ogg","musCastleWars":"assets/audio/music/castlewars.ogg",
+"musMelodrama":"assets/audio/music/melodrama.ogg","musCastleWars":"assets/audio/music/castlewars.ogg","musEnclave":"assets/audio/music/the_enclave.ogg","musMageArena":"assets/audio/music/mage_arena.ogg","musRegal":"assets/audio/music/regal.ogg","musDeepWildy":"assets/audio/music/deep_wildy.ogg","musLegion":"assets/audio/music/legion.ogg","musArmyDarkness":"assets/audio/music/army_of_darkness.ogg","musFaithless":"assets/audio/music/faithless.ogg","musWilderness":"assets/audio/music/wilderness.ogg","musDeadCanDance":"assets/audio/music/dead_can_dance.ogg","musScapeSad":"assets/audio/music/scape_sad.ogg","musScorpia":"assets/audio/music/scorpia_dances.ogg","musRevCave":"assets/audio/music/revenant_slayer_cave.ogg","musAttack5":"assets/audio/music/attack5.ogg","musTroubled":"assets/audio/music/troubled.ogg",
 "jinAdvAtk":"assets/audio/music/jingle_29_advance_attack.ogg","jinAdvAtk2":"assets/audio/music/jingle_30_advance_attack2.ogg",
 "jinAdvRng":"assets/audio/music/jingle_57_advance_ranged.ogg","jinAdvRng2":"assets/audio/music/jingle_58_advance_ranged2.ogg",
 "jinAdvMag":"assets/audio/music/jingle_51_advance_magic.ogg","jinAdvMag2":"assets/audio/music/jingle_52_advance_magic2.ogg",
@@ -8960,6 +9414,8 @@ function s4DropBeam(minRar){
 }
 function killEnemy(e){
   const P=G.P, S=s4P(); P.kills++;
+  try{ const inst=(typeof ENT!=='undefined'&&ENT.active)?ENT.active.get(e):null;
+    if(inst&&inst.clips) e.deathSeqId=inst.clips.death; }catch(err){}
   monSfx(e,'death');
   burst(e.x,e.y,e.boss?'#ff4040':'#d8c491',e.boss?40:9,160,3);
   if(e.final){ victory(); } else if(e.boss&&typeof playJingle==='function') playJingle('jinQuest3'); /* champion: quest complete 3 (154) */
@@ -9733,7 +10189,7 @@ function updateHUD(){
   _hudWidth('dashFill',dp);
   _hudText('reviveTxt',P.revivals>0?' \u2665\u00d7'+P.revivals:'');
   _hudText('timer',fmtTime(G.time));
-  _hudText('waveNote',!G.bossSpawned ? (G.time<420?'King Black Dragon at 7:00':'') : (G.boss&&!G.boss.dead?'SLAY THE KING BLACK DRAGON':''));
+  _hudText('waveNote',!G.bossSpawned ? (G.time<420?(G.runKind==='wild'?'Wilderness boss at 7:00':'King Black Dragon at 7:00'):'') : (G.boss&&!G.boss.dead?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())):''));
   _hudHtml('xpDrop','Total XP: <b>'+fmt(P.totalXp)+'</b>');
   _hudText('lvlTxt',String(P.lvl)); _hudText('killTxt',fmt(P.kills)); _hudText('coinTxt',fmt(P.coins));
   const hpPct=P.stats.maxHp?P.hp/P.stats.maxHp:0;
@@ -9741,7 +10197,7 @@ function updateHUD(){
   const now=performance.now();
   if(now-_hudStatsT<250) return;
   _hudStatsT=now;
-  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? 'King Black Dragon at 7:00' : ((G.boss&&!G.boss.dead)?'SLAY THE KING BLACK DRAGON!':'The dragon has fallen'));
+  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? (G.runKind==='wild'?'Wilderness boss at 7:00':'King Black Dragon at 7:00') : ((G.boss&&!G.boss.dead)?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())+'!'):'The boss has fallen'));
   const bi=$('blessIcons'); if(bi){ const bk2=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]).map(id=>id+'x'+P.bless[id].lvl).join(',');
     if(bi._k!==bk2){ bi._k=bk2; bi.innerHTML=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]).map(id=>{ const b=S4_BLESS_BY_ID[id]; const gi=(typeof GOD_ICON!=='undefined'&&b)?GOD_ICON[b.god]:null; return gi?'<img data-wfile="'+gi+'" alt="'+b.name+'" title="'+b.name+' lvl '+P.bless[id].lvl+'">':''; }).join(''); if(typeof applyWikiImages==='function') applyWikiImages(); } }
   _hudText('stTime',fmtTime(G.time)); _hudText('stLvl',String(P.lvl));
@@ -10830,7 +11286,7 @@ async function enterHub(){
   try{ setMusic('hub'); }catch(e){} /* Melodrama, the Castle Wars lobby track */
   try{
     chat('Welcome to Castle Wars.','');
-    chat('Zamorak portal: Varrock. Saradomin portal: the Wilderness (being built).','#b3a077');
+    chat('Zamorak portal: Varrock. Saradomin portal: the Wilderness.','#b3a077');
     chat('Nieve changes your hero. Lanthus trades. Bank chest holds your stash.','#b3a077');
   }catch(e){}
 }
@@ -10857,7 +11313,7 @@ function openHubSpot(id){
     HUB.in=false;
     chat(id==='portalZam'?'You enter the Zamorak Portal.':'You enter the Saradomin Portal.','');
     try{ sfxPlay('castlewars_button',0.8,0,100); sfxPlay('portal_teleport',0.85,0.15,200); }catch(e){} /* genuine 1441 + 5350 */
-    startRun3D(hubHero());
+    startRun3D(hubHero(), id==='portalSara'?'wild':'varrock');
   }
 }
 /* hub movement + interactions (the run's update() is not used here:

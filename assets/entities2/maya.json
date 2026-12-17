@@ -1,0 +1,220 @@
+{
+ "seqs": {
+  "9965": {
+   "off": 0,
+   "frames": 21,
+   "len": 63,
+   "name": "vetion_idle",
+   "mayaArchive": 380,
+   "mayaFrames": 60
+  },
+  "9966": {
+   "off": 35880,
+   "frames": 21,
+   "len": 63,
+   "name": "vetion_idle2",
+   "mayaArchive": 388,
+   "mayaFrames": 60
+  },
+  "9967": {
+   "off": 72453,
+   "frames": 21,
+   "len": 63,
+   "name": "vetion_walk",
+   "mayaArchive": 395,
+   "mayaFrames": 60
+  },
+  "9968": {
+   "off": 108762,
+   "frames": 21,
+   "len": 63,
+   "name": "vetion_walk2",
+   "mayaArchive": 392,
+   "mayaFrames": 60
+  },
+  "9969": {
+   "off": 145764,
+   "frames": 21,
+   "len": 63,
+   "name": "vetion_magic",
+   "mayaArchive": 394,
+   "mayaFrames": 60
+  },
+  "9970": {
+   "off": 183646,
+   "frames": 21,
+   "len": 63,
+   "name": "vetion_magic2",
+   "mayaArchive": 386,
+   "mayaFrames": 60
+  },
+  "9971": {
+   "off": 221979,
+   "frames": 31,
+   "len": 93,
+   "name": "vetion_melee",
+   "mayaArchive": 384,
+   "mayaFrames": 90
+  },
+  "9972": {
+   "off": 277655,
+   "frames": 31,
+   "len": 93,
+   "name": "vetion_melee2",
+   "mayaArchive": 382,
+   "mayaFrames": 90
+  },
+  "9973": {
+   "off": 334288,
+   "frames": 21,
+   "len": 63,
+   "name": "vetion_parry",
+   "mayaArchive": 390,
+   "mayaFrames": 60
+  },
+  "9974": {
+   "off": 371488,
+   "frames": 21,
+   "len": 63,
+   "name": "vetion_parry2",
+   "mayaArchive": 379,
+   "mayaFrames": 60
+  },
+  "9975": {
+   "off": 409249,
+   "frames": 61,
+   "len": 183,
+   "name": "vetion_shield",
+   "mayaArchive": 383,
+   "mayaFrames": 180
+  },
+  "9976": {
+   "off": 515909,
+   "frames": 61,
+   "len": 183,
+   "name": "vetion_shield2",
+   "mayaArchive": 389,
+   "mayaFrames": 180
+  },
+  "9977": {
+   "off": 622602,
+   "frames": 21,
+   "len": 63,
+   "name": "vetion_spawn",
+   "mayaArchive": 391,
+   "mayaFrames": 60
+  },
+  "9978": {
+   "off": 656898,
+   "frames": 21,
+   "len": 63,
+   "name": "vetion_enrage",
+   "mayaArchive": 387,
+   "mayaFrames": 60
+  },
+  "9979": {
+   "off": 693273,
+   "frames": 21,
+   "len": 63,
+   "name": "vetion_enrage2",
+   "mayaArchive": 393,
+   "mayaFrames": 60
+  },
+  "9980": {
+   "off": 726832,
+   "frames": 51,
+   "len": 153,
+   "name": "vetion_death",
+   "mayaArchive": 381,
+   "mayaFrames": 150
+  },
+  "9981": {
+   "off": 818547,
+   "frames": 51,
+   "len": 153,
+   "name": "vetion_death2",
+   "mayaArchive": 385,
+   "mayaFrames": 150
+  },
+  "10009": {
+   "off": 911494,
+   "frames": 21,
+   "len": 63,
+   "name": "callisto_walk",
+   "mayaArchive": 45,
+   "mayaFrames": 60
+  },
+  "10010": {
+   "off": 942710,
+   "frames": 21,
+   "len": 63,
+   "name": "callisto_pet_walk",
+   "mayaArchive": 45,
+   "mayaFrames": 60
+  },
+  "10011": {
+   "off": 973926,
+   "frames": 68,
+   "len": 204,
+   "name": "callisto_idle",
+   "mayaArchive": 46,
+   "mayaFrames": 200
+  },
+  "10012": {
+   "off": 1076896,
+   "frames": 21,
+   "len": 63,
+   "name": "callisto_melee",
+   "mayaArchive": 47,
+   "mayaFrames": 60
+  },
+  "10013": {
+   "off": 1109212,
+   "frames": 21,
+   "len": 63,
+   "name": "callisto_ranged",
+   "mayaArchive": 48,
+   "mayaFrames": 60
+  },
+  "10014": {
+   "off": 1141209,
+   "frames": 31,
+   "len": 93,
+   "name": "callisto_magic",
+   "mayaArchive": 50,
+   "mayaFrames": 90
+  },
+  "10015": {
+   "off": 1188316,
+   "frames": 41,
+   "len": 123,
+   "name": "callisto_enraged",
+   "mayaArchive": 49,
+   "mayaFrames": 120
+  },
+  "10016": {
+   "off": 1251402,
+   "frames": 31,
+   "len": 93,
+   "name": "callisto_spawn",
+   "mayaArchive": 52,
+   "mayaFrames": 90
+  },
+  "10017": {
+   "off": 1299147,
+   "frames": 51,
+   "len": 153,
+   "name": "callisto_death",
+   "mayaArchive": 51,
+   "mayaFrames": 150
+  },
+  "10027": {
+   "off": 1377640,
+   "frames": 41,
+   "len": 123,
+   "name": "callisto_enrage_vfx",
+   "mayaArchive": 53,
+   "mayaFrames": 120
+  }
+ }
+}
