@@ -269,7 +269,7 @@
   #play3dWrap{position:absolute;inset:0;}
   #play3dWrap canvas{display:block;width:100%;height:100%;}
   #play3dMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:19px;color:var(--gold);text-shadow:2px 2px 0 #000;pointer-events:none;z-index:4;}
-  #play3dBack{position:absolute;top:10px;left:10px;z-index:6;margin:0;}
+  #play3dBack{position:absolute;top:10px;left:10px;z-index:60;margin:0;pointer-events:auto;touch-action:manipulation;}
   /* OSRS mouse-over text: top-left of the game view, white action verb,
      cyan object name (yellow for an NPC), black drop shadow — the
      client's own treatment, shown only while the pointer/tap is on the
@@ -977,8 +977,14 @@
      44x44 in the 249-wide stage = 12px right inset, all scaled by
      --mmS; rotated frame adds the gesture-strip inset the cluster
      itself uses. Visible in hub and run, hidden only in menu. */
-  #mmHideBtn{left:auto;top:calc(124px * var(--mmS));right:calc(12px * var(--mmS));width:calc(44px * var(--mmS));height:calc(44px * var(--mmS));z-index:40;}
-  #mmHideBtn img{width:calc(16px * var(--mmS));height:calc(16px * var(--mmS));}
+  /* Red button in the Back button's own treatment (genuine gf-btn-red
+     border-image), arrow = genuine scrollbar sprite rotated: right
+     while shown (click hides toward the panel edge), left while hidden
+     (click brings it back). Owner spec 2026-12-18. */
+  #mmHideBtn{left:auto;top:calc(124px * var(--mmS));right:calc(12px * var(--mmS));width:calc(44px * var(--mmS));height:calc(44px * var(--mmS));z-index:40;background:none;border:7px solid transparent;border-image-source:url(assets/ui/gf-btn-red.png);border-image-slice:7 fill;border-image-width:7px;border-image-repeat:stretch;touch-action:manipulation;}
+  #mmHideBtn:hover{filter:brightness(1.18);}
+  #mmHideBtn img{width:calc(16px * var(--mmS));height:calc(16px * var(--mmS));transform:rotate(-90deg);}
+  body.sideHidden #mmHideBtn img{transform:rotate(90deg);}
   body.cssRotated #mmHideBtn{right:calc(max(54px, env(safe-area-inset-bottom, 0px)) + 12px * var(--mmS));}
   body.state-menu #mmHideBtn{display:none !important;}
 </style>
@@ -1060,7 +1066,7 @@
       <div class="statLine">Time <b id="stTime">0:00</b> · Level <b id="stLvl">1</b></div>
       <div class="statLine">Kills <b id="stKills">0</b> · Total XP <b id="stXp">0</b></div>
       <div class="statLine"><img class="wic" data-wfile="Coins 10000.png" alt="Coins"> <b id="stCoins">0</b> gp</div>
-      <div class="statLine" id="stBoss">King Black Dragon at <b>7:00</b></div>
+      <div class="statLine" id="stBoss">King Black Dragon at <b>20:00</b></div>
       <div class="statLine" id="stBless">Blessings: none yet — level up!</div>
     </div>
     <div id="ctrlPage" class="panel tabPage hidden">
@@ -1088,7 +1094,7 @@
   <div class="overlay hidden" id="startScreen">
     <div class="card">
       <img class="menuLogo" src="assets/ui/roguescape-logo-landscape.jpg" alt="RogueScape">
-      <p>The King Black Dragon has unleashed Death's horde across Varrock. Pick a hero and fight through the real city's streets — survive the swarm, take blessings from the gods of Gielinor, loot gear from bronze to mythic — and slay the dragon when it comes for you at <b style="color:#fff">7:00</b>.</p>
+      <p>The King Black Dragon has unleashed Death's horde across Varrock. Pick a hero and fight through the real city's streets — survive the swarm, take blessings from the gods of Gielinor, loot gear from bronze to mythic — and slay the dragon when it comes for you at <b style="color:#fff">20:00</b>.</p>
       <div class="heroRow" id="heroRow"></div>
       <p class="keys">Move: <b>tap the ground</b> to walk there (click-to-move) or <b>W A S D</b> &nbsp;·&nbsp; Dash <b>Space</b> / <b>Shift</b> (i-frames) &nbsp;·&nbsp; Attacks are automatic &nbsp;·&nbsp; <b>P</b> pause &nbsp;·&nbsp; <b>C</b> codex</p>
       <p class="keys">On touch: tap the ground to move, and use the DASH button to dash.</p>
@@ -1161,7 +1167,7 @@
       <h4>Enemies — weakest to strongest</h4>
       <p>The horde's fodder is played by Gielinor's weakest monsters: <b style="color:#fff">Chickens, Giant Rats, Goblins and Cows</b> first, then Spiders, Skeletons, Zombies and fast Wolves. Mid-game brings Hill Giants, Moss Giants and Black Knights. Elites are Lesser and Greater Demons; the mini-boss is a Greater Demon Champion; and the final boss is the <b style="color:#fff">King Black Dragon</b>.</p>
       <h4>The Wilderness — Saradomin portal</h4>
-      <p>The Saradomin portal opens the full rev242 Wilderness surface (49 regions, ditch to Frozen Waste, streamed at most 9 regions at a time, spawning at Ferox Enclave). The surface is the genuine cache geometry, collision, minimap bake and music zones for that place; every monster and boss is the genuine cache model with its own animations and attack spotanims, and sounds bound from Jagex's GAMEVALS names where the cache names them (a few creatures have no named sound and stay silent rather than substituted). Bosses rotate on the surface at 3:00 / 4:55 / 7:00. Callisto and Vet'ion animate from their genuine AnimMaya archives, decoded and baked; Vet'ion's shield/sword attachment and spline timing are approximations.</p>
+      <p>The Saradomin portal opens the full rev242 Wilderness surface (49 regions, ditch to Frozen Waste, streamed at most 9 regions at a time, spawning at Ferox Enclave). The surface is the genuine cache geometry, collision, minimap bake and music zones for that place; every monster and boss is the genuine cache model with its own animations and attack spotanims, and sounds bound from Jagex's GAMEVALS names where the cache names them (a few creatures have no named sound and stay silent rather than substituted). Bosses rotate on the surface at 8:30 / 14:00 / 20:00. Callisto and Vet'ion animate from their genuine AnimMaya archives, decoded and baked; Vet'ion's shield/sword attachment and spline timing are approximations.</p>
       <p>Surface only, named plainly: the genuine cave, ladder, lever, crevice and staircase entrances are scenery and do not open — no underground area is playable. There is no PvP, skulling or teleblock; obelisks and the Soul Wars portal are scenery; agility shortcuts/pillars and Chaos Elemental equipment-unequip / Callisto trap placement are omitted; ghost transparency is per-creature opacity, not per-face; music zone rectangles are inference and three corner tracks fall back to neighbouring genuine tracks; spawn tiers, depth gating/scaling and boss rotation are RogueScape systems.</p>
       <div style="text-align:center;margin-top:14px;position:sticky;bottom:8px;z-index:3;"><button class="btn" id="btnCodexClose">Back</button></div>
     </div>
@@ -2476,15 +2482,18 @@ const ENEMIES={
   kbd:         {name:'King Black Dragon', spr:'kbd', hp:11500, dmg:30, spd:46, xp:1000, r:52, scale:1.5, boss:true, final:true, dh:250, snd:'demon'},
 };
 // spawn table unlocks by elapsed seconds
+/* Run length is 20:00 to the final boss (owner, 2026-12-18; was 7:00).
+   The timer is shared, so both runs scale by the same 20/7 factor:
+   spawn tiers, boss rotation, realm tiers, scaling and enrage below. */
 const SPAWN_TIERS=[
-  {t:0,   pool:[['chicken',5],['rat',4],['goblin',3]]},
-  {t:35,  pool:[['chicken',3],['rat',4],['goblin',4],['cow',2]]},
-  {t:75,  pool:[['rat',3],['goblin',4],['cow',2],['spider',3],['skeleton',2]]},
-  {t:120, pool:[['goblin',3],['spider',3],['skeleton',4],['zombie',3],['wolf',2]]},
-  {t:175, pool:[['skeleton',3],['zombie',4],['wolf',3],['hillgiant',2]]},
-  {t:235, pool:[['zombie',3],['wolf',3],['hillgiant',3],['mossgiant',2],['blackknight',2]]},
-  {t:300, pool:[['wolf',3],['hillgiant',3],['mossgiant',3],['blackknight',3],['lesserdemon',1]]},
-  {t:360, pool:[['hillgiant',2],['mossgiant',3],['blackknight',3],['lesserdemon',2],['greaterdemon',1]]},
+  {t:0,    pool:[['chicken',5],['rat',4],['goblin',3]]},
+  {t:100,  pool:[['chicken',3],['rat',4],['goblin',4],['cow',2]]},
+  {t:215,  pool:[['rat',3],['goblin',4],['cow',2],['spider',3],['skeleton',2]]},
+  {t:345,  pool:[['goblin',3],['spider',3],['skeleton',4],['zombie',3],['wolf',2]]},
+  {t:500,  pool:[['skeleton',3],['zombie',4],['wolf',3],['hillgiant',2]]},
+  {t:670,  pool:[['zombie',3],['wolf',3],['hillgiant',3],['mossgiant',2],['blackknight',2]]},
+  {t:860,  pool:[['wolf',3],['hillgiant',3],['mossgiant',3],['blackknight',3],['lesserdemon',1]]},
+  {t:1030, pool:[['hillgiant',2],['mossgiant',3],['blackknight',3],['lesserdemon',2],['greaterdemon',1]]},
 ];
 
 
@@ -2495,19 +2504,33 @@ const SPAWN_TIERS=[
    Depth gating by Wilderness level keeps the deep roster deep. */
 const WILD_ENEMIES={"revenantimp":{"name":"Revenant imp","hp":32,"dmg":3.8,"spd":64,"xp":10,"r":20,"dh":78,"spr":"revenantimp","cb":7,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":12},"revenantgoblin":{"name":"Revenant goblin","hp":53,"dmg":4.7,"spd":67,"xp":17,"r":20,"dh":78,"spr":"revenantgoblin","cb":15,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":16},"revenantpyrefiend":{"name":"Revenant pyrefiend","hp":149,"dmg":8.7,"spd":80,"xp":50,"r":20,"dh":78,"spr":"revenantpyrefiend","cb":52,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":20},"revenanthobgoblin":{"name":"Revenant hobgoblin","hp":170,"dmg":9.6,"spd":83,"xp":58,"r":20,"dh":78,"spr":"revenanthobgoblin","cb":60,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":24},"revenantcyclops":{"name":"Revenant cyclops","hp":227,"dmg":12.0,"spd":90,"xp":77,"r":34,"dh":130,"spr":"revenantcyclops","cb":82,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":28},"revenanthellhound":{"name":"Revenant hellhound","hp":248,"dmg":12.9,"spd":93,"xp":85,"r":34,"dh":130,"spr":"revenanthellhound","cb":90,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":30},"revenantdemon":{"name":"Revenant demon","hp":268,"dmg":13.8,"spd":96,"xp":92,"r":34,"dh":130,"spr":"revenantdemon","cb":98,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":32},"revenantork":{"name":"Revenant ork","hp":287,"dmg":14.6,"spd":98,"xp":98,"r":34,"dh":130,"spr":"revenantork","cb":105,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":35},"revenantdarkbeast":{"name":"Revenant dark beast","hp":326,"dmg":16.2,"spd":104,"xp":112,"r":34,"dh":130,"spr":"revenantdarkbeast","cb":120,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":38},"revenantknight":{"name":"Revenant knight","hp":341,"dmg":16.9,"spd":106,"xp":117,"r":20,"dh":78,"spr":"revenantknight","cb":126,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":40},"revenantdragon":{"name":"Revenant dragon","hp":365,"dmg":17.9,"spd":109,"xp":125,"r":48,"dh":182,"spr":"revenantdragon","cb":135,"atk":{"style":"magic","range":300,"cd":2.6,"spot":1415,"impact":1454},"minLvl":45},"revenantmaledictus":{"name":"Revenant maledictus","hp":6500,"dmg":28,"spd":96,"xp":2166,"r":48,"dh":182,"spr":"revenantmaledictus","cb":397,"boss":true,"atk":{"style":"boss","kind":"maledictus"}},"hellhound":{"name":"Hellhound","hp":331,"dmg":16.4,"spd":104,"xp":113,"r":27,"dh":104,"spr":"hellhound","cb":122,"minLvl":35},"skeletonhellhound":{"name":"Skeleton Hellhound","hp":518,"dmg":24.3,"spd":110,"xp":178,"r":27,"dh":104,"spr":"skeletonhellhound","cb":194},"greaterskeletonhellhound":{"name":"Greater Skeleton Hellhound","hp":614,"dmg":28.4,"spd":110,"xp":211,"r":27,"dh":104,"spr":"greaterskeletonhellhound","cb":231},"lesserdemon":{"name":"Lesser demon","hp":227,"dmg":12.0,"spd":90,"xp":77,"r":27,"dh":104,"spr":"lesserdemon","cb":82,"minLvl":20},"greaterdemon":{"name":"Greater demon","hp":253,"dmg":13.1,"spd":94,"xp":86,"r":34,"dh":130,"spr":"greaterdemon","cb":92,"minLvl":30},"blackdemon":{"name":"Black demon","hp":461,"dmg":21.9,"spd":110,"xp":158,"r":34,"dh":130,"spr":"blackdemon","cb":172,"minLvl":40},"greendragon":{"name":"Green dragon","hp":219,"dmg":11.7,"spd":89,"xp":75,"r":41,"dh":156,"spr":"greendragon","cb":79,"atk":{"style":"dragonfire","range":280,"cd":3.0,"spot":54,"impact":0},"minLvl":12},"reddragon":{"name":"Red dragon","hp":409,"dmg":19.7,"spd":110,"xp":140,"r":41,"dh":156,"spr":"reddragon","cb":152,"atk":{"style":"dragonfire","range":280,"cd":3.0,"spot":54,"impact":0},"minLvl":30},"blackdragon":{"name":"Black dragon","hp":604,"dmg":28.0,"spd":110,"xp":208,"r":41,"dh":156,"spr":"blackdragon","cb":227,"atk":{"style":"dragonfire","range":280,"cd":3.0,"spot":54,"impact":0},"minLvl":38},"lavadragon":{"name":"Lava dragon","hp":2664,"dmg":22.8,"spd":96,"xp":1380,"r":41,"dh":156,"spr":"lavadragon","cb":252,"minLvl":36},"ankou":{"name":"Ankou","hp":237,"dmg":12.5,"spd":92,"xp":81,"r":20,"dh":78,"spr":"ankou","cb":86,"minLvl":14},"skeleton":{"name":"Skeleton","hp":71,"dmg":5.4,"spd":69,"xp":23,"r":20,"dh":78,"spr":"skeleton","cb":22},"skeletonarmed":{"name":"Skeleton","hp":79,"dmg":5.8,"spd":70,"xp":26,"r":20,"dh":78,"spr":"skeletonarmed","cb":25},"zombie_dragging":{"name":"Zombie","hp":60,"dmg":5.0,"spd":68,"xp":20,"r":20,"dh":78,"spr":"zombie_dragging","cb":18},"zombie_normal":{"name":"Zombie","hp":60,"dmg":5.0,"spd":68,"xp":20,"r":20,"dh":78,"spr":"zombie_normal","cb":18},"zombie_weapon":{"name":"Zombie","hp":60,"dmg":5.0,"spd":68,"xp":20,"r":20,"dh":78,"spr":"zombie_weapon","cb":18},"ghost_tendrill":{"name":"Ghost","hp":63,"dmg":5.1,"spd":68,"xp":21,"r":20,"dh":78,"spr":"ghost_tendrill","cb":19},"ghost_normal":{"name":"Ghost","hp":63,"dmg":5.1,"spd":68,"xp":21,"r":20,"dh":78,"spr":"ghost_normal","cb":19},"spider":{"name":"Spider","hp":16,"dmg":3.1,"spd":62,"xp":4,"r":20,"dh":78,"spr":"spider","cb":1},"poisonspider":{"name":"Poison spider","hp":180,"dmg":10.0,"spd":84,"xp":61,"r":20,"dh":78,"spr":"poisonspider","cb":64},"scorpion":{"name":"Scorpion","hp":50,"dmg":4.5,"spd":66,"xp":16,"r":27,"dh":104,"spr":"scorpion","cb":14},"kingscorpion":{"name":"King Scorpion","hp":97,"dmg":6.5,"spd":73,"xp":32,"r":27,"dh":104,"spr":"kingscorpion","cb":32},"blackbear":{"name":"Black bear","hp":63,"dmg":5.1,"spd":68,"xp":21,"r":27,"dh":104,"spr":"blackbear","cb":19},"grizzlybear":{"name":"Grizzly bear","hp":229,"dmg":12.1,"spd":91,"xp":78,"r":27,"dh":104,"spr":"grizzlybear","cb":83},"wolf":{"name":"Wolf","hp":180,"dmg":10.0,"spd":84,"xp":61,"r":27,"dh":104,"spr":"wolf","cb":64},"whitewolf":{"name":"White wolf","hp":112,"dmg":7.2,"spd":75,"xp":38,"r":27,"dh":104,"spr":"whitewolf","cb":38},"unicorn":{"name":"Unicorn","hp":53,"dmg":4.7,"spd":67,"xp":17,"r":27,"dh":104,"spr":"unicorn","cb":15},"blackunicorn":{"name":"Black unicorn","hp":84,"dmg":6.0,"spd":71,"xp":28,"r":27,"dh":104,"spr":"blackunicorn","cb":27},"giantbat":{"name":"Giant bat","hp":84,"dmg":6.0,"spd":71,"xp":28,"r":27,"dh":104,"spr":"giantbat","cb":27},"mammoth":{"name":"Mammoth","hp":222,"dmg":11.8,"spd":90,"xp":76,"r":34,"dh":130,"spr":"mammoth","cb":80,"minLvl":8},"darkwizard7":{"name":"Dark wizard","hp":32,"dmg":3.8,"spd":64,"xp":10,"r":20,"dh":78,"spr":"darkwizard7","cb":7,"atk":{"style":"magic","range":300,"cd":2.6,"spot":130,"impact":131}},"darkwizard20":{"name":"Dark wizard","hp":66,"dmg":5.2,"spd":69,"xp":22,"r":20,"dh":78,"spr":"darkwizard20","cb":20,"atk":{"style":"magic","range":300,"cd":2.6,"spot":130,"impact":131}},"bandit":{"name":"Bandit","hp":352,"dmg":17.3,"spd":107,"xp":121,"r":20,"dh":78,"spr":"bandit","cb":130},"rogue":{"name":"Rogue","hp":53,"dmg":4.7,"spd":67,"xp":17,"r":20,"dh":78,"spr":"rogue","cb":15},"rogue_wilderness":{"name":"Rogue","hp":365,"dmg":17.9,"spd":109,"xp":125,"r":20,"dh":78,"spr":"rogue_wilderness","cb":135,"minLvl":40},"chaosdruid":{"name":"Chaos druid","hp":47,"dmg":4.4,"spd":66,"xp":15,"r":20,"dh":78,"spr":"chaosdruid","cb":13,"atk":{"style":"magic","range":300,"cd":2.6,"spot":130,"impact":131}},"chaosdruidwarrior":{"name":"Chaos druid warrior","hp":110,"dmg":7.1,"spd":74,"xp":37,"r":20,"dh":78,"spr":"chaosdruidwarrior","cb":37},"elderchaosdruid":{"name":"Elder Chaos druid","hp":349,"dmg":17.2,"spd":107,"xp":120,"r":20,"dh":78,"spr":"elderchaosdruid","cb":129,"atk":{"style":"magic","range":300,"cd":2.6,"spot":130,"impact":131},"minLvl":12},"earthwarrior":{"name":"Earth warrior","hp":146,"dmg":8.6,"spd":79,"xp":49,"r":20,"dh":78,"spr":"earthwarrior","cb":51,"minLvl":16},"darkwarrior":{"name":"Dark warrior","hp":391,"dmg":18.9,"spd":110,"xp":134,"r":20,"dh":78,"spr":"darkwarrior","cb":145,"minLvl":12},"blackknight":{"name":"Black Knight","hp":99,"dmg":6.6,"spd":73,"xp":33,"r":20,"dh":78,"spr":"blackknight","cb":33},"blackknight_f":{"name":"Black Knight","hp":99,"dmg":6.6,"spd":73,"xp":33,"r":20,"dh":78,"spr":"blackknight_f","cb":33},"pirate1":{"name":"Pirate","hp":73,"dmg":5.5,"spd":70,"xp":24,"r":20,"dh":78,"spr":"pirate1","cb":23},"pirate_aggressive":{"name":"Pirate","hp":81,"dmg":5.9,"spd":71,"xp":27,"r":20,"dh":78,"spr":"pirate_aggressive","cb":26,"minLvl":45},"pirate_lady":{"name":"Pirate","hp":73,"dmg":5.5,"spd":70,"xp":24,"r":20,"dh":78,"spr":"pirate_lady","cb":23,"minLvl":45},"chaosdwarf":{"name":"Chaos dwarf","hp":138,"dmg":8.3,"spd":78,"xp":47,"r":20,"dh":78,"spr":"chaosdwarf","cb":48,"minLvl":18},"hillgiant":{"name":"Hill Giant","hp":86,"dmg":6.1,"spd":71,"xp":29,"r":27,"dh":104,"spr":"hillgiant","cb":28},"mossgiant":{"name":"Moss giant","hp":123,"dmg":7.6,"spd":76,"xp":41,"r":27,"dh":104,"spr":"mossgiant","cb":42},"icegiant":{"name":"Ice giant","hp":151,"dmg":8.8,"spd":80,"xp":51,"r":27,"dh":104,"spr":"icegiant","cb":53,"minLvl":40},"firegiant":{"name":"Fire giant","hp":237,"dmg":12.5,"spd":92,"xp":81,"r":27,"dh":104,"spr":"firegiant","cb":86,"minLvl":35},"firegiant_sword":{"name":"Fire giant","hp":237,"dmg":12.5,"spd":92,"xp":81,"r":27,"dh":104,"spr":"firegiant_sword","cb":86},"ent":{"name":"Ent","hp":276,"dmg":14.1,"spd":97,"xp":94,"r":27,"dh":104,"spr":"ent","cb":101,"minLvl":10},"imp":{"name":"Imp","hp":19,"dmg":3.2,"spd":62,"xp":5,"r":20,"dh":78,"spr":"imp","cb":2},"hobgoblin":{"name":"Hobgoblin","hp":123,"dmg":7.6,"spd":76,"xp":41,"r":20,"dh":78,"spr":"hobgoblin","cb":42,"minLvl":24},"magicaxe":{"name":"Magic axe","hp":123,"dmg":7.6,"spd":76,"xp":41,"r":20,"dh":78,"spr":"magicaxe","cb":42,"minLvl":50},"runitegolem":{"name":"Runite Golem","hp":443,"dmg":21.1,"spd":110,"xp":152,"r":20,"dh":78,"spr":"runitegolem","cb":165,"minLvl":35},"goblin":{"name":"Goblin","hp":19,"dmg":3.2,"spd":62,"xp":5,"r":20,"dh":78,"spr":"goblin","cb":2},"callisto":{"name":"Callisto","hp":11500,"dmg":34,"spd":96,"xp":2562,"r":48,"dh":182,"spr":"callisto","cb":470,"boss":true,"atk":{"style":"boss","kind":"callisto"}},"artio":{"name":"Artio","hp":5200,"dmg":26,"spd":96,"xp":1752,"r":34,"dh":130,"spr":"artio","cb":320,"boss":true,"atk":{"style":"boss","kind":"callisto"}},"venenatis":{"name":"Venenatis","hp":10500,"dmg":32,"spd":96,"xp":2526,"r":41,"dh":156,"spr":"venenatis","cb":464,"boss":true,"atk":{"style":"boss","kind":"venenatis"}},"spindel":{"name":"Spindel","hp":4800,"dmg":25,"spd":96,"xp":1650,"r":41,"dh":156,"spr":"spindel","cb":302,"boss":true,"atk":{"style":"boss","kind":"venenatis"}},"spiderling":{"name":"Venenatis' Spiderling","hp":450,"dmg":14,"spd":96,"xp":120,"r":20,"dh":78,"spr":"spiderling","cb":300,"add":true},"vetion1":{"name":"Vet'ion","hp":11000,"dmg":33,"spd":96,"xp":2472,"r":34,"dh":130,"spr":"vetion1","cb":454,"boss":true,"atk":{"style":"boss","kind":"vetion"}},"vetion2":{"name":"Vet'ion","hp":11000,"dmg":33,"spd":96,"xp":2472,"r":34,"dh":130,"spr":"vetion2","cb":454,"boss":true,"atk":{"style":"boss","kind":"vetion"}},"calvarion1":{"name":"Calvar'ion","hp":5000,"dmg":26,"spd":96,"xp":1446,"r":34,"dh":130,"spr":"calvarion1","cb":264,"boss":true,"atk":{"style":"boss","kind":"vetion"}},"calvarion2":{"name":"Calvar'ion","hp":5000,"dmg":26,"spd":96,"xp":1446,"r":34,"dh":130,"spr":"calvarion2","cb":264,"boss":true,"atk":{"style":"boss","kind":"vetion"}},"hellhoundjnr":{"name":"Skeleton Hellhound","hp":700,"dmg":16,"spd":96,"xp":160,"r":27,"dh":104,"spr":"hellhoundjnr","cb":300,"add":true},"hellhoundsnr":{"name":"Greater Skeleton Hellhound","hp":900,"dmg":18,"spd":96,"xp":200,"r":27,"dh":104,"spr":"hellhoundsnr","cb":300,"add":true},"chaoselemental":{"name":"Chaos Elemental","hp":10000,"dmg":30,"spd":96,"xp":1668,"r":34,"dh":130,"spr":"chaoselemental","cb":305,"boss":true,"atk":{"style":"boss","kind":"chaoselemental"}},"scorpia":{"name":"Scorpia","hp":9000,"dmg":31,"spd":96,"xp":1236,"r":48,"dh":182,"spr":"scorpia","cb":225,"boss":true,"atk":{"style":"boss","kind":"scorpia"}},"scorpiaoffspring":{"name":"Scorpia's offspring","hp":1005,"dmg":14.5,"spd":67,"xp":102,"r":20,"dh":78,"spr":"scorpiaoffspring","cb":15},"scorpiaguardian":{"name":"Scorpia's guardian","hp":900,"dmg":18,"spd":96,"xp":200,"r":20,"dh":78,"spr":"scorpiaguardian","cb":300},"chaosfanatic":{"name":"Chaos Fanatic","hp":3400,"dmg":24,"spd":96,"xp":1110,"r":20,"dh":78,"spr":"chaosfanatic","cb":202,"boss":true,"atk":{"style":"magic","range":320,"cd":2.4,"spot":130,"impact":131}},"crazyarchaeologist":{"name":"Crazy archaeologist","hp":3200,"dmg":24,"spd":96,"xp":1122,"r":20,"dh":78,"spr":"crazyarchaeologist","cb":204,"boss":true,"atk":{"style":"ranged","range":320,"cd":2.4,"spot":1259,"impact":1260}},"kbd":{"name":"King Black Dragon","hp":2832,"dmg":23.7,"spd":96,"xp":1512,"r":48,"dh":182,"spr":"kbd","cb":276,"boss":true},"lavadragon2":{"name":"Lava dragon","hp":2664,"dmg":22.8,"spd":96,"xp":1380,"r":41,"dh":156,"spr":"lavadragon2","cb":252,"boss":true}};
 for(const k in WILD_ENEMIES){ if(!ENEMIES[k]) ENEMIES[k]=WILD_ENEMIES[k];
-  else if(WILD_ENEMIES[k].atk&&!ENEMIES[k].atk) ENEMIES[k].atk=WILD_ENEMIES[k].atk; }
+  else { if(WILD_ENEMIES[k].atk&&!ENEMIES[k].atk) ENEMIES[k].atk=WILD_ENEMIES[k].atk;
+    /* Depth gate must survive the merge: types that already exist in the
+       Varrock table (greater/lesser demon, giants, knights...) kept no
+       minLvl, so they were never gated out at shallow depth — late tiers
+       at Ferox (level 14) gated everything else away and spawned 50-100%
+       greater demons (owner report). Stats stay the Varrock row's. */
+    if(WILD_ENEMIES[k].minLvl&&!ENEMIES[k].minLvl) ENEMIES[k].minLvl=WILD_ENEMIES[k].minLvl; } }
 
+/* Wilderness tiers on the 20:00 schedule. Greater demons are one voice
+   in a wide pool (weight 1, depth-gated to level 30+), never the pool:
+   every late tier carries 13+ genuine Wilderness types. */
 const WILD_TIERS=[
- {t:0,   pool:[['rat',4],['goblin',3],['spider',3],['scorpion',3],['darkwizard7',2],['skeleton',2],['imp',2],['blackbear',1],['wolf',2]]},
- {t:40,  pool:[['goblin',3],['spider',3],['scorpion',3],['skeleton',3],['zombie_normal',2],['ghost_normal',2],['darkwizard20',2],['bandit',2],['blackunicorn',1],['unicorn',1],['grizzlybear',2],['whitewolf',2],['chaosdruid',2],['mammoth',1]]},
- {t:90,  pool:[['skeleton',3],['skeletonarmed',2],['zombie_dragging',2],['zombie_weapon',2],['ghost_tendrill',2],['poisonspider',2],['kingscorpion',2],['chaosdruidwarrior',2],['darkwarrior',2],['blackknight',2],['blackknight_f',2],['hillgiant',2],['ent',1],['ankou',1],['elderchaosdruid',1],['giantbat',1],['chaosdwarf',1]]},
- {t:150, pool:[['hillgiant',2],['mossgiant',2],['blackknight',2],['greendragon',1],['lesserdemon',1],['hobgoblin',2],['earthwarrior',2],['rogue',1],['revenantimp',1],['revenantgoblin',1],['revenantpyrefiend',1]]},
- {t:215, pool:[['mossgiant',2],['lesserdemon',2],['greaterdemon',1],['hellhound',1],['icegiant',1],['firegiant',1],['firegiant_sword',1],['revenanthobgoblin',1],['revenantcyclops',1],['revenanthellhound',1],['rogue_wilderness',1],['pirate1',1]]},
- {t:285, pool:[['greaterdemon',2],['blackdemon',1],['hellhound',2],['reddragon',1],['blackdragon',1],['lavadragon',1],['revenantdemon',1],['revenantork',1],['revenantdarkbeast',1],['magicaxe',1],['runitegolem',1],['pirate_aggressive',1],['pirate_lady',1]]},
- {t:360, pool:[['greaterdemon',2],['blackdemon',2],['lavadragon',1],['blackdragon',1],['revenantknight',1],['revenantdragon',1],['skeletonhellhound',1],['greaterskeletonhellhound',1],['hellhound',2],['icegiant',1]]},
+ {t:0,    pool:[['rat',4],['goblin',3],['spider',3],['scorpion',3],['darkwizard7',2],['skeleton',2],['imp',2],['blackbear',1],['wolf',2]]},
+ {t:115,  pool:[['goblin',3],['spider',3],['scorpion',3],['skeleton',3],['zombie_normal',2],['ghost_normal',2],['darkwizard20',2],['bandit',2],['blackunicorn',1],['unicorn',1],['grizzlybear',2],['whitewolf',2],['chaosdruid',2],['mammoth',1]]},
+ {t:260,  pool:[['skeleton',3],['skeletonarmed',2],['zombie_dragging',2],['zombie_weapon',2],['ghost_tendrill',2],['poisonspider',2],['kingscorpion',2],['chaosdruidwarrior',2],['darkwarrior',2],['blackknight',2],['blackknight_f',2],['hillgiant',2],['ent',1],['ankou',1],['elderchaosdruid',1],['giantbat',1],['chaosdwarf',1]]},
+ {t:430,  pool:[['hillgiant',2],['mossgiant',2],['blackknight',2],['greendragon',1],['lesserdemon',1],['hobgoblin',2],['earthwarrior',2],['rogue',1],['revenantimp',1],['revenantgoblin',1],['revenantpyrefiend',1],['ankou',1],['ent',1],['darkwarrior',1]]},
+ {t:615,  pool:[['mossgiant',2],['lesserdemon',2],['greaterdemon',1],['hellhound',1],['icegiant',1],['firegiant',1],['firegiant_sword',1],['revenanthobgoblin',1],['revenantcyclops',1],['revenanthellhound',1],['rogue_wilderness',1],['pirate1',1],['greendragon',1],['ankou',1],['darkwarrior',1],['elderchaosdruid',1]]},
+ {t:815,  pool:[['greaterdemon',1],['blackdemon',1],['hellhound',2],['reddragon',1],['blackdragon',1],['lavadragon',1],['revenantdemon',1],['revenantork',1],['revenantdarkbeast',1],['magicaxe',1],['runitegolem',1],['pirate_aggressive',1],['pirate_lady',1],['firegiant',1],['skeletonhellhound',1],['lesserdemon',1],['mossgiant',1]]},
+ {t:1030, pool:[['greaterdemon',1],['blackdemon',1],['lavadragon',1],['blackdragon',1],['revenantknight',1],['revenantdragon',1],['skeletonhellhound',1],['greaterskeletonhellhound',1],['hellhound',2],['icegiant',1],['reddragon',1],['revenantdarkbeast',1],['runitegolem',1],['firegiant',1]]},
 ];
+/* Shallow-depth filler: when depth gating strips a late tier down to a
+   handful of types (staying near Ferox), these genuine shallow
+   Wilderness monsters refill the pool so variety survives at any depth
+   instead of collapsing onto the one ungated type. */
+const WILD_SHALLOW_FILLER=[['skeletonarmed',2],['zombie_weapon',2],['ghost_tendrill',2],['poisonspider',2],['kingscorpion',2],['chaosdruidwarrior',2],['darkwarrior',2],['elderchaosdruid',1],['ent',1],['ankou',1],['greendragon',1],['bandit',2],['grizzlybear',1],['whitewolf',1],['blackunicorn',1],['giantbat',1],['mammoth',1],['hillgiant',2],['mossgiant',1],['blackknight',2]];
 const WILD_ELITES=['elderchaosdruid','lavadragon','revenantknight','revenantdragon','blackdemon','runitegolem','greaterdemon','hellhound','revenantmaledictus'];
-const WILD_MINI_BOSSES=['chaosfanatic','crazyarchaeologist','spindel','artio','calvarion1']; /* Scorpia (9,000 HP) is final-tier, not a 3:00 mini */
+const WILD_MINI_BOSSES=['chaosfanatic','crazyarchaeologist','spindel','artio','calvarion1']; /* Scorpia (9,000 HP) is final-tier, not an 8:30 mini */
 const WILD_FINAL_BOSSES=['chaoselemental','callisto','vetion1','venenatis','kbd','scorpia'];
 function wildLevelAt(x,y){
   if(typeof simToTile!=='function') return 1;
@@ -2694,7 +2717,7 @@ function newGame(hero){
     P.coins=Math.max(0,Math.min(999999999,Math.floor(META.gold)||0));
   }
   G={P, enemies:[], gems:[], loots:[], pickups:[], projs:[], allies:[], splats:[], parts:[],
-     time:0, spawnT:0, eliteT:90, miniDone:false, bossSpawned:false, boss:null,
+     time:0, spawnT:0, eliteT:180, miniDone:false, bossSpawned:false, boss:null,
      state:'playing', over:false, victory:false, shake:0, slowmo:0};
   P.hp=1; recalc(); P.hp=P.stats.maxHp;
   try{ localStorage.setItem('rs-pending-run',JSON.stringify({t:Date.now(),hero:hero.id})); }catch(e){}
@@ -3218,11 +3241,11 @@ function bossBarShow(e,name){
 }
 function spawnEnemy(type,elite,x,y,opts){ opts=opts||{};
   const b=ENEMIES[type]; if(!b) return null;
-  const t=G.time, enrage=t>510?1+(t-510)/60:1, scaleHp=(1+t/120)*enrage, scaleDmg=Math.min(2,1+t/300)*enrage; /* director smoothing; 8:30 enrage named */
+  const t=G.time, enrage=t>1290?1+(t-1290)/60:1, scaleHp=(1+t/343)*enrage, scaleDmg=Math.min(2,1+t/857)*enrage; /* 20:00 schedule: same curve as the old 7:00 one, stretched 20/7; enrage at 21:30 */
   const p=(x!==undefined)?{x,y}:spawnPos();
   const e={type, name:b.name, x:p.x, y:p.y, r:b.r*(b.scale||1), spr:b.spr, dh:(b.dh||60)*(b.scale||1), snd:b.snd||'generic',
     hp:elite?Math.min(4500,b.hp*scaleHp*3):b.hp*(b.boss?1:scaleHp), maxHp:0, dmg:b.dmg*scaleDmg*(elite?1.35:1),
-    spd:b.spd*rand(.85,1.15)*(1+Math.min(0.12,Math.max(0,t-180)/60*0.02)), xp:b.xp*(elite?6:1), elite:!!elite, boss:!!b.boss, final:(opts.final!==undefined?!!opts.final:!!b.final),
+    spd:b.spd*rand(.85,1.15)*(1+Math.min(0.12,Math.max(0,t-515)/170*0.02)), xp:b.xp*(elite?6:1), elite:!!elite, boss:!!b.boss, final:(opts.final!==undefined?!!opts.final:!!b.final),
     hitT:0, touchT:0, slow:0, burn:0, burnT:0, kbx:0, kby:0, flash:0, shootT:rand(1,3), wx:rand(0,6.29)};
   /* Wilderness depth scaling (named RogueScape system): the deeper
      the hero stands when a monster spawns, the tougher it is */
@@ -3252,7 +3275,7 @@ function spawnTick(dt){
   if(G.lootGrace>0) return; /* boss dead: no new spawns during loot grace */
   const t=G.time;
   G.spawnT-=dt;
-  const interval=Math.max(0.40, 1.5 - t*0.0028); /* director smoothing: no 2:00/4:00 inflow cliffs */
+  const interval=Math.max(0.40, 1.5 - t*0.00098); /* director smoothing on the 20:00 schedule: inflow floor reached ~18:40 */
   if(G.spawnT<=0 && G.enemies.length<170){
     G.spawnT=interval;
     const tiers=(G.runKind==='wild')?WILD_TIERS:SPAWN_TIERS;
@@ -3261,43 +3284,64 @@ function spawnTick(dt){
     if(G.runKind==='wild'){
       const L=wildLevelAt(G.P.x,G.P.y);
       const gated=pool.filter(w=>!(ENEMIES[w[0]]&&ENEMIES[w[0]].minLvl>L));
-      if(gated.length) pool=gated;
-      else pool=pool.slice().sort((a,b)=>((ENEMIES[a[0]]||{}).minLvl||0)-((ENEMIES[b[0]]||{}).minLvl||0)).slice(0,3);
+      pool=gated;
+      if(pool.length<8){ /* shallow depth: top variety back up to 8 types
+           from the genuine shallow roster (weight 1 each, so the tier's
+           own survivors still lead) instead of collapsing to one type */
+        const have=new Set(pool.map(w=>w[0]));
+        const rot=Math.floor(t/90)%WILD_SHALLOW_FILLER.length; /* filler cast rotates through the run */
+        for(let i=0;i<WILD_SHALLOW_FILLER.length&&pool.length<8;i++){
+          const w=WILD_SHALLOW_FILLER[(rot+i)%WILD_SHALLOW_FILLER.length];
+          if(!have.has(w[0])&&!(ENEMIES[w[0]]&&ENEMIES[w[0]].minLvl>L)) pool=pool.concat([[w[0],1]]);
+        }
+      }
+      if(!pool.length) pool=tier.pool.slice().sort((a,b)=>((ENEMIES[a[0]]||{}).minLvl||0)-((ENEMIES[b[0]]||{}).minLvl||0)).slice(0,3);
       /* all-gated-out never falls back to the ungated deep pool */
     }
     let tot=0; for(const w of pool) tot+=w[1];
-    let roll=rand(0,tot), type=pool[0][0];
-    for(const w of pool){ roll-=w[1]; if(roll<=0){ type=w[0]; break; } }
-    const batch=t>240?irand(2,4):(t>120?irand(1,3):1);
-    for(let i=0;i<batch;i++) spawnEnemy(type);
+    const rollType=()=>{
+      let roll=rand(0,tot), type=pool[0][0];
+      for(const w of pool){ roll-=w[1]; if(roll<=0){ type=w[0]; break; } }
+      /* anti-repeat: one reroll if it matches the previous spawn, so the
+         horde reads as a mix, not the same monster in a row */
+      if(type===G._lastSpawnType&&pool.length>1){
+        let r2=rand(0,tot); for(const w of pool){ r2-=w[1]; if(r2<=0){ type=w[0]; break; } }
+      }
+      G._lastSpawnType=type; return type;
+    };
+    const batch=t>685?irand(2,4):(t>345?irand(1,3):1);
+    for(let i=0;i<batch;i++) spawnEnemy(rollType()); /* each batch member rolls its own type */
   }
   G.eliteT-=dt;
-  if(G.eliteT<=0){ G.eliteT=rand(48,68);
-    const pool=(G.runKind==='wild')
-      ?(G.time<150?['elderchaosdruid','greaterdemon','hellhound']:WILD_ELITES)
-      :(G.time<150?['blackknight','mossgiant']:G.time<300?['lesserdemon','blackknight','mossgiant']:['lesserdemon','greaterdemon','blackknight','mossgiant']);
-    spawnEnemy(pick(pool),true); } /* elite tier gating: no 0:55 greater-demon wall */
+  if(G.eliteT<=0){ G.eliteT=rand(100,140);
+    let pool;
+    if(G.runKind==='wild'){
+      const L=wildLevelAt(G.P.x,G.P.y);
+      pool=WILD_ELITES.filter(k=>!((ENEMIES[k]||{}).minLvl>L+16));
+      if(G.time<430||pool.length<3) pool=['elderchaosdruid','darkwarrior','ent','ankou','greendragon','bandit'];
+    } else pool=(G.time<430?['blackknight','mossgiant']:G.time<860?['lesserdemon','blackknight','mossgiant']:['lesserdemon','greaterdemon','blackknight','mossgiant']);
+    spawnEnemy(pick(pool),true); } /* elite gating: no early greater-demon wall, depth-aware in the Wilderness */
   if(G.runKind==='wild'){
-    /* Wilderness bosses rotate: a lesser boss at 3:00, a mini-boss at
-       4:55, a final boss at 7:00 — every Wilderness boss surfaces
+    /* Wilderness bosses rotate: a lesser boss at 8:30, a mini-boss at
+       14:00, a final boss at 20:00 — every Wilderness boss surfaces
        across runs, all genuine models/animations/sounds */
-    if(!G.wildBoss1Done && t>=180){ G.wildBoss1Done=true;
+    if(!G.wildBoss1Done && t>=510){ G.wildBoss1Done=true;
       const type=pick(WILD_MINI_BOSSES); G.lastMini=type;
       const e=spawnEnemy(type,false,undefined,undefined,{final:false});
       if(e){ bossBarShow(e,ENEMIES[type].name.toUpperCase()); toast('WILDERNESS BOSS: '+ENEMIES[type].name+'!','#ff4040');
         if(typeof chat==='function') chat('A Wilderness boss has arrived: '+ENEMIES[type].name+'.','#ff4040'); SFX.boss(type); } }
-    if(!G.miniDone && t>=295){ G.miniDone=true;
+    if(!G.miniDone && t>=840){ G.miniDone=true;
       let type=pick(WILD_MINI_BOSSES);
       if(type===G.lastMini) type=pick(WILD_MINI_BOSSES.filter(x=>x!==G.lastMini));
       const e=spawnEnemy(type,false,undefined,undefined,{final:false});
       if(e){ bossBarShow(e,ENEMIES[type].name.toUpperCase()); toast('MINI-BOSS: '+ENEMIES[type].name+'!','#ff4040');
         if(typeof chat==='function') chat('A Wilderness boss has arrived: '+ENEMIES[type].name+'.','#ff4040'); SFX.boss(type); } }
-    if(!G.bossSpawned && t>=420){ G.bossSpawned=true;
+    if(!G.bossSpawned && t>=1200){ G.bossSpawned=true;
       const type=pick(WILD_FINAL_BOSSES); spawnEnemy(type,false,undefined,undefined,{final:true});
       if(typeof chat==='function') chat('The final Wilderness boss has arrived: '+ENEMIES[type].name+'.','#ff4040'); }
   } else {
-    if(!G.miniDone && t>=295){ G.miniDone=true; const e=spawnEnemy('champion'); if(e){ bossBarShow(e,'GREATER DEMON CHAMPION'); toast('MINI-BOSS: Greater Demon Champion!','#ff4040'); SFX.boss('champion'); } }
-    if(!G.bossSpawned && t>=420){ G.bossSpawned=true; spawnEnemy('kbd'); }
+    if(!G.miniDone && t>=840){ G.miniDone=true; const e=spawnEnemy('champion'); if(e){ bossBarShow(e,'GREATER DEMON CHAMPION'); toast('MINI-BOSS: Greater Demon Champion!','#ff4040'); SFX.boss('champion'); } }
+    if(!G.bossSpawned && t>=1200){ G.bossSpawned=true; spawnEnemy('kbd'); }
   }
 }
 
@@ -4313,9 +4357,9 @@ function legacy_updateHUD(){
   $('reviveTxt').textContent=P.revivals>0?' ♥×'+P.revivals:'';
   $('reviveTxt').style.color='#4dff6a'; $('reviveTxt').style.fontWeight='800';
   $('timer').textContent=fmtTime(G.time);
-  $('waveNote').textContent= !G.bossSpawned ? (G.time<420?(G.runKind==='wild'?'Wilderness boss at 7:00':'King Black Dragon at 7:00'):'') :
+  $('waveNote').textContent= !G.bossSpawned ? (G.time<1200?(G.runKind==='wild'?'Wilderness boss at 20:00':'King Black Dragon at 20:00'):'') :
     (G.boss&&!G.boss.dead?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())):'');
-  if(!G.bossSpawned&&G.time>=420) $('waveNote').textContent='';
+  if(!G.bossSpawned&&G.time>=1200) $('waveNote').textContent='';
   $('xpDrop').innerHTML='Total XP: <b>'+fmt(P.totalXp)+'</b>';
   $('lvlTxt').textContent=P.lvl; $('killTxt').textContent=fmt(P.kills); $('coinTxt').textContent=fmt(P.coins);
   // gameframe orbs + sidebar stats tab
@@ -4324,13 +4368,13 @@ function legacy_updateHUD(){
   orbRender(P,hpPct,dp);
   // run line under the minimap cluster: timer + kills + boss note (the
   // top-left overlay that used to carry these is gone by design)
-  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? (G.runKind==='wild'?'Wilderness boss at 7:00':'King Black Dragon at 7:00') : ((G.boss&&!G.boss.dead)?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())+'!'):'The boss has fallen'));
+  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? (G.runKind==='wild'?'Wilderness boss at 20:00':'King Black Dragon at 20:00') : ((G.boss&&!G.boss.dead)?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())+'!'):'The boss has fallen'));
   // active blessings ride as small god icons beside the orbs, only while held
   const bi=$('blessIcons'); if(bi){ const bk2=Object.keys(P.bless).map(id=>id+'x'+P.bless[id].count).join(',');
     if(bi._k!==bk2){ bi._k=bk2; bi.innerHTML=Object.keys(P.bless).map(id=>{ const b=BLESSINGS.find(x=>x.id===id); const gi=(typeof GOD_ICON!=='undefined'&&b)?GOD_ICON[b.god]:null; return gi?'<img data-wfile="'+gi+'" alt="'+b.name+'" title="'+b.name+' x'+P.bless[id].count+'">':''; }).join(''); if(typeof applyWikiImages==='function') applyWikiImages(); } }
   $('stTime').textContent=fmtTime(G.time); $('stLvl').textContent=P.lvl;
   $('stKills').textContent=fmt(P.kills); $('stXp').textContent=fmt(P.totalXp); $('stCoins').textContent=fmt(P.coins);
-  $('stBoss').innerHTML= G.bossSpawned ? ((G.boss&&!G.boss.dead)?('The '+((G.boss&&G.boss.name)||'King Black Dragon')+' is here — <b>slay it!</b>'):'The boss has fallen!') : ((G.runKind==='wild'?'Wilderness boss':'King Black Dragon')+' at <b>7:00</b>');
+  $('stBoss').innerHTML= G.bossSpawned ? ((G.boss&&!G.boss.dead)?('The '+((G.boss&&G.boss.name)||'King Black Dragon')+' is here — <b>slay it!</b>'):'The boss has fallen!') : ((G.runKind==='wild'?'Wilderness boss':'King Black Dragon')+' at <b>20:00</b>');
   const bk=Object.keys(P.bless);
   $('stBless').innerHTML= bk.length? 'Blessings: '+bk.map(id=>{ const b=BLESSINGS.find(x=>x.id===id); return '<span style="color:'+b.col+'">'+b.name+'×'+P.bless[id].count+'</span>'; }).join(', ') : 'Blessings: none yet — level up!';
 }
@@ -4511,7 +4555,7 @@ function startRun(hero){
   try{ unlockAudio(); setMusic('game'); }catch(e){}
   try{
     chat('Welcome to RogueScape.','');
-    toast(hero.name+' — survive to 7:00, then slay the King Black Dragon!','#ffe83d');
+    toast(hero.name+' — survive to 20:00, then slay the King Black Dragon!','#ffe83d');
   }catch(e){}
   // NO fullscreen / orientation-lock request is made — deliberately.
   // That deferred call was the prime suspect for the "~0.5s in, then black"
@@ -4965,9 +5009,15 @@ function wildDisposeRegion(rid){
     }
   }catch(e){}
 }
-async function wildLoadRegion(rid){
-  if(WILD_STREAM.resident.has(rid)||WILD_STREAM.loading.has(rid)) return;
+function wildLoadRegion(rid){
+  if(WILD_STREAM.resident.has(rid)) return Promise.resolve(true);
+  /* In-flight loads are shared: a second caller awaiting the same region
+     must await the real load, not return instantly and then fail the
+     resident check while the GLB is still parsing. */
+  WILD_STREAM.inflight=WILD_STREAM.inflight||{};
+  if(WILD_STREAM.inflight[rid]) return WILD_STREAM.inflight[rid];
   WILD_STREAM.loading.add(rid);
+  const job=(async()=>{
   try{
     const gltf=await new THREE.GLTFLoader().loadAsync('assets/wilderness/wilderness-'+rid+'.glb');
     gltf.scene.traverse(o=>{ if(o.isInstancedMesh){ try{
@@ -5002,9 +5052,21 @@ async function wildLoadRegion(rid){
   }catch(e){ if(window.console) console.warn('[wild] region '+rid+' load failed',e);
     WILD_STREAM.failAt=WILD_STREAM.failAt||{}; WILD_STREAM.failAt[rid]=performance.now()+4000; }
   WILD_STREAM.loading.delete(rid);
+  delete WILD_STREAM.inflight[rid];
+  return WILD_STREAM.resident.has(rid);
+  })();
+  WILD_STREAM.inflight[rid]=job;
+  return job;
 }
 function wildStreamTick(){
+  /* Never stream during run start: ACTIVE_NAME flips to wilderness while
+     G is still the hub player, whose sim coords read as a far-north-west
+     Wilderness tile. The tick then loaded those wrong regions and EVICTED
+     the Ferox spawn regions the blocking loader had just residented, so
+     the first entry always failed its resident check (owner report;
+     reproduced headless: resident held only the wrong regions). */
   if(ACTIVE_NAME!=='wilderness'||!G||!G.P||!V3D.scene) return;
+  if(G3D.starting||G.hub||G.runKind!=='wild') return;
   const now=performance.now();
   if(now-WILD_STREAM.lastCheck<400) return;
   WILD_STREAM.lastCheck=now;
@@ -5939,14 +6001,24 @@ async function startRun3D(hero,kind){ kind=(kind==='wild')?'wild':'varrock';
     setupPlayScene(kind);
     if(kind==='wild'){
       /* blocking tier: Ferox Enclave spawn regions + sidecars, real
-         progress on the loading screen; failure returns to the hub */
-      await worldLoad('wilderness');
-      if(!WD.wilderness.col||!WD.wilderness.hgt) throw new Error('wilderness sidecars failed');
-      setActiveWorld('wilderness');
-      V3D.loadFrac=0.1; loadScreenTick();
-      await Promise.all([wildLoadRegion('12344'),wildLoadRegion('12600'),entLoadWild()]);
-      V3D.loadFrac=0.85; loadScreenTick();
-      if(!WILD_STREAM.resident.has('12344')) throw new Error('wilderness spawn region failed');
+         progress on the loading screen. First entry races Varrock's
+         background stream for bandwidth, so a transient fetch/parse
+         failure retries (up to 3 attempts) instead of declaring the
+         world unloadable; only a persistent failure returns to the hub. */
+      let wildOk=false;
+      for(let attempt=0;attempt<3&&!wildOk;attempt++){
+        if(attempt>0) await new Promise(r=>setTimeout(r,600*attempt));
+        if(!WD.wilderness.col||!WD.wilderness.hgt){ WD.wilderness.loaded=false; WD.wilderness.loading=null; }
+        await worldLoad('wilderness');
+        if(!WD.wilderness.col||!WD.wilderness.hgt) continue;
+        setActiveWorld('wilderness');
+        V3D.loadFrac=0.1+attempt*0.2; loadScreenTick();
+        if(WILD_STREAM.failAt){ delete WILD_STREAM.failAt['12344']; delete WILD_STREAM.failAt['12600']; }
+        await Promise.all([wildLoadRegion('12344'),wildLoadRegion('12600'),entLoadWild()]);
+        V3D.loadFrac=0.85; loadScreenTick();
+        wildOk=WILD_STREAM.resident.has('12344');
+      }
+      if(!wildOk) throw new Error('wilderness spawn region failed');
       V3D.loadFrac=1; loadScreenTick();
     }
     if(G3D.loadPoll){ clearInterval(G3D.loadPoll); G3D.loadPoll=null; }
@@ -5975,10 +6047,10 @@ async function startRun3D(hero,kind){ kind=(kind==='wild')?'wild':'varrock';
     try{
       if(kind==='wild'){
         chat('The Wilderness. The deeper you go, the worse it gets.','#ff9a3d');
-        toast(hero.name+' — survive the Wilderness to 7:00, then slay its boss!','#ffe83d');
+        toast(hero.name+' — survive the Wilderness to 20:00, then slay its boss!','#ffe83d');
       } else {
         chat('Welcome to Varrock.','');
-        toast(hero.name+' — survive in Varrock Square to 7:00, then slay the King Black Dragon!','#ffe83d');
+        toast(hero.name+' — survive in Varrock Square to 20:00, then slay the King Black Dragon!','#ffe83d');
       }
     }catch(e){}
     void started;
@@ -6008,7 +6080,11 @@ function exit3DRun(){
   cv.style.display='';
   try{ v3dResize(); }catch(e){}
 }
-$('play3dBack').onclick=()=>{
+for(const _ev of ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'])
+  $('play3dBack').addEventListener(_ev,e=>e.stopPropagation(),{passive:true});
+$('play3dBack').onclick=e=>{
+  if(e) e.stopPropagation();
+  play3dSetMsg('');
   if(G&&G.mode==='3d'){ quitToHubOrMenu(); }
   else { if(G3D.loadPoll){ clearInterval(G3D.loadPoll); G3D.loadPoll=null; } $('play3d').classList.add('hidden'); setPageState(false); if(typeof returnToHub==='function') returnToHub(); else $('startScreen').classList.remove('hidden'); }
 };
@@ -6113,6 +6189,11 @@ function g3dShowMarker(x,y,kind){
   function resetAll(){ ptrs.clear(); cancelScheduled(); destIssued=false; steerXY=null; }
   el.addEventListener('pointerdown',e=>{
     if(!G3D.active) return;
+    /* A press that starts on a real UI control (the Back button) belongs
+       to that control: capturing the pointer to #play3d here retargeted
+       the whole gesture, so the button never saw its click and the tap
+       fell through to a walk click north of spawn (owner, PC mouse). */
+    if(e.target&&e.target.closest&&e.target.closest('button,a,input,select,textarea')) return;
     try{ el.setPointerCapture(e.pointerId); }catch(err){}
     seqSeen=true;
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -6154,7 +6235,7 @@ function g3dShowMarker(x,y,kind){
     if(cancelled){ cancelScheduled(); }
     else if(wasSingle&&tapTimer){ /* quick tap: fire now */
       const xy=tapXY; cancelScheduled();
-      const onBack=e.target&&e.target.closest&&e.target.closest('#play3dBack');
+      const onBack=e.target&&e.target.closest&&e.target.closest('button,a,input,select,textarea');
       if(xy&&!onBack) fireTap(xy.x,xy.y);
     }
     destIssued=false; steerXY=null;
@@ -6171,7 +6252,7 @@ function g3dShowMarker(x,y,kind){
      tap, drag, hold, pinch, cancel — suppresses it. */
   el.addEventListener('click',e=>{
     if(seqSeen&&performance.now()-seqEndT<700) return;
-    if(e.target&&e.target.closest&&e.target.closest('#play3dBack')) return;
+    if(e.target&&e.target.closest&&e.target.closest('button,a,input,select,textarea')) return;
     if(canTap()) g3dTapToGround(e.clientX,e.clientY);
   });
   el.addEventListener('wheel',e=>{ if(G3D.active){ e.preventDefault();
@@ -6198,8 +6279,8 @@ function mmSetHidden(h){
   const cl=document.getElementById('mapCluster');
   if(cl) cl.classList.toggle('mmHidden',MM_HIDDEN);
   document.body.classList.toggle('sideHidden',MM_HIDDEN);
-  const img=document.getElementById('mmHideArrow');
-  if(img) img.src=MM_HIDDEN?'assets/ui/if-scroll-up.png':'assets/ui/if-scroll-down.png';
+  /* arrow direction is CSS: right while shown, left while hidden
+     (body.sideHidden), one genuine scrollbar sprite rotated */
   const btn=document.getElementById('mmHideBtn');
   if(btn){ btn.title=MM_HIDDEN?'Show minimap and side panel':'Hide minimap and side panel';
     btn.setAttribute('aria-label',btn.title);
@@ -6212,7 +6293,9 @@ function mmSetHidden(h){
 }
 (function mmHideInit(){
   const btn=document.getElementById('mmHideBtn');
-  if(btn) btn.addEventListener('click',()=>{ mmSetHidden(!MM_HIDDEN); try{ SFX.click(); }catch(e){} });
+  if(btn){ for(const _ev of ['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'])
+      btn.addEventListener(_ev,e=>e.stopPropagation(),{passive:true});
+    btn.addEventListener('click',e=>{ e.stopPropagation(); mmSetHidden(!MM_HIDDEN); try{ SFX.click(); }catch(err){} }); }
   window.__mmHidden=false;
 })();
 window.__ent={info:()=>({ready:ENT.ready,failed:ENT.failed,heroSig:ENT.heroSig,playerSeq:ENT.playerInst?ENT.playerInst.cur:-1,playerVerts:ENT.playerInst?ENT.playerInst.tv:0,weapon:(G&&G.P&&G.P.gear&&G.P.gear.weapon)?(G.P.gear.weapon.baseName||G.P.gear.weapon.name):null,attackSeq:entPlayerAttackSeq(),active:ENT.active.size}),
@@ -8586,7 +8669,7 @@ const S4_CAP={
 /* per-affix point cap rises with the realm Tier (the wiki publishes that Tier
    sets the cap but not its numbers — these caps are the game's reading of it) */
 const S4_AFFIX_CAP=[18,34,60];
-function s4RealmTier(){ if(!G) return 1; return G.time<150?1:(G.time<300?2:3); }
+function s4RealmTier(){ if(!G) return 1; return G.time<420?1:(G.time<840?2:3); } /* 20:00 schedule: T2 at 7:00, T3 at 14:00 */
 function s4CapFor(rar,dmdSlot,tier){
   const c=S4_CAP[rar][dmdSlot]; let cap=Math.round(rand(c[0],c[1]));
   if(tier===1) cap=Math.round(cap*0.55); else if(tier===2) cap=Math.round(cap*0.8);
@@ -10661,7 +10744,7 @@ function updateHUD(){
   _hudWidth('dashFill',dp);
   _hudText('reviveTxt',P.revivals>0?' \u2665\u00d7'+P.revivals:'');
   _hudText('timer',fmtTime(G.time));
-  _hudText('waveNote',!G.bossSpawned ? (G.time<420?(G.runKind==='wild'?'Wilderness boss at 7:00':'King Black Dragon at 7:00'):'') : (G.boss&&!G.boss.dead?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())):''));
+  _hudText('waveNote',!G.bossSpawned ? (G.time<1200?(G.runKind==='wild'?'Wilderness boss at 20:00':'King Black Dragon at 20:00'):'') : (G.boss&&!G.boss.dead?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())):''));
   _hudHtml('xpDrop','Total XP: <b>'+fmt(P.totalXp)+'</b>');
   _hudText('lvlTxt',String(P.lvl)); _hudText('killTxt',fmt(P.kills)); _hudText('coinTxt',fmt(P.coins));
   const hpPct=P.stats.maxHp?P.hp/P.stats.maxHp:0;
@@ -10669,12 +10752,12 @@ function updateHUD(){
   const now=performance.now();
   if(now-_hudStatsT<250) return;
   _hudStatsT=now;
-  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? (G.runKind==='wild'?'Wilderness boss at 7:00':'King Black Dragon at 7:00') : ((G.boss&&!G.boss.dead)?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())+'!'):'The boss has fallen'));
+  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? (G.runKind==='wild'?'Wilderness boss at 20:00':'King Black Dragon at 20:00') : ((G.boss&&!G.boss.dead)?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())+'!'):'The boss has fallen'));
   const bi=$('blessIcons'); if(bi){ const bk2=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]).map(id=>id+'x'+P.bless[id].lvl).join(',');
     if(bi._k!==bk2){ bi._k=bk2; bi.innerHTML=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]).map(id=>{ const b=S4_BLESS_BY_ID[id]; const gi=(typeof GOD_ICON!=='undefined'&&b)?GOD_ICON[b.god]:null; return gi?'<img data-wfile="'+gi+'" alt="'+b.name+'" title="'+b.name+' lvl '+P.bless[id].lvl+'">':''; }).join(''); if(typeof applyWikiImages==='function') applyWikiImages(); } }
   _hudText('stTime',fmtTime(G.time)); _hudText('stLvl',String(P.lvl));
   _hudText('stKills',fmt(P.kills)); _hudText('stXp',fmt(P.totalXp)); _hudText('stCoins',fmt(P.coins));
-  _hudHtml('stBoss',G.bossSpawned ? ((G.boss&&!G.boss.dead)?'The King Black Dragon is here \u2014 <b>slay it!</b>':'The dragon has fallen!') : 'King Black Dragon at <b>7:00</b>');
+  _hudHtml('stBoss',G.bossSpawned ? ((G.boss&&!G.boss.dead)?'The King Black Dragon is here \u2014 <b>slay it!</b>':'The dragon has fallen!') : 'King Black Dragon at <b>20:00</b>');
   const bk=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]);
   _hudHtml('stBless',(bk.length? 'Blessings: '+bk.map(id=>{ const b=S4_BLESS_BY_ID[id]; return '<span style="color:'+b.col+'">'+b.name+' L'+P.bless[id].lvl+'</span>'; }).join(', ') : 'Blessings: none yet \u2014 level up!')+
     '<br>Dice \u2014 Rerolls <b>'+(P.dice?P.dice.reroll:0)+'</b> \u00b7 Banishes <b>'+(P.dice?P.dice.banish:0)+'</b> \u00b7 Alterations <b>'+(P.dice?P.dice.alter:0)+'</b>');
@@ -10689,7 +10772,7 @@ function updateHUD(){
   '<h3>RogueScape systems \u2014 gear, affixes, blessings</h3>'+
   '<p>Every unique in the design exists here as <b>one unique RogueScape item</b> (257 pieces), carrying its preset stats and its special effect, and drops from elite and boss loot beams at the design wiki\u2019s <b>10% spawn chance</b>, one owned at a time. Three uniques the wiki itself renders broken \u2014 <b>The Code</b> (Herb sack), <b>Leather Belt</b> (Sack) and <b>Genie Ring</b> (Ring of charos) \u2014 ship with name, slot and rarity only; no effect was invented for them.</p>'+
   '<h4>Rarity ladder &amp; the realm tiers</h4>'+
-  '<p>Simple → Common → Rare → Epic → Mythic → <b>Immortal</b>. Immortal is uniques-only. A separate axis is the realm <b>Tier</b>: in the wiki, T1 is the Outer Circle, T2 the Endless Desert, T3 Darkmoor, and tier sets how high an item\u2019s affixes may roll. In this run, <b>time is the realm</b>: 0:00–2:30 plays as Tier 1 (Outer Circle), 2:30–5:00 as Tier 2 (Endless Desert), and 5:00 onward — when the champion and the dragon come — as Tier 3 (Darkmoor). Affix roll caps rise with each tier, and Tier 3 uniques only appear once the run reaches Darkmoor.</p>'+
+  '<p>Simple → Common → Rare → Epic → Mythic → <b>Immortal</b>. Immortal is uniques-only. A separate axis is the realm <b>Tier</b>: in the wiki, T1 is the Outer Circle, T2 the Endless Desert, T3 Darkmoor, and tier sets how high an item\u2019s affixes may roll. In this run, <b>time is the realm</b>: 0:00–7:00 plays as Tier 1 (Outer Circle), 7:00–14:00 as Tier 2 (Endless Desert), and 14:00 onward — when the champion and the final boss come — as Tier 3 (Darkmoor). Affix roll caps rise with each tier, and Tier 3 uniques only appear once the run reaches Darkmoor.</p>'+
   '<h4>Rolled gear — the Point Capacity engine</h4>'+
   '<p>Non-unique drops are rolled from a <b>Point Capacity</b> set by rarity and slot (a Simple weapon rolls 12–22 points; a Mythic weapon a fixed 143). Points are spent on the slot\u2019s <b>Guaranteed</b> affixes first (Feet always carry Move Speed, Hands always Pull Area), then on its <b>Optional</b> pool at the wiki\u2019s per-point values — Attack Damage +1.1%/pt, Attack Speed +0.66%/pt, Critical Chance +0.08%/pt, Luck +0.6%/pt, status-on-hit chances, and more. Some stats only roll on their slots: <b>Revivals only on Torso</b>, Life/Armor/Evasion on their defensive slots. An item\u2019s name is its rolls: <i>prefix</i> base <i>of suffix</i>.</p>'+
   '<h4>Blessing offers &amp; tiers</h4>'+
@@ -11767,6 +11850,14 @@ async function enterHub(){
   if(!META.stock||window.__shopRotate){ shopGenStock(); window.__shopRotate=false; } /* reroll integrity: portal-quit-hub must not farm stock; rotates after a finished run */
   HUB.in=true; G3D.active=true;
   loadScreenShow(false);
+  /* Warm the Wilderness sidecars + entity fragments while the player is
+     in the hub, once Varrock's own stream has settled, so the first
+     Saradomin-portal entry is not competing with it. Spawn GLBs still
+     load on entry (streamed, max 9 resident). */
+  setTimeout(()=>{ try{
+    if(HUB.in&&V3D.ready){ worldLoad('wilderness'); entLoadWild(); }
+    else if(HUB.in) setTimeout(()=>{ try{ if(HUB.in){ worldLoad('wilderness'); entLoadWild(); } }catch(e){} },20000);
+  }catch(e){} },12000);
   try{ setMusic('hub'); }catch(e){} /* Melodrama, the Castle Wars lobby track */
   try{
     chat('Welcome to Castle Wars.','');
@@ -12003,7 +12094,7 @@ setInterval(()=>{
   '24. Inert chrome: bank tabs/quantity/search/placeholders and the chat Report button are genuine interface art with no RogueScape function \u2014 tapping them says so. Bank capacity 816 is enforced. Shop quantity (1/5/10/50) is wired; trades are one item per stock slot. The doll cape/shield/legs positions are decoration; the special-attack orb is decoration too — melee critical hits ARE the weapon\u2019s OSRS special attack (genuine cache sequence, spotanim and synth sound per weapon: exact for 24 weapons incl. godswords, dragon claws/dagger/halberd, whip, elder/granite maul; cache-named special assets for Osmumten\u2019s fang and Soulreaper axe; family fallbacks named for adamant/rune/mithril tiers, Silverlight, Keris, Zamorakian hasta; weapons with no OSRS special play their genuine class sequence with the genuine sp_attackglow_red 246 and normal sound — never an invented special). Hero only; the clone keeps the normal swing, cleave crits do not retrigger, no energy stat. Ranged/magic critical hits are pre-rolled at attack start like melee and ARE the weapon\u2019s OSRS special attack (genuine rev242 cache sequence, spotanim and synth sound, spec2 fragment exported 2026-12-17): Dark bow looses a second dragon-head arrow (1113/1099/1100, darkbow_doublefire), Magic shortbow Snapshot (1074/256, snapshot sound), Magic longbow Powershot (250/249, powershot), Armadyl crossbow Armadyl Eye (1714/301/1181; its sound godwars_armadyl_spec is a godwars-named inference), Toxic blowpipe Toxic Siphon (876/1043), Dragon knife Duality (8186/699), Dragon thrownaxe (7521/1317/1318, cache-named), Webweaver (9964/2354/2355, cache-named), Bow of Faerdhinen (1888/1887, cache-named), Staff of the dead Power of Death (7083, toxic 1720, overlay 1228/1229), Volatile/Eldritch nightmare specials (8532 with 1760/1759 and 1762/1761; their normal casts wear genuine seqs 8546/8548), Accursed sceptre (9961, black glow 2073, shadow travel/impact 380/383, cache-named). Oak shortbow and Rune knife wear their family special (named fallback). Weapons with no OSRS special (Rune/Zaryte crossbow, Twisted/Venator bow, Harmonised nightmare, Sanguinesti, Tumeken\u2019s shadow, Warped sceptre, tridents, Kodai, elemental staves) wear the genuine sp_attackglow (246 red / 247 blue / 2073 black) with their own genuine cast/travel/impact set \u2014 never another weapon\u2019s special; Sanguinesti\u2019s crit also heals, its passive identity. Only the first projectile of a volley carries the forced crit; blowpipe/knives/thrownaxe projectiles actually fly with genuine travel spotanims; the sidebar is four tabs wearing genuine icons over RogueScape panels. The Call follower button (interface 387, sprite 1343) is wired: it recalls every ally summon to reachable tiles beside the hero by cache-collision BFS, never into or across a wall; no dedicated call-follower sound ships in the bundle, so the genuine summon_npc cache sound is the recall cue (category mapping) with the genuine summon-floor spotanim 481 at each arrival.<br>'+
   '25. Dead effects, re-audited 2026-12-17: the formerly dead blessings (Purification, Rampage, Alacrity, Outreach), the It\u2019s All Energy infusion, Lifedrainer, and most formerly dead unique effects/stats are now wired. All 46 Moirai infusion riders are now wired beyond the generic +35%/level (2026-12-17), each stated on its card with chosen magnitudes where the design wiki publishes none; slot-defined riders (Elemental Force, Burst from Within) count blessing types you do not own, this game having no type slots. Bear Paw\u2019s Bear Form is a periodic stance (+30% damage, +40 armor, double knockback, 8s every 24s \u2014 no druid forms exist in OSRS, so the form is the unique\u2019s own); Madness pays +15% Attack Speed while not in a form; the Second Tide Jewel grows your Sea Serpent or answers with a lesser one; god-favour stats (Fates/Justice/Aegir) weight that god\u2019s blessings and infusions in every offer pool, Fates favour also raising the Infusion chance. Still named dead: noWeaponAtk (hands are never empty) and Ancient Hieroglyph (empty preset). Three uniques (The Code, Leather Belt, Genie Ring) are broken in the design wiki itself.<br>'+
   '26. Persistence is local only: hiscores are a device-local top 10, saves are localStorage on this device, there is no cloud save, export or migration yet. Corrupt saves are quarantined before overwrite; a run interrupted by closing the page is recorded as Abandoned.<br>'+
-  '27. The boss bar follows the genuine hpbar_hud interface (group 303: name backing, orange font-494 name, green remaining over dark-green sliding damage over dark-red depleted, HP text). Elites are larger, named-modifier variants of genuine NPCs, not distinct cache NPCs. After 8:30 the horde enrages (+100% per minute) \u2014 a roguelike rule, not OSRS.<br>'+
+  '27. The boss bar follows the genuine hpbar_hud interface (group 303: name backing, orange font-494 name, green remaining over dark-green sliding damage over dark-red depleted, HP text). Elites are larger, named-modifier variants of genuine NPCs, not distinct cache NPCs. After 21:30 the horde enrages (+100% per minute) \u2014 a roguelike rule, not OSRS.<br>'+
   '28. There is no right-click menu; uptext is hub-only. The chatbox keeps 200 lines with All/Game/Public/Private/Channel/Clan filters and scrollback; announcements are Game lines, typed chat is Public (local only until Neon social lands \u2014 Private/Channel/Clan are legitimately empty until then), with a private-message style popup while the chatbox is hidden. There are no XP drops.<br>'+
   '29. Fallback rendering: if entity data fails to load, billboards/coloured planes/initial letters stand in, and an unreachable 2D renderer ships as legacy. Neither is presented as genuine.<br>'+
   '30. Particles are square, hitsplat tints/text/rise are RogueScape presentation over genuine splat art, loot names float in genuine font 495, god icons are skill icons, and summon stand-ins are named where they occur (Blood Swords and Sword of Justice wear skeleton bodies; parrots wear the crow).<br>'+
