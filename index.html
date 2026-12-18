@@ -12125,7 +12125,11 @@ function closeShop(){ $('shopScreen').classList.add('hidden'); invRender(); }
      the model/animations/ops are 100% cache (named exception).
    - Bank chest (4483, "Use"/"Collect") at (2444,3083) — bank stash.
    - Scoreboards (4484, "View Stats") at (2437,3086)/(2437,3093) —
-     hiscores.
+     hiscores. A third copy of the same genuine 4484 model stands on
+     the north wall at (2443,3097) as the Hiscores board (owner order
+     2026-12-18; placement ours, model/ops genuine — named in Codex).
+     Rev242 census: no "Hiscores board" loc exists in the cache; the
+     Castle Wars Scoreboard 4484 is the genuine board for this lobby.
    Portals render as their genuine merged model (2318, per-portal
    recolour) driven by sequence 504 through the animate() port; the
    static GLB copies of the three portal instances are suppressed so
@@ -12149,6 +12153,7 @@ const HUB_SPOTS=[
   {key:'portalSara', id:'portalSara', action:'Enter',      label:'Saradomin Portal', more:2, tile:{tx:2436,ty:3096}, fw:2, fh:2, stand:{tx:2438,ty:3096}},
   {key:'scoresS',    id:'scores',     action:'View', label:'Scoreboard', more:3, tile:{tx:2437,ty:3086}, fw:1, fh:1, stand:{tx:2438,ty:3086}},
   {key:'scoresN',    id:'scores',     action:'View', label:'Scoreboard', more:3, tile:{tx:2437,ty:3093}, fw:1, fh:1, stand:{tx:2438,ty:3093}},
+  {key:'scoresNorth',id:'scores',     action:'View', label:'Hiscores',   more:3, tile:{tx:2443,ty:3097}, fw:1, fh:1, stand:{tx:2443,ty:3096}},
   {key:'shop',       id:'shop',       action:'Talk-to',      label:'Lanthus', more:4, npc:true, /* genuine top op; tap opens shop as named shortcut */ tile:{tx:2443,ty:3086}, fw:1, fh:1, stand:{tx:2443,ty:3087}},
   {key:'bank',       id:'bank',       action:'Use',        label:'Bank chest', more:3,       tile:{tx:2444,ty:3083}, fw:1, fh:1, stand:{tx:2443,ty:3083}}
 ];
@@ -12199,7 +12204,7 @@ function hubPickInstances(){
   const out=[];
   const grp=V3D.regions&&V3D.regions['9776'];
   if(!grp||!window.THREE) return out;
-  const wanted=HUB_SPOTS.filter(sp=>sp.key==='bank'||sp.id==='scores').map(sp=>({
+  const wanted=HUB_SPOTS.filter(sp=>sp.key==='bank'||(sp.id==='scores'&&sp.key!=='scoresNorth')).map(sp=>({
     sp, x:(sp.tile.tx+0.5)-2432, z:-((sp.tile.ty+0.5)-3072)
   }));
   const meshes=[];
@@ -12241,6 +12246,11 @@ function hubPickRay(rc){
     const hits=rc.intersectObject(t.mesh,false);
     for(const h of hits) if(h.instanceId===t.instanceId){ consider(t.sp,h.distance); break; }
   }
+  // exact geometry: the north-wall Hiscores board (genuine 4484 clone)
+  if(HUB3D.hiscoreBoard&&HUB3D.actors&&HUB3D.actors.visible){
+    const hits=rc.intersectObject(HUB3D.hiscoreBoard,false);
+    if(hits.length) consider(HUB_SPOTS.find(s=>s.key==='scoresNorth'),hits[0].distance);
+  }
   if(best) return best;
   // bounding-volume fallback (the object's own extents, lightly padded
   // for touch): portals/Lanthus from their model bounds, chest and
@@ -12265,6 +12275,10 @@ function hubPickRay(rc){
     t.mesh.updateWorldMatrix(true,false);
     b.applyMatrix4(t.mesh.matrixWorld);
     testBox(t.sp,b);
+  }
+  if(HUB3D.hiscoreBoard&&HUB3D.actors&&HUB3D.actors.visible){
+    box.setFromObject(HUB3D.hiscoreBoard);
+    if(!box.isEmpty()) testBox(HUB_SPOTS.find(s=>s.key==='scoresNorth'),box.clone());
   }
   return best;
 }
@@ -12324,8 +12338,35 @@ function hubHideGlbPortals(){
   HUB3D.glbPortalsHidden=true;
   HUB3D.glbPortalsHiddenCount=0;
 }
+/* The north-wall Hiscores board: a third copy of the genuine Castle
+   Wars Scoreboard (loc 4484, model 4439) whose two cache placements
+   flank the west-wall portals. The mesh is cloned from the scoreboard
+   instance already exported in the region GLB — same geometry, same
+   material/atlas, no drawn substitute — rotated from its west-wall
+   orientation onto the north wall at (2443,3097), east of the shelves,
+   flush with the wall face, panel 1.0–1.75 tiles above the floor
+   exactly as placed by the cache. Type-4 wall decor blocks nothing
+   (blockingMask 0), so the tile stays walkable and no path, spawn,
+   portal, NPC or bank route is obstructed. Placement is ours (owner
+   order); the object is the game's. Retried until the region GLB's
+   scoreboard instance is available to clone. */
+function buildHubHiscoreBoard(){
+  if(HUB3D.hiscoreBoard||!window.THREE||!HUB3D.actors) return;
+  const src=hubPickInstances().find(t=>t.sp.key==='scoresS');
+  if(!src||!src.mesh.geometry) return;
+  const mat=new THREE.Matrix4(), pos=new THREE.Vector3();
+  src.mesh.getMatrixAt(src.instanceId,mat); pos.setFromMatrixPosition(mat);
+  const geo=src.mesh.geometry.clone();
+  geo.computeBoundingBox(); geo.computeBoundingSphere(); /* the instanced original's sphere was inflated to cover all instances */
+  const board=new THREE.Mesh(geo,src.mesh.material);
+  board.position.set(2443.5-2432,pos.y,-((3097.5)-3072));
+  board.rotation.y=-Math.PI/2; /* west-wall panel -> north wall, face south into the lobby */
+  board.name='hiscores-board-4484';
+  HUB3D.actors.add(board);
+  HUB3D.hiscoreBoard=board;
+}
 function buildHubActors(){
-  if(HUB3D.actors){ HUB3D.actors.visible=true; hubHideGlbPortals(); return; }
+  if(HUB3D.actors){ HUB3D.actors.visible=true; hubHideGlbPortals(); buildHubHiscoreBoard(); return; }
   if(!window.THREE||!V3D.scene||!G3D.group) return;
   if(!ENT.ready||!ENT.json) return; // retried from hubUpdate until entity data lands
   entEnsureTex();
@@ -12389,10 +12430,12 @@ function buildHubActors(){
   V3D.scene.add(grp);
   HUB3D.t0=performance.now();
   hubHideGlbPortals();
+  buildHubHiscoreBoard();
 }
 function hubActorsTick(){
   if(!HUB.in) return;
   if(!HUB3D.actors){ buildHubActors(); if(!HUB3D.actors) return; }
+  if(!HUB3D.hiscoreBoard) buildHubHiscoreBoard();
   const t=(performance.now()-(HUB3D.t0||0))/1000;
   const now=performance.now()/1000, dt=Math.min(0.1,now-(HUB3D.lastTick||now)); HUB3D.lastTick=now;
   for(const w of (HUB3D.wander||[])){
@@ -12476,7 +12519,7 @@ async function enterHub(){
   try{
     chat('Welcome to Castle Wars.','');
     chat('Zamorak portal: Varrock. Saradomin portal: the Wilderness.','#b3a077');
-    chat('Nieve changes your hero. Lanthus trades. Bank chest holds your stash.','#b3a077');
+    chat('Nieve changes your hero. Lanthus trades. Bank chest holds your stash. Hiscores board is on the north wall.','#b3a077');
   }catch(e){}
 }
 function returnToHub(){
@@ -12489,12 +12532,19 @@ function returnToHub(){
   G=null; HUB.in=false;
   enterHub();
 }
+/* One door to the hiscores panel — Menu button, west scoreboards and
+   the north-wall Hiscores board all open it the same way, and the
+   global board is fetched on open (never polled) whichever was used. */
+function openScoresPanel(){
+  $('scoresScreen').classList.remove('hidden');
+  if(typeof window.__scoresOpened==='function'){ try{ window.__scoresOpened(); }catch(e){} }
+}
 function openHubSpot(id){
   if(id==='bank') openBank();
   else if(id==='shop') openShop();
   else if(id==='guthix'){ chat('The Guthix Portal hums, but does not open. Something is coming through it — not yet.','#b3a077'); try{ sfxPlay('portal_loop_1',0.5,0,300); }catch(e){} }
   else if(id==='nieve'){ chat('Nieve: Another one for the mountain? Choose your discipline — melee, ranged or magic — and I will see you equipped for it.','#7dd3fc'); openHeroPick(); }
-  else if(id==='scores'){ $('scoresScreen').classList.remove('hidden'); }
+  else if(id==='scores'){ openScoresPanel(); }
   else if(id==='portalZam'||id==='portalSara'){
     document.body.classList.remove('inHub');
     hubShowHover(null);
@@ -12647,7 +12697,7 @@ function wireHubButtons(){
   const b1=$('btnHubBank'); if(b1) b1.onclick=needHub(openBank);
   const b2=$('btnHubShop'); if(b2) b2.onclick=needHub(openShop);
   const b3=$('btnHubHeroes'); if(b3) b3.onclick=needHub(openHeroPick);
-  const b4=$('btnScores'); if(b4) b4.onclick=()=>{ if(G&&G.state==='playing'){ G.state='paused'; G._scoresPaused=true; } $('scoresScreen').classList.remove('hidden'); }; /* hiscores pause the run like every other screen */
+  const b4=$('btnScores'); if(b4) b4.onclick=()=>{ if(G&&G.state==='playing'){ G.state='paused'; G._scoresPaused=true; } openScoresPanel(); }; /* hiscores pause the run like every other screen */
   const c1=$('btnBankClose'); if(c1) c1.onclick=()=>{ closeBank(); try{ SFX.click(); }catch(e){} };
   const c2=$('btnShopClose'); if(c2) c2.onclick=()=>{ closeShop(); try{ SFX.click(); }catch(e){} };
   const c3=$('btnHeroPickClose'); if(c3) c3.onclick=()=>{ $('heroPickScreen').classList.add('hidden'); };
@@ -12673,7 +12723,7 @@ setInterval(()=>{
   const div=document.createElement('div');
   div.innerHTML=
   '<h3>Castle Wars — the hub</h3>'+
-  '<p>You begin in the <b>Castle Wars lobby</b>. Tap the objects themselves to use them, exactly as in the old game — the mouse-over text names the action, you walk into range, and it triggers. Enter the <b>Zamorak Portal</b> (south) on the west wall to start the Varrock run; the <b>Saradomin Portal</b> (north) opens the playable Wilderness surface, built from the genuine cache regions and roster; its cave and other underground entrances are scenery and do not open. When a run ends, you return here with your inventory, gold and bank intact. <b>Nieve</b> (NPC 6797, genuine model and animations) is where you change hero — melee, ranged or magic; she and Lanthus wander the lobby as NPCs do. The <b>Guthix Portal</b> between the others is reserved for a future run and does not open yet. <b>Lanthus</b> runs the shop: he buys anything in your inventory at the stated price, and his stock rotates after each finished run and never includes unique items — those drop from elites and bosses only. The <b>bank chest</b> opens your stash: deposit loot there and it persists between visits, for any hero. The <b>scoreboards</b> show the hiscores.</p>'+
+  '<p>You begin in the <b>Castle Wars lobby</b>. Tap the objects themselves to use them, exactly as in the old game — the mouse-over text names the action, you walk into range, and it triggers. Enter the <b>Zamorak Portal</b> (south) on the west wall to start the Varrock run; the <b>Saradomin Portal</b> (north) opens the playable Wilderness surface, built from the genuine cache regions and roster; its cave and other underground entrances are scenery and do not open. When a run ends, you return here with your inventory, gold and bank intact. <b>Nieve</b> (NPC 6797, genuine model and animations) is where you change hero — melee, ranged or magic; she and Lanthus wander the lobby as NPCs do. The <b>Guthix Portal</b> between the others is reserved for a future run and does not open yet. <b>Lanthus</b> runs the shop: he buys anything in your inventory at the stated price, and his stock rotates after each finished run and never includes unique items — those drop from elites and bosses only. The <b>bank chest</b> opens your stash: deposit loot there and it persists between visits, for any hero. The <b>scoreboards</b> show the hiscores, and a <b>Hiscores board</b> on the north wall (east of the shelves) opens the same global/local board — it is a third copy of the genuine Castle Wars Scoreboard (4484), placed there by owner order; no hiscores-board object exists in the rev242 cache, so the lobby\\u2019s own scoreboard is the genuine board, and only its placement is ours. The MENU tab\\u2019s Hiscores button opens it too.</p>'+
   '<h4>Class-locked weapons</h4>'+
   '<p>Any weapon can drop on any run — a scimitar <i>can</i> fall into a Mage\u2019s hands. But equipping is locked by class: the <b>Warrior</b> wields melee only, the <b>Ranger</b> ranged only, the <b>Mage</b> magic only. An off-class weapon stays in your inventory, to be banked for the right hero or sold to Lanthus. The lock applies everywhere equipping can happen. Non-weapon gear is not class-locked.</p>'+
   '<h4>The inventory</h4>'+
@@ -12737,6 +12787,7 @@ window.__hub={enter:enterHub, leave:returnToHub, spots:HUB_SPOTS, open:openHubSp
   pickTargets:()=>hubPickInstances().map(t=>({key:t.sp.key,instanceId:t.instanceId,count:t.mesh.count})),
   hover:()=>HUB3D.hoverKey,
   actors:()=>({lanthus:!!HUB3D.lanthus, portals:Object.keys(HUB3D.portals), glbPortalsHidden:HUB3D.glbPortalsHiddenCount||0,
+    hiscoreBoard:HUB3D.hiscoreBoard?{pos:HUB3D.hiscoreBoard.position.toArray(),rotY:HUB3D.hiscoreBoard.rotation.y,verts:HUB3D.hiscoreBoard.geometry.attributes.position.count}:null,
     lanthusPos:HUB3D.lanthus?HUB3D.lanthus.obj.position.toArray():null,
     portalPos:Object.fromEntries(Object.entries(HUB3D.portals).map(([k,v])=>[k,v.obj.position.toArray()]))}),
   state:()=>({in:HUB.in, hero:META.heroId, gold:META.gold, inv:META.inv.filter(Boolean).length, bank:META.bank.length, stock:(META.stock||[]).length, world:ACTIVE_NAME, tile:(G&&G.P)?simToTile(G.P.x,G.P.y):null}),
@@ -13550,8 +13601,9 @@ async function nSendChat(body){
     lsSet('rs_profanity_filter',N.profanity?'1':'0');
     nRenderFriends();
   });
-  /* hiscores: fetch on open only, never polled */
-  on('btnScores','click',()=>{ if(N.hsMode==='global') nFetchGlobal(); else nHsRender(); });
+  /* hiscores: fetch on open only, never polled — openScoresPanel calls
+     this for every entry point (Menu, scoreboards, north-wall board) */
+  window.__scoresOpened=()=>{ if(N.hsMode==='global') nFetchGlobal(); else nHsRender(); };
   on('hsScopeGlobal','click',()=>{ N.hsMode='global'; nFetchGlobal(); });
   on('hsScopeLocal','click',()=>{ N.hsMode='local'; nHsRender(); });
   /* chat: intercept Enter before the local-echo handler */
