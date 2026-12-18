@@ -216,6 +216,9 @@
 
   /* blessing choice */
   #blessRow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
+  #blessRow.four .blessCard{width:196px;}
+  .blessCard.choiceDisabled{opacity:.45;filter:grayscale(.7);cursor:default;}
+  .blessCard.choiceDisabled:hover{transform:none;}
   .blessCard{cursor:pointer;width:228px;text-align:left;background:linear-gradient(180deg,rgba(0,0,0,.22),rgba(0,0,0,.42));border:2px solid var(--stone3);border-radius:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 0 1px 0 rgba(216,196,145,.10);padding:12px 14px;transition:transform .12s,border-color .12s;}
   .blessCard:hover{transform:translateY(-3px);}
   .blessCard .god{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;}
@@ -1165,9 +1168,9 @@
         <tr><td>Moirai (fate)</td><td style="color:#6fd66f">Guthix</td><td>Luck and better blessing rarity, folded into Balance of Luck</td></tr>
       </table>
       <h4>Enemies — weakest to strongest</h4>
-      <p>The horde's fodder is played by Gielinor's weakest monsters: <b style="color:#fff">Chickens, Giant Rats, Goblins and Cows</b> first, then Spiders, Skeletons, Zombies and fast Wolves. Mid-game brings Hill Giants, Moss Giants and Black Knights. Elites are Lesser and Greater Demons; the mini-boss is a Greater Demon Champion; and the final boss is the <b style="color:#fff">King Black Dragon</b>.</p>
+      <p>The horde's fodder is played by Gielinor's weakest monsters: <b style="color:#fff">Chickens, Giant Rats, Goblins and Cows</b> first, then Spiders, Skeletons, Zombies and fast Wolves. Mid-game brings Hill Giants, Moss Giants and Black Knights. Elites arrive from 1:30; bosses come at 7:00 (Lesser Demon Champion), 14:00 (Greater Demon Champion) and 20:00, the final boss being the <b style="color:#fff">King Black Dragon</b>.</p>
       <h4>The Wilderness — Saradomin portal</h4>
-      <p>The Saradomin portal opens the full rev242 Wilderness surface (49 regions, ditch to Frozen Waste, streamed at most 9 regions at a time, spawning at Ferox Enclave). The surface is the genuine cache geometry, collision, minimap bake and music zones for that place; every monster and boss is the genuine cache model with its own animations and attack spotanims, and sounds bound from Jagex's GAMEVALS names where the cache names them (a few creatures have no named sound and stay silent rather than substituted). Bosses rotate on the surface at 8:30 / 14:00 / 20:00. Callisto and Vet'ion animate from their genuine AnimMaya archives, decoded and baked; Vet'ion's shield/sword attachment and spline timing are approximations.</p>
+      <p>The Saradomin portal opens the full rev242 Wilderness surface (49 regions, ditch to Frozen Waste, streamed at most 9 regions at a time, spawning at Ferox Enclave). The surface is the genuine cache geometry, collision, minimap bake and music zones for that place; every monster and boss is the genuine cache model with its own animations and attack spotanims, and sounds bound from Jagex's GAMEVALS names where the cache names them (a few creatures have no named sound and stay silent rather than substituted). Bosses rotate on the surface at 7:00 / 14:00 / 20:00, with horde surges at 4:00 and 12:00 and an elite wave at 16:00. Callisto and Vet'ion animate from their genuine AnimMaya archives, decoded and baked; Vet'ion's shield/sword attachment and spline timing are approximations.</p>
       <p>Surface only, named plainly: the genuine cave, ladder, lever, crevice and staircase entrances are scenery and do not open — no underground area is playable. There is no PvP, skulling or teleblock; obelisks and the Soul Wars portal are scenery; agility shortcuts/pillars and Chaos Elemental equipment-unequip / Callisto trap placement are omitted; ghost transparency is per-creature opacity, not per-face; music zone rectangles are inference and three corner tracks fall back to neighbouring genuine tracks; spawn tiers, depth gating/scaling and boss rotation are RogueScape systems.</p>
       <div style="text-align:center;margin-top:14px;position:sticky;bottom:8px;z-index:3;"><button class="btn" id="btnCodexClose">Back</button></div>
     </div>
@@ -2478,7 +2481,8 @@ const ENEMIES={
   blackknight: {name:'Black Knight',  spr:'blackknight', hp:95,  dmg:13, spd:60,  xp:7,  r:18, scale:1, dh:96, snd:'goblin'},
   lesserdemon: {name:'Lesser Demon',  spr:'lesserdemon', hp:190, dmg:16, spd:64,  xp:12, r:20, scale:1, dh:112, snd:'demon'},
   greaterdemon:{name:'Greater Demon', spr:'greaterdemon',hp:320, dmg:20, spd:58,  xp:18, r:24, scale:1, dh:134, snd:'demon'},
-  champion:    {name:'Greater Demon Champion', spr:'greaterdemon', hp:3400, dmg:24, spd:52, xp:400, r:30, scale:1.9, boss:true, dh:134, snd:'demon'},
+  lesserchampion:{name:'Lesser Demon Champion', spr:'lesserdemon', hp:2200, dmg:20, spd:54, xp:300, r:28, scale:1.9, boss:true, dh:112, snd:'demon'},
+  champion:    {name:'Greater Demon Champion', spr:'greaterdemon', hp:5500, dmg:24, spd:52, xp:600, r:30, scale:1.9, boss:true, dh:134, snd:'demon'},
   kbd:         {name:'King Black Dragon', spr:'kbd', hp:11500, dmg:30, spd:46, xp:1000, r:52, scale:1.5, boss:true, final:true, dh:250, snd:'demon'},
 };
 // spawn table unlocks by elapsed seconds
@@ -2487,13 +2491,13 @@ const ENEMIES={
    spawn tiers, boss rotation, realm tiers, scaling and enrage below. */
 const SPAWN_TIERS=[
   {t:0,    pool:[['chicken',5],['rat',4],['goblin',3]]},
-  {t:100,  pool:[['chicken',3],['rat',4],['goblin',4],['cow',2]]},
-  {t:215,  pool:[['rat',3],['goblin',4],['cow',2],['spider',3],['skeleton',2]]},
-  {t:345,  pool:[['goblin',3],['spider',3],['skeleton',4],['zombie',3],['wolf',2]]},
-  {t:500,  pool:[['skeleton',3],['zombie',4],['wolf',3],['hillgiant',2]]},
-  {t:670,  pool:[['zombie',3],['wolf',3],['hillgiant',3],['mossgiant',2],['blackknight',2]]},
-  {t:860,  pool:[['wolf',3],['hillgiant',3],['mossgiant',3],['blackknight',3],['lesserdemon',1]]},
-  {t:1030, pool:[['hillgiant',2],['mossgiant',3],['blackknight',3],['lesserdemon',2],['greaterdemon',1]]},
+  {t:70,   pool:[['chicken',3],['rat',4],['goblin',4],['cow',2],['spider',2]]},
+  {t:150,  pool:[['rat',3],['goblin',4],['cow',2],['spider',3],['skeleton',3],['zombie',2]]},
+  {t:240,  pool:[['goblin',3],['spider',3],['skeleton',4],['zombie',3],['wolf',3],['hillgiant',1]]},
+  {t:360,  pool:[['skeleton',3],['zombie',4],['wolf',3],['hillgiant',2],['mossgiant',1],['blackknight',1]]},
+  {t:480,  pool:[['zombie',3],['wolf',3],['hillgiant',3],['mossgiant',2],['blackknight',2],['lesserdemon',1]]},
+  {t:600,  pool:[['wolf',3],['hillgiant',3],['mossgiant',3],['blackknight',3],['lesserdemon',2]]},
+  {t:660,  pool:[['hillgiant',2],['mossgiant',3],['blackknight',3],['lesserdemon',2],['wolf',2],['zombie',2]]},
 ];
 
 
@@ -2517,12 +2521,12 @@ for(const k in WILD_ENEMIES){ if(!ENEMIES[k]) ENEMIES[k]=WILD_ENEMIES[k];
    every late tier carries 13+ genuine Wilderness types. */
 const WILD_TIERS=[
  {t:0,    pool:[['rat',4],['goblin',3],['spider',3],['scorpion',3],['darkwizard7',2],['skeleton',2],['imp',2],['blackbear',1],['wolf',2]]},
- {t:115,  pool:[['goblin',3],['spider',3],['scorpion',3],['skeleton',3],['zombie_normal',2],['ghost_normal',2],['darkwizard20',2],['bandit',2],['blackunicorn',1],['unicorn',1],['grizzlybear',2],['whitewolf',2],['chaosdruid',2],['mammoth',1]]},
- {t:260,  pool:[['skeleton',3],['skeletonarmed',2],['zombie_dragging',2],['zombie_weapon',2],['ghost_tendrill',2],['poisonspider',2],['kingscorpion',2],['chaosdruidwarrior',2],['darkwarrior',2],['blackknight',2],['blackknight_f',2],['hillgiant',2],['ent',1],['ankou',1],['elderchaosdruid',1],['giantbat',1],['chaosdwarf',1]]},
- {t:430,  pool:[['hillgiant',2],['mossgiant',2],['blackknight',2],['greendragon',1],['lesserdemon',1],['hobgoblin',2],['earthwarrior',2],['rogue',1],['revenantimp',1],['revenantgoblin',1],['revenantpyrefiend',1],['ankou',1],['ent',1],['darkwarrior',1]]},
- {t:615,  pool:[['mossgiant',2],['lesserdemon',2],['greaterdemon',1],['hellhound',1],['icegiant',1],['firegiant',1],['firegiant_sword',1],['revenanthobgoblin',1],['revenantcyclops',1],['revenanthellhound',1],['rogue_wilderness',1],['pirate1',1],['greendragon',1],['ankou',1],['darkwarrior',1],['elderchaosdruid',1]]},
- {t:815,  pool:[['greaterdemon',1],['blackdemon',1],['hellhound',2],['reddragon',1],['blackdragon',1],['lavadragon',1],['revenantdemon',1],['revenantork',1],['revenantdarkbeast',1],['magicaxe',1],['runitegolem',1],['pirate_aggressive',1],['pirate_lady',1],['firegiant',1],['skeletonhellhound',1],['lesserdemon',1],['mossgiant',1]]},
- {t:1030, pool:[['greaterdemon',1],['blackdemon',1],['lavadragon',1],['blackdragon',1],['revenantknight',1],['revenantdragon',1],['skeletonhellhound',1],['greaterskeletonhellhound',1],['hellhound',2],['icegiant',1],['reddragon',1],['revenantdarkbeast',1],['runitegolem',1],['firegiant',1]]},
+ {t:80,   pool:[['goblin',3],['spider',3],['scorpion',3],['skeleton',3],['zombie_normal',2],['ghost_normal',2],['darkwizard20',2],['bandit',2],['blackunicorn',1],['unicorn',1],['grizzlybear',2],['whitewolf',2],['chaosdruid',2],['mammoth',1]]},
+ {t:170,  pool:[['skeleton',3],['skeletonarmed',2],['zombie_dragging',2],['zombie_weapon',2],['ghost_tendrill',2],['poisonspider',2],['kingscorpion',2],['chaosdruidwarrior',2],['darkwarrior',2],['blackknight',2],['blackknight_f',2],['hillgiant',2],['ent',1],['ankou',1],['elderchaosdruid',1],['giantbat',1],['chaosdwarf',1]]},
+ {t:280,  pool:[['hillgiant',2],['mossgiant',2],['blackknight',2],['greendragon',1],['lesserdemon',1],['hobgoblin',2],['earthwarrior',2],['rogue',1],['revenantimp',1],['revenantgoblin',1],['revenantpyrefiend',1],['ankou',1],['ent',1],['darkwarrior',1]]},
+ {t:420,  pool:[['mossgiant',2],['lesserdemon',2],['greaterdemon',1],['hellhound',1],['icegiant',1],['firegiant',1],['firegiant_sword',1],['revenanthobgoblin',1],['revenantcyclops',1],['revenanthellhound',1],['rogue_wilderness',1],['pirate1',1],['greendragon',1],['ankou',1],['darkwarrior',1],['elderchaosdruid',1]]},
+ {t:560,  pool:[['greaterdemon',1],['blackdemon',1],['hellhound',2],['reddragon',1],['blackdragon',1],['lavadragon',1],['revenantdemon',1],['revenantork',1],['revenantdarkbeast',1],['magicaxe',1],['runitegolem',1],['pirate_aggressive',1],['pirate_lady',1],['firegiant',1],['skeletonhellhound',1],['lesserdemon',1],['mossgiant',1]]},
+ {t:660,  pool:[['greaterdemon',1],['blackdemon',1],['lavadragon',1],['blackdragon',1],['revenantknight',1],['revenantdragon',1],['skeletonhellhound',1],['greaterskeletonhellhound',1],['hellhound',2],['icegiant',1],['reddragon',1],['revenantdarkbeast',1],['runitegolem',1],['firegiant',1]]},
 ];
 /* Shallow-depth filler: when depth gating strips a late tier down to a
    handful of types (staying near Ferox), these genuine shallow
@@ -2717,7 +2721,7 @@ function newGame(hero){
     P.coins=Math.max(0,Math.min(999999999,Math.floor(META.gold)||0));
   }
   G={P, enemies:[], gems:[], loots:[], pickups:[], projs:[], allies:[], splats:[], parts:[],
-     time:0, spawnT:0, eliteT:180, miniDone:false, bossSpawned:false, boss:null,
+     time:0, spawnT:0, eliteT:90, miniDone:false, bossSpawned:false, boss:null,
      state:'playing', over:false, victory:false, shake:0, slowmo:0};
   P.hp=1; recalc(); P.hp=P.stats.maxHp;
   try{ localStorage.setItem('rs-pending-run',JSON.stringify({t:Date.now(),hero:hero.id})); }catch(e){}
@@ -2755,6 +2759,11 @@ window.addEventListener('keydown',e=>{
   keys[e.key.toLowerCase()]=true;
   if(!G) return;
   if((e.key===' '||e.key==='Shift')&&G.state==='playing'&&!(typeof modalOpen==='function'&&modalOpen())) tryDash();
+  if(typeof CHOICE!=='undefined'&&CHOICE.active){
+    if(['1','2','3','4'].includes(e.key)){ choicePick(parseInt(e.key,10)-1); return; }
+    if(e.key==='Enter'){ choicePick(0); return; }
+    if(e.key==='Escape'){ choiceDecline(); return; }
+  }
   if(e.key==='Escape'){
     /* Esc closes the top screen first; the run resumes only when
        no screen remains (never resumes behind an open Codex). */
@@ -3205,6 +3214,24 @@ function chatSetHidden(h){
 /* ================= SPAWNING ================= */
 function spawnPos(){
   const P=G.P, a=rand(0,6.29), d=Math.max(VW,VH)*0.62+rand(40,160);
+  /* cached spawn ring: one BFS per ~2s / 6 tiles moved, not per spawn */
+  if(G.mode==='3d'&&window.__colReady&&typeof simToTile==='function'&&COL){
+    const now=G.time;
+    if(!G._ring||now-G._ring.t>2||Math.hypot(P.x-G._ring.x,P.y-G._ring.y)>230){
+      const pt=simToTile(P.x,P.y);
+      const bfs=colBFS(pt.tx,pt.ty,{buf:0,maxDist:26});
+      const pts=[];
+      for(let i=0;i<bfs.dist.length;i++){ const dd=bfs.dist[i];
+        if(dd>=11&&dd<=21) pts.push(i); }
+      const ring=[];
+      for(let n=0;n<72&&pts.length;n++){
+        const i=pts[Math.floor(Math.random()*pts.length)];
+        ring.push(tileCenterSim(COL.x0+(i%COL.w),COL.y0+((i/COL.w)|0)));
+      }
+      G._ring={t:now,x:P.x,y:P.y,pts:ring};
+    }
+    if(G._ring.pts.length) return G._ring.pts[Math.floor(Math.random()*G._ring.pts.length)];
+  }
   let x=clamp(P.x+Math.cos(a)*d,30,WORLD.w-30), y=clamp(P.y+Math.sin(a)*d,30,WORLD.h-30);
   if(G.mode==='3d'&&window.__colReady&&typeof simToTile==='function'&&COL){
     /* Spawn on the player's own reachable component (BFS), at ring
@@ -3241,10 +3268,10 @@ function bossBarShow(e,name){
 }
 function spawnEnemy(type,elite,x,y,opts){ opts=opts||{};
   const b=ENEMIES[type]; if(!b) return null;
-  const t=G.time, enrage=t>1290?1+(t-1290)/60:1, scaleHp=(1+t/343)*enrage, scaleDmg=Math.min(2,1+t/857)*enrage; /* 20:00 schedule: same curve as the old 7:00 one, stretched 20/7; enrage at 21:30 */
+  const t=G.time, scaleHp=1+t/240, scaleDmg=Math.min(2.2,1+t/600); /* DMD timeline: no enrage — the timer just keeps running */
   const p=(x!==undefined)?{x,y}:spawnPos();
   const e={type, name:b.name, x:p.x, y:p.y, r:b.r*(b.scale||1), spr:b.spr, dh:(b.dh||60)*(b.scale||1), snd:b.snd||'generic',
-    hp:elite?Math.min(4500,b.hp*scaleHp*3):b.hp*(b.boss?1:scaleHp), maxHp:0, dmg:b.dmg*scaleDmg*(elite?1.35:1),
+    hp:elite?b.hp*scaleHp*3:b.hp*(b.boss?1:scaleHp), maxHp:0, dmg:b.dmg*scaleDmg*(elite?1.35:1),
     spd:b.spd*rand(.85,1.15)*(1+Math.min(0.12,Math.max(0,t-515)/170*0.02)), xp:b.xp*(elite?6:1), elite:!!elite, boss:!!b.boss, final:(opts.final!==undefined?!!opts.final:!!b.final),
     hitT:0, touchT:0, slow:0, burn:0, burnT:0, kbx:0, kby:0, flash:0, shootT:rand(1,3), wx:rand(0,6.29)};
   /* Wilderness depth scaling (named RogueScape system): the deeper
@@ -3259,92 +3286,189 @@ function spawnEnemy(type,elite,x,y,opts){ opts=opts||{};
   /* Elite/boss de-inversion: caps apply AFTER depth scaling and the
      Armoured multiplier, so no elite or horde monster out-stats the
      mini-bosses it precedes. */
-  if(elite) e.hp=Math.min(e.hp,4500);
+  const _eliteCap=t<420?1800:(t<840?3200:4500); /* elite HP phase caps: never out-stat the next boss */
+  if(elite) e.hp=Math.min(e.hp,_eliteCap);
   else if(!e.boss) e.hp=Math.min(e.hp,6000);
+  if(opts.hp) e.hp=opts.hp;
+  if(G.runKind==='wild'&&!e.boss) e.xp=Math.max(1,Math.round(b.hp*0.085))*(elite?6:1); /* Wilderness XP normalized to HP */
   e.maxHp=e.hp; G.enemies.push(e);
   if(e.final){ G.boss=e; bossBarShow(e,b.name.toUpperCase()); SFX.boss(type);
     toast('The '+b.name+' has come for you!','#ff6b6b'); }
   if(elite){ e.r*=1.15; e.eliteMod=pick(['Swift','Brutal','Armoured','Vampiric']);
     if(e.eliteMod==='Swift') e.spd*=1.25; else if(e.eliteMod==='Brutal') e.dmg*=1.25;
-    else if(e.eliteMod==='Armoured'){ e.hp=Math.min(4500,e.hp*1.4); e.maxHp=e.hp; }
+    else if(e.eliteMod==='Armoured'){ e.hp=Math.min(_eliteCap,e.hp*1.4); e.maxHp=e.hp; }
     toast('An Elite '+b.name+' ('+e.eliteMod+') approaches!','#c05cff');
     splat(e.x,e.y-e.r-10,'ELITE','#c05cff',15); }
   return e;
 }
-function spawnTick(dt){
-  if(G.lootGrace>0) return; /* boss dead: no new spawns during loot grace */
-  const t=G.time;
-  G.spawnT-=dt;
-  const interval=Math.max(0.40, 1.5 - t*0.00098); /* director smoothing on the 20:00 schedule: inflow floor reached ~18:40 */
-  if(G.spawnT<=0 && G.enemies.length<170){
-    G.spawnT=interval;
-    const tiers=(G.runKind==='wild')?WILD_TIERS:SPAWN_TIERS;
-    let tier=tiers[0]; for(const tr of tiers) if(t>=tr.t) tier=tr;
-    let pool=tier.pool;
-    if(G.runKind==='wild'){
-      const L=wildLevelAt(G.P.x,G.P.y);
-      const gated=pool.filter(w=>!(ENEMIES[w[0]]&&ENEMIES[w[0]].minLvl>L));
-      pool=gated;
-      if(pool.length<8){ /* shallow depth: top variety back up to 8 types
-           from the genuine shallow roster (weight 1 each, so the tier's
-           own survivors still lead) instead of collapsing to one type */
-        const have=new Set(pool.map(w=>w[0]));
-        const rot=Math.floor(t/90)%WILD_SHALLOW_FILLER.length; /* filler cast rotates through the run */
-        for(let i=0;i<WILD_SHALLOW_FILLER.length&&pool.length<8;i++){
-          const w=WILD_SHALLOW_FILLER[(rot+i)%WILD_SHALLOW_FILLER.length];
-          if(!have.has(w[0])&&!(ENEMIES[w[0]]&&ENEMIES[w[0]].minLvl>L)) pool=pool.concat([[w[0],1]]);
-        }
-      }
-      if(!pool.length) pool=tier.pool.slice().sort((a,b)=>((ENEMIES[a[0]]||{}).minLvl||0)-((ENEMIES[b[0]]||{}).minLvl||0)).slice(0,3);
-      /* all-gated-out never falls back to the ungated deep pool */
-    }
-    let tot=0; for(const w of pool) tot+=w[1];
-    const rollType=()=>{
-      let roll=rand(0,tot), type=pool[0][0];
-      for(const w of pool){ roll-=w[1]; if(roll<=0){ type=w[0]; break; } }
-      /* anti-repeat: one reroll if it matches the previous spawn, so the
-         horde reads as a mix, not the same monster in a row */
-      if(type===G._lastSpawnType&&pool.length>1){
-        let r2=rand(0,tot); for(const w of pool){ r2-=w[1]; if(r2<=0){ type=w[0]; break; } }
-      }
-      G._lastSpawnType=type; return type;
-    };
-    const batch=t>685?irand(2,4):(t>345?irand(1,3):1);
-    for(let i=0;i<batch;i++) spawnEnemy(rollType()); /* each batch member rolls its own type */
-  }
-  G.eliteT-=dt;
-  if(G.eliteT<=0){ G.eliteT=rand(100,140);
-    let pool;
-    if(G.runKind==='wild'){
-      const L=wildLevelAt(G.P.x,G.P.y);
-      pool=WILD_ELITES.filter(k=>!((ENEMIES[k]||{}).minLvl>L+16));
-      if(G.time<430||pool.length<3) pool=['elderchaosdruid','darkwarrior','ent','ankou','greendragon','bandit'];
-    } else pool=(G.time<430?['blackknight','mossgiant']:G.time<860?['lesserdemon','blackknight','mossgiant']:['lesserdemon','greaterdemon','blackknight','mossgiant']);
-    spawnEnemy(pick(pool),true); } /* elite gating: no early greater-demon wall, depth-aware in the Wilderness */
-  if(G.runKind==='wild'){
-    /* Wilderness bosses rotate: a lesser boss at 8:30, a mini-boss at
-       14:00, a final boss at 20:00 — every Wilderness boss surfaces
-       across runs, all genuine models/animations/sounds */
-    if(!G.wildBoss1Done && t>=510){ G.wildBoss1Done=true;
-      const type=pick(WILD_MINI_BOSSES); G.lastMini=type;
-      const e=spawnEnemy(type,false,undefined,undefined,{final:false});
-      if(e){ bossBarShow(e,ENEMIES[type].name.toUpperCase()); toast('WILDERNESS BOSS: '+ENEMIES[type].name+'!','#ff4040');
-        if(typeof chat==='function') chat('A Wilderness boss has arrived: '+ENEMIES[type].name+'.','#ff4040'); SFX.boss(type); } }
-    if(!G.miniDone && t>=840){ G.miniDone=true;
-      let type=pick(WILD_MINI_BOSSES);
-      if(type===G.lastMini) type=pick(WILD_MINI_BOSSES.filter(x=>x!==G.lastMini));
-      const e=spawnEnemy(type,false,undefined,undefined,{final:false});
-      if(e){ bossBarShow(e,ENEMIES[type].name.toUpperCase()); toast('MINI-BOSS: '+ENEMIES[type].name+'!','#ff4040');
-        if(typeof chat==='function') chat('A Wilderness boss has arrived: '+ENEMIES[type].name+'.','#ff4040'); SFX.boss(type); } }
-    if(!G.bossSpawned && t>=1200){ G.bossSpawned=true;
-      const type=pick(WILD_FINAL_BOSSES); spawnEnemy(type,false,undefined,undefined,{final:true});
-      if(typeof chat==='function') chat('The final Wilderness boss has arrived: '+ENEMIES[type].name+'.','#ff4040'); }
-  } else {
-    if(!G.miniDone && t>=840){ G.miniDone=true; const e=spawnEnemy('champion'); if(e){ bossBarShow(e,'GREATER DEMON CHAMPION'); toast('MINI-BOSS: Greater Demon Champion!','#ff4040'); SFX.boss('champion'); } }
-    if(!G.bossSpawned && t>=1200){ G.bossSpawned=true; spawnEnemy('kbd'); }
-  }
+/* ================= DMD RUN DIRECTOR =================
+   Death Must Die run structure, both runs: first elite 1:30, horde
+   surge 4:00, Boss 1 at 7:00, surge 12:00, Boss 2 at 14:00, elite
+   wave 16:00, tanky surge 17:00, ranged/fast surge 18:00, massive
+   horde 19:00, final boss 20:00. No enrage; bosses throttle the
+   horde and stack if the previous boss still lives. Density is an
+   alive-target refill director over a restored inflow floor, so the
+   field stays full instead of thinning out. */
+const RUN_EVENTS=[
+ {t:90,  id:'elite1', label:'Elite'},
+ {t:240, id:'surge1', label:'Horde surge', dur:75, target:145, fodder:true},
+ {t:420, id:'boss1',  label:'Boss'},
+ {t:720, id:'surge2', label:'Horde surge', dur:75, target:160, fodder:true},
+ {t:840, id:'boss2',  label:'Boss'},
+ {t:960, id:'elitewave', label:'Elite wave'},
+ {t:1020,id:'tanky',  label:'Tanky surge', dur:60, target:155, tanky:true},
+ {t:1080,id:'ranged', label:'Ranged surge', dur:60, target:160, ranged:true},
+ {t:1140,id:'horde',  label:'Massive horde', dur:60, target:170, fodder:true},
+ {t:1200,id:'final',  label:'Final boss'},
+];
+function aliveTarget(t){
+  const pts=[[0,18],[120,55],[240,95],[420,115],[720,135],[840,135],[960,150],[1140,165],[1200,165]];
+  for(let i=1;i<pts.length;i++){ if(t<=pts[i][0]){ const a=pts[i-1],b=pts[i];
+    return a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]); } }
+  return 165;
 }
-
+function gdShare(t){ return t<240?0.02:(t<420?0.03:(t<840?0.055:(t<1140?0.07:0.04))); }
+function directorInit(){
+  G._dir={ev:{},surgeUntil:0,surgeTarget:0,surgeKind:null,refillT:0,spawned:0,gdSpawned:0};
+  G.props=[]; G.choiceQueue=[];
+  if(typeof placeProps==='function') placeProps();
+}
+function announceEvent(txt,col){
+  toast(txt,col||'#ff9a3d');
+  if(typeof chat==='function') chat(txt,col||'#ff9a3d');
+}
+function nextEventText(){
+  if(!G||G.hub) return '';
+  if(G.bossSpawned) return (G.boss&&!G.boss.dead)?('SLAY THE '+((G.boss.name||'BOSS').toUpperCase())+'!'):'The boss has fallen';
+  for(const ev of RUN_EVENTS){ if(G.time<ev.t){
+    const left=Math.max(0,Math.ceil(ev.t-G.time));
+    return ev.label+' in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+  } }
+  return '';
+}
+function directorPool(){
+  const t=G.time, D=G._dir;
+  const tiers=(G.runKind==='wild')?WILD_TIERS:SPAWN_TIERS;
+  let tier=tiers[0]; for(const tr of tiers) if(t>=tr.t) tier=tr;
+  let pool=tier.pool;
+  if(G.runKind==='wild'){
+    const L=wildLevelAt(G.P.x,G.P.y);
+    pool=pool.filter(w=>!(ENEMIES[w[0]]&&ENEMIES[w[0]].minLvl>L));
+    if(pool.length<8){
+      const have=new Set(pool.map(w=>w[0]));
+      const rot=Math.floor(t/90)%WILD_SHALLOW_FILLER.length;
+      for(let i=0;i<WILD_SHALLOW_FILLER.length&&pool.length<8;i++){
+        const w=WILD_SHALLOW_FILLER[(rot+i)%WILD_SHALLOW_FILLER.length];
+        if(!have.has(w[0])&&!(ENEMIES[w[0]]&&ENEMIES[w[0]].minLvl>L)) pool=pool.concat([[w[0],1]]);
+      }
+    }
+    if(!pool.length) pool=tier.pool.slice().sort((a,b)=>((ENEMIES[a[0]]||{}).minLvl||0)-((ENEMIES[b[0]]||{}).minLvl||0)).slice(0,3);
+  }
+  /* surge flavour: fodder feasts pull the cheap end, tanky pulls the
+     heavy end, ranged/fast pulls shooters and runners */
+  if(D.surgeKind&&G.time<D.surgeUntil){
+    const hpOf=w=>(ENEMIES[w[0]]||{}).hp||100;
+    if(D.surgeKind==='fodder'){ const f=pool.filter(w=>hpOf(w)<=140); if(f.length>=3) pool=f; }
+    else if(D.surgeKind==='tanky'){ const f=pool.filter(w=>hpOf(w)>=90); if(f.length>=3) pool=f; }
+    else if(D.surgeKind==='ranged'){ const f=pool.filter(w=>{ const b=ENEMIES[w[0]]||{};
+      return (b.atk&&(b.atk.style==='magic'||b.atk.style==='ranged'||b.atk.style==='dragonfire'))||b.spd>=90; });
+      if(f.length>=3) pool=f; }
+  }
+  return pool;
+}
+function directorRoll(pool){
+  const t=G.time, D=G._dir;
+  /* greater demons: a fixed small share at every depth and phase,
+     never the pool and never zero before the final trickle */
+  const gdAlive=G.enemies.reduce((n,e)=>n+(e.type==='greaterdemon'&&!e.dead?1:0),0);
+  const gdCap=(G.runKind==='wild'&&wildLevelAt(G.P.x,G.P.y)<20)?6:8;
+  if(Math.random()<gdShare(t)&&gdAlive<gdCap){ D.gdSpawned++; D.spawned++; G._lastSpawnType='greaterdemon'; return 'greaterdemon'; }
+  let tot=0; for(const w of pool) tot+=w[1];
+  const roll=()=>{ let r=rand(0,tot), type=pool[0][0];
+    for(const w of pool){ r-=w[1]; if(r<=0){ type=w[0]; break; } } return type; };
+  let type=roll();
+  if(type==='greaterdemon') type=roll(); /* pool weight never adds past the share */
+  if(type===G._lastSpawnType&&pool.length>1) type=roll();
+  if(type==='greaterdemon'&&gdAlive>=gdCap) type=pool[0][0]==='greaterdemon'?pool[1][0]:pool[0][0];
+  G._lastSpawnType=type; D.spawned++;
+  if(type==='greaterdemon') D.gdSpawned++;
+  return type;
+}
+function spawnBossEvent(which){
+  const t=G.time;
+  if(G.runKind==='wild'){
+    let type;
+    if(which==='final'){ type=pick(WILD_FINAL_BOSSES); G.bossSpawned=true;
+      const e=spawnEnemy(type,false,undefined,undefined,{final:true});
+      announceEvent('The final Wilderness boss has arrived: '+ENEMIES[type].name+'!','#ff4040'); return e; }
+    type=pick(WILD_MINI_BOSSES.filter(x=>x!==G.lastMini));
+    G.lastMini=type;
+    const e=spawnEnemy(type,false,undefined,undefined,{final:false});
+    if(e){ bossBarShow(e,ENEMIES[type].name.toUpperCase());
+      announceEvent('WILDERNESS BOSS: '+ENEMIES[type].name+'!','#ff4040'); SFX.boss(type); }
+    return e;
+  }
+  if(which==='boss1'){ const e=spawnEnemy('lesserchampion',false,undefined,undefined,{final:false});
+    if(e){ bossBarShow(e,'LESSER DEMON CHAMPION'); announceEvent('BOSS: Lesser Demon Champion!','#ff4040'); SFX.boss('champion'); } return e; }
+  if(which==='boss2'){ G.miniDone=true; const e=spawnEnemy('champion',false,undefined,undefined,{final:false});
+    if(e){ bossBarShow(e,'GREATER DEMON CHAMPION'); announceEvent('BOSS: Greater Demon Champion!','#ff4040'); SFX.boss('champion'); } return e; }
+  G.bossSpawned=true; const e=spawnEnemy('kbd');
+  announceEvent('The King Black Dragon has come for you!','#ff4040'); return e;
+}
+function spawnElite(){
+  let pool;
+  if(G.runKind==='wild'){
+    const L=wildLevelAt(G.P.x,G.P.y);
+    pool=WILD_ELITES.filter(k=>!((ENEMIES[k]||{}).minLvl>L+16));
+    if(G.time<280||pool.length<3) pool=['elderchaosdruid','darkwarrior','ent','ankou','greendragon','bandit'];
+  } else pool=(G.time<360?['blackknight','mossgiant','hillgiant']:G.time<660?['lesserdemon','blackknight','mossgiant']:['lesserdemon','greaterdemon','blackknight','mossgiant']);
+  return spawnEnemy(pick(pool),true);
+}
+function spawnTick(dt){
+  if(G.lootGrace>0) return;
+  if(!G._dir) directorInit();
+  const t=G.time, D=G._dir;
+  /* timeline events */
+  for(const ev of RUN_EVENTS){
+    if(D.ev[ev.id]||t<ev.t) continue;
+    D.ev[ev.id]=true;
+    if(ev.id==='elite1'){ spawnElite(); announceEvent('An elite approaches!','#c05cff'); }
+    else if(ev.id==='elitewave'){ for(let i=0;i<4;i++) setTimeout(()=>{ if(G&&!G.over&&G.state!=='over') spawnElite(); },i*2500);
+      announceEvent('Elite wave!','#c05cff'); }
+    else if(ev.id==='boss1'||ev.id==='boss2'||ev.id==='final') spawnBossEvent(ev.id);
+    else { D.surgeUntil=t+(ev.dur||60); D.surgeTarget=ev.target||150;
+      D.surgeKind=ev.fodder?'fodder':(ev.tanky?'tanky':'ranged');
+      if(ev.id==='tanky') spawnElite();
+      announceEvent(ev.label+'!','#ff9a3d'); }
+  }
+  const bossAlive=G.enemies.some(e=>e.boss&&!e.dead);
+  let target=aliveTarget(t);
+  if(t<D.surgeUntil) target=Math.max(target,D.surgeTarget);
+  if(bossAlive) target*=0.35; /* boss throttle */
+  if(G.bossSpawned) target=Math.min(target,26); /* final trickle only */
+  target=Math.min(170,target);
+  const pool=directorPool();
+  /* restored inflow floor (old 7:00 clock rates) */
+  G.spawnT-=dt;
+  const interval=Math.max(0.40,1.5-t*0.0028);
+  if(G.spawnT<=0){
+    G.spawnT=interval;
+    if(G.enemies.length<Math.max(target+15,30)&&G.enemies.length<170){
+      const batch=t>240?irand(2,4):(t>120?irand(1,3):1);
+      for(let i=0;i<batch&&G.enemies.length<170;i++) spawnEnemy(directorRoll(pool));
+    }
+  }
+  /* alive-target refill, staggered for perf */
+  D.refillT-=dt;
+  if(D.refillT<=0){ D.refillT=0.25;
+    let deficit=Math.floor(target)-G.enemies.length;
+    let n=Math.min(6,deficit);
+    while(n-->0&&G.enemies.length<170) spawnEnemy(directorRoll(pool));
+  }
+  /* elite cadence after the first at 1:30 */
+  G.eliteT-=dt;
+  if(G.eliteT<=0){ G.eliteT=rand(48,68); if(t>=90) spawnElite(); }
+}
 
 /* Wilderness enemy attacks. Styles, sequences, spotanims and sounds
    are the cache families (frameSounds where the cache binds them);
@@ -3493,7 +3617,7 @@ function legacy_killEnemy(e){
     G.loots.push({x:e.x,y:e.y,item:rollGear(pick(SLOTS), minRar),t:0});
     if(e.boss&&!e.final) G.loots.push({x:e.x+26,y:e.y,item:rollGear(pick(SLOTS),3),t:0});
     if(e.final){ G.loots.push({x:e.x-26,y:e.y,item:rollGear(pick(SLOTS),4),t:0}); }
-  } else if(Math.random()<0.016){
+  } else if(Math.random()<0.005){
     G.loots.push({x:e.x,y:e.y,item:rollGear(pick(SLOTS), Math.random()<0.6?0:1),t:0});
   }
   e.dead=true;
@@ -3770,6 +3894,7 @@ function update(dt){
   });
   // regen life from vampirism is on-kill (in kill hook below via flag)
   sysGuard('spawn', ()=>spawnTick(dt));
+  sysGuard('props', ()=>{ if(typeof propTick==='function') propTick(dt); });
   sysGuard('attack', ()=>playerAttack(dt));
   sysGuard('blessings', ()=>blessingTicks(dt));
   sysGuard('allies', ()=>updateAllies(dt));
@@ -3981,7 +4106,7 @@ function legacy_gainXp(v){ if(G.over) return; /* resurrection race guard */
   const P=G.P;
   const real=v*(1+P.stats.xp/100)*(1+0.6*pickBuffN('experience')); /* Stone of Experience pickup: +60% XP per stack */
   P.xp+=real; P.totalXp+=real;
-  while(P.xp>=P.xpNext){ P.xp-=P.xpNext; P.lvl++; S.levelUps=(S.levelUps||0)+1; P.xpNext=Math.round(8+P.lvl*5.2*Math.pow(1.13,P.lvl)); levelUp(); if(!G||G.state!=='playing') break; }
+  while(P.xp>=P.xpNext){ P.xp-=P.xpNext; P.lvl++; S.levelUps=(S.levelUps||0)+1; P.xpNext=Math.round(8+P.lvl*5.2*Math.pow(1.10,P.lvl)); levelUp(); if(!G||G.state!=='playing') break; }
 }
 function levelUp(){
   const P=G.P;
@@ -4294,6 +4419,7 @@ function drawMinimap(){
       else { mmx.fillStyle=['#ff0000','#ffff00','#ffffff','#00ff00'][frame]||'#fff'; mmx.fillRect(c[0]-1.5,c[1]-1.5,3,3); } };
     const simTile=(o)=>[ABX+w2sx(o.x),ABY-w2sz(o.y)];
     for(const l of G.loots){ const t=simTile(l); mdot(t[0],t[1],0); } /* ground items: red */
+    if(G.props) for(const pr of G.props){ if(pr.used) continue; const t=simTile(pr); mdot(t[0],t[1],1); } /* encounters: yellow */
     for(const e of G.enemies){ const t=simTile(e); mdot(t[0],t[1],1); } /* NPCs/monsters: yellow */
     for(const a of G.allies){ const t=simTile(a); mdot(t[0],t[1],3); } /* friendly: green */
     /* local player: 3x3 white square at disc centre, drawn last (client) */
@@ -4322,6 +4448,7 @@ function drawMinimap(){
     if(im&&im.complete&&im.naturalWidth){ mmx.imageSmoothingEnabled=false; mmx.drawImage(im,Math.round(x-2*sc2),Math.round(y-2.5*sc2),4*sc2,5*sc2); }
     else { mmx.fillStyle=['#ff0000','#ffff00','#ffffff','#00ff00'][frame]||'#fff'; mmx.fillRect(x-1.5,y-1.5,3,3); } };
   for(const l of G.loots) mdot2(ox+l.x*sc,oy+l.y*sc,0);
+  if(G.props) for(const pr of G.props){ if(!pr.used) mdot2(ox+pr.x*sc,oy+pr.y*sc,1); }
   for(const a of G.allies) mdot2(ox+a.x*sc,oy+a.y*sc,3);
   for(const e of G.enemies) mdot2(ox+e.x*sc,oy+e.y*sc,1,e.boss);
   mdot2(CX,CY,2);
@@ -4357,9 +4484,7 @@ function legacy_updateHUD(){
   $('reviveTxt').textContent=P.revivals>0?' ♥×'+P.revivals:'';
   $('reviveTxt').style.color='#4dff6a'; $('reviveTxt').style.fontWeight='800';
   $('timer').textContent=fmtTime(G.time);
-  $('waveNote').textContent= !G.bossSpawned ? (G.time<1200?(G.runKind==='wild'?'Wilderness boss at 20:00':'King Black Dragon at 20:00'):'') :
-    (G.boss&&!G.boss.dead?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())):'');
-  if(!G.bossSpawned&&G.time>=1200) $('waveNote').textContent='';
+  $('waveNote').textContent=(typeof nextEventText==='function')?nextEventText():'';
   $('xpDrop').innerHTML='Total XP: <b>'+fmt(P.totalXp)+'</b>';
   $('lvlTxt').textContent=P.lvl; $('killTxt').textContent=fmt(P.kills); $('coinTxt').textContent=fmt(P.coins);
   // gameframe orbs + sidebar stats tab
@@ -4368,7 +4493,7 @@ function legacy_updateHUD(){
   orbRender(P,hpPct,dp);
   // run line under the minimap cluster: timer + kills + boss note (the
   // top-left overlay that used to carry these is gone by design)
-  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? (G.runKind==='wild'?'Wilderness boss at 20:00':'King Black Dragon at 20:00') : ((G.boss&&!G.boss.dead)?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())+'!'):'The boss has fallen'));
+  runLineRender(fmtTime(G.time),fmt(P.kills),(typeof nextEventText==='function')?nextEventText():'');
   // active blessings ride as small god icons beside the orbs, only while held
   const bi=$('blessIcons'); if(bi){ const bk2=Object.keys(P.bless).map(id=>id+'x'+P.bless[id].count).join(',');
     if(bi._k!==bk2){ bi._k=bk2; bi.innerHTML=Object.keys(P.bless).map(id=>{ const b=BLESSINGS.find(x=>x.id===id); const gi=(typeof GOD_ICON!=='undefined'&&b)?GOD_ICON[b.god]:null; return gi?'<img data-wfile="'+gi+'" alt="'+b.name+'" title="'+b.name+' x'+P.bless[id].count+'">':''; }).join(''); if(typeof applyWikiImages==='function') applyWikiImages(); } }
@@ -4453,6 +4578,7 @@ function lootGraceFinish(){
 function victory(){
   if(!G||G.over||G.lootGrace>0) return;
   const P=G.P; P.coins+=1000;
+  try{ if(typeof META!=='undefined'&&META&&!META.finalClear){ META.finalClear=1; metaSave(); } }catch(e){}
   if(!G._hsRecorded){ G._hsRecorded=true; try{ hsRecord(true); }catch(e){} } /* snapshot at KBD death, not after grace */
   burst(P.x,P.y,'#4dff6a',40,220,4);
   G.lootGrace=25; G._graceShown=-1;
@@ -5757,6 +5883,24 @@ function g3dSyncAll(cam){
     }
     if(G3D.pickRecs) for(const entry of Array.from(G3D.pickRecs)){ if(!seenPk.has(entry[0])){ entry[1].grp.visible=false; loopSpotRelease(entry[1],'glowSpot'); if(entry[1].modelInst) entry[1].modelInst.obj.visible=false; G3D.pickRecs.delete(entry[0]); (G3D.freePicks=G3D.freePicks||[]).push(entry[1]); } }
   } else if(G3D.pickRecs&&G3D.pickRecs.size){ for(const entry of Array.from(G3D.pickRecs)){ entry[1].grp.visible=false; (G3D.freePicks=G3D.freePicks||[]).push(entry[1]); } G3D.pickRecs.clear(); }
+  // DMD encounter props: genuine loc models, pooled per prop; used
+  // lootables swap to their open model, used shrines stay standing
+  if(G.props&&typeof propInst==='function'&&ENT.json&&ENT.json.props){
+    for(const pr of G.props){
+      const wantKey=(pr.used&&pr.kind==='loot')?pr.openKey:pr.key;
+      if(pr._instKey!==wantKey){
+        if(pr._inst){ pr._inst.obj.visible=false; }
+        pr._inst=propInst(wantKey); pr._instKey=wantKey;
+        if(pr._inst){ pr._inst.obj.rotation.y=pr.rot||0; }
+      }
+      if(pr._inst){
+        const gx=w2sx(pr.x), gz=w2sz(pr.y);
+        const dx=gx-w2sx(P.x), dz=gz-w2sz(P.y);
+        pr._inst.obj.visible=(dx*dx+dz*dz)<42*42; /* frustum/distance cull */
+        if(pr._inst.obj.visible) pr._inst.obj.position.set(gx,groundH(gx,gz),gz);
+      }
+    }
+  }
   // projectiles: weapon shots and dragonfire are the genuine cache
   // spotanim models, flown tip-first along their velocity; blessing
   // projectiles (phantom/fireball — no game equivalent, Codex 17)
@@ -6153,6 +6297,7 @@ function g3dTapToGround(clientX,clientY){
   let kind='move', mx=gx, my=gy;
   if(G.enemies) for(const e of G.enemies){ if(Math.hypot(e.x-gx,e.y-gy)<e.r+14){ kind='act'; mx=e.x; my=e.y; break; } }
   if(kind==='move'&&G.loots) for(const l of G.loots){ if(Math.hypot(l.x-gx,l.y-gy)<26){ kind='act'; mx=l.x; my=l.y; break; } }
+  if(kind==='move'&&G.props) for(const pr of G.props){ if(!pr.used&&Math.hypot(pr.x-gx,pr.y-gy)<34){ kind='act'; mx=pr.x; my=pr.y; gx=pr.x; gy=pr.y; break; } }
   g3dSetDest(gx,gy);
   g3dShowMarker(mx,my,kind);
 }
@@ -6379,7 +6524,7 @@ async function entLoad(){
   /* all fragments fetch in parallel; merging stays sequential so
      offset rebasing is exact */
   const _frag={};
-  for(const n of ['ent','fx','env','ally','hero','spec','spec2','nieve']){ /* wild fragments load lazily on a Wilderness run (entLoadWild) */
+  for(const n of ['ent','fx','env','ally','hero','spec','spec2','nieve','props']){ /* wild fragments load lazily on a Wilderness run (entLoadWild) */
     _frag[n+'j']=fetch('assets/entities2/'+n+'.json').catch(e=>null);
     _frag[n+'b']=fetch('assets/entities2/'+n+'.bin').catch(e=>null);
   }
@@ -6466,7 +6611,23 @@ async function entLoad(){
         }
       }catch(e){ if(window.console) console.warn(frag+' fragment failed to load:',e); }
     }
-    /* spec fragment (rev242 melee specials): 32 genuine special-attack
+        /* props fragment: genuine chest/grave/statue/totem/brazier locs
+       for DMD encounters + hero pray/open seqs 645/536. Same rebase. */
+    try{
+      const fj=await _frag.propsj;
+      const fb=await _frag.propsb;
+      if(fj&&fb&&fj.ok&&fb.ok){
+        const fx=await fj.json(), fxBin=await fb.arrayBuffer(), base=ENT.bin.byteLength;
+        const merged=new Uint8Array(base+fxBin.byteLength);
+        merged.set(new Uint8Array(ENT.bin),0); merged.set(new Uint8Array(fxBin),base);
+        ENT.bin=merged.buffer;
+        for(const id in (fx.seqs||{})){ fx.seqs[id].off+=base; ENT.json.seqs[id]=fx.seqs[id]; }
+        ENT.json.props=fx.props||{};
+        for(const k in ENT.json.props) for(const pt of ENT.json.props[k].parts){ pt.g+=base; pt.c+=base; }
+        if(window.console) console.info('props fragment ready: '+Object.keys(ENT.json.props).length+' locs');
+      }
+    }catch(e){ if(window.console) console.warn('props fragment failed to load:',e); }
+/* spec fragment (rev242 melee specials): 32 genuine special-attack
        spotanims + 18 player special sequences, same encoding, offsets
        rebased. Existing seq records keep priority (same cache seq). */
     try{
@@ -7557,6 +7718,10 @@ function entDrive(inst,o,isPlayer,dt){
     }
   }
   /* hero eat (829 human_eat) on heart/food pickup */
+  if(isPlayer&&P.actPulse!==undefined&&P.actPulse!==inst.lastActPulse){
+    inst.lastActPulse=P.actPulse;
+    if(P.actSeq&&entSeq(P.actSeq)){ inst.cur=P.actSeq; inst.atkT=0; inst.attacking=true; entPose(inst,P.actSeq,0,false); return; }
+  }
   if(isPlayer&&P.eatPulse!==undefined&&P.eatPulse!==inst.lastEatPulse){
     inst.lastEatPulse=P.eatPulse;
     if(entSeq(829)){ inst.cur=829; inst.atkT=0; inst.attacking=true; entPose(inst,829,0,false); return; }
@@ -8709,8 +8874,8 @@ function s4MakeAffix(k,pts){ const a=S4AFF_BYK[k]; if(!a) return null; return {k
    its Guaranteed affix (always rolls) + Optional pool, wiki increments */
 function s4GenGear(dmdSlot, minRar, forceRar){
   const tier=s4RealmTier();
-  let rar=(forceRar!==undefined)?forceRar:Math.max(minRar||0, Math.min(4,(minRar||0)+irand(0,1)));
-  if(Math.random()<0.12) rar=Math.min(4,rar+1);
+  let rar=(forceRar!==undefined)?forceRar:Math.min(lootRarCap(),Math.max(minRar||0, Math.min(4,(minRar||0)+irand(0,1))));
+  if(forceRar===undefined&&Math.random()<0.12) rar=Math.min(lootRarCap(),rar+1);
   { const st=(typeof G!=='undefined'&&G&&G.P)?G.P.stats:null; if(st){ if(Math.random()*100<Math.min(60,st.rareItems||0)) rar=Math.max(rar,2); if(Math.random()*100<Math.min(40,st.mythicItems||0)) rar=4; } } /* Mirage Ring / Azure Jewel / Sentry Eye rarity stats */
   const gameSlot=S4_SLOT2GAME[dmdSlot];
   const bases=S4_BASES[dmdSlot].filter(n=>(S4_BASE_RAR[n]||0)>=Math.max(0,rar-1)&&(S4_BASE_RAR[n]||0)<=rar+1);
@@ -9428,6 +9593,8 @@ function recalc(){
   if(s4HasFx('evadeShift')){ s.evasion+=(S.misE||0); s.armor=Math.max(0,s.armor-(S.misA||0)); } /* Misstep: evades trade Armor for Evasion */
   if(s4HasFx('notInForm')&&!(S.bearT>0)) s.aspd+=15; /* Madness: while not in a form, +15% Attack Speed */
   if(s4HasFx('loreDmg')){ let n=0; for(const sl in P.gear) if(P.gear[sl]&&P.gear[sl].unique) n++; s.dmg+=n*3; }
+  if(S.totemStats) addStats(S.totemStats); /* permanent shrine/totem buffs, this run only */
+  if(S.tempStats) for(const b of S.tempStats) addStats(b.stats); /* temporary placed-shrine buffs */
   s.dmg+=S.perm.dmg+(S.goldDmg||0)+(S.slothDmg||0)+(S.sharpen||0);
   s.status+=S.perm.status; s.power+=S.perm.power; s.cast+=S.perm.cast; s.summon+=S.perm.summon+(S.summonPerm||0);
   /* derived */
@@ -9894,9 +10061,11 @@ function s4UniquePool(){
     return ut<=tier&&!equipped[u.d];
   });
 }
+function lootRarCap(){ if(!G||G.hub||!G.runKind) return (typeof META!=='undefined'&&META&&META.finalClear)?4:3;
+  return G.time<420?2:(G.time<840?3:4); } /* <7:00 max Rare, 7-14 Epic, 14+ Mythic (boss chests force past it) */
 function s4DropBeam(minRar){
   const P=G.P;
-  const uniqCh=10+((P.stats.uniqueItems||0));
+  const uniqCh=(G.time<420?2:(G.time<840?5:10))+((P.stats.uniqueItems||0));
   if(Math.random()*100<uniqCh){ const pool=s4UniquePool(); if(pool.length){ const u=pick(pool); const it=s4MakeUnique(u); it.tier=s4RealmTier(); return it; } }
   return s4GenGear(pick(S4_SLOT_ORDER), minRar||0);
 }
@@ -9952,7 +10121,7 @@ function gainXp(v){ if(G.over) return; /* resurrection race guard */
   const real=v*(1+P.stats.xp/100)*(1+0.6*pickBuffN('experience')); /* Stone of Experience pickup: +60% XP per stack */
   P.xp+=real; P.totalXp+=real;
   let _firstLvl=true;
-  while(P.xp>=P.xpNext){ P.xp-=P.xpNext; P.lvl++; P.xpNext=Math.round(8+P.lvl*5.2*Math.pow(1.13,P.lvl));
+  while(P.xp>=P.xpNext){ P.xp-=P.xpNext; P.lvl++; P.xpNext=Math.round(8+P.lvl*5.2*Math.pow(1.10,P.lvl));
     if((P.stats.hol||0)>0) healPlayer(P.stats.maxHp*P.stats.hol/100);
     if(s4BlessRec('intensity')){ S.perm.power+=4*s4Scale(s4BlessRec('intensity')); }
     if(s4HasFx('sageCast')){ S.perm.cast+=2; }
@@ -10447,6 +10616,7 @@ let BLESS_SKIP_FN=null;
 function blessSkipShow(on,fn){ const b=document.getElementById('blessSkip'); if(!b) return; BLESS_SKIP_FN=(on&&fn)?fn:null; b.classList.toggle('hidden',!on); }
 { const _bs=document.getElementById('blessSkip'); if(_bs) _bs.onclick=()=>{ if(BLESS_SKIP_FN) BLESS_SKIP_FN(); }; }
 function offerBlessings(){ if(G.over) return;
+  if(typeof CHOICE!=='undefined'&&CHOICE.active){ CHOICE.queue.push(()=>offerBlessings()); return; }
   G.state='blessing'; G.blessLock=true;
   const tok=++BLESS_TOK, P=G.P, S=s4P(); S.banished=S.banished||{};
   const row=document.getElementById('blessRow'); row.innerHTML=''; row.classList.remove('unlocked');
@@ -10571,8 +10741,306 @@ function takeBlessing(o){
   document.getElementById('blessScreen').classList.add('hidden');
   if(G.state==='blessing') G.state='playing';
   SFX.bless();
-  if(G.pendingBless>0){ G.pendingBless--; offerBlessings(); } /* multi-level queue */
+  if(typeof choiceNext==='function') choiceNext(); else if(G.pendingBless>0){ G.pendingBless--; offerBlessings(); } /* FIFO: shrines + multi-level */
 }
+/* ================= DMD ENCOUNTERS: LOOTABLES, SHRINES, TOTEMS =================
+   Faithful Death Must Die structure: scattered world encounters.
+   Lootables (chests, ancient chests, graves, coffins) open into a
+   random item drop on the ground — no choice screen; some hold
+   nothing, a few are cursed. Permanent shrines/totems grant a small
+   stacking run-long buff on touch, no choice. Rare shrines offer
+   2-4 options with DMD costs/tradeoffs and a reject. Temporary
+   placed shrines grant a distinct 30s buff. Objects are genuine
+   OSRS locs exported from the rev242 cache (props fragment):
+   Deadman Supply Chest 33115/31583, Barrows chest 20723/20724,
+   Closed/Open chest 375/378 + Varrock 5108/5109, Coffin 398,
+   Large grave 406, Tombstone 402, Mage Arena god statues
+   2873/2874/2875, Chaos altar 411, Altar 409, ent totems
+   57103-57106, Totem Pole 870, Brazier 27361, Bonfire 29300,
+   Well 878, Fountain 879, Obelisk of Air 2152, Anvil 2031,
+   Clovers 49935, Shrine 30851. Hero pray 645 / open 536 seqs. */
+const PROP_SCALE={chestDmm:0.32,chestDmmOpen:0.55,chestBarrows:1,chestBarrowsOpen:1,
+  chestWorld:1,chestWorldOpen:1,chestVarrock:1.15,chestVarrockOpen:1.15,coffin:1,grave:0.8,
+  tombstone:0.9,statueSara:1,statueZam:1,statueGuthix:1,altarChaos:1,altar:1,totem1:1.4,
+  totem2:1.4,totem3:1.4,totem4:1.4,totemPole:1,brazier:1.2,bonfire:1.2,well:0.9,
+  fountain:0.8,obelisk:1,anvil:1.2,clovers:2.2,shrine:0.9};
+function propInst(key){
+  const def=ENT.json&&ENT.json.props&&ENT.json.props[key]; if(!def) return null;
+  const sc=PROP_SCALE[key]||1;
+  const inst=entBuild(def.parts,sc,sc); if(!inst) return null;
+  inst.key='prop:'+key; inst.poseKey='prop:'+key;
+  entWritePose(inst,inst.base,inst.base,0);
+  return inst;
+}
+/* ---- choice engine (rare shrines; blessings keep their own screen
+   flow but share the overlay, reveal lockout, Skip and FIFO queue) ---- */
+const CHOICE={active:null,queue:[]};
+function choiceNext(){
+  if(CHOICE.active) return;
+  if(CHOICE.queue.length){ const fn=CHOICE.queue.shift(); fn(); return; }
+  if(G&&G.pendingBless>0){ G.pendingBless--; offerBlessings(); }
+}
+function offerChoice(cfg){
+  if(!G||G.over) return;
+  if(CHOICE.active||G.state==='blessing'){ CHOICE.queue.push(()=>offerChoice(cfg)); return; }
+  CHOICE.active=cfg;
+  G.state='blessing'; G.blessLock=true;
+  const tok=++BLESS_TOK;
+  const row=document.getElementById('blessRow'); row.innerHTML=''; row.classList.remove('unlocked');
+  row.classList.toggle('four',cfg.cards.length>=4);
+  document.getElementById('blessTitle').textContent=cfg.title;
+  const sub=document.getElementById('blessSub');
+  sub.textContent=cfg.sub||'Choose one.';
+  const fill=document.getElementById('blessBarFill');
+  if(fill){ fill.classList.remove('run'); void fill.offsetWidth; }
+  let diceRow=document.getElementById('diceRow');
+  if(diceRow) diceRow.innerHTML=''; /* dice are blessing-only */
+  const cards=[];
+  cfg.cards.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.className='blessCard '+(c.borderClass||'')+' preReveal lockedLook';
+    d.setAttribute('role','button'); d.tabIndex=0;
+    if(c.disabled) d.classList.add('choiceDisabled');
+    d.innerHTML='<div class="god" style="color:'+(c.headCol||'#ffd75e')+'">'+c.head+'</div><h3>'+c.title+'</h3><p>'+c.body+'</p><div class="rar" style="color:'+(c.rarCol||'#ffd75e')+'">'+(c.rarTxt||'')+'</div>';
+    d.onclick=()=>{ if(G.blessLock||c.disabled) return; choicePick(i); };
+    row.appendChild(d); cards.push(d);
+  });
+  if(cfg.declineLabel){
+    if(!diceRow){ diceRow=document.createElement('div'); diceRow.id='diceRow'; diceRow.className='diceRow';
+      document.getElementById('blessScreen').querySelector('.card').appendChild(diceRow); }
+    const b=document.createElement('button'); b.className='sbtn'; b.textContent=cfg.declineLabel;
+    b.onclick=()=>{ if(G.blessLock) return; choiceDecline(); };
+    diceRow.appendChild(b);
+  }
+  document.getElementById('blessScreen').classList.remove('hidden');
+  if(fill) requestAnimationFrame(()=>fill.classList.add('run'));
+  const timers=[];
+  const finish=()=>{ if(tok!==BLESS_TOK) return;
+    timers.forEach(clearTimeout); G.blessLock=false;
+    cards.forEach(d=>d.classList.remove('preReveal','lockedLook','revealing'));
+    row.classList.add('unlocked'); blessSkipShow(false); SFX.click(); };
+  cfg._finish=finish;
+  cards.forEach((d,i)=>{ timers.push(setTimeout(()=>{ if(tok!==BLESS_TOK) return;
+    d.classList.remove('preReveal'); d.classList.add('revealing'); },75+i*650)); });
+  timers.push(setTimeout(finish,75+cfg.cards.length*650+450));
+  blessSkipShow(true,finish);
+}
+function choiceClose(){
+  BLESS_TOK++; blessSkipShow(false);
+  document.getElementById('blessScreen').classList.add('hidden');
+  document.getElementById('blessTitle').textContent='The gods offer their blessings';
+  const row=document.getElementById('blessRow'); if(row) row.classList.remove('four');
+  if(G&&G.state==='blessing') G.state='playing';
+}
+function choicePick(i){
+  const cfg=CHOICE.active; if(!cfg||G.blessLock) return;
+  const c=cfg.cards[i]; if(!c||c.disabled) return;
+  CHOICE.active=null; choiceClose();
+  if(c.onPick) c.onPick();
+  choiceNext();
+}
+function choiceDecline(){
+  const cfg=CHOICE.active; if(!cfg||G.blessLock||!cfg.declineLabel) return;
+  CHOICE.active=null; choiceClose();
+  if(cfg.onDecline) cfg.onDecline();
+  choiceNext();
+}
+/* ---- permanent / temporary stat buffs ---- */
+function addPermStat(stats,label){
+  const S=s4P(); S.totemStats=S.totemStats||{};
+  for(const k in stats) S.totemStats[k]=(S.totemStats[k]||0)+stats[k];
+  recalc();
+  if(label) announceEvent(label,'#7dff6a');
+}
+function addTempStat(stats,label){
+  const S=s4P(); S.tempStats=S.tempStats||[]; S.tempStats.push({stats:stats,t:30});
+  recalc();
+  if(label) announceEvent(label+' — 30s','#6fc2ff');
+}
+function tempStatTick(dt){
+  const S=G.P.s4; if(!S||!S.tempStats||!S.tempStats.length) return;
+  let changed=false;
+  for(const b of S.tempStats){ b.t-=dt; if(b.t<=0) changed=true; }
+  if(changed){ S.tempStats=S.tempStats.filter(b=>b.t>0); recalc(); }
+}
+/* ---- encounter definitions ---- */
+const LOOTABLES=[
+ {key:'chestWorld',openKey:'chestWorldOpen',name:'Chest',w:5},
+ {key:'chestVarrock',openKey:'chestVarrockOpen',name:'Chest',w:3},
+ {key:'chestBarrows',openKey:'chestBarrowsOpen',name:'Ancient chest',w:2,ancient:true},
+ {key:'chestDmm',openKey:'chestDmmOpen',name:'Deadman Supply Chest',w:1,ancient:true},
+ {key:'coffin',openKey:'coffin',name:'Coffin',w:3,grave:true},
+ {key:'grave',openKey:'grave',name:'Large grave',w:3,grave:true},
+ {key:'tombstone',openKey:'tombstone',name:'Tombstone',w:2,grave:true},
+];
+const PERM_SHRINES=[
+ {key:'totem1',name:'War Totem',apply:()=>addPermStat({atk:4.8},'War Totem: +4.8% Attack Damage (permanent)')},
+ {key:'totem2',name:'War Totem',apply:()=>addPermStat({atk:4.8},'War Totem: +4.8% Attack Damage (permanent)')},
+ {key:'totem3',name:'War Totem',apply:()=>addPermStat({atk:4.8},'War Totem: +4.8% Attack Damage (permanent)')},
+ {key:'totem4',name:'War Totem',apply:()=>addPermStat({atk:4.8},'War Totem: +4.8% Attack Damage (permanent)')},
+ {key:'brazier',name:'Brazier of Power',apply:()=>addPermStat({cast:5},'Brazier of Power: +5% Spell Damage (permanent)')},
+ {key:'brazier',name:'Brazier of Reach',apply:()=>addPermStat({area:6},'Brazier of Reach: +6% Spell Area (permanent)')},
+ {key:'brazier',name:'Brazier of Embers',apply:()=>addPermStat({dur:6},'Brazier of Embers: +6% Spell Duration (permanent)')},
+ {key:'clovers',name:'Clover Patch',apply:()=>addPermStat({luck:6},'Clovers: +6 Luck (permanent)')},
+ {key:'altar',name:'Altar of Devotion',apply:()=>addPermStat({heals:10},'Altar of Devotion: +10% Healing (permanent)')},
+ {key:'bonfire',name:'Bonfire',apply:()=>{ addPermStat({lifePct:3},'Bonfire: +3% max Life (permanent)'); healPlayer(G.P.stats.maxHp*0.03,true); }},
+ {key:'obelisk',name:'Seeking Obelisk',apply:()=>addPermStat({pickupDrops:10},'Seeking Obelisk: +10% Pickup Drops (permanent)')},
+ {key:'obelisk',name:'Obelisk of Greed',apply:()=>{ const S=s4P(); S.greedN=(S.greedN||0)+1;
+    const g=30*S.greedN; G.P.coins+=g; SFX.coin(); announceEvent('Obelisk of Greed: +'+g+' gold','#ffd75e'); }},
+ {key:'well',name:'Well',apply:()=>{ healPlayer(G.P.stats.maxHp*0.20); announceEvent('Well: restored 20% Life','#7dff6a'); }},
+ {key:'fountain',name:'Sacred Fountain',apply:()=>{ healPlayer(G.P.stats.maxHp); announceEvent('Sacred Fountain: Life fully restored','#7dff6a'); }},
+];
+const TEMP_SHRINES=[
+ {key:'totemPole',name:'Banner of War',apply:()=>addTempStat({dmg:25},'Banner of War: +25% Damage')},
+ {key:'brazier',name:'Brazier of Fury',apply:()=>addTempStat({aspd:20},'Brazier of Fury: +20% Attack Speed')},
+ {key:'shrine',name:'Shrine of Swiftness',apply:()=>addTempStat({ms:25},'Shrine of Swiftness: +25% Move Speed')},
+ {key:'altarChaos',name:'Chaos Altar',apply:()=>addTempStat({crit:10},'Chaos Altar: +10% Crit Chance')},
+];
+function rareShrineCards(kind){
+  const P=G.P, S=s4P();
+  const card=(head,title,body,rarTxt,onPick,disabled)=>({head:head,title:title,body:body,rarTxt:rarTxt,onPick:onPick,disabled:!!disabled,headCol:'#c05cff',rarCol:'#ffd75e',borderClass:'bEpic'});
+  if(kind==='clover') return {title:'Clover Garden',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('RARE SHRINE','Offer 100 gold','Lose 100 gold. Gain a random item drop.','-100 gold',()=>{ P.coins-=100;
+      G.loots.push({x:P.x+30,y:P.y,item:s4GenGear(pick(S4_SLOT_ORDER),2),t:0}); },P.coins<100),
+    card('RARE SHRINE','Take the offering','Gain 100 gold.','+100 gold',()=>{ P.coins+=100; SFX.coin(); }),
+  ]};
+  if(kind==='fruit') return {title:'Fruit Tree',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('RARE SHRINE','Eat the fruit','Lose 50 Life. Gain 2 levels.','-50 Life',()=>{ P.hp=Math.max(1,P.hp-50);
+      gainXp(P.xpNext*2.2); },P.hp<=60),
+    card('RARE SHRINE','Rest beneath it','Gain +20 max Life (permanent).','Permanent',()=>addPermStat({life:20},'Fruit Tree: +20 max Life')),
+  ]};
+  if(kind==='forge') return {title:'Forge',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('RARE SHRINE','Temper your armour','+12 Armor (permanent).','Permanent',()=>addPermStat({armor:12},'Forge: +12 Armor')),
+    card('RARE SHRINE','Sharpen your weapon','+6% Attack Damage (permanent).','Permanent',()=>addPermStat({atk:6},'Forge: +6% Attack Damage')),
+  ]};
+  if(kind==='dragon') return {title:'Dragon Shrine',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('RARE SHRINE','Dragonfire','+10% Power Damage (permanent).','Permanent',()=>addPermStat({power:10},'Dragon Shrine: +10% Power Damage')),
+    card('RARE SHRINE','Dragonhide','+8% Evasion (permanent).','Permanent',()=>addPermStat({evasion:8},'Dragon Shrine: +8% Evasion')),
+    card('RARE SHRINE','Dragonheart','+15 max Life and heal 25% (permanent).','Permanent',()=>{ addPermStat({life:15},'Dragon Shrine: +15 max Life'); healPlayer(P.stats.maxHp*0.25); }),
+  ]};
+  if(kind==='fates') return {title:'Shrine of Fates',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('RARE SHRINE','Banishes','Gain +4 Banishes.','Dice',()=>{ S.diceBonus.banish+=4; recalc(); toast('+4 Banishes','#ffd75e'); }),
+    card('RARE SHRINE','Rerolls','Gain +3 Rerolls.','Dice',()=>{ S.diceBonus.reroll+=3; recalc(); toast('+3 Rerolls','#ffd75e'); }),
+    card('RARE SHRINE','Alterations','Gain +3 Alterations.','Dice',()=>{ S.diceBonus.alter+=3; recalc(); toast('+3 Alterations','#ffd75e'); }),
+  ]};
+  if(kind==='fountain') return {title:'Crying Fountain',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('RARE SHRINE','Second chance','Gain +1 Revival.','Permanent',()=>addPermStat({rev:1},'Crying Fountain: +1 Revival')),
+    card('RARE SHRINE','Living water','+0.8 Life Regen (permanent).','Permanent',()=>addPermStat({regen:0.8},'Crying Fountain: +0.8 Life Regen')),
+  ]};
+  if(kind==='llama') return {title:'Jade Llama',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('RARE SHRINE','Break it open','Loot drops — and something wakes.','Ambush',()=>{ 
+      G.loots.push({x:P.x+30,y:P.y,item:s4GenGear(pick(S4_SLOT_ORDER),2),t:0});
+      for(let i=0;i<6;i++) spawnElite();
+      announceEvent('The Jade Llama wakes its guardians!','#ff4040'); }),
+    card('RARE SHRINE','Stroke the jade','+150% Pickup Range (permanent).','Permanent',()=>addPermStat({pull:150},'Jade Llama: +150% Pickup Range')),
+  ]};
+  /* Shard of the Fallen: four options */
+  return {title:'Shard of the Fallen',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('RARE SHRINE','Shard of Might','+6% Damage (permanent).','Permanent',()=>addPermStat({dmg:6},'Shard of Might: +6% Damage')),
+    card('RARE SHRINE','Shard of Swiftness','+8% Attack Speed (permanent).','Permanent',()=>addPermStat({aspd:8},'Shard of Swiftness: +8% Attack Speed')),
+    card('RARE SHRINE','Shard of Vitality','+25 max Life (permanent).','Permanent',()=>addPermStat({life:25},'Shard of Vitality: +25 max Life')),
+    card('RARE SHRINE','Shard of Fortune','+10 Luck and +10% XP (permanent).','Permanent',()=>addPermStat({luck:10,xp:10},'Shard of Fortune: +10 Luck, +10% XP')),
+  ]};
+}
+const RARE_SHRINES=[
+ {key:'clovers',kind:'clover',name:'Clover Garden'},
+ {key:'totemPole',kind:'fruit',name:'Fruit Tree'},
+ {key:'anvil',kind:'forge',name:'Forge'},
+ {key:'statueZam',kind:'dragon',name:'Dragon Shrine'},
+ {key:'statueGuthix',kind:'fates',name:'Shrine of Fates'},
+ {key:'fountain',kind:'fountain',name:'Crying Fountain'},
+ {key:'statueSara',kind:'llama',name:'Jade Llama'},
+ {key:'shrine',kind:'shard',name:'Shard of the Fallen'},
+];
+/* ---- placement: spread over reachable walkable ground ---- */
+function placeProps(){
+  G.props=[];
+  const total=G.runKind==='wild'?60:45;
+  const nLoot=Math.round(total*0.40), nPerm=Math.round(total*0.25),
+        nTemp=Math.round(total*0.20), nRare=Math.max(1,total-nLoot-nPerm-nTemp);
+  const spots=[];
+  if(G.mode==='3d'&&window.__colReady&&typeof colBFS==='function'&&COL){
+    const pt=simToTile(G.P.x,G.P.y);
+    const bfs=colBFS(pt.tx,pt.ty,{buf:1,maxDist:170});
+    const cand=[];
+    for(let i=0;i<bfs.dist.length;i++){ const d=bfs.dist[i];
+      if(d>=14&&d<=165) cand.push(i); }
+    for(let n=0;n<total*30&&spots.length<total&&cand.length;n++){
+      const i=cand[Math.floor(Math.random()*cand.length)];
+      const tx=COL.x0+(i%COL.w), ty=COL.y0+((i/COL.w)|0);
+      if(spots.some(sp=>Math.hypot(sp.tx-tx,sp.ty-ty)<9)) continue;
+      const c=tileCenterSim(tx,ty);
+      spots.push({x:c.x,y:c.y,tx:tx,ty:ty});
+    }
+  }
+  while(spots.length<total){
+    const a=rand(0,6.29), d=rand(500,1500);
+    spots.push({x:clamp(G.P.x+Math.cos(a)*d,60,WORLD.w-60),y:clamp(G.P.y+Math.sin(a)*d,60,WORLD.h-60)});
+  }
+  const wpickW=arr=>{ let tot=0; for(const e of arr) tot+=e.w||1;
+    let r=Math.random()*tot; for(const e of arr){ r-=e.w||1; if(r<=0) return e; } return arr[arr.length-1]; };
+  let si=0;
+  const add=(def,kind)=>{ const sp=spots[si++]; if(!sp) return;
+    G.props.push({x:sp.x,y:sp.y,key:def.key,openKey:def.openKey||def.key,name:def.name,
+      kind:kind,def:def,used:false,rot:rand(0,6.29),t:rand(0,6)}); };
+  for(let i=0;i<nLoot;i++) add(wpickW(LOOTABLES),'loot');
+  for(let i=0;i<nPerm;i++) add(pick(PERM_SHRINES),'perm');
+  for(let i=0;i<nTemp;i++) add(pick(TEMP_SHRINES),'temp');
+  for(let i=0;i<nRare;i++) add(pick(RARE_SHRINES),'rare');
+  if(typeof chat==='function') chat('The realm is scattered with chests, graves and shrines — yellow dots on the minimap.','#ffd75e');
+}
+/* ---- opening lootables: random drop, no choice ---- */
+function openLootable(pr){
+  const P=G.P, def=pr.def;
+  P.actPulse=G.time; P.actSeq=536; /* genuine open seq */
+  try{ sfxPlay('toa_loot_reveal_01',0.7,0,150); }catch(e){}
+  const luck=P.stats.luck||0;
+  const emptyCh=def.grave?0.22:(def.ancient?0.02:0.08);
+  if(Math.random()<emptyCh){ splat(pr.x,pr.y-30,'Empty','#b3a077',13);
+    chat('The '+pr.name.toLowerCase()+' is empty.','#b3a077'); return; }
+  const curseCh=Math.max(0,(def.grave?0.10:0.04)-luck*0.001);
+  if(Math.random()<curseCh){
+    const dmg=Math.round(P.stats.maxHp*0.08);
+    P.hp=Math.max(1,P.hp-dmg); P.lastHurtT=G.time;
+    splat(P.x,P.y-30,'Cursed! -'+dmg,'#c05cff',14);
+    announceEvent('A curse clings to the '+pr.name.toLowerCase()+'!','#c05cff');
+    return;
+  }
+  /* rarity scales with run time and Wilderness depth; late skews high */
+  const depth=G.runKind==='wild'?wildLevelAt(pr.x,pr.y):14;
+  const score=G.time/1200+Math.max(0,depth-10)/60+(def.ancient?0.35:0)+luck*0.002+Math.random()*0.45;
+  let rar=score<0.35?1:(score<0.65?2:(score<1.0?3:4));
+  rar=Math.min(rar,Math.max(lootRarCap(),def.ancient?3:0));
+  const n=def.ancient?2:1;
+  for(let i=0;i<n;i++){
+    const item=s4GenGear(pick(S4_SLOT_ORDER),rar,rar);
+    G.loots.push({x:pr.x+rand(-24,24),y:pr.y+rand(-24,24),item:item,t:0});
+  }
+  if(Math.random()<0.4){ const g=irand(15,60)+(def.ancient?60:0); P.coins+=g; SFX.coin();
+    splat(pr.x,pr.y-34,'+'+g+' gold','#ffd75e',13); }
+  chat('You open the '+pr.name.toLowerCase()+'.','#ffd75e');
+}
+function useProp(pr){
+  if(pr.used) return;
+  pr.used=true;
+  const P=G.P;
+  if(pr.kind==='loot'){ openLootable(pr); return; }
+  P.actPulse=G.time; P.actSeq=645; /* genuine pray seq */
+  try{ sfxPlay('prayer_off',0.5,0,200); }catch(e){}
+  if(pr.kind==='perm'||pr.kind==='temp'){ pr.def.apply(); return; }
+  if(pr.kind==='rare'){ offerChoice(rareShrineCards(pr.def.kind)); }
+}
+function propTick(dt){
+  tempStatTick(dt);
+  if(!G.props) return;
+  const P=G.P;
+  for(const pr of G.props){
+    pr.t+=dt;
+    if(pr.used) continue;
+    if(Math.hypot(P.x-pr.x,P.y-pr.y)<46) useProp(pr);
+  }
+}
+
 /* ================= GEAR PICKUP (override) ================= */
 function pickupGear(item){
   const P=G.P, cur=P.gear[item.slot];
@@ -10744,7 +11212,7 @@ function updateHUD(){
   _hudWidth('dashFill',dp);
   _hudText('reviveTxt',P.revivals>0?' \u2665\u00d7'+P.revivals:'');
   _hudText('timer',fmtTime(G.time));
-  _hudText('waveNote',!G.bossSpawned ? (G.time<1200?(G.runKind==='wild'?'Wilderness boss at 20:00':'King Black Dragon at 20:00'):'') : (G.boss&&!G.boss.dead?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())):''));
+  _hudText('waveNote',(typeof nextEventText==='function')?nextEventText():'');
   _hudHtml('xpDrop','Total XP: <b>'+fmt(P.totalXp)+'</b>');
   _hudText('lvlTxt',String(P.lvl)); _hudText('killTxt',fmt(P.kills)); _hudText('coinTxt',fmt(P.coins));
   const hpPct=P.stats.maxHp?P.hp/P.stats.maxHp:0;
@@ -10752,7 +11220,7 @@ function updateHUD(){
   const now=performance.now();
   if(now-_hudStatsT<250) return;
   _hudStatsT=now;
-  runLineRender(fmtTime(G.time),fmt(P.kills),!G.bossSpawned ? (G.runKind==='wild'?'Wilderness boss at 20:00':'King Black Dragon at 20:00') : ((G.boss&&!G.boss.dead)?('SLAY THE '+((G.boss.name||'King Black Dragon').toUpperCase())+'!'):'The boss has fallen'));
+  runLineRender(fmtTime(G.time),fmt(P.kills),(typeof nextEventText==='function')?nextEventText():'');
   const bi=$('blessIcons'); if(bi){ const bk2=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]).map(id=>id+'x'+P.bless[id].lvl).join(',');
     if(bi._k!==bk2){ bi._k=bk2; bi.innerHTML=Object.keys(P.bless).filter(id=>S4_BLESS_BY_ID[id]).map(id=>{ const b=S4_BLESS_BY_ID[id]; const gi=(typeof GOD_ICON!=='undefined'&&b)?GOD_ICON[b.god]:null; return gi?'<img data-wfile="'+gi+'" alt="'+b.name+'" title="'+b.name+' lvl '+P.bless[id].lvl+'">':''; }).join(''); if(typeof applyWikiImages==='function') applyWikiImages(); } }
   _hudText('stTime',fmtTime(G.time)); _hudText('stLvl',String(P.lvl));
@@ -12094,13 +12562,14 @@ setInterval(()=>{
   '24. Inert chrome: bank tabs/quantity/search/placeholders and the chat Report button are genuine interface art with no RogueScape function \u2014 tapping them says so. Bank capacity 816 is enforced. Shop quantity (1/5/10/50) is wired; trades are one item per stock slot. The doll cape/shield/legs positions are decoration; the special-attack orb is decoration too — melee critical hits ARE the weapon\u2019s OSRS special attack (genuine cache sequence, spotanim and synth sound per weapon: exact for 24 weapons incl. godswords, dragon claws/dagger/halberd, whip, elder/granite maul; cache-named special assets for Osmumten\u2019s fang and Soulreaper axe; family fallbacks named for adamant/rune/mithril tiers, Silverlight, Keris, Zamorakian hasta; weapons with no OSRS special play their genuine class sequence with the genuine sp_attackglow_red 246 and normal sound — never an invented special). Hero only; the clone keeps the normal swing, cleave crits do not retrigger, no energy stat. Ranged/magic critical hits are pre-rolled at attack start like melee and ARE the weapon\u2019s OSRS special attack (genuine rev242 cache sequence, spotanim and synth sound, spec2 fragment exported 2026-12-17): Dark bow looses a second dragon-head arrow (1113/1099/1100, darkbow_doublefire), Magic shortbow Snapshot (1074/256, snapshot sound), Magic longbow Powershot (250/249, powershot), Armadyl crossbow Armadyl Eye (1714/301/1181; its sound godwars_armadyl_spec is a godwars-named inference), Toxic blowpipe Toxic Siphon (876/1043), Dragon knife Duality (8186/699), Dragon thrownaxe (7521/1317/1318, cache-named), Webweaver (9964/2354/2355, cache-named), Bow of Faerdhinen (1888/1887, cache-named), Staff of the dead Power of Death (7083, toxic 1720, overlay 1228/1229), Volatile/Eldritch nightmare specials (8532 with 1760/1759 and 1762/1761; their normal casts wear genuine seqs 8546/8548), Accursed sceptre (9961, black glow 2073, shadow travel/impact 380/383, cache-named). Oak shortbow and Rune knife wear their family special (named fallback). Weapons with no OSRS special (Rune/Zaryte crossbow, Twisted/Venator bow, Harmonised nightmare, Sanguinesti, Tumeken\u2019s shadow, Warped sceptre, tridents, Kodai, elemental staves) wear the genuine sp_attackglow (246 red / 247 blue / 2073 black) with their own genuine cast/travel/impact set \u2014 never another weapon\u2019s special; Sanguinesti\u2019s crit also heals, its passive identity. Only the first projectile of a volley carries the forced crit; blowpipe/knives/thrownaxe projectiles actually fly with genuine travel spotanims; the sidebar is four tabs wearing genuine icons over RogueScape panels. The Call follower button (interface 387, sprite 1343) is wired: it recalls every ally summon to reachable tiles beside the hero by cache-collision BFS, never into or across a wall; no dedicated call-follower sound ships in the bundle, so the genuine summon_npc cache sound is the recall cue (category mapping) with the genuine summon-floor spotanim 481 at each arrival.<br>'+
   '25. Dead effects, re-audited 2026-12-17: the formerly dead blessings (Purification, Rampage, Alacrity, Outreach), the It\u2019s All Energy infusion, Lifedrainer, and most formerly dead unique effects/stats are now wired. All 46 Moirai infusion riders are now wired beyond the generic +35%/level (2026-12-17), each stated on its card with chosen magnitudes where the design wiki publishes none; slot-defined riders (Elemental Force, Burst from Within) count blessing types you do not own, this game having no type slots. Bear Paw\u2019s Bear Form is a periodic stance (+30% damage, +40 armor, double knockback, 8s every 24s \u2014 no druid forms exist in OSRS, so the form is the unique\u2019s own); Madness pays +15% Attack Speed while not in a form; the Second Tide Jewel grows your Sea Serpent or answers with a lesser one; god-favour stats (Fates/Justice/Aegir) weight that god\u2019s blessings and infusions in every offer pool, Fates favour also raising the Infusion chance. Still named dead: noWeaponAtk (hands are never empty) and Ancient Hieroglyph (empty preset). Three uniques (The Code, Leather Belt, Genie Ring) are broken in the design wiki itself.<br>'+
   '26. Persistence is local only: hiscores are a device-local top 10, saves are localStorage on this device, there is no cloud save, export or migration yet. Corrupt saves are quarantined before overwrite; a run interrupted by closing the page is recorded as Abandoned.<br>'+
-  '27. The boss bar follows the genuine hpbar_hud interface (group 303: name backing, orange font-494 name, green remaining over dark-green sliding damage over dark-red depleted, HP text). Elites are larger, named-modifier variants of genuine NPCs, not distinct cache NPCs. After 21:30 the horde enrages (+100% per minute) \u2014 a roguelike rule, not OSRS.<br>'+
+  '27. The boss bar follows the genuine hpbar_hud interface (group 303: name backing, orange font-494 name, green remaining over dark-green sliding damage over dark-red depleted, HP text). Elites are larger, named-modifier variants of genuine NPCs, not distinct cache NPCs. There is no enrage: after 20:00 the timer keeps running and only a trickle spawns while the final boss lives \u2014 a roguelike rule, not OSRS.<br>'+
   '28. There is no right-click menu; uptext is hub-only. The chatbox keeps 200 lines with All/Game/Public/Private/Channel/Clan filters and scrollback; announcements are Game lines, typed chat is Public (local only until Neon social lands \u2014 Private/Channel/Clan are legitimately empty until then), with a private-message style popup while the chatbox is hidden. There are no XP drops.<br>'+
   '29. Fallback rendering: if entity data fails to load, billboards/coloured planes/initial letters stand in, and an unreachable 2D renderer ships as legacy. Neither is presented as genuine.<br>'+
   '30. Particles are square, hitsplat tints/text/rise are RogueScape presentation over genuine splat art, loot names float in genuine font 495, god icons are skill icons, and summon stand-ins are named where they occur (Blood Swords and Sword of Justice wear skeleton bodies; parrots wear the crow).<br>'+
   '31. Screens and controls: loading bar, blessing reveal lockout/Skip/dice, end screen, hero-pick, minimap/sidebar hide arrow (one button hides both), pinch/wheel zoom with reset, CSS rotation on portrait phones, and keyboard controls are RogueScape presentation. DOM text is real text in genuine-glyph WOFF2 fonts traced from the cache atlases (494/495/496/497/645, outline IoU 1.000); symbols the cache fonts lack (star/heart/lightning) fall through to a system fallback \u2014 named, never invented. Fonts 646/764/819 load for bitmap interfaces but are not selected for DOM text.<br>'+
   '32. Shop/bank rules: stock is 6 rolled items, prices are sell value \u00d76\u20137, uniques are never sold by the shop and sell for 900, the starter weapon cannot be sold, banked, dropped or unequipped, and sold items do not enter stock.<br>'+
-  '33. There is no service worker, manifest or offline install. A Codex self-test button and window.__* debug hooks ship for verification; they are development tools, not game features. Exporter-side provenance claims are as audited at export and are not re-verifiable from the shipped files alone.</p>'+
+  '33. There is no service worker, manifest or offline install. A Codex self-test button and window.__* debug hooks ship for verification; they are development tools, not game features. Exporter-side provenance claims are as audited at export and are not re-verifiable from the shipped files alone.<br>'+
+  '34. Runs follow Death Must Die\u2019s structure (owner order 2026-12-18): first elite 1:30, horde surges 4:00 and 12:00, bosses at 7:00 and 14:00, elite wave 16:00, tanky surge 17:00, ranged/fast surge 18:00, massive horde 19:00, final boss 20:00, no enrage, bosses throttle spawns and stack if unkilled. Varrock bosses are the Lesser Demon Champion (genuine lesser demon at boss scale, a named invention like entry 4), Greater Demon Champion and King Black Dragon; Wilderness bosses rotate. Spawn counts, the alive-target curve and the greater-demon share (a few percent at every depth, never zero, never the pool) are RogueScape tuning. Encounters are faithful DMD mechanics in genuine OSRS objects: lootables (Deadman Supply Chest 33115, Barrows chest 20723, chests 375/5108, Coffin 398, Large grave 406, Tombstone 402) open into a random ground drop with empty/curse chances and no choice screen; permanent shrines/totems (ent totems 57103\u201357106, braziers, clovers, altars, bonfire, obelisks, wells) stack small run-long buffs with no choice; temporary placed shrines grant distinct 30s buffs; rare shrines (god statues 2873\u20132875, Shrine 30851, anvil, fountain, clovers, totem pole) offer 2\u20134 options with DMD-style costs and a reject, on the blessing choice screen (a named RogueScape control, entry 19; dice stay blessing-only). Encounter counts (~45 Varrock / ~60 Wilderness, roughly 40% lootables, 25% permanent, 20% temporary, 15% rare) and stat mappings are our tuning. Hero pray 645 and open 536 are genuine sequences; chest/shrine sounds are genuine cache sounds by name (toa_loot_reveal, prayer_off), not the DMD originals.</p>'+
   '<p>All 257 uniques carry an inventory icon of their genuine OSRS item. Provenance named honestly: Toy horse and Pink Diary are cache-canvas renders; the remaining item icons are wiki-trimmed renders of the genuine items (no bulk cache exporter manifest) \u2014 re-rendering all 257 from the cache ItemSpriteFactory is deferred, not claimed done. Three are named stand-ins where the mapped name has no item of its own: Sack currently shares the Herb sack icon file (the genuine Empty sack render is deferred, not claimed done), Toy horse is the Brown toy horsey 2520 cache icon render, and Pink Diary (mapped to Ardougne diary, which has no item) uses the genuine pink Diary item 2408 cache icon render.</p>';
   card.insertBefore(div, back||null);
 })();
