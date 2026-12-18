@@ -990,6 +990,79 @@
   body.sideHidden #mmHideBtn img{transform:rotate(90deg);}
   body.cssRotated #mmHideBtn{right:calc(max(54px, env(safe-area-inset-bottom, 0px)) + 12px * var(--mmS));}
   body.state-menu #mmHideBtn{display:none !important;}
+  /* ===== Neon account / social (2026-12-18) =====
+     Login screen: owner-supplied art (login-main/login-existing,
+     1344x756) as a contained stage; real controls sit over the
+     art's own panel/buttons/fields at matching % geometry, so
+     taps land exactly on what the player sees at any size.
+     Genuine flame model 6361 + seq 475 (Standing Torch 6413)
+     is posed by the client's animate() port and drawn over
+     both braziers. Friends/ignore: genuine interface 429/432
+     icons, titles and button sprite 293 in a two-list panel
+     adapted for touch (Codex 35). */
+  #loginScreen{position:absolute;inset:0;z-index:210;background:#000;display:flex;align-items:center;justify-content:center;}
+  #loginStage{position:relative;width:min(100%,177.78dvh);width:min(100%,177.78vh);aspect-ratio:1344/756;max-height:100%;}
+  body.cssRotated #loginStage{width:min(100%,177.78dvw);}
+  #loginBg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;}
+  .loginFlame{position:absolute;pointer-events:none;}
+  #loginFlameL{left:-1%;top:20%;width:15%;height:34%;}
+  #loginFlameR{right:-1%;top:20%;width:15%;height:34%;}
+  .loginHot{position:absolute;background:transparent;border:0;cursor:pointer;padding:0;border-radius:6px;}
+  .loginHot:hover,.loginHot:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,215,94,.75);outline:none;}
+  #loginNewBtn{left:32.4%;top:60.2%;width:17.1%;height:9.6%;}
+  #loginExistBtn{left:51.7%;top:60.2%;width:17.1%;height:9.6%;}
+  .loginField{position:absolute;background:#15181d;border:1px solid #3a3f47;color:#fff;font-family:inherit;font-size:clamp(12px,2.4dvh,19px);padding:0 8px;border-radius:2px;outline:none;min-width:0;}
+  body.cssRotated .loginField{font-size:clamp(12px,2.4dvw,19px);}
+  .loginField:focus{border-color:var(--gold);}
+  /* label patches over the art's baked "Username / Email:" and
+     "Password:" — the account is username + PIN, no email */
+  .loginLabel{position:absolute;left:33.2%;width:15.6%;height:4.6%;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-weight:700;font-size:clamp(12px,2.4dvh,19px);text-shadow:1px 1px 0 #000;background:#23272f;border-radius:2px;pointer-events:none;}
+  body.cssRotated .loginLabel{font-size:clamp(12px,2.4dvw,19px);}
+  #loginUserLab{top:60.1%;}
+  #loginPinLab{top:65.9%;}
+  #loginUser{left:49.4%;top:60.1%;width:15.9%;height:4.6%;}
+  #loginPin{left:49.4%;top:65.9%;width:15.9%;height:4.6%;letter-spacing:3px;}
+  #loginGoBtn{left:35.4%;top:72.6%;width:13.9%;height:7.2%;color:#fff;font-family:inherit;font-size:clamp(13px,2.6dvh,20px);font-weight:700;text-shadow:1px 1px 0 #000;background:linear-gradient(180deg,#2b2f36,#1b1e24);border:1px solid #454b55;}
+  body.cssRotated #loginGoBtn{font-size:clamp(13px,2.6dvw,20px);}
+  #loginCancelBtn{left:51%;top:72.6%;width:13.9%;height:7.2%;}
+  #loginOfflineBtn{position:absolute;left:50%;transform:translateX(-50%);top:79.5%;white-space:nowrap;}
+  #loginFormOffline{position:absolute;left:50%;transform:translateX(-50%);top:91.5%;white-space:nowrap;}
+  #loginMsg{position:absolute;left:50%;transform:translateX(-50%);top:85.2%;width:min(92%,720px);text-align:center;color:#ffe83d;font-size:clamp(12px,2.3dvh,17px);font-weight:700;text-shadow:1px 1px 0 #000,0 0 8px #000;pointer-events:none;}
+  body.cssRotated #loginMsg{font-size:clamp(12px,2.3dvw,17px);}
+  #loginMsg.err{color:#ff6b6b;}
+  #loginConfirm{position:absolute;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:5;padding:14px;}
+  #loginConfirm .card{max-width:520px;}
+  #friendsScreen{z-index:150;}
+  #friendsCard{max-width:620px;text-align:left;}
+  #friendsCard h2{text-align:center;}
+  .frCols{display:flex;gap:16px;flex-wrap:wrap;}
+  .frCol{flex:1 1 240px;min-width:0;}
+  .frCol h3{color:var(--gold);margin:4px 0 6px;font-size:15px;text-shadow:1px 1px 0 #000;}
+  .frList{max-height:38dvh;overflow:auto;touch-action:pan-y;background:rgba(0,0,0,.28);border:1px solid var(--stone3);border-radius:4px;padding:4px 6px;}
+  .frRow{display:flex;align-items:center;gap:6px;padding:3px 2px;border-bottom:1px solid rgba(109,88,58,.35);font-size:13px;}
+  .frRow:last-child{border-bottom:0;}
+  .frName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-weight:700;}
+  .frState{color:#9d9d9d;font-size:12px;white-space:nowrap;}
+  .frState.on{color:#4dff6a;}
+  .frBtn{cursor:pointer;background:#2e2618;border:1px solid var(--stone3);color:var(--parch);font-family:inherit;font-size:11px;padding:3px 7px;border-radius:3px;white-space:nowrap;}
+  .frBtn:hover{color:var(--yellow);border-color:var(--gold);}
+  .frAddRow{display:flex;gap:6px;margin-top:8px;}
+  .frAddRow input{flex:1;min-width:0;background:#15181d;border:1px solid #3a3f47;color:#fff;font-family:inherit;font-size:14px;padding:6px 8px;border-radius:3px;outline:none;}
+  .frAddRow input:focus{border-color:var(--gold);}
+  /* genuine interface 429/432 button sprite 293 (72x36) */
+  .frAddBtn{flex:none;width:96px;height:40px;cursor:pointer;background:url(assets/ui/if-btn-293.png) center/100% 100% no-repeat;border:0;color:#fff;font-family:inherit;font-size:13px;font-weight:700;text-shadow:1px 1px 0 #000;image-rendering:pixelated;}
+  .frAddBtn:hover{color:var(--yellow);filter:brightness(1.15);}
+  .frOpts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:13px;}
+  .frOpts .sbtn.on{color:var(--yellow);filter:brightness(1.3);}
+  #hsScopeRow{display:flex;gap:6px;justify-content:center;margin:2px 0 8px;}
+  #hsScopeRow .sbtn.on{color:var(--yellow);filter:brightness(1.3);}
+  #hsScopeLabel{color:var(--gold);font-weight:700;font-size:13px;text-shadow:1px 1px 0 #000;margin:0 0 4px;}
+  /* Cyan split-PM lines above the chatbox (OSRS private split chat):
+     genuine font 495 cyan with shadow, clickable to reply, no fade
+     while fresh — lines age out after 12s so the stack stays small. */
+  #pmSplit{position:absolute;left:8px;bottom:calc(36px + 26px);z-index:33;display:flex;flex-direction:column;gap:2px;max-width:min(520px,92%);pointer-events:none;}
+  #pmSplit .pmSplitLine{pointer-events:auto;cursor:pointer;transition:opacity .6s;background:rgba(0,0,0,.35);padding:1px 4px;border-radius:2px;width:max-content;max-width:100%;}
+  #pmSplit canvas.bf{max-width:100%;height:auto;display:block;}
 </style>
 </head>
 <body class="state-menu">
@@ -1079,6 +1152,8 @@
       <button class="sbtn" id="btnHubShop">Lanthus — shop (Castle Wars)</button>
       <button class="sbtn" id="btnHubHeroes">Choose hero</button>
       <button class="sbtn" id="btnScores">Hiscores</button>
+      <button class="sbtn" id="btnAccount">Account: Play offline</button>
+      <button class="sbtn" id="btnFriends">Friends &amp; chat</button>
       <button class="sbtn" id="btnCodex">Codex [C]</button>
       <button class="sbtn" id="btnPause">Pause [P]</button>
       <button class="sbtn" id="btnMute">Sound: On</button>
@@ -1104,10 +1179,12 @@
       <button class="btn small" id="btnCodexStart">View the Codex (how the systems map to RogueScape)</button>
       <div id="hiscorePanel">
         <h3 class="hsTitle">Hiscores</h3>
+        <p id="hsScopeLabel">Global hiscores</p>
+        <div id="hsScopeRow"><button class="sbtn on" id="hsScopeGlobal">Global</button><button class="sbtn" id="hsScopeLocal">This device</button></div>
         <div class="hsNameRow"><label for="hsName">Display name</label><input id="hsName" maxlength="12" value="Hero" autocomplete="off"><button class="btn small" id="hsNameBtn">Set name</button></div>
         <table id="hsTable"><thead><tr><th>Rank</th><th>Name</th><th>Time</th><th>Kills</th><th>Level</th><th>Outcome</th></tr></thead><tbody id="hsBody"></tbody></table>
         <p class="hsNote" id="hsEmpty">No finished runs yet.</p>
-        <p class="hsNote">Victories rank first, then longest survival, then most kills. Kept on this device only — scores are not shared between players.</p>
+        <p class="hsNote">Victories rank first, then longest survival, then most kills. Logged-in finished runs post to the global board under your account name; offline runs stay on this device's board.</p>
       </div>
     </div>
   </div>
@@ -1288,6 +1365,70 @@
        spot, it is visible and tappable in hub and run, shown or
        hidden; only the menu state hides it. -->
   <button id="mmHideBtn" type="button" title="Hide minimap and side panel" aria-label="Hide minimap and side panel" aria-pressed="false"><img id="mmHideArrow" src="assets/ui/if-scroll-down.png" alt=""></button>
+  <div id="pmSplit" aria-live="polite"></div>
+
+  <!-- LOGIN (Neon account): owner-supplied screens; controls over the
+       art's own panel. New User / Existing User / Play offline. -->
+  <div id="loginScreen" class="hidden" role="dialog" aria-label="RogueScape account">
+    <div id="loginStage">
+      <img id="loginBg" src="assets/ui/login-main.jpg" alt="Welcome to RogueScape">
+      <canvas class="loginFlame" id="loginFlameL" width="220" height="260"></canvas>
+      <canvas class="loginFlame" id="loginFlameR" width="220" height="260"></canvas>
+      <div id="loginMainBtns">
+        <button class="loginHot" id="loginNewBtn" type="button" aria-label="New User — create account"></button>
+        <button class="loginHot" id="loginExistBtn" type="button" aria-label="Existing User — log in"></button>
+        <button class="btn small" id="loginOfflineBtn" type="button">Play offline</button>
+      </div>
+      <form id="loginForm" class="hidden" autocomplete="off">
+        <div class="loginLabel" id="loginUserLab">Username:</div>
+        <div class="loginLabel" id="loginPinLab">PIN:</div>
+        <input class="loginField" id="loginUser" maxlength="12" autocomplete="username" aria-label="Username" placeholder="">
+        <input class="loginField" id="loginPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="current-password" aria-label="PIN, 4 to 8 digits">
+        <button class="loginHot" id="loginGoBtn" type="submit">Login</button>
+        <button class="loginHot" id="loginCancelBtn" type="button" aria-label="Cancel"></button>
+        <button class="btn small" id="loginFormOffline" type="button">Play offline</button>
+      </form>
+      <div id="loginMsg" role="status"></div>
+      <div id="loginConfirm" class="hidden">
+        <div class="card">
+          <h2>Cloud save found</h2>
+          <p id="loginConfirmTxt"></p>
+          <button class="btn" id="loginConfirmLoad" type="button">Load cloud save</button>
+          <button class="btn small" id="loginConfirmKeep" type="button">Keep this device</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRIENDS & IGNORE (genuine interface 429/432 icons/titles/
+       button sprite 293, two-list touch layout — Codex 35) -->
+  <div class="overlay hidden" id="friendsScreen">
+    <div class="card" id="friendsCard">
+      <h2>Friends &amp; chat</h2>
+      <p id="friendsWho" style="text-align:center;"></p>
+      <div class="frCols">
+        <div class="frCol">
+          <h3><img src="assets/ui/if-friends-1703.png" alt="" style="vertical-align:-3px;image-rendering:pixelated;"> Friends List</h3>
+          <div class="frList" id="friendsList"></div>
+          <div class="frAddRow"><input id="friendAddName" maxlength="12" placeholder="Username" aria-label="Friend username"><button class="frAddBtn" id="friendAddBtn" type="button">Add Friend</button></div>
+        </div>
+        <div class="frCol">
+          <h3><img src="assets/ui/if-ignore-1702.png" alt="" style="vertical-align:-3px;image-rendering:pixelated;"> Ignore List</h3>
+          <div class="frList" id="ignoreList"></div>
+          <div class="frAddRow"><input id="ignoreAddName" maxlength="12" placeholder="Username" aria-label="Ignore username"><button class="frAddBtn" id="ignoreAddBtn" type="button">Add Name</button></div>
+        </div>
+      </div>
+      <div class="frOpts">
+        <span>Private chat:</span>
+        <button class="sbtn" data-priv="on" type="button">On</button>
+        <button class="sbtn" data-priv="friends" type="button">Friends</button>
+        <button class="sbtn" data-priv="off" type="button">Off</button>
+        <button class="sbtn" id="profanityBtn" type="button">Profanity filter: On</button>
+      </div>
+      <p class="hsNote">General chat is the chatbox Public tab — no friendship needed. Private messages arrive as cyan lines above the chatbox; tap one to reply. Links are not allowed in any chat.</p>
+      <div style="text-align:center;margin-top:10px;"><button class="btn" id="btnFriendsClose" type="button">Back</button></div>
+    </div>
+  </div>
 
 <script>
 /* Cache-busting: version query on every asset fetch (GLB/JSON/bin
@@ -11341,7 +11482,7 @@ window.__s4={ UNIQUES, BLESSINGS, INFUSIONS, genGear:s4GenGear, makeUnique:s4Mak
    ground. ============================================================ */
 const META_KEY='roguescape-meta-v1';
 const META=(function(){
-  const d={gold:0, heroId:'warrior', inv:new Array(28).fill(null), bank:[], worn:{warrior:{},ranger:{},mage:{}}, stock:null, rev:0};
+  const d={gold:0, heroId:'warrior', inv:new Array(28).fill(null), bank:[], worn:{warrior:{},ranger:{},mage:{}}, stock:null, rev:0, finalClear:0};
   const cleanItem=it=>{
     if(!it||typeof it!=='object'||Array.isArray(it)) return null;
     if(typeof it.name!=='string'||!it.name) return null;
@@ -11349,10 +11490,14 @@ const META=(function(){
     for(const k in it){ if(k==='__proto__'||k==='constructor'||k==='prototype') continue;
       const v=it[k];
       if(v===null||typeof v==='string'||typeof v==='boolean'||(typeof v==='number'&&isFinite(v))) out[k]=v;
-      else if(Array.isArray(v)) out[k]=v.filter(x=>x&&typeof x==='object'&&typeof x.k==='string'&&typeof x.val==='number'&&isFinite(x.val)).map(x=>({k:x.k,val:x.val}));
+      else if(Array.isArray(v)) out[k]=v.filter(x=>x&&typeof x==='object'&&typeof x.k==='string'&&typeof x.val==='number'&&isFinite(x.val)).map(x=>{ const a={k:x.k,val:x.val}; if(typeof x.pts==='number'&&isFinite(x.pts)) a.pts=x.pts; return a; }); /* affix pts survive reload/cloud (was stripped) */
       else if(typeof v==='object'){ const o={}; for(const kk in v){ if(kk!=='__proto__'&&typeof v[kk]==='number'&&isFinite(v[kk])) o[kk]=v[kk]; } out[k]=o; }
     }
     if(typeof out.rar==='number') out.rar=Math.max(0,Math.min(5,Math.floor(out.rar)));
+    /* cloud payloads strip derivable stats/score for the 256KB cap;
+       re-derive exactly as item creation does */
+    try{ if(((out.affixes&&out.affixes.length)||out.preset)&&typeof s4FinishItem==='function') s4FinishItem(out);
+      if(typeof out.score!=='number'&&typeof gearScore==='function') out.score=gearScore(out); }catch(e){}
     return out;
   };
   try{
@@ -11367,6 +11512,7 @@ const META=(function(){
         if(Array.isArray(m.bank)) d.bank=m.bank.map(cleanItem).filter(Boolean).slice(0,816);
         if(m.worn) for(const hid of ['warrior','ranger','mage']){ if(m.worn[hid]) for(const s in m.worn[hid]){ const it=cleanItem(m.worn[hid][s]); if(it) d.worn[hid][s]=it; } }
         if(Array.isArray(m.stock)) d.stock=m.stock.map(e=>{ const it=e&&cleanItem(e.item); return it?{item:it,price:Math.max(1,Math.floor(e.price)||1)}:null; }).filter(Boolean);
+        if(m.finalClear) d.finalClear=1; /* was lost on reload: Mythic shop unlock + loot cap reset every visit */
       }
     }
   }catch(e){}
@@ -12561,15 +12707,16 @@ setInterval(()=>{
   '22. Attacks: every attack animation is the genuine cache sequence (hero by weapon class — sword 390, knife 386, axe 393, greatsword 406, bow 426, crossbow 4230, staff cast 1162, fist 422, whip 1658, godsword 7054, halberd 429, rapier 8145, scythe 8056; monsters their own family sequences, corrected attack/death/block sets per exception 3), and attacker and target facing follows the client\\u2019s 8 directions with a smooth capped turn, held through the animation; a bow/staff shot is loosed only once the hero has turned to the target. Named deviations: attack rates are the roguelike\\u2019s, faster than OSRS weapon speeds, so a long sequence (bow, crossbow, staff) is restarted by the next swing before it finishes, as the client restarts it per attack; the hero auto-attacks while moving, where OSRS stops to attack; melee and monster touch damage with its hitsplat lands at the start of the swing while the genuine attack sound\\u2019s audible part is timed to the impact frame; arrow, bolt, dart, spell and dragonfire projectiles are the cache\\u2019s genuine spotanim models and sequences (rune arrow 15, crossbow bolt 27, rune dart 231, fireblast casting/travel/impact 129/130/131, sanguinesti 1540/1539/1541, firebreath 54 — GAMEVALS names in the cache), flown tip-first along their velocity, with casting graphics on the hero and impact graphics on the target; which graphic a weapon uses is server-side in OSRS, so the binding follows those names — every bow looses the rune arrow (RogueScape has no ammunition) and every staff but the sanguinesti casts the fireblast set its sounds belong to; blessing projectiles use genuine spotanims (phantom ghostly grasp 1856, fireball torcher 646\u2013648); which sequence is a monster\\u2019s attack is server-side in OSRS, so those bindings come from the same-framemap search over the cache, frame-render verified. The King Black Dragon fights with its complete cache attack set: melee sequence 91 with dragon_attack (408) in touch range, and fire/poison/freeze/shock breaths (sequences 81\\u201384, one per head; the sequences are the four heads (all/left/right/middle) and the element is the spotanim/sound, launching at frame 15 (880ms)) with their genuine breath sounds (585/587/586/584) triggered at sequence start plus lead delay, spotanims 393\\u2013396 launching at frame 15 with the embedded frameSound stomp (3752), travel spotanim 54 and the hitsplat on impact, on the OSRS 4-tick cadence; poison, freeze and shock apply their effects. Breath sequences 81-84 play with launch spotanims 393-396 (model 17550, sequence 1990 looping, toxic/ice/lightning recolours from the cache defs) as the projectile, breath-start spotanim 1 at the mouth for fire, then travel spotanim 54.<br>'+
   '24. Inert chrome: bank tabs/quantity/search/placeholders and the chat Report button are genuine interface art with no RogueScape function \u2014 tapping them says so. Bank capacity 816 is enforced. Shop quantity (1/5/10/50) is wired; trades are one item per stock slot. The doll cape/shield/legs positions are decoration; the special-attack orb is decoration too — melee critical hits ARE the weapon\u2019s OSRS special attack (genuine cache sequence, spotanim and synth sound per weapon: exact for 24 weapons incl. godswords, dragon claws/dagger/halberd, whip, elder/granite maul; cache-named special assets for Osmumten\u2019s fang and Soulreaper axe; family fallbacks named for adamant/rune/mithril tiers, Silverlight, Keris, Zamorakian hasta; weapons with no OSRS special play their genuine class sequence with the genuine sp_attackglow_red 246 and normal sound — never an invented special). Hero only; the clone keeps the normal swing, cleave crits do not retrigger, no energy stat. Ranged/magic critical hits are pre-rolled at attack start like melee and ARE the weapon\u2019s OSRS special attack (genuine rev242 cache sequence, spotanim and synth sound, spec2 fragment exported 2026-12-17): Dark bow looses a second dragon-head arrow (1113/1099/1100, darkbow_doublefire), Magic shortbow Snapshot (1074/256, snapshot sound), Magic longbow Powershot (250/249, powershot), Armadyl crossbow Armadyl Eye (1714/301/1181; its sound godwars_armadyl_spec is a godwars-named inference), Toxic blowpipe Toxic Siphon (876/1043), Dragon knife Duality (8186/699), Dragon thrownaxe (7521/1317/1318, cache-named), Webweaver (9964/2354/2355, cache-named), Bow of Faerdhinen (1888/1887, cache-named), Staff of the dead Power of Death (7083, toxic 1720, overlay 1228/1229), Volatile/Eldritch nightmare specials (8532 with 1760/1759 and 1762/1761; their normal casts wear genuine seqs 8546/8548), Accursed sceptre (9961, black glow 2073, shadow travel/impact 380/383, cache-named). Oak shortbow and Rune knife wear their family special (named fallback). Weapons with no OSRS special (Rune/Zaryte crossbow, Twisted/Venator bow, Harmonised nightmare, Sanguinesti, Tumeken\u2019s shadow, Warped sceptre, tridents, Kodai, elemental staves) wear the genuine sp_attackglow (246 red / 247 blue / 2073 black) with their own genuine cast/travel/impact set \u2014 never another weapon\u2019s special; Sanguinesti\u2019s crit also heals, its passive identity. Only the first projectile of a volley carries the forced crit; blowpipe/knives/thrownaxe projectiles actually fly with genuine travel spotanims; the sidebar is four tabs wearing genuine icons over RogueScape panels. The Call follower button (interface 387, sprite 1343) is wired: it recalls every ally summon to reachable tiles beside the hero by cache-collision BFS, never into or across a wall; no dedicated call-follower sound ships in the bundle, so the genuine summon_npc cache sound is the recall cue (category mapping) with the genuine summon-floor spotanim 481 at each arrival.<br>'+
   '25. Dead effects, re-audited 2026-12-17: the formerly dead blessings (Purification, Rampage, Alacrity, Outreach), the It\u2019s All Energy infusion, Lifedrainer, and most formerly dead unique effects/stats are now wired. All 46 Moirai infusion riders are now wired beyond the generic +35%/level (2026-12-17), each stated on its card with chosen magnitudes where the design wiki publishes none; slot-defined riders (Elemental Force, Burst from Within) count blessing types you do not own, this game having no type slots. Bear Paw\u2019s Bear Form is a periodic stance (+30% damage, +40 armor, double knockback, 8s every 24s \u2014 no druid forms exist in OSRS, so the form is the unique\u2019s own); Madness pays +15% Attack Speed while not in a form; the Second Tide Jewel grows your Sea Serpent or answers with a lesser one; god-favour stats (Fates/Justice/Aegir) weight that god\u2019s blessings and infusions in every offer pool, Fates favour also raising the Infusion chance. Still named dead: noWeaponAtk (hands are never empty) and Ancient Hieroglyph (empty preset). Three uniques (The Code, Leather Belt, Genie Ring) are broken in the design wiki itself.<br>'+
-  '26. Persistence is local only: hiscores are a device-local top 10, saves are localStorage on this device, there is no cloud save, export or migration yet. Corrupt saves are quarantined before overwrite; a run interrupted by closing the page is recorded as Abandoned.<br>'+
+  '26. Persistence: localStorage on this device always works offline. With a free account (username + 4\u20138 digit PIN, no email, no PIN recovery) the save also syncs to the cloud (Neon) on run end, bank/shop/equipment changes and periodically in the hub; on login the cloud save wins, asking first when this device also has differing progress. Logged-in finished runs post to the global hiscores top 100 through the authenticated function (name taken from the session, plausibility caps server-side); offline runs stay on the device top 10, labelled. Corrupt saves are quarantined before overwrite; a run interrupted by closing the page is recorded as Abandoned on the device board.<br>'+
   '27. The boss bar follows the genuine hpbar_hud interface (group 303: name backing, orange font-494 name, green remaining over dark-green sliding damage over dark-red depleted, HP text). Elites are larger, named-modifier variants of genuine NPCs, not distinct cache NPCs. There is no enrage: after 20:00 the timer keeps running and only a trickle spawns while the final boss lives \u2014 a roguelike rule, not OSRS.<br>'+
-  '28. There is no right-click menu; uptext is hub-only. The chatbox keeps 200 lines with All/Game/Public/Private/Channel/Clan filters and scrollback; announcements are Game lines, typed chat is Public (local only until Neon social lands \u2014 Private/Channel/Clan are legitimately empty until then), with a private-message style popup while the chatbox is hidden. There are no XP drops.<br>'+
+  '28. There is no right-click menu; uptext is hub-only. The chatbox keeps 200 lines with All/Game/Public/Private/Channel/Clan filters and scrollback; announcements are Game lines, typed chat is Public: logged in it is the live general channel (no friendship needed), private messages arrive as cyan split lines above the chatbox and in the Private tab, Channel/Clan stay legitimately empty (no clan system), with a private-message style popup while the chatbox is hidden. Links are banned in every chat, client- and server-side; presence, friends/ignore lists and private-chat modes (On/Friends/Off) poll on a slow combined tick (20s hub, 30s run, paused when hidden) \u2014 chat is live within one poll, not shared-world multiplayer. There are no XP drops.<br>'+
   '29. Fallback rendering: if entity data fails to load, billboards/coloured planes/initial letters stand in, and an unreachable 2D renderer ships as legacy. Neither is presented as genuine.<br>'+
   '30. Particles are square, hitsplat tints/text/rise are RogueScape presentation over genuine splat art, loot names float in genuine font 495, god icons are skill icons, and summon stand-ins are named where they occur (Blood Swords and Sword of Justice wear skeleton bodies; parrots wear the crow).<br>'+
   '31. Screens and controls: loading bar, blessing reveal lockout/Skip/dice, end screen, hero-pick, minimap/sidebar hide arrow (one button hides both), pinch/wheel zoom with reset, CSS rotation on portrait phones, and keyboard controls are RogueScape presentation. DOM text is real text in genuine-glyph WOFF2 fonts traced from the cache atlases (494/495/496/497/645, outline IoU 1.000); symbols the cache fonts lack (star/heart/lightning) fall through to a system fallback \u2014 named, never invented. Fonts 646/764/819 load for bitmap interfaces but are not selected for DOM text.<br>'+
   '32. Shop/bank rules: stock is 6 rolled items, prices are sell value \u00d76\u20137, uniques are never sold by the shop and sell for 900, the starter weapon cannot be sold, banked, dropped or unequipped, and sold items do not enter stock.<br>'+
   '33. There is no service worker, manifest or offline install. A Codex self-test button and window.__* debug hooks ship for verification; they are development tools, not game features. Exporter-side provenance claims are as audited at export and are not re-verifiable from the shipped files alone.<br>'+
   '34. Runs follow Death Must Die\u2019s structure (owner order 2026-12-18): first elite 1:30, horde surges 4:00 and 12:00, bosses at 7:00 and 14:00, elite wave 16:00, tanky surge 17:00, ranged/fast surge 18:00, massive horde 19:00, final boss 20:00, no enrage, bosses throttle spawns and stack if unkilled. Varrock bosses are the Lesser Demon Champion (genuine lesser demon at boss scale, a named invention like entry 4), Greater Demon Champion and King Black Dragon; Wilderness bosses rotate. Spawn counts, the alive-target curve and the greater-demon share (a few percent at every depth, never zero, never the pool) are RogueScape tuning. Encounters are faithful DMD mechanics in genuine OSRS objects: lootables (Deadman Supply Chest 33115, Barrows chest 20723, chests 375/5108, Coffin 398, Large grave 406, Tombstone 402) open into a random ground drop with empty/curse chances and no choice screen; permanent shrines/totems (ent totems 57103\u201357106, braziers, clovers, altars, bonfire, obelisks, wells) stack small run-long buffs with no choice; temporary placed shrines grant distinct 30s buffs; rare shrines (god statues 2873\u20132875, Shrine 30851, anvil, fountain, clovers, totem pole) offer 2\u20134 options with DMD-style costs and a reject, on the blessing choice screen (a named RogueScape control, entry 19; dice stay blessing-only). Encounter counts (~45 Varrock / ~60 Wilderness, roughly 40% lootables, 25% permanent, 20% temporary, 15% rare) and stat mappings are our tuning. Hero pray 645 and open 536 are genuine sequences; chest/shrine sounds are genuine cache sounds by name (toa_loot_reveal, prayer_off), not the DMD originals.</p>'+
+  '35. Online screens: the login screen is owner-supplied art (not cache) with real controls over its own panel; the braziers carry the genuine Standing Torch (6413) flame model 6361 posed by sequence 475 through the client animate() port \u2014 no login-specific flame exists in the rev242 cache (searched), so the in-world flame is a named presentation reuse, phase-desynced between pillars and widened to brazier-bowl width (the cache flame is a narrow spike). Friends/ignore wear the genuine interface 429/432 icons (1703/1702), list titles and button sprite 293, in a two-list touch panel rather than the full native 190px interfaces; the sidebar stays four tabs. Play offline, account and privacy controls are RogueScape controls in genuine materials. No PM ding exists in the cache \u2014 private messages are silent. Chat input caps at 200 characters (OSRS caps at 80), a named deviation.<br>'+
   '<p>All 257 uniques carry an inventory icon of their genuine OSRS item. Provenance named honestly: Toy horse and Pink Diary are cache-canvas renders; the remaining item icons are wiki-trimmed renders of the genuine items (no bulk cache exporter manifest) \u2014 re-rendering all 257 from the cache ItemSpriteFactory is deferred, not claimed done. Three are named stand-ins where the mapped name has no item of its own: Sack currently shares the Herb sack icon file (the genuine Empty sack render is deferred, not claimed done), Toy horse is the Brown toy horsey 2520 cache icon render, and Pink Diary (mapped to Ardougne diary, which has no item) uses the genuine pink Diary item 2408 cache icon render.</p>';
   card.insertBefore(div, back||null);
 })();
@@ -12615,6 +12762,854 @@ window.__meta=META;
       if(!HUB.in){ loadScreenShow(false); $('startScreen').classList.remove('hidden'); setPageState(false); }
     }
   },300);
+})();
+</script>
+<script>
+"use strict";
+/* ============================================================
+   NEON ONLINE — accounts, cloud saves, global hiscores,
+   presence, friends/ignore, private + general chat.
+   Backend live 2026-12-18 (function API + Data API + anon auth,
+   CORS verified from playroguescape.github.io; Bearer tokens,
+   no cookies). Offline never blocks play: every network path
+   is fire-and-forget with a local fallback. Polling is combined
+   and slow for the free tier: one tick every 20s in hub/menu,
+   30s in a run (presence + PMs + general chat together),
+   paused while the tab is hidden; hiscores fetch on open only.
+   ============================================================ */
+const NEON={
+  api:'https://br-steep-forest-awsyjykx-roguescapeapi.compute.c-12.us-east-1.aws.neon.tech',
+  data:'https://ep-old-haze-aw4h2f1z.apirest.c-12.us-east-1.aws.neon.tech/neondb/rest/v1',
+  auth:'https://ep-old-haze-aw4h2f1z.neonauth.c-12.us-east-1.aws.neon.tech/neondb/auth'
+};
+const $n=id=>document.getElementById(id);
+const lsGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const lsSet=(k,v)=>{ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} };
+const N={
+  token:lsGet('rs_token')||null,
+  username:lsGet('rs_username')||null,       /* display form, as typed */
+  dirty:lsGet('rs_cloud_dirty')==='1',
+  pushing:false, lastPush:0, pushTimer:null, pushWarned:false,
+  pmTarget:null, lastPmFrom:null, lastPmId:null,
+  ignores:new Set(), friends:[], privateMode:'on',
+  profanity:lsGet('rs_profanity_filter')!=='0',
+  anonTok:null, anonExp:0,
+  hsMode:'global', hsGlobal:null, hsGlobalErr:false,
+  seenMsg:new Set(), seenChan:new Set(), backfilled:false,
+  pollTimer:null, pollFails:0, lastStateKey:'', sessionExpiredSaid:false,
+  loginMode:'main', loginBusy:false, confirmCloud:null, chatHintSaid:false
+};
+const nUserLower=()=>N.username?N.username.trim().toLowerCase():null;
+function nTokenAlive(){
+  if(!N.token) return false;
+  try{ const p=JSON.parse(atob(N.token.split('.')[0].replace(/-/g,'+').replace(/_/g,'/')));
+    if(p.exp&&p.exp<=Date.now()){ N.token=null; lsSet('rs_token',null); return false; } }catch(e){}
+  return true;
+}
+/* ---- transport ---- */
+async function nFetch(url,opts){
+  opts=opts||{};
+  const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const to=ctl?setTimeout(()=>ctl.abort(),15000):null;
+  try{
+    const r=await fetch(url,{method:opts.method||'GET',
+      headers:Object.assign({'content-type':'application/json'},opts.headers||{}),
+      body:opts.body!=null?JSON.stringify(opts.body):undefined,
+      signal:ctl?ctl.signal:undefined});
+    let data=null; try{ data=await r.json(); }catch(e){}
+    if(!r.ok){ const err=new Error((data&&data.error)||('http_'+r.status));
+      err.status=r.status; err.code=data&&data.error; err.retryAfterMs=data&&data.retryAfterMs; throw err; }
+    return data;
+  } finally { if(to) clearTimeout(to); }
+}
+function nApi(path,opts){
+  opts=opts||{};
+  const headers=Object.assign({},opts.headers||{});
+  if(opts.auth!==false&&N.token) headers.authorization='Bearer '+N.token;
+  return nFetch(NEON.api+path,Object.assign({},opts,{headers})).catch(e=>{
+    if(e&&e.status===401&&opts.auth!==false&&N.token) nSessionExpired();
+    throw e;
+  });
+}
+function nSessionExpired(){
+  N.token=null; lsSet('rs_token',null); nUpdateAccountBtn(); nUpdateChatPrefix();
+  if(!N.sessionExpiredSaid){ N.sessionExpiredSaid=true;
+    try{ chat('Your session has expired. Log in again from Menu, then Account.','#ff9d5c'); }catch(e){} }
+}
+async function nAnonToken(){
+  if(N.anonTok&&Date.now()<N.anonExp-30000) return N.anonTok;
+  const d=await nFetch(NEON.auth+'/token/anonymous',{});
+  N.anonTok=d.token; N.anonExp=(d.expires_at?d.expires_at*1000:Date.now()+3600000);
+  return N.anonTok;
+}
+/* ---- link rule (client pre-check; server is authoritative) ---- */
+const N_LINK_TLDS='com|net|org|io|gg|xyz|info|biz|co|me|tv|ru|site|online|store|link|click|top|club|live|app|dev|ca|us|uk|de|fr|nl|au|br|in|cn|tk|ml|ga|cf|gq|pw|cc|ws|mobi|name|pro|gov|edu';
+const N_LINK_RES=[
+  /\b(?:https?|hxxps?|ftp)\s*:\s*\/\//i,
+  /\bwww\s*\./i,
+  new RegExp('\\b[a-z0-9-]+\\s*\\.\\s*(?:'+N_LINK_TLDS+')\\b','i'),
+  new RegExp('\\b[a-z0-9-]+\\s*(?:\\[\\s*dot\\s*\\]|\\(\\s*dot\\s*\\)|\\bdot\\b)\\s*(?:'+N_LINK_TLDS+')\\b','i'),
+  /\b[a-z0-9-]+\s*\.\s*[a-z]{2,}\s*\/\S*/i
+];
+function nContainsLink(body){
+  if(N_LINK_RES.some(re=>re.test(body))) return true;
+  const ipRe=/\b(\d{1,3})(?:\s*\.\s*(\d{1,3})){3}\b/g; let m;
+  while((m=ipRe.exec(body))!==null){
+    if(m[0].split('.').every(o=>Number(o.trim())<=255)) return true;
+  }
+  return false;
+}
+function nGameLine(msg){ try{ chat(msg,'#000000'); }catch(e){} }
+/* ---- cloud save payload ---- */
+/* Strip derivable fields (stats/score re-derive in the META loader)
+   so a full 816-item bank stays under the 256KB server cap. */
+function nStripItem(it){
+  if(!it||typeof it!=='object') return it;
+  const o=Object.assign({},it);
+  if((o.affixes&&o.affixes.length)||o.preset) delete o.stats;
+  delete o.score;
+  return o;
+}
+function nSavePayload(){
+  /* snapshot the run purse/worn set if mid-run, so a push never
+     carries stale gold/gear */
+  try{ if(typeof G!=='undefined'&&G&&G.P&&!G.hub){
+    if(typeof G.P.coins==='number') META.gold=Math.max(0,Math.min(999999999,Math.floor(G.P.coins)||0));
+    if(G.P.hero&&G.P.gear){ const snap={}; for(const s in G.P.gear) if(G.P.gear[s]) snap[s]=G.P.gear[s];
+      META.worn[G.P.hero.id]=snap; }
+  } }catch(e){}
+  const meta=JSON.parse(JSON.stringify(META));
+  meta.inv=(meta.inv||[]).map(nStripItem);
+  meta.bank=(meta.bank||[]).map(nStripItem);
+  if(meta.worn) for(const h in meta.worn) for(const s in meta.worn[h]) meta.worn[h][s]=nStripItem(meta.worn[h][s]);
+  if(Array.isArray(meta.stock)) meta.stock=meta.stock.map(e=>e?{item:nStripItem(e.item),price:e.price}:e);
+  return {v:1,savedAt:Date.now(),meta:meta,
+    settings:(typeof SETTINGS!=='undefined')?Object.assign({},SETTINGS):{},
+    hsName:(typeof HS!=='undefined')?HS.name:'Hero'};
+}
+function nMetaProgress(m){
+  if(!m||typeof m!=='object') return false;
+  if(m.gold>0||m.finalClear) return true;
+  if(Array.isArray(m.inv)&&m.inv.some(Boolean)) return true;
+  if(Array.isArray(m.bank)&&m.bank.length) return true;
+  if(m.worn) for(const h in m.worn) if(m.worn[h]&&Object.keys(m.worn[h]).length) return true;
+  return false;
+}
+function nMetaPrint(m){
+  if(!m) return '';
+  const strip=it=>{ if(!it) return null; const o=nStripItem(JSON.parse(JSON.stringify(it))); return o; };
+  const worn={}; if(m.worn) for(const h in m.worn){ worn[h]={};
+    for(const s in m.worn[h]) worn[h][s]=strip(m.worn[h][s]); }
+  return JSON.stringify({gold:m.gold||0,heroId:m.heroId,finalClear:m.finalClear?1:0,
+    inv:(m.inv||[]).map(strip),bank:(m.bank||[]).map(strip),worn:worn});
+}
+function nMarkDirty(){
+  N.dirty=true; lsSet('rs_cloud_dirty','1'); nSchedulePush(5000);
+}
+function nSchedulePush(delay){
+  if(!N.token) return;
+  const wait=Math.max(delay||5000, N.lastPush+5000-Date.now(), 0);
+  clearTimeout(N.pushTimer);
+  N.pushTimer=setTimeout(()=>{ nPushSave(false); },wait);
+}
+async function nPushSave(isRetry){
+  if(!N.token||N.pushing||!N.dirty) return;
+  const payload=nSavePayload();
+  const size=JSON.stringify(payload).length;
+  if(size>250*1024){
+    if(!N.pushWarned){ N.pushWarned=true;
+      nGameLine('Cloud save is too large to sync ('+Math.round(size/1024)+'KB, limit 256KB). Sell or drop bank items to resume syncing.'); }
+    return; /* stays dirty; a later, smaller save pushes */
+  }
+  N.pushing=true;
+  try{
+    await nApi('/save',{method:'PUT',body:{save:payload}});
+    N.dirty=false; lsSet('rs_cloud_dirty',null); N.lastPush=Date.now(); N.pushWarned=false;
+    lsSet('rs_local_saved_at',String(payload.savedAt));
+  }catch(e){
+    if(e&&e.status===413&&!N.pushWarned){ N.pushWarned=true;
+      nGameLine('Cloud save rejected as too large (256KB limit). Local save is intact.'); }
+    else if(!isRetry&&!(e&&e.status===401)) setTimeout(()=>nPushSave(true),4000); /* one retry */
+  } finally { N.pushing=false; }
+}
+function nAdoptCloud(save,updatedAt){
+  /* write the cloud save into local storage and reload: the META
+     loader cleans/validates it exactly like a local save, and the
+     boot-time cloud check then sees identical fingerprints. */
+  try{
+    const meta=JSON.parse(JSON.stringify(save.meta));
+    meta.rev=Math.max((typeof META!=='undefined'&&META.rev)||0,meta.rev||0)+1;
+    localStorage.setItem(META_KEY,JSON.stringify(meta));
+    if(save.settings&&typeof save.settings==='object')
+      localStorage.setItem(SETTINGS_KEY,JSON.stringify(save.settings));
+    if(save.hsName) localStorage.setItem('osrs-roguelike-name-v1',String(save.hsName).slice(0,12));
+    lsSet('rs_local_saved_at',String(save.savedAt||Date.parse(updatedAt)||Date.now()));
+    lsSet('rs_cloud_dirty',null);
+    sessionStorage.setItem('rs_cloud_adopted',String(updatedAt||''));
+  }catch(e){}
+  location.reload();
+}
+async function nAfterAuth(isNew){
+  /* token already stored. Resolve cloud vs local, then start social. */
+  let cloud=null;
+  try{ cloud=await nApi('/save',{}); }
+  catch(e){
+    if(e&&e.status===401) return; /* session-expired path already spoke */
+    nHideLogin();
+    nGameLine('Logged in as '+N.username+', but the cloud save could not be reached. Playing on this device; sync will retry.');
+    N.dirty=true; lsSet('rs_cloud_dirty','1');
+    nStartSocial(); return;
+  }
+  const save=cloud&&cloud.save;
+  const cloudMeta=save&&save.meta;
+  if(!cloudMeta||!nMetaProgress(cloudMeta)){
+    /* empty cloud: seed it with this device (or a fresh account) */
+    N.dirty=true; lsSet('rs_cloud_dirty','1');
+    nHideLogin(); nStartSocial(); nPushSave(false);
+    nGameLine('Welcome'+(isNew?'':' back')+', '+N.username+'. Cloud save is on.');
+    return;
+  }
+  if(nMetaPrint(cloudMeta)===nMetaPrint(META)){
+    nHideLogin(); nStartSocial();
+    if(N.dirty) nSchedulePush(1000);
+    nGameLine('Welcome back, '+N.username+'.');
+    return;
+  }
+  if(!nMetaProgress(META)){
+    nAdoptCloud(save,cloud.updatedAt); return; /* no local progress: cloud wins silently */
+  }
+  /* both sides have progress and they differ: ask (cloud wins only
+     with consent; conflict judged by savedAt/updatedAt, never rev) */
+  N.confirmCloud={save:save,updatedAt:cloud.updatedAt};
+  const fmtD=t=>{ const d=new Date(t); return isNaN(d)?'unknown date':d.toLocaleString(); };
+  const localAt=Number(lsGet('rs_local_saved_at')||0);
+  const txt=$n('loginConfirmTxt');
+  if(txt) txt.textContent='Load cloud save for '+N.username+'? Local progress on this device will be replaced. '+
+    'Cloud saved '+fmtD(save.savedAt||cloud.updatedAt)+
+    (localAt?'; this device saved '+fmtD(localAt)+'.':'.')+
+    ' Keep this device instead overwrites the cloud save.';
+  nShowLogin('main');
+  const c=$n('loginConfirm'); if(c) c.classList.remove('hidden');
+}
+/* ---- login screen ---- */
+function nLoginMsg(msg,err){
+  const el=$n('loginMsg'); if(!el) return;
+  el.textContent=msg||''; el.classList.toggle('err',!!err);
+}
+function nShowLogin(mode){
+  N.loginMode=mode||'main';
+  const scr=$n('loginScreen'); if(!scr) return;
+  scr.classList.remove('hidden');
+  const form=$n('loginForm'), main=$n('loginMainBtns'), bg=$n('loginBg');
+  if(mode==='main'){
+    if(bg) bg.src='assets/ui/login-main.jpg';
+    if(main) main.classList.remove('hidden');
+    if(form) form.classList.add('hidden');
+    nLoginMsg(N.username&&N.token?('Logged in as '+N.username+'.'):'');
+  }else{
+    if(bg) bg.src='assets/ui/login-existing.jpg';
+    if(main) main.classList.add('hidden');
+    if(form) form.classList.remove('hidden');
+    const go=$n('loginGoBtn'); if(go) go.textContent=(mode==='register')?'Create':'Login';
+    nLoginMsg(mode==='register'
+      ? 'Choose a username (3–12 characters) and a 4–8 digit PIN — longer is stronger. There is no PIN recovery: if you forget your PIN, the account and its save cannot be recovered.'
+      : 'Enter your username and PIN.');
+    const u=$n('loginUser'); if(u&&N.username&&!u.value) u.value=N.username;
+  }
+  nFlameStart();
+}
+function nHideLogin(){
+  const scr=$n('loginScreen'); if(scr) scr.classList.add('hidden');
+  const c=$n('loginConfirm'); if(c) c.classList.add('hidden');
+  nFlameStop();
+}
+function nPlayOffline(){
+  lsSet('rs_offline_choice','1');
+  nHideLogin();
+  nGameLine('Playing offline. Log in any time from Menu, then Account — cloud saves, friends and chat need an account.');
+}
+async function nSubmitAuth(ev){
+  if(ev) ev.preventDefault();
+  if(N.loginBusy) return;
+  const user=($n('loginUser').value||'').trim();
+  const pin=($n('loginPin').value||'').trim();
+  if(!/^[A-Za-z0-9 _-]{3,12}$/.test(user)){ nLoginMsg('Username must be 3–12 characters: letters, digits, space, _ or -.',true); return; }
+  if(!/^\d{4,8}$/.test(pin)){ nLoginMsg('PIN must be 4–8 digits.',true); return; }
+  N.loginBusy=true;
+  const go=$n('loginGoBtn'); if(go){ go.disabled=true; go.textContent='Please wait…'; }
+  try{
+    const d=await nApi(N.loginMode==='register'?'/register':'/login',
+      {method:'POST',auth:false,body:{username:user,pin:pin}});
+    N.token=d.token; N.username=user; N.sessionExpiredSaid=false;
+    lsSet('rs_token',N.token); lsSet('rs_username',user); lsSet('rs_offline_choice',null);
+    const pinEl=$n('loginPin'); if(pinEl) pinEl.value='';
+    nUpdateAccountBtn(); nUpdateChatPrefix();
+    if(typeof hsSetName==='function') hsSetName(user);
+    await nAfterAuth(N.loginMode==='register');
+  }catch(e){
+    let msg='Could not reach the server. Check your connection, or play offline.';
+    if(e&&e.code==='invalid_credentials') msg='Invalid username or PIN.';
+    else if(e&&e.code==='username_taken') msg='That username is taken.';
+    else if(e&&e.code==='invalid_username') msg='That username is not allowed.';
+    else if(e&&e.code==='invalid_pin') msg='PIN must be 4–8 digits.';
+    else if(e&&e.code==='rate_limited') msg='Too many attempts — try again in '+
+      Math.max(1,Math.ceil((e.retryAfterMs||900000)/60000))+' minutes.';
+    nLoginMsg(msg,true);
+  } finally {
+    N.loginBusy=false;
+    if(go){ go.disabled=false; go.textContent=(N.loginMode==='register')?'Create':'Login'; }
+  }
+}
+function nLogout(){
+  if(N.dirty) nPushSave(false); /* last sync attempt; dirty flag persists regardless */
+  N.token=null; lsSet('rs_token',null);
+  N.pmTarget=null; N.ignores.clear(); N.friends=[];
+  nUpdateAccountBtn(); nUpdateChatPrefix();
+  nGameLine('Logged out. Your save stays on this device.');
+}
+function nUpdateAccountBtn(){
+  const b=$n('btnAccount'); if(!b) return;
+  b.textContent=(N.token&&N.username)?('Log out ('+N.username+')'):'Account: Log in / Create';
+}
+/* ---- genuine flame (model 6361, seq 475, Standing Torch 6413) ---- */
+const N_FLAME={ready:false,loading:false,base:null,gt:null,cols:null,seq:null,bounds:null,raf:0};
+async function nFlameLoad(){
+  if(N_FLAME.ready||N_FLAME.loading) return; N_FLAME.loading=true;
+  try{
+    const [jr,br]=await Promise.all([fetch('assets/ui/login-flame.json'),fetch('assets/ui/login-flame.bin')]);
+    if(!jr.ok||!br.ok) throw new Error('flame http');
+    const j=await jr.json(), bin=await br.arrayBuffer();
+    const dv=new DataView(bin);
+    const part=j.entities.brazierTorch.parts[1]; /* flame model 6361 */
+    let p=part.g;
+    const v=dv.getUint16(p,true); p+=2; const f=dv.getUint16(p,true); p+=2;
+    const verts=new Int16Array(v*3);
+    for(let i=0;i<v*3;i++){ verts[i]=dv.getInt16(p,true); p+=2; }
+    const groups=new Uint16Array(v);
+    for(let i=0;i<v;i++){ groups[i]=dv.getUint16(p,true); p+=2; }
+    const idx=new Uint16Array(f*3);
+    for(let i=0;i<f*3;i++){ idx[i]=dv.getUint16(p,true); p+=2; }
+    N_FLAME.cols=new Uint8Array(bin,part.c,f*3);
+    const tv=f*3, base=new Int32Array(tv*3), grp=new Uint16Array(tv);
+    for(let fi=0;fi<f;fi++) for(let k=0;k<3;k++){
+      const src=idx[fi*3+k], ci=fi*3+k;
+      base[ci*3]=verts[src*3]; base[ci*3+1]=verts[src*3+1]; base[ci*3+2]=verts[src*3+2];
+      grp[ci]=groups[src];
+    }
+    const gt=new Map();
+    for(let i=0;i<tv;i++){ let a=gt.get(grp[i]); if(!a){ a=[]; gt.set(grp[i],a); } a.push(i); }
+    /* seq 475, same encoding entSeq parses */
+    let sp=j.seqs['475'].off;
+    const nf=dv.getUint16(sp,true); sp+=2;
+    const frames=[]; let total=0;
+    for(let i=0;i<nf;i++){
+      const len=dv.getUint16(sp,true); sp+=2; total+=len;
+      const nt=dv.getUint16(sp,true); sp+=2;
+      const trs=[];
+      for(let t=0;t<nt;t++){
+        const type=dv.getUint8(sp); sp+=1;
+        const ng=dv.getUint16(sp,true); sp+=2;
+        const gs=[]; for(let gi=0;gi<ng;gi++){ gs.push(dv.getUint16(sp,true)); sp+=2; }
+        const x=dv.getInt16(sp,true),y=dv.getInt16(sp+2,true),z=dv.getInt16(sp+4,true); sp+=6;
+        trs.push({type:type,gs:gs,x:x,y:y,z:z});
+      }
+      frames.push({len:len,trs:trs});
+    }
+    let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+    for(let i=0;i<tv;i++){ minX=Math.min(minX,base[i*3]); maxX=Math.max(maxX,base[i*3]);
+      minY=Math.min(minY,base[i*3+1]); maxY=Math.max(maxY,base[i*3+1]); }
+    N_FLAME.base=base; N_FLAME.gt=gt; N_FLAME.seq={frames:frames,total:total};
+    N_FLAME.bounds={minX:minX,maxX:maxX,minY:minY,maxY:maxY};
+    N_FLAME.ready=true;
+  }catch(e){ /* static owner art remains — never block login */ }
+  N_FLAME.loading=false;
+}
+function nFlameDraw(cv,phaseMs){
+  if(!N_FLAME.ready||!cv) return;
+  const g=cv.getContext('2d'); if(!g) return;
+  const seq=N_FLAME.seq, cycleMs=20; /* client frame lengths are 20ms cycles */
+  let t=((phaseMs/cycleMs)%seq.total+seq.total)%seq.total, fi=0;
+  while(fi<seq.frames.length-1&&t>=seq.frames[fi].len){ t-=seq.frames[fi].len; fi++; }
+  const inst={base:N_FLAME.base,gt:N_FLAME.gt};
+  const out=new Int32Array(N_FLAME.base.length);
+  let alphaOff=0;
+  if(typeof entApplyFrame==='function') alphaOff=entApplyFrame(inst,seq,fi,out)||0;
+  else out.set(N_FLAME.base);
+  /* Fixed posed bounds across seq 475 (measured: x -13..14,
+     y -416..-156 as layers slide); genuine flame is a narrow
+     spike, widened x3.5 inside the owner art's brazier flame —
+     named presentation scale (Codex 35). */
+  const W=cv.width, H=cv.height;
+  const scY=H/270*0.98, scX=scY*3.5;
+  const ox=W/2, oy=H-(-150)*scY-2;
+  /* slow yaw oscillation + normal shading: the cache flame is a
+     3D model, and a flat front projection reads as shards */
+  const yaw=Math.sin(phaseMs/900)*0.65, cy=Math.cos(yaw), sy=Math.sin(yaw);
+  const proj=new Float32Array(out.length);
+  for(let i=0;i<out.length;i+=3){
+    proj[i]=out[i]*cy+out[i+2]*sy; proj[i+1]=out[i+1];
+    proj[i+2]=-out[i]*sy+out[i+2]*cy;
+  }
+  const faces=[];
+  for(let fi2=0;fi2<proj.length/9;fi2++){
+    const z=(proj[fi2*9+2]+proj[fi2*9+5]+proj[fi2*9+8])/3;
+    faces.push([z,fi2]);
+  }
+  faces.sort((a,c)=>c[0]-a[0]); /* far (cache +z north) first */
+  g.clearRect(0,0,W,H);
+  g.globalAlpha=Math.max(0.7,Math.min(0.92,1-(alphaOff||0)/255));
+  for(const [,fi2] of faces){
+    g.beginPath();
+    for(let k=0;k<3;k++){
+      const x=proj[fi2*9+k*3]*scX+ox, y=proj[fi2*9+k*3+1]*scY+oy;
+      if(k===0) g.moveTo(x,y); else g.lineTo(x,y);
+    }
+    g.closePath();
+    const ax=proj[fi2*9+3]-proj[fi2*9], ay=proj[fi2*9+4]-proj[fi2*9+1];
+    const bx=proj[fi2*9+6]-proj[fi2*9], by=proj[fi2*9+7]-proj[fi2*9+1];
+    const shade=0.75+0.45*Math.min(1,Math.abs(ax*by-ay*bx)/900);
+    g.fillStyle='rgb('+Math.min(255,N_FLAME.cols[fi2*3]*1.3*shade|0)+','+Math.min(255,N_FLAME.cols[fi2*3+1]*1.3*shade|0)+','+Math.min(255,N_FLAME.cols[fi2*3+2]*1.3*shade|0)+')';
+    g.fill();
+  }
+}
+function nFlameStart(){
+  nFlameLoad();
+  if(N_FLAME.raf) return;
+  const step=now=>{
+    const scr=$n('loginScreen');
+    if(!scr||scr.classList.contains('hidden')){ N_FLAME.raf=0; return; }
+    nFlameDraw($n('loginFlameL'),now);
+    nFlameDraw($n('loginFlameR'),now+300); /* desynced phase, named presentation choice */
+    N_FLAME.raf=requestAnimationFrame(step);
+  };
+  N_FLAME.raf=requestAnimationFrame(step);
+}
+function nFlameStop(){ if(N_FLAME.raf) cancelAnimationFrame(N_FLAME.raf); N_FLAME.raf=0; }
+/* ---- global hiscores ---- */
+async function nFetchGlobal(){
+  try{
+    const tok=await nAnonToken();
+    const rows=await nFetch(NEON.data+'/hiscores?select=name,hero,victories,survival_seconds,kills,level,created_at&order=victories.desc,survival_seconds.desc,kills.desc&limit=100',
+      {headers:{authorization:'Bearer '+tok}});
+    N.hsGlobal=Array.isArray(rows)?rows:[]; N.hsGlobalErr=false;
+  }catch(e){ N.hsGlobalErr=true; }
+  nHsRender();
+}
+function nHsRender(){
+  const label=$n('hsScopeLabel');
+  const gBtn=$n('hsScopeGlobal'), lBtn=$n('hsScopeLocal');
+  if(gBtn) gBtn.classList.toggle('on',N.hsMode==='global');
+  if(lBtn) lBtn.classList.toggle('on',N.hsMode==='local');
+  if(N.hsMode==='global'&&N.hsGlobal){
+    if(label) label.textContent='Global hiscores';
+    const tb=$n('hsBody'); if(!tb) return;
+    tb.innerHTML='';
+    const me=(N.username||(typeof HS!=='undefined'?HS.name:'')).toLowerCase();
+    N.hsGlobal.forEach((e,i)=>{
+      const tr=document.createElement('tr');
+      if(me&&String(e.name).toLowerCase()===me) tr.className='hsBest';
+      const cells=[String(i+1),String(e.name),
+        (typeof fmtTime==='function')?fmtTime(e.survival_seconds||0):String(e.survival_seconds||0),
+        String(e.kills||0),String(e.level||1),
+        (e.victories>0?'Victory':'Survived')+' · '+String(e.hero||'')];
+      cells.forEach(c=>{ const td=document.createElement('td'); td.textContent=c; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    const em=$n('hsEmpty'); if(em){ em.style.display=N.hsGlobal.length?'none':'';
+      em.textContent='No finished runs yet.'; }
+    const inp=$n('hsName'); if(inp&&document.activeElement!==inp&&typeof HS!=='undefined') inp.value=HS.name;
+    return;
+  }
+  if(label) label.textContent=(N.hsMode==='global'&&N.hsGlobalErr)
+    ? 'Local scores (offline)' : 'Local scores (this device)';
+  if(typeof window.__hsRenderLocal==='function') window.__hsRenderLocal();
+}
+async function nSubmitGlobal(rec){
+  /* Authenticated submission only (backend v2): the function takes
+     the name from the session token and applies plausibility caps.
+     Offline / no-account runs stay on the local board. Reading the
+     top 100 is the Data API's anonymous job. */
+  if(!N.token) return;
+  try{
+    const hero=(typeof G!=='undefined'&&G&&G.P&&G.P.hero)?G.P.hero.name:'Warrior';
+    await nApi('/hiscore',{method:'POST',
+      body:{hero:['Warrior','Ranger','Mage'].indexOf(hero)>=0?hero:'Warrior',
+        victories:rec.win?1:0,
+        survival_seconds:Math.max(0,Math.min(3600,rec.time|0)),
+        kills:Math.max(0,Math.min(100000,rec.kills|0)),
+        level:Math.max(1,Math.min(1000,rec.lvl|0))}});
+    N.hsGlobal=null; /* refetched next time the board opens */
+  }catch(e){ /* local board already holds the run */ }
+}
+/* ---- presence + chat polling (combined tick) ---- */
+function nPresenceState(){
+  if(typeof G==='undefined'||!G) return 'menu';
+  if(G.hub) return 'hub';
+  if(G.state==='playing'||G.state==='paused'||G.state==='blessing') return 'run';
+  return 'menu';
+}
+async function nHeartbeat(){
+  if(!N.token||document.hidden) return;
+  const state=nPresenceState();
+  let hero=null; try{ hero=currentHero().name; }catch(e){}
+  await nApi('/presence',{method:'POST',body:{state:state,hero:hero,
+    runSeconds:state==='run'&&typeof G!=='undefined'&&G?Math.floor(G.time||0):undefined}});
+}
+function nCursorKey(kind){ return 'rs_cursor_'+kind+'_'+(nUserLower()||''); }
+function nSplitPm(from,body){
+  const box=$n('pmSplit'); if(!box||typeof bfCanvas!=='function') return;
+  let t='From '+from+': '+body;
+  while(t.length>4&&bfWidth(t,495)>500) t=t.slice(0,-2);
+  if(t!=='From '+from+': '+body) t=t.slice(0,-1)+'…';
+  const line=document.createElement('div'); line.className='pmSplitLine';
+  line.title='Reply to '+from;
+  line.appendChild(bfCanvas(t,495,'#00ffff',true));
+  line.addEventListener('click',()=>nSetPmTarget(from,true));
+  box.appendChild(line);
+  while(box.children.length>4) box.firstChild.remove();
+  setTimeout(()=>{ line.style.opacity='0'; },11000);
+  setTimeout(()=>line.remove(),11800);
+}
+async function nPoll(){
+  if(!N.token) return;
+  const filter=N.profanity?'':'&filter=off';
+  const msgAfter=Number(lsGet(nCursorKey('msg'))||0);
+  const chanAfter=Number(lsGet(nCursorKey('chan'))||0);
+  const [msgs,chan]=await Promise.all([
+    nApi('/messages?after='+msgAfter+'&limit=50'+filter,{}),
+    nApi('/channel?after='+chanAfter+'&limit=50'+filter,{})
+  ]);
+  const first=!N.backfilled;
+  const mList=(msgs&&msgs.messages)||[];
+  const mShow=first?mList.slice(-20):mList;
+  for(const m of mShow){
+    if(N.seenMsg.has(m.id)) continue; N.seenMsg.add(m.id);
+    if(m.direction==='in'){
+      if(N.ignores.has(String(m.from).toLowerCase())) continue;
+      N.lastPmFrom=m.from; N.lastPmId=m.id;
+      try{ chat('From '+m.from+': '+m.body,null,'Private'); }catch(e){}
+      if(!first) nSplitPm(m.from,m.body);
+    }else{
+      try{ chat('To '+m.to+': '+m.body,null,'Private'); }catch(e){}
+    }
+  }
+  if(msgs&&typeof msgs.nextCursor==='number') lsSet(nCursorKey('msg'),String(msgs.nextCursor));
+  const cList=(chan&&chan.messages)||[];
+  const cShow=first?cList.slice(-30):cList;
+  for(const m of cShow){
+    if(N.seenChan.has(m.id)) continue; N.seenChan.add(m.id);
+    if(String(m.from).toLowerCase()!==nUserLower()&&N.ignores.has(String(m.from).toLowerCase())) continue;
+    try{ chat(m.from+': '+m.body,null,'Public'); }catch(e){}
+  }
+  if(chan&&typeof chan.nextCursor==='number') lsSet(nCursorKey('chan'),String(chan.nextCursor));
+  N.backfilled=true;
+}
+function nTickMs(){
+  const friendsOpen=($n('friendsScreen')&&!$n('friendsScreen').classList.contains('hidden'));
+  if(friendsOpen) return 15000;
+  return nPresenceState()==='run'?30000:20000;
+}
+async function nTick(){
+  clearTimeout(N.pollTimer);
+  if(!N.token||document.hidden){ N.pollTimer=setTimeout(nTick,20000); return; }
+  try{
+    await nHeartbeat();
+    await nPoll();
+    N.pollFails=0;
+    if(N.dirty) nSchedulePush(1000);
+  }catch(e){
+    N.pollFails=Math.min(N.pollFails+1,4);
+  }
+  const backoff=N.pollFails?Math.min(60000,nTickMs()*Math.pow(2,N.pollFails)):nTickMs();
+  N.pollTimer=setTimeout(nTick,backoff);
+}
+function nStartSocial(){
+  N.backfilled=false; N.seenMsg.clear(); N.seenChan.clear(); N.pollFails=0;
+  nTick();
+  nFetchFriends().catch(()=>{});
+}
+/* ---- friends / ignore panel ---- */
+async function nFetchFriends(){
+  if(!N.token) return null;
+  const d=await nApi('/friends',{});
+  N.friends=d.friends||[];
+  N.ignores=new Set((d.ignores||[]).map(s=>String(s).toLowerCase()));
+  N.privateMode=d.privateMode||'on';
+  nRenderFriends();
+  return d;
+}
+function nFrRow(name,stateTxt,online,buttons){
+  const row=document.createElement('div'); row.className='frRow';
+  const nm=document.createElement('span'); nm.className='frName'; nm.textContent=name;
+  const st=document.createElement('span'); st.className='frState'+(online?' on':'');
+  st.textContent=stateTxt;
+  row.appendChild(nm); row.appendChild(st);
+  buttons.forEach(([label,fn])=>{
+    const b=document.createElement('button'); b.type='button'; b.className='frBtn';
+    b.textContent=label; b.addEventListener('click',fn); row.appendChild(b);
+  });
+  return row;
+}
+function nActivity(f){
+  if(!f.online) return 'Offline';
+  if(f.state==='run') return 'In a run '+(typeof fmtTime==='function'?fmtTime(f.runSeconds||0):'')+(f.hero?', '+f.hero:'');
+  if(f.state==='hub') return 'In hub'+(f.hero?', '+f.hero:'');
+  return 'Online';
+}
+function nRenderFriends(){
+  const who=$n('friendsWho'), fl=$n('friendsList'), il=$n('ignoreList');
+  if(!fl||!il) return;
+  document.querySelectorAll('#friendsScreen [data-priv]').forEach(b=>
+    b.classList.toggle('on',b.dataset.priv===N.privateMode));
+  const pb=$n('profanityBtn');
+  if(pb){ pb.textContent='Profanity filter: '+(N.profanity?'On':'Off');
+    pb.classList.toggle('on',N.profanity); }
+  fl.innerHTML=''; il.innerHTML='';
+  if(!N.token){
+    if(who) who.textContent='Log in to use friends/chat.';
+    fl.innerHTML='<div class="frRow"><span class="frState">No account — Menu, then Account.</span></div>';
+    il.innerHTML='<div class="frRow"><span class="frState">No account — Menu, then Account.</span></div>';
+    return;
+  }
+  if(who) who.textContent='Logged in as '+N.username+'.';
+  if(!N.friends.length)
+    fl.innerHTML='<div class="frRow"><span class="frState">No friends yet. Add one by username.</span></div>';
+  N.friends.forEach(f=>{
+    fl.appendChild(nFrRow(f.username,nActivity(f),!!f.online,[
+      ['Message',()=>{ nSetPmTarget(f.username,true);
+        $n('friendsScreen').classList.add('hidden'); }],
+      ['Remove',()=>nSocialMutate('/friends/remove',f.username)],
+      ['Ignore',()=>nSocialMutate('/ignore/add',f.username)],
+      ['Report',()=>nReport(f.username,null)]
+    ]));
+  });
+  const ig=[...N.ignores].sort();
+  if(!ig.length)
+    il.innerHTML='<div class="frRow"><span class="frState">Nobody ignored.</span></div>';
+  ig.forEach(name=>{
+    il.appendChild(nFrRow(name,'Ignored',false,[
+      ['Remove',()=>nSocialMutate('/ignore/remove',name)]
+    ]));
+  });
+}
+async function nSocialMutate(path,username){
+  if(!N.token){ nGameLine('Log in to use friends/chat.'); return; }
+  try{
+    await nApi(path,{method:'POST',body:{username:username}});
+    await nFetchFriends();
+  }catch(e){
+    if(e&&e.code==='user_not_found') nGameLine('Unable to find player '+username+'.');
+    else if(e&&e.code==='is_ignored') nGameLine(username+' is on your ignore list. Remove them from it first.');
+    else if(e&&e.code==='list_full') nGameLine('That list is full.');
+    else if(e&&e.code==='cannot_target_self') nGameLine('You cannot add yourself.');
+    else if(e&&e.status===429) nGameLine('You are doing that too quickly.');
+    else nGameLine('That did not go through — connection problem.');
+  }
+}
+async function nReport(username,messageId){
+  if(!N.token){ nGameLine('Log in to report a player.'); return; }
+  try{
+    const body={username:username,reason:'other'};
+    if(messageId) body.messageId=messageId;
+    await nApi('/report',{method:'POST',body:body});
+    nGameLine('Thank you, your report has been received.');
+  }catch(e){
+    if(e&&e.status===429) nGameLine('You have reported too many players today.');
+    else nGameLine('Report did not go through.');
+  }
+}
+let nFriendsTimer=null;
+function nOpenFriends(){
+  const scr=$n('friendsScreen'); if(!scr) return;
+  scr.classList.remove('hidden');
+  nRenderFriends();
+  if(N.token) nFetchFriends().catch(()=>{});
+  clearInterval(nFriendsTimer);
+  nFriendsTimer=setInterval(()=>{
+    if(scr.classList.contains('hidden')||document.hidden){ clearInterval(nFriendsTimer); return; }
+    if(N.token) nFetchFriends().catch(()=>{});
+  },30000);
+}
+/* ---- chat send routing ---- */
+function nSetPmTarget(name,focus){
+  N.pmTarget=name;
+  if(typeof CHAT_FILTER!=='undefined'&&CHAT_FILTER!=='Private'){
+    const tabs=document.querySelectorAll('#chatTabs .chatTabBtn');
+    tabs.forEach(t=>{ if(t.title==='Private') t.click(); });
+  }
+  nUpdateChatPrefix();
+  if(focus){ const inp=$n('chatType'); if(inp) inp.focus(); }
+}
+function nUpdateChatPrefix(){
+  const inp=$n('chatInput'); if(!inp||typeof bfCanvas!=='function') return;
+  const priv=(typeof CHAT_FILTER!=='undefined'&&CHAT_FILTER==='Private');
+  const label=priv?(N.pmTarget?('To '+N.pmTarget+': '):'Private: ')
+    :((N.username&&N.token)?N.username+': ':'Hero: ');
+  if(inp._nLabel===label) return; inp._nLabel=label;
+  const old=inp.querySelector('canvas.bf');
+  const cv=bfCanvas(label,495,'#000000',false);
+  if(old) old.replaceWith(cv); else inp.insertBefore(cv,inp.firstChild);
+  const type=$n('chatType');
+  if(type){ type.style.left=(bfWidth(label,495)+8)+'px';
+    type.style.width=Math.max(120,486-bfWidth(label,495)-14)+'px'; }
+}
+async function nSendChat(body){
+  const priv=(typeof CHAT_FILTER!=='undefined'&&CHAT_FILTER==='Private');
+  try{
+    if(priv){
+      if(!N.pmTarget){ nGameLine('Tap a cyan private message, or use Message in Friends, to choose who to message.'); return; }
+      await nApi('/messages',{method:'POST',body:{to:N.pmTarget,body:body}});
+    }else{
+      await nApi('/channel',{method:'POST',body:{body:body}});
+    }
+    nPoll().catch(()=>{}); /* own line renders from the server echo */
+  }catch(e){
+    if(e&&e.code==='links_not_allowed') nGameLine('Links are not allowed in chat.');
+    else if(e&&e.code==='cannot_message') nGameLine('That player is not accepting messages.');
+    else if(e&&e.code==='user_not_found') nGameLine('Unable to find player '+(N.pmTarget||'')+'.');
+    else if(e&&e.code==='duplicate_message') nGameLine('You have already sent that message.');
+    else if(e&&e.code==='invalid_message') nGameLine('That message is too long.');
+    else if(e&&e.status===429) nGameLine('You are sending messages too quickly.');
+    else if(e&&e.status===401){ /* session line already shown */ }
+    else nGameLine('Message not sent — connection problem.');
+  }
+}
+/* ---- wiring ---- */
+(function nInit(){
+  /* wrap local persistence: every metaSave marks the cloud dirty
+     (bank/shop/equip/run-end all flow through metaSave) */
+  if(typeof metaSave==='function'){
+    const origMetaSave=metaSave;
+    metaSave=function(){
+      const r=origMetaSave();
+      lsSet('rs_local_saved_at',String(Date.now()));
+      if(N.token) nMarkDirty();
+      return r;
+    };
+  }
+  if(typeof hsRecord==='function'){
+    const origHsRecord=hsRecord;
+    hsRecord=function(victory){
+      const rec=origHsRecord(victory);
+      if(rec){ nSubmitGlobal(rec); if(N.token) nMarkDirty(); }
+      return rec;
+    };
+  }
+  if(typeof hsRender==='function'){
+    window.__hsRenderLocal=hsRender;
+    hsRender=function(){ nHsRender(); };
+  }
+  /* login controls */
+  const on=(id,ev,fn)=>{ const el=$n(id); if(el) el.addEventListener(ev,fn); };
+  on('loginNewBtn','click',()=>{ try{SFX.click();}catch(e){} nShowLogin('register'); });
+  on('loginExistBtn','click',()=>{ try{SFX.click();}catch(e){} nShowLogin('login'); });
+  on('loginOfflineBtn','click',nPlayOffline);
+  on('loginFormOffline','click',nPlayOffline);
+  on('loginCancelBtn','click',()=>nShowLogin('main'));
+  on('loginForm','submit',nSubmitAuth);
+  on('loginConfirmLoad','click',()=>{
+    const c=N.confirmCloud; N.confirmCloud=null;
+    if(c) nAdoptCloud(c.save,c.updatedAt);
+  });
+  on('loginConfirmKeep','click',()=>{
+    N.confirmCloud=null;
+    const c=$n('loginConfirm'); if(c) c.classList.add('hidden');
+    N.dirty=true; lsSet('rs_cloud_dirty','1');
+    nHideLogin(); nStartSocial(); nPushSave(false);
+    nGameLine('Keeping this device — it now overwrites the cloud save.');
+  });
+  on('btnAccount','click',()=>{
+    if(N.token&&N.username) nLogout();
+    else nShowLogin('main');
+  });
+  on('btnFriends','click',nOpenFriends);
+  on('btnFriendsClose','click',()=>{ $n('friendsScreen').classList.add('hidden'); });
+  on('friendAddBtn','click',()=>{
+    const v=($n('friendAddName').value||'').trim(); if(!v) return;
+    $n('friendAddName').value=''; nSocialMutate('/friends/add',v);
+  });
+  on('ignoreAddBtn','click',()=>{
+    const v=($n('ignoreAddName').value||'').trim(); if(!v) return;
+    $n('ignoreAddName').value=''; nSocialMutate('/ignore/add',v);
+  });
+  ['friendAddName','ignoreAddName'].forEach(id=>{
+    on(id,'keydown',ev=>{ ev.stopPropagation();
+      if(ev.key==='Enter') $n(id==='friendAddName'?'friendAddBtn':'ignoreAddBtn').click(); });
+  });
+  document.querySelectorAll('#friendsScreen [data-priv]').forEach(b=>{
+    b.addEventListener('click',async()=>{
+      if(!N.token){ nGameLine('Log in to use friends/chat.'); return; }
+      try{ const d=await nApi('/privacy',{method:'POST',body:{privateMode:b.dataset.priv}});
+        N.privateMode=d.privateMode; nRenderFriends();
+        nGameLine('Private chat: '+(N.privateMode==='on'?'On':N.privateMode==='friends'?'Friends only':'Off')+'.');
+      }catch(e){ nGameLine('That did not go through — connection problem.'); }
+    });
+  });
+  on('profanityBtn','click',()=>{
+    N.profanity=!N.profanity;
+    lsSet('rs_profanity_filter',N.profanity?'1':'0');
+    nRenderFriends();
+  });
+  /* hiscores: fetch on open only, never polled */
+  on('btnScores','click',()=>{ if(N.hsMode==='global') nFetchGlobal(); else nHsRender(); });
+  on('hsScopeGlobal','click',()=>{ N.hsMode='global'; nFetchGlobal(); });
+  on('hsScopeLocal','click',()=>{ N.hsMode='local'; nHsRender(); });
+  /* chat: intercept Enter before the local-echo handler */
+  const chatType=$n('chatType');
+  if(chatType) chatType.maxLength=200;
+  document.addEventListener('keydown',ev=>{
+    const t=ev.target;
+    if(!t||t.id!=='chatType'||ev.key!=='Enter') return;
+    const v=(t.value||'').trim();
+    if(!v) return;
+    if(nContainsLink(v)){
+      ev.preventDefault(); ev.stopPropagation(); t.value=''; t.blur();
+      nGameLine('Links are not allowed in chat.');
+      return;
+    }
+    if(N.token){
+      ev.preventDefault(); ev.stopPropagation(); t.value=''; t.blur();
+      nSendChat(v.slice(0,200));
+    }else if(!N.chatHintSaid){
+      N.chatHintSaid=true;
+      setTimeout(()=>nGameLine('Log in (Menu, then Account) to use general chat and friends. This line stayed on your device.'),50);
+    }
+  },true);
+  document.querySelectorAll('#chatTabs .chatTabBtn').forEach(t=>{
+    t.addEventListener('click',()=>setTimeout(nUpdateChatPrefix,0));
+  });
+  /* chatbox Report button: reports the last private sender */
+  document.addEventListener('click',ev=>{
+    if(ev.target&&ev.target.closest&&ev.target.closest('#chatReport')){
+      ev.preventDefault(); ev.stopPropagation();
+      if(N.token&&N.lastPmFrom) nReport(N.lastPmFrom,N.lastPmId);
+      else if(N.token) nGameLine('No private message to report. Use Report beside a friend instead.');
+      else nGameLine('Log in to report a player.');
+    }
+  },true);
+  window.addEventListener('online',()=>{ if(N.token){ if(N.dirty) nSchedulePush(1000); nTick(); } });
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){ if(N.token&&N.dirty) nPushSave(false); }
+    else if(N.token) nTick();
+  });
+  setInterval(()=>{ /* hub periodic autosave if dirty */
+    if(N.token&&N.dirty&&nPresenceState()==='hub') nSchedulePush(1000);
+  },60000);
+  /* boot */
+  nUpdateAccountBtn();
+  nUpdateChatPrefix();
+  nHsRender();
+  if(nTokenAlive()&&N.username){
+    nAfterAuth(false);
+  }else if(!lsGet('rs_offline_choice')){
+    nShowLogin('main'); /* first launch; hub loads behind it */
+  }
+  window.__neon={state:()=>({loggedIn:!!N.token,username:N.username,dirty:N.dirty,
+      pmTarget:N.pmTarget,privateMode:N.privateMode,profanity:N.profanity,
+      friends:N.friends.length,ignores:[...N.ignores],hsMode:N.hsMode,
+      hsGlobal:N.hsGlobal?N.hsGlobal.length:null}),
+    showLogin:nShowLogin,logout:nLogout,push:()=>nPushSave(false),
+    poll:()=>nPoll(),fetchGlobal:nFetchGlobal,openFriends:nOpenFriends};
 })();
 </script>
 </body>
