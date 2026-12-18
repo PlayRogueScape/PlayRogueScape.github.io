@@ -995,18 +995,34 @@
      1344x756) as a contained stage; real controls sit over the
      art's own panel/buttons/fields at matching % geometry, so
      taps land exactly on what the player sees at any size.
-     Genuine flame model 6361 + seq 475 (Standing Torch 6413)
-     is posed by the client's animate() port and drawn over
-     both braziers. Friends/ignore: genuine interface 429/432
-     icons, titles and button sprite 293 in a two-list panel
-     adapted for touch (Codex 35). */
+     The painted brazier flames are animated in place (region
+     warp/flicker of the art's own pixels). Friends/ignore:
+     genuine interfaces 429/432 at native geometry (Codex 35). */
   #loginScreen{position:absolute;inset:0;z-index:210;background:#000;display:flex;align-items:center;justify-content:center;}
-  #loginStage{position:relative;width:min(100%,177.78dvh);width:min(100%,177.78vh);aspect-ratio:1344/756;max-height:100%;}
+  #loginStage{position:relative;container-type:inline-size;width:min(100%,177.78dvh);width:min(100%,177.78vh);aspect-ratio:1344/756;max-height:100%;}
   body.cssRotated #loginStage{width:min(100%,177.78dvw);}
   #loginBg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;}
-  .loginFlame{position:absolute;pointer-events:none;}
-  #loginFlameL{left:-1%;top:20%;width:15%;height:34%;}
-  #loginFlameR{right:-1%;top:20%;width:15%;height:34%;}
+  /* Painted-fire animation: one full-stage canvas over the owner art;
+     only the two brazier flame regions of the art itself are redrawn,
+     warped/flickered (see nFireStart) — no substitute flame is drawn. */
+  #loginFire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  #loginScoresBtn{position:absolute;left:calc(50% + 74px);top:79.5%;white-space:nowrap;}
+  /* Real controls over the art's own speaker icon + Music Volume
+     slider (bottom-right of both login images, same geometry). The
+     slider track/thumb are restyled to the painted ones and cover
+     them, so the thumb the player sees is the thumb that moves. */
+  #loginMuteBtn{position:absolute;left:83.15%;top:84.1%;width:4.3%;aspect-ratio:1/1;background:transparent;border:0;padding:0;cursor:pointer;border-radius:50%;touch-action:manipulation;}
+  #loginMuteBtn:hover,#loginMuteBtn:focus-visible{box-shadow:0 0 0 2px rgba(255,215,94,.8);outline:none;}
+  #loginMuteBtn .muteSlash{display:none;position:absolute;inset:4%;border:3px solid #ff3b30;border-radius:50%;box-shadow:0 0 4px #000,inset 0 0 4px rgba(0,0,0,.6);pointer-events:none;}
+  #loginMuteBtn .muteSlash::after{content:'';position:absolute;left:50%;top:-6%;width:3px;height:112%;background:#ff3b30;transform:translateX(-50%) rotate(45deg);box-shadow:0 0 3px #000;}
+  #loginMuteBtn.muted .muteSlash{display:block;}
+  #loginVolSlider{position:absolute;left:75.55%;top:94.2%;width:11.1%;height:6.0%;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:none;}
+  #loginVolSlider::-webkit-slider-runnable-track{height:16px;height:1.6cqw;background:#14161a;border:1px solid #6a6f76;border-radius:5px;box-shadow:inset 0 1px 3px #000,0 1px 0 rgba(255,255,255,.18);}
+  #loginVolSlider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:17px;height:30px;width:1.35cqw;height:2.7cqw;margin-top:-7px;margin-top:-0.55cqw;background:repeating-linear-gradient(90deg,#8b9096 0 2px,#c9ccd1 2px 4px,#7c8187 4px 6px);border:1px solid #2c2f34;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.7);}
+  #loginVolSlider::-moz-range-track{height:16px;height:1.6cqw;background:#14161a;border:1px solid #6a6f76;border-radius:5px;}
+  #loginVolSlider::-moz-range-thumb{width:15px;height:28px;width:1.2cqw;height:2.5cqw;background:repeating-linear-gradient(90deg,#8b9096 0 2px,#c9ccd1 2px 4px,#7c8187 4px 6px);border:1px solid #2c2f34;border-radius:3px;}
+  #loginVolSlider:focus-visible{outline:2px solid rgba(255,215,94,.85);outline-offset:2px;}
+  #scoresScreen{z-index:230;} /* above the login screen (210): Hiscores opens from login without logging in */
   .loginHot{position:absolute;background:transparent;border:0;cursor:pointer;padding:0;border-radius:6px;}
   .loginHot:hover,.loginHot:focus-visible{box-shadow:inset 0 0 0 2px rgba(255,215,94,.75);outline:none;}
   #loginNewBtn{left:32.4%;top:60.2%;width:17.1%;height:9.6%;}
@@ -1033,27 +1049,52 @@
   #loginConfirm{position:absolute;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:5;padding:14px;}
   #loginConfirm .card{max-width:520px;}
   #friendsScreen{z-index:150;}
-  #friendsCard{max-width:620px;text-align:left;}
-  #friendsCard h2{text-align:center;}
-  .frCols{display:flex;gap:16px;flex-wrap:wrap;}
-  .frCol{flex:1 1 240px;min-width:0;}
-  .frCol h3{color:var(--gold);margin:4px 0 6px;font-size:15px;text-shadow:1px 1px 0 #000;}
-  .frList{max-height:38dvh;overflow:auto;touch-action:pan-y;background:rgba(0,0,0,.28);border:1px solid var(--stone3);border-radius:4px;padding:4px 6px;}
-  .frRow{display:flex;align-items:center;gap:6px;padding:3px 2px;border-bottom:1px solid rgba(109,88,58,.35);font-size:13px;}
-  .frRow:last-child{border-bottom:0;}
-  .frName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-weight:700;}
-  .frState{color:#9d9d9d;font-size:12px;white-space:nowrap;}
-  .frState.on{color:#4dff6a;}
-  .frBtn{cursor:pointer;background:#2e2618;border:1px solid var(--stone3);color:var(--parch);font-family:inherit;font-size:11px;padding:3px 7px;border-radius:3px;white-space:nowrap;}
-  .frBtn:hover{color:var(--yellow);border-color:var(--gold);}
-  .frAddRow{display:flex;gap:6px;margin-top:8px;}
-  .frAddRow input{flex:1;min-width:0;background:#15181d;border:1px solid #3a3f47;color:#fff;font-family:inherit;font-size:14px;padding:6px 8px;border-radius:3px;outline:none;}
-  .frAddRow input:focus{border-color:var(--gold);}
-  /* genuine interface 429/432 button sprite 293 (72x36) */
-  .frAddBtn{flex:none;width:96px;height:40px;cursor:pointer;background:url(assets/ui/if-btn-293.png) center/100% 100% no-repeat;border:0;color:#fff;font-family:inherit;font-size:13px;font-weight:700;text-shadow:1px 1px 0 #000;image-rendering:pixelated;}
-  .frAddBtn:hover{color:var(--yellow);filter:brightness(1.15);}
-  .frOpts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:13px;}
-  .frOpts .sbtn.on{color:var(--yellow);filter:brightness(1.3);}
+  /* Genuine interfaces 429 (Friends) / 432 (Ignore), rev242 defs:
+     184x237 mount inside the 190x261 side-panel stone (if-panel),
+     title font 496 #ff981f, switch icon 1703/1702 at (165,1),
+     header/list/scrollbar geometry and sprite-293 Add/Del buttons
+     at native coordinates; rows are script-created as the client's
+     are. The whole panel scales uniformly to the frame (phone). */
+  #frWrap{display:flex;flex-direction:column;align-items:center;gap:8px;}
+  #frScale{position:relative;flex:none;}
+  #frPanel{position:absolute;left:0;top:0;width:190px;height:261px;background:url(assets/ui/if-panel.png) left top/190px 261px no-repeat;image-rendering:pixelated;transform-origin:top left;box-shadow:0 6px 24px rgba(0,0,0,.6);}
+  #frInner{position:absolute;left:3px;top:12px;width:184px;height:237px;}
+  #frTitle{position:absolute;left:0;top:1px;width:164px;height:20px;display:flex;align-items:center;justify-content:center;}
+  #frSwitch{position:absolute;left:163px;top:0;width:21px;height:21px;background:none;border:0;padding:0;cursor:pointer;}
+  #frSwitch img{position:absolute;left:2px;top:1px;width:17px;height:18px;image-rendering:pixelated;pointer-events:none;}
+  #frSwitch:hover{filter:brightness(1.25);}
+  .frHead{position:absolute;top:26px;height:9px;overflow:hidden;}
+  #frList{position:absolute;left:9px;top:37px;width:167px;height:158px;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;scrollbar-width:thin;}
+  #frList::-webkit-scrollbar{width:16px;}
+  #frList::-webkit-scrollbar-track{background:#2a2118;}
+  #frList::-webkit-scrollbar-thumb{background:url(assets/ui/gf-tab.png) center/cover no-repeat #5f3626;border:2px solid #100c07;}
+  #frList::-webkit-scrollbar-button:vertical:decrement{height:12px;background:#3a2c1c url(assets/ui/gf-scroll-up.png) center/7px 5px no-repeat;}
+  #frList::-webkit-scrollbar-button:vertical:increment{height:12px;background:#3a2c1c url(assets/ui/gf-scroll-down.png) center/7px 5px no-repeat;}
+  .frRow2{position:relative;height:15px;cursor:pointer;}
+  .frRow2:hover{background:rgba(255,255,255,.08);}
+  .frCell{position:absolute;top:1px;height:13px;overflow:hidden;pointer-events:none;}
+  .frCell canvas.bf{display:block;}
+  #frEmpty{position:absolute;left:14px;top:26px;width:156px;height:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;}
+  .frBigBtn{position:absolute;top:201px;width:72px;height:36px;background:url(assets/ui/if-btn-293.png) left top/72px 36px no-repeat;border:0;padding:0;cursor:pointer;image-rendering:pixelated;display:flex;align-items:center;justify-content:center;}
+  .frBigBtn:hover{filter:brightness(1.18);}
+  #frAddBtn{left:18px;} #frDelBtn{left:94px;}
+  #frPrompt{position:absolute;left:6px;right:6px;bottom:42px;background:rgba(20,16,10,.96);border:1px solid #574c3a;box-shadow:inset 0 0 0 1px #2e2b23;padding:6px;z-index:6;}
+  #frPromptLab{margin-bottom:4px;}
+  #frPromptRow{display:flex;gap:5px;}
+  #frPromptInput{flex:1;min-width:0;background:#15181d;border:1px solid #3a3f47;color:#fff;font-family:inherit;font-size:13px;padding:4px 6px;outline:none;}
+  #frPromptInput:focus{border-color:var(--gold);}
+  .frPromptBtn{flex:none;cursor:pointer;background:#2e2618;border:1px solid var(--stone3);color:var(--parch);font-family:inherit;font-size:11px;padding:3px 8px;}
+  .frPromptBtn:hover{color:var(--yellow);}
+  /* Right-click menu: no interface def exists (client-drawn, named in
+     Codex 35) — Choose Option header, white options, yellow hover. */
+  #frMenu{position:absolute;z-index:8;min-width:118px;background:#5d5447;border:1px solid #000;box-shadow:inset 0 0 0 1px #8a7f6a,2px 2px 6px rgba(0,0,0,.6);padding:2px 0;}
+  #frMenu .frMenuHead{padding:1px 5px 2px;}
+  .frMenuOpt{display:block;width:100%;text-align:left;background:none;border:0;padding:1px 5px;cursor:pointer;}
+  .frMenuOpt:hover{background:rgba(0,0,0,.25);}
+  #frOpts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;font-size:13px;max-width:92vw;}
+  #frOpts .sbtn{margin:0;}
+  #frOpts .sbtn.on{color:var(--yellow);filter:brightness(1.3);}
+  #friendsWho{text-align:center;margin:0;font-size:13px;color:var(--parch);text-shadow:1px 1px 0 #000;}
   #hsScopeRow{display:flex;gap:6px;justify-content:center;margin:2px 0 8px;}
   #hsScopeRow .sbtn.on{color:var(--yellow);filter:brightness(1.3);}
   #hsScopeLabel{color:var(--gold);font-weight:700;font-size:13px;text-shadow:1px 1px 0 #000;margin:0 0 4px;}
@@ -1153,7 +1194,7 @@
       <button class="sbtn" id="btnHubHeroes">Choose hero</button>
       <button class="sbtn" id="btnScores">Hiscores</button>
       <button class="sbtn" id="btnAccount">Account: Play offline</button>
-      <button class="sbtn" id="btnFriends">Friends &amp; chat</button>
+      <button class="sbtn" id="btnFriends">Friends List</button>
       <button class="sbtn" id="btnCodex">Codex [C]</button>
       <button class="sbtn" id="btnPause">Pause [P]</button>
       <button class="sbtn" id="btnMute">Sound: On</button>
@@ -1372,13 +1413,15 @@
   <div id="loginScreen" class="hidden" role="dialog" aria-label="RogueScape account">
     <div id="loginStage">
       <img id="loginBg" src="assets/ui/login-main.jpg" alt="Welcome to RogueScape">
-      <canvas class="loginFlame" id="loginFlameL" width="220" height="260"></canvas>
-      <canvas class="loginFlame" id="loginFlameR" width="220" height="260"></canvas>
+      <canvas id="loginFire" width="1344" height="756" aria-hidden="true"></canvas>
       <div id="loginMainBtns">
         <button class="loginHot" id="loginNewBtn" type="button" aria-label="New User — create account"></button>
         <button class="loginHot" id="loginExistBtn" type="button" aria-label="Existing User — log in"></button>
         <button class="btn small" id="loginOfflineBtn" type="button">Play offline</button>
+        <button class="btn small" id="loginScoresBtn" type="button">Hiscores</button>
       </div>
+      <button id="loginMuteBtn" type="button" aria-label="Mute music" aria-pressed="false" title="Mute / unmute music"><span class="muteSlash" aria-hidden="true"></span></button>
+      <input id="loginVolSlider" type="range" min="0" max="100" step="1" value="50" aria-label="Music volume">
       <form id="loginForm" class="hidden" autocomplete="off">
         <div class="loginLabel" id="loginUserLab">Username:</div>
         <div class="loginLabel" id="loginPinLab">PIN:</div>
@@ -1400,33 +1443,43 @@
     </div>
   </div>
 
-  <!-- FRIENDS & IGNORE (genuine interface 429/432 icons/titles/
-       button sprite 293, two-list touch layout — Codex 35) -->
+  <!-- FRIENDS / IGNORE: genuine interfaces 429/432 at native
+       geometry (one list at a time, switch icon top-right), rows
+       script-created. Private-mode/profanity strip below the panel
+       and the name prompt inside it are named deviations (Codex 35):
+       OSRS puts private mode on the chatbox button and prompts in
+       the chatbox. -->
   <div class="overlay hidden" id="friendsScreen">
-    <div class="card" id="friendsCard">
-      <h2>Friends &amp; chat</h2>
-      <p id="friendsWho" style="text-align:center;"></p>
-      <div class="frCols">
-        <div class="frCol">
-          <h3><img src="assets/ui/if-friends-1703.png" alt="" style="vertical-align:-3px;image-rendering:pixelated;"> Friends List</h3>
-          <div class="frList" id="friendsList"></div>
-          <div class="frAddRow"><input id="friendAddName" maxlength="12" placeholder="Username" aria-label="Friend username"><button class="frAddBtn" id="friendAddBtn" type="button">Add Friend</button></div>
+    <div id="frWrap">
+      <p id="friendsWho"></p>
+      <div id="frScale"><div id="frPanel"><div id="frInner">
+        <div id="frTitle"></div>
+        <button id="frSwitch" type="button" aria-label="View Ignore List" title="View Ignore List"><img id="frSwitchImg" src="assets/ui/if-friends-1703.png" alt=""></button>
+        <div class="frHead" id="frHead0" style="left:9px;width:52px;"></div>
+        <div class="frHead" id="frHead1" style="left:61px;width:52px;"></div>
+        <div class="frHead" id="frHead2" style="left:113px;width:52px;"></div>
+        <div id="frList" role="listbox" aria-label="Friends list"></div>
+        <div id="frEmpty" class="hidden"></div>
+        <button class="frBigBtn" id="frAddBtn" type="button" aria-label="Add Friend"></button>
+        <button class="frBigBtn" id="frDelBtn" type="button" aria-label="Delete Friend"></button>
+        <div id="frPrompt" class="hidden">
+          <div id="frPromptLab"></div>
+          <div id="frPromptRow">
+            <input id="frPromptInput" maxlength="12" autocomplete="off" aria-label="Username">
+            <button class="frPromptBtn" id="frPromptOk" type="button">Enter</button>
+            <button class="frPromptBtn" id="frPromptCancel" type="button">Cancel</button>
+          </div>
         </div>
-        <div class="frCol">
-          <h3><img src="assets/ui/if-ignore-1702.png" alt="" style="vertical-align:-3px;image-rendering:pixelated;"> Ignore List</h3>
-          <div class="frList" id="ignoreList"></div>
-          <div class="frAddRow"><input id="ignoreAddName" maxlength="12" placeholder="Username" aria-label="Ignore username"><button class="frAddBtn" id="ignoreAddBtn" type="button">Add Name</button></div>
-        </div>
-      </div>
-      <div class="frOpts">
+        <div id="frMenu" class="hidden" role="menu"></div>
+      </div></div></div>
+      <div id="frOpts">
         <span>Private chat:</span>
         <button class="sbtn" data-priv="on" type="button">On</button>
         <button class="sbtn" data-priv="friends" type="button">Friends</button>
         <button class="sbtn" data-priv="off" type="button">Off</button>
         <button class="sbtn" id="profanityBtn" type="button">Profanity filter: On</button>
+        <button class="btn small" id="btnFriendsClose" type="button" style="margin:0;">Back</button>
       </div>
-      <p class="hsNote">General chat is the chatbox Public tab — no friendship needed. Private messages arrive as cyan lines above the chatbox; tap one to reply. Links are not allowed in any chat.</p>
-      <div style="text-align:center;margin-top:10px;"><button class="btn" id="btnFriendsClose" type="button">Back</button></div>
     </div>
   </div>
 
@@ -1705,6 +1758,13 @@ function settingsApplyUI(){
   set('setBright',SETTINGS.brightness); lab('setBrightVal',SETTINGS.brightness);
   const bm=document.getElementById('btnMute'); if(bm) bm.textContent='Sound: '+(muted?'Off':'On');
   const bu=document.getElementById('btnMusic'); if(bu) bu.textContent='Music: '+(AUD.musicOn?'On':'Off');
+  /* login-screen slider + speaker icon mirror the same settings */
+  const lv=document.getElementById('loginVolSlider');
+  if(lv&&document.activeElement!==lv) lv.value=Math.round(SETTINGS.musVol*100);
+  const lm=document.getElementById('loginMuteBtn');
+  if(lm){ const off=muted||!AUD.musicOn||SETTINGS.musVol<=0;
+    lm.classList.toggle('muted',off); lm.setAttribute('aria-pressed',off?'true':'false');
+    lm.setAttribute('aria-label',off?'Unmute music':'Mute music'); }
 }
 function settingsApplyBrightness(){
   /* 0.5 = identity; range named inference (client gamma is code) */
@@ -4868,9 +4928,9 @@ $('btnCodexClose').onclick=()=>closeCodex();
 $('btnCodex').onclick=()=>{ if(G&&G.state==='playing') G.state='paused'; openCodex(); };
 $('btnPause').onclick=()=>{ if(G&&G.state==='playing') pauseGame(); else if(G&&G.state==='paused') resumeGame(); else toast('Nothing to pause here.','#b3a077'); };
 $('btnEquip').onclick=()=>$('equipPanel').classList.toggle('open');
-$('btnMute').onclick=e=>{ muted=!muted; settingsSet({muted}); e.currentTarget.textContent='Sound: '+(muted?'Off':'On'); if(muted) stopMusic(); else setMusic(AUD.track); };
-$('btnMusic').onclick=e=>{ AUD.musicOn=!AUD.musicOn; settingsSet({musicOn:AUD.musicOn}); e.currentTarget.textContent='Music: '+(AUD.musicOn?'On':'Off'); if(AUD.musicOn) setMusic(AUD.track||'menu'); else stopMusic(); };
-$('volMus').addEventListener('input',e=>{ AUD.musVol=e.target.value/100; settingsSet({musVol:AUD.musVol}); $('volMusVal').textContent=e.target.value; for(const k in AUD.els) AUD.els[k].volume=AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol); if(MUS.gain) MUS.gain.gain.value=muted?0:AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol); });
+$('btnMute').onclick=e=>{ muted=!muted; settingsSet({muted}); e.currentTarget.textContent='Sound: '+(muted?'Off':'On'); if(muted) stopMusic(); else setMusic(AUD.track); settingsApplyUI(); };
+$('btnMusic').onclick=e=>{ AUD.musicOn=!AUD.musicOn; settingsSet({musicOn:AUD.musicOn}); e.currentTarget.textContent='Music: '+(AUD.musicOn?'On':'Off'); if(AUD.musicOn) setMusic(AUD.track||'menu'); else stopMusic(); settingsApplyUI(); };
+$('volMus').addEventListener('input',e=>{ AUD.musVol=e.target.value/100; settingsSet({musVol:AUD.musVol}); $('volMusVal').textContent=e.target.value; applyMusicGain(); settingsApplyUI(); });
 $('volSfx').addEventListener('input',e=>{ AUD.sfxVol=e.target.value/100; settingsSet({sfxVol:AUD.sfxVol}); $('volSfxVal').textContent=e.target.value; });
 $('volArea').addEventListener('input',e=>{ AUD.areaVol=e.target.value/100; settingsSet({areaVol:AUD.areaVol}); $('volAreaVal').textContent=e.target.value; });
 $('volMaster').addEventListener('input',e=>{ AUD.masterVol=e.target.value/100; settingsSet({masterVol:AUD.masterVol}); $('volMasterVal').textContent=e.target.value; for(const k in AUD.els) AUD.els[k].volume=AUD.musVol*AUD.masterVol; if(MUS.gain) MUS.gain.gain.value=muted?0:AUD.musVol*AUD.masterVol; });
@@ -12515,7 +12575,8 @@ async function enterHub(){
     if(HUB.in&&V3D.ready){ worldLoad('wilderness'); entLoadWild(); }
     else if(HUB.in) setTimeout(()=>{ try{ if(HUB.in){ worldLoad('wilderness'); entLoadWild(); } }catch(e){} },20000);
   }catch(e){} },12000);
-  try{ setMusic('hub'); }catch(e){} /* Melodrama, the Castle Wars lobby track */
+  try{ const ls=document.getElementById('loginScreen');
+    setMusic(ls&&!ls.classList.contains('hidden')?'menu':'hub'); }catch(e){} /* Scape Main while the login screen is up, Melodrama in the lobby */
   try{
     chat('Welcome to Castle Wars.','');
     chat('Zamorak portal: Varrock. Saradomin portal: the Wilderness.','#b3a077');
@@ -12766,7 +12827,7 @@ setInterval(()=>{
   '32. Shop/bank rules: stock is 6 rolled items, prices are sell value \u00d76\u20137, uniques are never sold by the shop and sell for 900, the starter weapon cannot be sold, banked, dropped or unequipped, and sold items do not enter stock.<br>'+
   '33. There is no service worker, manifest or offline install. A Codex self-test button and window.__* debug hooks ship for verification; they are development tools, not game features. Exporter-side provenance claims are as audited at export and are not re-verifiable from the shipped files alone.<br>'+
   '34. Runs follow Death Must Die\u2019s structure (owner order 2026-12-18): first elite 1:30, horde surges 4:00 and 12:00, bosses at 7:00 and 14:00, elite wave 16:00, tanky surge 17:00, ranged/fast surge 18:00, massive horde 19:00, final boss 20:00, no enrage, bosses throttle spawns and stack if unkilled. Varrock bosses are the Lesser Demon Champion (genuine lesser demon at boss scale, a named invention like entry 4), Greater Demon Champion and King Black Dragon; Wilderness bosses rotate. Spawn counts, the alive-target curve and the greater-demon share (a few percent at every depth, never zero, never the pool) are RogueScape tuning. Encounters are faithful DMD mechanics in genuine OSRS objects: lootables (Deadman Supply Chest 33115, Barrows chest 20723, chests 375/5108, Coffin 398, Large grave 406, Tombstone 402) open into a random ground drop with empty/curse chances and no choice screen; permanent shrines/totems (ent totems 57103\u201357106, braziers, clovers, altars, bonfire, obelisks, wells) stack small run-long buffs with no choice; temporary placed shrines grant distinct 30s buffs; rare shrines (god statues 2873\u20132875, Shrine 30851, anvil, fountain, clovers, totem pole) offer 2\u20134 options with DMD-style costs and a reject, on the blessing choice screen (a named RogueScape control, entry 19; dice stay blessing-only). Encounter counts (~45 Varrock / ~60 Wilderness, roughly 40% lootables, 25% permanent, 20% temporary, 15% rare) and stat mappings are our tuning. Hero pray 645 and open 536 are genuine sequences; chest/shrine sounds are genuine cache sounds by name (toa_loot_reveal, prayer_off), not the DMD originals.</p>'+
-  '35. Online screens: the login screen is owner-supplied art (not cache) with real controls over its own panel; the braziers carry the genuine Standing Torch (6413) flame model 6361 posed by sequence 475 through the client animate() port \u2014 no login-specific flame exists in the rev242 cache (searched), so the in-world flame is a named presentation reuse, phase-desynced between pillars and widened to brazier-bowl width (the cache flame is a narrow spike). Friends/ignore wear the genuine interface 429/432 icons (1703/1702), list titles and button sprite 293, in a two-list touch panel rather than the full native 190px interfaces; the sidebar stays four tabs. Play offline, account and privacy controls are RogueScape controls in genuine materials. No PM ding exists in the cache \u2014 private messages are silent. Chat input caps at 200 characters (OSRS caps at 80), a named deviation.<br>'+
+  '35. Online screens: the login screen is owner-supplied art (not cache) with real controls over its own panel, its painted Music Volume slider and speaker icon (tap to mute/unmute, circle-slash while muted), and a Hiscores button beside Play offline that opens the global/local board without logging in. The brazier fire is the art\u2019s own painted flame animated in place \u2014 its two flame regions are feather-masked and redrawn with a height-graded slice warp, flicker and light halo; no substitute flame is drawn (the posed cache-flame overlay was removed by owner order 2026-12-18). Friends and Ignore are the genuine rev242 interfaces 429/432 at native 184\u00d7237 geometry inside the 190\u00d7261 side-panel stone: title font 496, switch icons 1703 (red, View Ignore List) / 1702 (yellow, View Friends List), header/list/scrollbar geometry and sprite-293 Add/Del buttons from the defs, rows script-created in font 494 as the client\u2019s are (Name / World 67 or Offline / activity; ignore names only), left-click a friend to message, right-click or long-press for the client-drawn Choose Option menu (no interface def exists for it), Add/Del prompting for a name. Named deviations: the panel is scaled uniformly to the phone frame and opened from the Menu rather than a sidebar tab (the sidebar stays four tabs); the name prompt sits inside the panel and private-chat mode/profanity controls sit below it, where OSRS prompts in the chatbox and puts private mode on the chatbox Private button; there is one world (World 67, from the login art) and activity shows hub/run/menu state rather than an OSRS activity name. Play offline, account and privacy controls are RogueScape controls in genuine materials. No PM ding exists in the cache \u2014 private messages are silent. Chat input caps at 200 characters (OSRS caps at 80), a named deviation.<br>'+
   '<p>All 257 uniques carry an inventory icon of their genuine OSRS item. Provenance named honestly: Toy horse and Pink Diary are cache-canvas renders; the remaining item icons are wiki-trimmed renders of the genuine items (no bulk cache exporter manifest) \u2014 re-rendering all 257 from the cache ItemSpriteFactory is deferred, not claimed done. Three are named stand-ins where the mapped name has no item of its own: Sack currently shares the Herb sack icon file (the genuine Empty sack render is deferred, not claimed done), Toy horse is the Brown toy horsey 2520 cache icon render, and Pink Diary (mapped to Ardougne diary, which has no item) uses the genuine pink Diary item 2408 cache icon render.</p>';
   card.insertBefore(div, back||null);
 })();
@@ -12848,7 +12909,7 @@ const N={
   hsMode:'global', hsGlobal:null, hsGlobalErr:false,
   seenMsg:new Set(), seenChan:new Set(), backfilled:false,
   pollTimer:null, pollFails:0, lastStateKey:'', sessionExpiredSaid:false,
-  loginMode:'main', loginBusy:false, confirmCloud:null, chatHintSaid:false
+  loginMode:'main', loginBusy:false, frMode:'friends', confirmCloud:null, chatHintSaid:false
 };
 const nUserLower=()=>N.username?N.username.trim().toLowerCase():null;
 function nTokenAlive(){
@@ -13067,12 +13128,59 @@ function nShowLogin(mode){
       : 'Enter your username and PIN.');
     const u=$n('loginUser'); if(u&&N.username&&!u.value) u.value=N.username;
   }
-  nFlameStart();
+  /* Scape Main on the login screen (the menu track), whatever was
+     playing behind it restored on hide — never during a run. */
+  try{
+    if(typeof AUD!=='undefined'&&AUD.track&&AUD.track!=='menu'&&nPresenceState()!=='run'){
+      if(!N._preLoginTrack) N._preLoginTrack=AUD.track;
+      if(AUD.unlocked&&typeof setMusic==='function') setMusic('menu'); else AUD.track='menu';
+    }
+  }catch(e){}
+  nFireStart();
+  nLoginVolSync();
 }
 function nHideLogin(){
   const scr=$n('loginScreen'); if(scr) scr.classList.add('hidden');
   const c=$n('loginConfirm'); if(c) c.classList.add('hidden');
-  nFlameStop();
+  nFireStop();
+  try{
+    const pre=N._preLoginTrack; N._preLoginTrack=null;
+    if(typeof AUD!=='undefined'&&AUD.track==='menu'){
+      const t=pre||((typeof G!=='undefined'&&G&&G.hub)?'hub':null);
+      if(t&&t!=='menu'){ if(AUD.unlocked&&typeof setMusic==='function') setMusic(t); else AUD.track=t; }
+    }
+  }catch(e){}
+}
+/* ---- login music volume: the art's own slider + speaker icon ---- */
+let nPrevVol=0.5;
+function nLoginVolSync(){ try{ if(typeof settingsApplyUI==='function') settingsApplyUI(); }catch(e){} }
+function nLoginSetVol(v){
+  v=Math.max(0,Math.min(1,v));
+  AUD.musVol=v;
+  const patch={musVol:v};
+  if(v>0){ nPrevVol=v;
+    if(muted){ muted=false; patch.muted=false; }
+    if(!AUD.musicOn){ AUD.musicOn=true; patch.musicOn=true; } }
+  settingsSet(patch);
+  try{ unlockAudio(); }catch(e){}
+  if(v>0&&AUD.unlocked) setMusic(AUD.track||'menu');
+  applyMusicGain();
+  nLoginVolSync();
+}
+function nLoginToggleMute(){
+  const off=muted||!AUD.musicOn||AUD.musVol<=0;
+  if(off){
+    muted=false; AUD.musicOn=true;
+    if(AUD.musVol<=0) AUD.musVol=nPrevVol>0?nPrevVol:0.5;
+    settingsSet({muted:false,musicOn:true,musVol:AUD.musVol});
+    try{ unlockAudio(); }catch(e){}
+    setMusic(AUD.track||'menu'); applyMusicGain();
+  }else{
+    if(AUD.musVol>0) nPrevVol=AUD.musVol;
+    muted=true; settingsSet({muted:true});
+    stopMusic(); applyMusicGain();
+  }
+  nLoginVolSync();
 }
 function nPlayOffline(){
   lsSet('rs_offline_choice','1');
@@ -13122,120 +13230,93 @@ function nUpdateAccountBtn(){
   const b=$n('btnAccount'); if(!b) return;
   b.textContent=(N.token&&N.username)?('Log out ('+N.username+')'):'Account: Log in / Create';
 }
-/* ---- genuine flame (model 6361, seq 475, Standing Torch 6413) ---- */
-const N_FLAME={ready:false,loading:false,base:null,gt:null,cols:null,seq:null,bounds:null,raf:0};
-async function nFlameLoad(){
-  if(N_FLAME.ready||N_FLAME.loading) return; N_FLAME.loading=true;
-  try{
-    const [jr,br]=await Promise.all([fetch('assets/ui/login-flame.json'),fetch('assets/ui/login-flame.bin')]);
-    if(!jr.ok||!br.ok) throw new Error('flame http');
-    const j=await jr.json(), bin=await br.arrayBuffer();
-    const dv=new DataView(bin);
-    const part=j.entities.brazierTorch.parts[1]; /* flame model 6361 */
-    let p=part.g;
-    const v=dv.getUint16(p,true); p+=2; const f=dv.getUint16(p,true); p+=2;
-    const verts=new Int16Array(v*3);
-    for(let i=0;i<v*3;i++){ verts[i]=dv.getInt16(p,true); p+=2; }
-    const groups=new Uint16Array(v);
-    for(let i=0;i<v;i++){ groups[i]=dv.getUint16(p,true); p+=2; }
-    const idx=new Uint16Array(f*3);
-    for(let i=0;i<f*3;i++){ idx[i]=dv.getUint16(p,true); p+=2; }
-    N_FLAME.cols=new Uint8Array(bin,part.c,f*3);
-    const tv=f*3, base=new Int32Array(tv*3), grp=new Uint16Array(tv);
-    for(let fi=0;fi<f;fi++) for(let k=0;k<3;k++){
-      const src=idx[fi*3+k], ci=fi*3+k;
-      base[ci*3]=verts[src*3]; base[ci*3+1]=verts[src*3+1]; base[ci*3+2]=verts[src*3+2];
-      grp[ci]=groups[src];
-    }
-    const gt=new Map();
-    for(let i=0;i<tv;i++){ let a=gt.get(grp[i]); if(!a){ a=[]; gt.set(grp[i],a); } a.push(i); }
-    /* seq 475, same encoding entSeq parses */
-    let sp=j.seqs['475'].off;
-    const nf=dv.getUint16(sp,true); sp+=2;
-    const frames=[]; let total=0;
-    for(let i=0;i<nf;i++){
-      const len=dv.getUint16(sp,true); sp+=2; total+=len;
-      const nt=dv.getUint16(sp,true); sp+=2;
-      const trs=[];
-      for(let t=0;t<nt;t++){
-        const type=dv.getUint8(sp); sp+=1;
-        const ng=dv.getUint16(sp,true); sp+=2;
-        const gs=[]; for(let gi=0;gi<ng;gi++){ gs.push(dv.getUint16(sp,true)); sp+=2; }
-        const x=dv.getInt16(sp,true),y=dv.getInt16(sp+2,true),z=dv.getInt16(sp+4,true); sp+=6;
-        trs.push({type:type,gs:gs,x:x,y:y,z:z});
-      }
-      frames.push({len:len,trs:trs});
-    }
-    let minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
-    for(let i=0;i<tv;i++){ minX=Math.min(minX,base[i*3]); maxX=Math.max(maxX,base[i*3]);
-      minY=Math.min(minY,base[i*3+1]); maxY=Math.max(maxY,base[i*3+1]); }
-    N_FLAME.base=base; N_FLAME.gt=gt; N_FLAME.seq={frames:frames,total:total};
-    N_FLAME.bounds={minX:minX,maxX:maxX,minY:minY,maxY:maxY};
-    N_FLAME.ready=true;
-  }catch(e){ /* static owner art remains — never block login */ }
-  N_FLAME.loading=false;
+/* ---- painted brazier fire, animated in place ----
+   Owner order 2026-12-18: the posed cache-flame overlay read as
+   weird shards over the art, so it is gone. Instead the fire that
+   is already painted in the owner image is animated itself: the
+   two brazier flame regions are lifted from the art, feather-masked,
+   and redrawn in horizontal slices with a height-graded sway (fixed
+   at the bowl rim, freer at the tongues), a flickering additive
+   pass of the same pixels, and a faint pulsing light halo. No
+   substitute flame is drawn; if the art fails to load, the static
+   image simply remains. Both login images share the same flames
+   (measured pixel-identical but JPEG noise), so one source serves
+   both. Reduced-motion leaves the painting still. */
+const N_FIRE={raf:0,last:0,img:null,ready:false,loading:false,regions:[
+  {x:0,y:172,w:164,h:228,cx:64,phase:0,off:null},
+  {x:1180,y:172,w:164,h:228,cx:100,phase:2.1,off:null}]};
+function nFirePrepare(){
+  const img=N_FIRE.img;
+  for(const r of N_FIRE.regions){
+    const off=document.createElement('canvas'); off.width=r.w; off.height=r.h;
+    const g=off.getContext('2d'); if(!g) return;
+    g.drawImage(img,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+    g.globalCompositeOperation='destination-in';
+    g.save(); g.translate(r.cx,r.h*0.68); g.scale(1,1.5);
+    const rad=r.w*0.68;
+    const gr=g.createRadialGradient(0,0,rad*0.25,0,0,rad);
+    gr.addColorStop(0,'rgba(0,0,0,1)'); gr.addColorStop(0.55,'rgba(0,0,0,1)');
+    gr.addColorStop(0.82,'rgba(0,0,0,0.5)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=gr; g.fillRect(-rad,-rad,rad*2,rad*2); g.restore();
+    r.off=off;
+  }
+  N_FIRE.ready=true;
 }
-function nFlameDraw(cv,phaseMs){
-  if(!N_FLAME.ready||!cv) return;
+function nFireLoad(){
+  if(N_FIRE.ready||N_FIRE.loading) return; N_FIRE.loading=true;
+  const img=new Image();
+  img.onload=()=>{ N_FIRE.img=img; try{ nFirePrepare(); }catch(e){} N_FIRE.loading=false; };
+  img.onerror=()=>{ N_FIRE.loading=false; /* static owner art remains */ };
+  img.src='assets/ui/login-main.jpg';
+}
+function nFireDraw(now){
+  const cv=$n('loginFire'); if(!cv||!N_FIRE.ready) return;
   const g=cv.getContext('2d'); if(!g) return;
-  const seq=N_FLAME.seq, cycleMs=20; /* client frame lengths are 20ms cycles */
-  let t=((phaseMs/cycleMs)%seq.total+seq.total)%seq.total, fi=0;
-  while(fi<seq.frames.length-1&&t>=seq.frames[fi].len){ t-=seq.frames[fi].len; fi++; }
-  const inst={base:N_FLAME.base,gt:N_FLAME.gt};
-  const out=new Int32Array(N_FLAME.base.length);
-  let alphaOff=0;
-  if(typeof entApplyFrame==='function') alphaOff=entApplyFrame(inst,seq,fi,out)||0;
-  else out.set(N_FLAME.base);
-  /* Fixed posed bounds across seq 475 (measured: x -13..14,
-     y -416..-156 as layers slide); genuine flame is a narrow
-     spike, widened x3.5 inside the owner art's brazier flame —
-     named presentation scale (Codex 35). */
-  const W=cv.width, H=cv.height;
-  const scY=H/270*0.98, scX=scY*3.5;
-  const ox=W/2, oy=H-(-150)*scY-2;
-  /* slow yaw oscillation + normal shading: the cache flame is a
-     3D model, and a flat front projection reads as shards */
-  const yaw=Math.sin(phaseMs/900)*0.65, cy=Math.cos(yaw), sy=Math.sin(yaw);
-  const proj=new Float32Array(out.length);
-  for(let i=0;i<out.length;i+=3){
-    proj[i]=out[i]*cy+out[i+2]*sy; proj[i+1]=out[i+1];
-    proj[i+2]=-out[i]*sy+out[i+2]*cy;
-  }
-  const faces=[];
-  for(let fi2=0;fi2<proj.length/9;fi2++){
-    const z=(proj[fi2*9+2]+proj[fi2*9+5]+proj[fi2*9+8])/3;
-    faces.push([z,fi2]);
-  }
-  faces.sort((a,c)=>c[0]-a[0]); /* far (cache +z north) first */
-  g.clearRect(0,0,W,H);
-  g.globalAlpha=Math.max(0.7,Math.min(0.92,1-(alphaOff||0)/255));
-  for(const [,fi2] of faces){
-    g.beginPath();
-    for(let k=0;k<3;k++){
-      const x=proj[fi2*9+k*3]*scX+ox, y=proj[fi2*9+k*3+1]*scY+oy;
-      if(k===0) g.moveTo(x,y); else g.lineTo(x,y);
+  g.clearRect(0,0,cv.width,cv.height);
+  for(const r of N_FIRE.regions){
+    if(!r.off) continue;
+    const flick=0.5+0.5*Math.sin(now*0.011+r.phase*3)+0.3*Math.sin(now*0.023+r.phase);
+    /* light halo from the painted flame, breathing with it */
+    g.save(); g.globalCompositeOperation='lighter';
+    const hx=r.x+r.cx, hy=r.y+r.h*0.62, hr=150;
+    const hg=g.createRadialGradient(hx,hy,10,hx,hy,hr);
+    hg.addColorStop(0,'rgba(255,140,40,'+(0.05+0.035*flick).toFixed(3)+')');
+    hg.addColorStop(1,'rgba(255,140,40,0)');
+    g.fillStyle=hg; g.fillRect(hx-hr,hy-hr,hr*2,hr*2); g.restore();
+    /* slice warp of the painted pixels: still at the rim, swaying
+       and heat-shimmering toward the tongues */
+    const slice=3;
+    for(let sy=0;sy<r.h;sy+=slice){
+      const v=sy/r.h, lift=Math.pow(1-v,1.3);
+      const dx=(Math.sin(sy*0.055-now*0.0075+r.phase)*3.2+
+                Math.sin(sy*0.021-now*0.0037+r.phase*2)*1.9)*lift;
+      const dy=Math.sin(now*0.005+r.phase+sy*0.03)*1.2*lift;
+      g.drawImage(r.off,0,sy,r.w,slice+1,r.x+dx,r.y+sy+dy,r.w,slice+1);
     }
-    g.closePath();
-    const ax=proj[fi2*9+3]-proj[fi2*9], ay=proj[fi2*9+4]-proj[fi2*9+1];
-    const bx=proj[fi2*9+6]-proj[fi2*9], by=proj[fi2*9+7]-proj[fi2*9+1];
-    const shade=0.75+0.45*Math.min(1,Math.abs(ax*by-ay*bx)/900);
-    g.fillStyle='rgb('+Math.min(255,N_FLAME.cols[fi2*3]*1.3*shade|0)+','+Math.min(255,N_FLAME.cols[fi2*3+1]*1.3*shade|0)+','+Math.min(255,N_FLAME.cols[fi2*3+2]*1.3*shade|0)+')';
-    g.fill();
+    /* flicker: the same painted flame, additive, breathing alpha */
+    g.save(); g.globalCompositeOperation='lighter';
+    g.globalAlpha=Math.max(0,0.04+0.05*flick);
+    g.drawImage(r.off,r.x,r.y-2,r.w,r.h);
+    g.restore();
   }
 }
-function nFlameStart(){
-  nFlameLoad();
-  if(N_FLAME.raf) return;
+function nFireStart(){
+  nFireLoad();
+  if(N_FIRE.raf) return;
+  try{ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return; }catch(e){}
   const step=now=>{
     const scr=$n('loginScreen');
-    if(!scr||scr.classList.contains('hidden')){ N_FLAME.raf=0; return; }
-    nFlameDraw($n('loginFlameL'),now);
-    nFlameDraw($n('loginFlameR'),now+300); /* desynced phase, named presentation choice */
-    N_FLAME.raf=requestAnimationFrame(step);
+    if(!scr||scr.classList.contains('hidden')){ N_FIRE.raf=0; return; }
+    if(!document.hidden&&now-N_FIRE.last>=33){ N_FIRE.last=now; nFireDraw(now); }
+    N_FIRE.raf=requestAnimationFrame(step);
   };
-  N_FLAME.raf=requestAnimationFrame(step);
+  N_FIRE.raf=requestAnimationFrame(step);
 }
-function nFlameStop(){ if(N_FLAME.raf) cancelAnimationFrame(N_FLAME.raf); N_FLAME.raf=0; }
+function nFireStop(){
+  if(N_FIRE.raf) cancelAnimationFrame(N_FIRE.raf); N_FIRE.raf=0;
+  const cv=$n('loginFire');
+  if(cv){ const g=cv.getContext('2d'); if(g) g.clearRect(0,0,cv.width,cv.height); }
+}
 /* ---- global hiscores ---- */
 async function nFetchGlobal(){
   try{
@@ -13389,17 +13470,27 @@ async function nFetchFriends(){
   nRenderFriends();
   return d;
 }
-function nFrRow(name,stateTxt,online,buttons){
-  const row=document.createElement('div'); row.className='frRow';
-  const nm=document.createElement('span'); nm.className='frName'; nm.textContent=name;
-  const st=document.createElement('span'); st.className='frState'+(online?' on':'');
-  st.textContent=stateTxt;
-  row.appendChild(nm); row.appendChild(st);
-  buttons.forEach(([label,fn])=>{
-    const b=document.createElement('button'); b.type='button'; b.className='frBtn';
-    b.textContent=label; b.addEventListener('click',fn); row.appendChild(b);
-  });
-  return row;
+/* Genuine 429/432 rendering: native geometry, script-created rows
+   in font 494, title font 496 #ff981f, switch icon and sprite-293
+   buttons from the defs. Left-click a friend messages them (the
+   client behaviour); right-click / long-press opens the client-
+   drawn Choose Option menu (no interface def exists for it). */
+function nFrText(el,text,font,color,center){
+  if(!el) return; el.innerHTML='';
+  if(typeof bfCanvas!=='function'){ el.textContent=text; return; }
+  const cv=bfCanvas(text,font,color,true);
+  if(center) cv.style.margin='0 auto';
+  el.appendChild(cv);
+}
+function nFrScale(){
+  const scr=$n('friendsScreen'), box=$n('frScale'), panel=$n('frPanel');
+  if(!scr||!box||!panel||scr.classList.contains('hidden')) return;
+  const opts=$n('frOpts'), who=$n('friendsWho');
+  const availH=scr.clientHeight-(opts?opts.offsetHeight:44)-(who?who.offsetHeight:0)-56;
+  const availW=scr.clientWidth-28;
+  const scale=Math.max(0.75,Math.min(2,availH/261,availW/190));
+  box.style.width=(190*scale)+'px'; box.style.height=(261*scale)+'px';
+  panel.style.transform='scale('+scale+')';
 }
 function nActivity(f){
   if(!f.online) return 'Offline';
@@ -13407,41 +13498,146 @@ function nActivity(f){
   if(f.state==='hub') return 'In hub'+(f.hero?', '+f.hero:'');
   return 'Online';
 }
+let nFrMenuAt=0;
+function nFrHideMenu(){ const m=$n('frMenu'); if(m) m.classList.add('hidden'); }
+function nFrShowMenu(x,y,options){
+  const m=$n('frMenu'); if(!m) return;
+  m.innerHTML='';
+  const head=document.createElement('div'); head.className='frMenuHead';
+  nFrText(head,'Choose Option',494,'#ff981f',false); m.appendChild(head);
+  options.forEach(([label,fn])=>{
+    const b=document.createElement('button'); b.type='button'; b.className='frMenuOpt';
+    b.setAttribute('role','menuitem'); b.setAttribute('aria-label',label);
+    nFrText(b,label,494,'#ffffff',false);
+    b.addEventListener('click',ev=>{ ev.stopPropagation(); nFrHideMenu(); fn(); });
+    m.appendChild(b);
+  });
+  m.classList.remove('hidden');
+  const mw=m.offsetWidth||130, mh=m.offsetHeight||90;
+  m.style.left=Math.max(0,Math.min(x,184-mw))+'px';
+  m.style.top=Math.max(0,Math.min(y,237-mh))+'px';
+  nFrMenuAt=Date.now();
+}
+function nFrRowEvents(row,name,menuOptions,onClick){
+  let pressT=null,longPressed=false;
+  const menuAt=ev=>{
+    const inner=$n('frInner'); if(!inner) return;
+    const r=inner.getBoundingClientRect(), sc=r.width/184||1;
+    const cx=(ev.clientX!=null?ev.clientX:r.left), cy=(ev.clientY!=null?ev.clientY:r.top);
+    nFrShowMenu((cx-r.left)/sc,(cy-r.top)/sc,menuOptions);
+  };
+  row.addEventListener('contextmenu',ev=>{ ev.preventDefault(); ev.stopPropagation(); menuAt(ev); });
+  row.addEventListener('pointerdown',ev=>{
+    if(ev.pointerType==='mouse'&&ev.button!==0) return;
+    longPressed=false;
+    clearTimeout(pressT);
+    pressT=setTimeout(()=>{ longPressed=true; menuAt(ev); },550);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(t=>
+    row.addEventListener(t,()=>clearTimeout(pressT)));
+  row.addEventListener('click',ev=>{
+    if(longPressed||Date.now()-nFrMenuAt<350){ longPressed=false; return; }
+    if(onClick) onClick(ev);
+  });
+}
+function nFrCell(row,text,x,w,color){
+  const c=document.createElement('div'); c.className='frCell';
+  c.style.left=x+'px'; c.style.width=w+'px';
+  nFrText(c,text,494,color,false);
+  row.appendChild(c);
+}
 function nRenderFriends(){
-  const who=$n('friendsWho'), fl=$n('friendsList'), il=$n('ignoreList');
-  if(!fl||!il) return;
+  const list=$n('frList'); if(!list) return;
+  const friendsMode=N.frMode!=='ignore';
   document.querySelectorAll('#friendsScreen [data-priv]').forEach(b=>
     b.classList.toggle('on',b.dataset.priv===N.privateMode));
   const pb=$n('profanityBtn');
   if(pb){ pb.textContent='Profanity filter: '+(N.profanity?'On':'Off');
     pb.classList.toggle('on',N.profanity); }
-  fl.innerHTML=''; il.innerHTML='';
-  if(!N.token){
-    if(who) who.textContent='Log in to use friends/chat.';
-    fl.innerHTML='<div class="frRow"><span class="frState">No account — Menu, then Account.</span></div>';
-    il.innerHTML='<div class="frRow"><span class="frState">No account — Menu, then Account.</span></div>';
-    return;
+  const who=$n('friendsWho');
+  if(who) who.textContent=(N.token&&N.username)?('Logged in as '+N.username+'.'):'';
+  nFrText($n('frTitle'),friendsMode?'Friends List':'Ignore List',496,'#ff981f',true);
+  const sw=$n('frSwitch'), swImg=$n('frSwitchImg');
+  if(swImg) swImg.src=friendsMode?'assets/ui/if-friends-1703.png':'assets/ui/if-ignore-1702.png';
+  if(sw){ const lab=friendsMode?'View Ignore List':'View Friends List';
+    sw.setAttribute('aria-label',lab); sw.title=lab; }
+  const heads=[$n('frHead0'),$n('frHead1'),$n('frHead2')];
+  if(friendsMode){
+    if(heads[0]){ heads[0].style.width='52px'; nFrText(heads[0],'Name',494,'#ff981f',false); }
+    if(heads[1]){ heads[1].classList.remove('hidden'); nFrText(heads[1],'World',494,'#ff981f',false); }
+    if(heads[2]){ heads[2].classList.remove('hidden'); nFrText(heads[2],'Activity',494,'#ff981f',false); }
+  }else{
+    if(heads[0]){ heads[0].style.width='150px'; nFrText(heads[0],'Name',494,'#ff981f',false); }
+    if(heads[1]) heads[1].classList.add('hidden');
+    if(heads[2]) heads[2].classList.add('hidden');
   }
-  if(who) who.textContent='Logged in as '+N.username+'.';
-  if(!N.friends.length)
-    fl.innerHTML='<div class="frRow"><span class="frState">No friends yet. Add one by username.</span></div>';
-  N.friends.forEach(f=>{
-    fl.appendChild(nFrRow(f.username,nActivity(f),!!f.online,[
-      ['Message',()=>{ nSetPmTarget(f.username,true);
-        $n('friendsScreen').classList.add('hidden'); }],
-      ['Remove',()=>nSocialMutate('/friends/remove',f.username)],
-      ['Ignore',()=>nSocialMutate('/ignore/add',f.username)],
-      ['Report',()=>nReport(f.username,null)]
-    ]));
-  });
-  const ig=[...N.ignores].sort();
-  if(!ig.length)
-    il.innerHTML='<div class="frRow"><span class="frState">Nobody ignored.</span></div>';
-  ig.forEach(name=>{
-    il.appendChild(nFrRow(name,'Ignored',false,[
-      ['Remove',()=>nSocialMutate('/ignore/remove',name)]
-    ]));
-  });
+  list.setAttribute('aria-label',friendsMode?'Friends list':'Ignore list');
+  const addB=$n('frAddBtn'), delB=$n('frDelBtn');
+  if(addB){ nFrText(addB,friendsMode?'Add Friend':'Add Name',494,'#ff981f',true);
+    addB.setAttribute('aria-label',friendsMode?'Add Friend':'Add Name'); }
+  if(delB){ nFrText(delB,friendsMode?'Del Friend':'Del Name',494,'#ff981f',true);
+    delB.setAttribute('aria-label',friendsMode?'Delete Friend':'Delete Name'); }
+  list.innerHTML='';
+  const empty=$n('frEmpty');
+  const showEmpty=lines=>{
+    if(!empty) return;
+    empty.innerHTML='';
+    lines.forEach(t=>{ const d=document.createElement('div'); nFrText(d,t,495,'#ffffff',true); empty.appendChild(d); });
+    empty.classList.remove('hidden');
+  };
+  if(empty) empty.classList.add('hidden');
+  if(!N.token){ showEmpty(['Log in to use','friends/chat.']); return; }
+  if(friendsMode){
+    const rows=N.friends.slice().sort((a,b)=>
+      ((b.online?1:0)-(a.online?1:0))||String(a.username).localeCompare(String(b.username)));
+    if(!rows.length){ showEmpty(['Your friends list','is empty.']); return; }
+    rows.forEach(f=>{
+      const row=document.createElement('div'); row.className='frRow2';
+      row.setAttribute('role','option'); row.title=f.username+' — '+nActivity(f);
+      nFrCell(row,f.username,0,52,'#ffffff');
+      nFrCell(row,f.online?'World 67':'Offline',52,52,f.online?'#00ff00':'#ff0000');
+      nFrCell(row,f.online?(f.state==='run'?'In a run':f.state==='hub'?'In hub':'Online'):'',104,46,'#ffff00');
+      nFrRowEvents(row,f.username,[
+        ['Message '+f.username,()=>{ nSetPmTarget(f.username,true);
+          $n('friendsScreen').classList.add('hidden'); }],
+        ['Remove friend',()=>nSocialMutate('/friends/remove',f.username)],
+        ['Ignore '+f.username,()=>nSocialMutate('/ignore/add',f.username)],
+        ['Report '+f.username,()=>nReport(f.username,null)]
+      ],()=>{ nSetPmTarget(f.username,true); $n('friendsScreen').classList.add('hidden'); });
+      list.appendChild(row);
+    });
+  }else{
+    const ig=[...N.ignores].sort();
+    if(!ig.length){ showEmpty(['Your ignore list','is empty.']); return; }
+    ig.forEach(name=>{
+      const row=document.createElement('div'); row.className='frRow2';
+      row.setAttribute('role','option'); row.title=name;
+      nFrCell(row,name,0,150,'#ffffff');
+      nFrRowEvents(row,name,[
+        ['Remove name',()=>nSocialMutate('/ignore/remove',name)],
+        ['Report '+name,()=>nReport(name,null)]
+      ],null);
+      list.appendChild(row);
+    });
+  }
+}
+function nFrPrompt(action){
+  const labels={'/friends/add':'Enter name of friend to add:',
+    '/friends/remove':'Enter name of friend to delete:',
+    '/ignore/add':'Enter name to add to ignore list:',
+    '/ignore/remove':'Enter name to delete from ignore list:'};
+  N._frPromptAction=action;
+  nFrText($n('frPromptLab'),labels[action]||'Enter name:',494,'#ffffff',false);
+  const box=$n('frPrompt'), inp=$n('frPromptInput');
+  if(box) box.classList.remove('hidden');
+  if(inp){ inp.value=''; setTimeout(()=>inp.focus(),30); }
+}
+function nFrPromptSubmit(){
+  const inp=$n('frPromptInput'), box=$n('frPrompt');
+  const v=inp?(inp.value||'').trim():'';
+  if(box) box.classList.add('hidden');
+  if(v&&N._frPromptAction) nSocialMutate(N._frPromptAction,v);
+  N._frPromptAction=null;
 }
 async function nSocialMutate(path,username){
   if(!N.token){ nGameLine('Log in to use friends/chat.'); return; }
@@ -13472,14 +13668,15 @@ async function nReport(username,messageId){
 let nFriendsTimer=null;
 function nOpenFriends(){
   const scr=$n('friendsScreen'); if(!scr) return;
+  N.frMode='friends';
   scr.classList.remove('hidden');
-  nRenderFriends();
+  nFrScale(); nRenderFriends();
   if(N.token) nFetchFriends().catch(()=>{});
   clearInterval(nFriendsTimer);
   nFriendsTimer=setInterval(()=>{
     if(scr.classList.contains('hidden')||document.hidden){ clearInterval(nFriendsTimer); return; }
     if(N.token) nFetchFriends().catch(()=>{});
-  },30000);
+  },15000);
 }
 /* ---- chat send routing ---- */
 function nSetPmTarget(name,focus){
@@ -13557,6 +13754,23 @@ async function nSendChat(body){
   on('loginOfflineBtn','click',nPlayOffline);
   on('loginFormOffline','click',nPlayOffline);
   on('loginCancelBtn','click',()=>nShowLogin('main'));
+  on('loginScoresBtn','click',ev=>{ ev.stopPropagation(); try{SFX.click();}catch(e){}
+    if(typeof openScoresPanel==='function') openScoresPanel();
+    else { const sc=$n('scoresScreen'); if(sc) sc.classList.remove('hidden');
+      if(typeof window.__scoresOpened==='function') window.__scoresOpened(); } });
+  const lvSlider=$n('loginVolSlider');
+  if(lvSlider){
+    lvSlider.addEventListener('pointerdown',ev=>ev.stopPropagation());
+    lvSlider.addEventListener('click',ev=>ev.stopPropagation());
+    lvSlider.addEventListener('input',ev=>{ ev.stopPropagation(); nLoginSetVol(Number(lvSlider.value)/100); });
+  }
+  const lmBtn=$n('loginMuteBtn');
+  if(lmBtn){
+    lmBtn.addEventListener('pointerdown',ev=>ev.stopPropagation());
+    lmBtn.addEventListener('click',ev=>{ ev.stopPropagation(); nLoginToggleMute(); });
+  }
+  try{ if(typeof AUD!=='undefined'&&AUD.musVol>0) nPrevVol=AUD.musVol; }catch(e){}
+  nLoginVolSync();
   on('loginForm','submit',nSubmitAuth);
   on('loginConfirmLoad','click',()=>{
     const c=N.confirmCloud; N.confirmCloud=null;
@@ -13575,18 +13789,23 @@ async function nSendChat(body){
   });
   on('btnFriends','click',nOpenFriends);
   on('btnFriendsClose','click',()=>{ $n('friendsScreen').classList.add('hidden'); });
-  on('friendAddBtn','click',()=>{
-    const v=($n('friendAddName').value||'').trim(); if(!v) return;
-    $n('friendAddName').value=''; nSocialMutate('/friends/add',v);
+  on('frSwitch','click',()=>{ try{SFX.click();}catch(e){}
+    N.frMode=N.frMode==='ignore'?'friends':'ignore'; nFrHideMenu(); nRenderFriends(); });
+  on('frAddBtn','click',()=>{ try{SFX.click();}catch(e){}
+    nFrPrompt(N.frMode==='ignore'?'/ignore/add':'/friends/add'); });
+  on('frDelBtn','click',()=>{ try{SFX.click();}catch(e){}
+    nFrPrompt(N.frMode==='ignore'?'/ignore/remove':'/friends/remove'); });
+  on('frPromptOk','click',nFrPromptSubmit);
+  on('frPromptCancel','click',()=>{ const b=$n('frPrompt'); if(b) b.classList.add('hidden'); N._frPromptAction=null; });
+  on('frPromptInput','keydown',ev=>{ ev.stopPropagation();
+    if(ev.key==='Enter') nFrPromptSubmit();
+    else if(ev.key==='Escape'){ const b=$n('frPrompt'); if(b) b.classList.add('hidden'); } });
+  document.addEventListener('click',ev=>{
+    const m=$n('frMenu');
+    if(m&&!m.classList.contains('hidden')&&!(ev.target&&ev.target.closest&&ev.target.closest('#frMenu')))
+      nFrHideMenu();
   });
-  on('ignoreAddBtn','click',()=>{
-    const v=($n('ignoreAddName').value||'').trim(); if(!v) return;
-    $n('ignoreAddName').value=''; nSocialMutate('/ignore/add',v);
-  });
-  ['friendAddName','ignoreAddName'].forEach(id=>{
-    on(id,'keydown',ev=>{ ev.stopPropagation();
-      if(ev.key==='Enter') $n(id==='friendAddName'?'friendAddBtn':'ignoreAddBtn').click(); });
-  });
+  window.addEventListener('resize',()=>{ try{ nFrScale(); }catch(e){} });
   document.querySelectorAll('#friendsScreen [data-priv]').forEach(b=>{
     b.addEventListener('click',async()=>{
       if(!N.token){ nGameLine('Log in to use friends/chat.'); return; }
@@ -13659,7 +13878,7 @@ async function nSendChat(body){
   window.__neon={state:()=>({loggedIn:!!N.token,username:N.username,dirty:N.dirty,
       pmTarget:N.pmTarget,privateMode:N.privateMode,profanity:N.profanity,
       friends:N.friends.length,ignores:[...N.ignores],hsMode:N.hsMode,
-      hsGlobal:N.hsGlobal?N.hsGlobal.length:null}),
+      hsGlobal:N.hsGlobal?N.hsGlobal.length:null,frMode:N.frMode}),
     showLogin:nShowLogin,logout:nLogout,push:()=>nPushSave(false),
     poll:()=>nPoll(),fetchGlobal:nFetchGlobal,openFriends:nOpenFriends};
 })();
