@@ -1224,6 +1224,8 @@
         <p id="hsScopeLabel">Varrock — Global hiscores</p>
         <div id="hsKindRow"><button class="sbtn on" id="hsKindVarrock">Varrock</button><button class="sbtn" id="hsKindWild">Wilderness</button></div>
         <div id="hsScopeRow"><button class="sbtn on" id="hsScopeGlobal">Global</button><button class="sbtn" id="hsScopeLocal">This device</button></div>
+        <p class="hsNote" id="hsStatus" role="status"></p>
+        <button class="btn small hidden" id="hsRetry" type="button">Retry global board</button>
         <div class="hsNameRow"><label for="hsName">Display name</label><input id="hsName" maxlength="12" value="Hero" autocomplete="off"><button class="btn small" id="hsNameBtn">Set name</button></div>
         <table id="hsTable"><thead><tr><th>Rank</th><th>Name</th><th>Time</th><th>Kills</th><th>Level</th><th>Outcome</th></tr></thead><tbody id="hsBody"></tbody></table>
         <p class="hsNote" id="hsEmpty">No finished runs yet.</p>
@@ -3630,6 +3632,9 @@ function spawnElite(){
 function spawnTick(dt){
   if(G.lootGrace>0) return;
   if(!G._dir) directorInit();
+  /* collision sidecar still loading at directorInit: retry placement
+     once it lands instead of running the whole run encounter-free */
+  if(!G._propsPlaced&&window.__colReady&&typeof placeProps==='function') placeProps();
   const t=G.time, D=G._dir;
   /* timeline events */
   for(const ev of RUN_EVENTS){
@@ -4622,9 +4627,11 @@ function drawMinimap(){
       else { mmx.fillStyle=['#ff0000','#ffff00','#ffffff','#00ff00'][frame]||'#fff'; mmx.fillRect(c[0]-1.5,c[1]-1.5,3,3); } };
     const simTile=(o)=>[ABX+w2sx(o.x),ABY-w2sz(o.y)];
     for(const l of G.loots){ const t=simTile(l); mdot(t[0],t[1],0); } /* ground items: red */
-    if(G.props) for(const pr of G.props){ if(pr.used) continue; const t=simTile(pr); mdot(t[0],t[1],1); } /* encounters: yellow */
     for(const e of G.enemies){ const t=simTile(e); mdot(t[0],t[1],1); } /* NPCs/monsters: yellow */
     for(const a of G.allies){ const t=simTile(a); mdot(t[0],t[1],3); } /* friendly: green */
+    /* encounters last (same genuine yellow dot): drawn before the
+       horde, their dots were painted over by monster dots */
+    if(G.props) for(const pr of G.props){ if(pr.used) continue; const t=simTile(pr); mdot(t[0],t[1],1); }
     /* local player: 3x3 white square at disc centre, drawn last (client) */
     mmx.fillStyle='#ffffff'; mmx.fillRect(Math.round(CX)-1,Math.round(CY)-1,3,3);
     mmx.restore();
@@ -6119,7 +6126,7 @@ function g3dSyncAll(cam){
         const gx=w2sx(pr.x), gz=w2sz(pr.y);
         const dx=gx-w2sx(P.x), dz=gz-w2sz(P.y);
         const d2=dx*dx+dz*dz;
-        pr._inst.obj.visible=d2<42*42; /* frustum/distance cull */
+        pr._inst.obj.visible=d2<55*55; /* distance cull, just past the visible ground edge */
         if(pr._inst.obj.visible){
           pr._inst.obj.position.set(gx,propSeatY(pr),gz);
           /* genuine loc animation (brazier flame 3107, bonfire 6853):
@@ -11300,7 +11307,18 @@ const RARE_SHRINES=[
    across the footprint corners is small enough that the prop
    neither floats nor buries a corner. No random fallback into
    walls/water: if the map cannot fit a prop honestly, that prop
-   simply does not spawn (count logged). */
+   simply does not spawn (count logged).
+   Distribution (owner report 2026-12-18, "chests/totems no longer
+   visible"): uniform scatter over the whole 165-tile BFS disc put
+   ~1 prop per 600 reachable Varrock tiles (~1 per 1,180 in the
+   Wilderness), none within 12 tiles of spawn — a full screen of
+   horde usually held zero encounters, at native scale. Placement
+   is now stratified by BFS-distance ring from spawn with quotas
+   (6 in the first 8–20 tiles, the rest spread outward), so
+   encounters are actually met during a run while still covering
+   the map; every acceptance rule above is unchanged, and a prop
+   whose ring has no honest spot falls back to the full candidate
+   set before it is dropped. */
 function placeProps(){
   G.props=[];
   const total=G.runKind==='wild'?60:45;
@@ -11319,21 +11337,31 @@ function placeProps(){
     if(window.console) console.warn('props: collision not ready, no encounters placed');
     return;
   }
+  G._propsPlaced=true;
   const pt=simToTile(G.P.x,G.P.y);
   const bfs=colBFS(pt.tx,pt.ty,{buf:1,maxDist:170});
+  const shuffle=a=>{ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; };
   const cand=[];
   for(let i=0;i<bfs.dist.length;i++){ const d=bfs.dist[i];
-    if(d>=12&&d<=165) cand.push(i); }
-  for(let i=cand.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=cand[i]; cand[i]=cand[j]; cand[j]=t; }
+    if(d>=8&&d<=165) cand.push(i); }
+  shuffle(cand);
+  /* ring quotas by BFS distance from spawn (see header) */
+  const bands=(G.runKind==='wild'
+    ? [[8,20,6],[20,40,16],[40,70,18],[70,110,13],[110,166,7]]
+    : [[8,20,6],[20,40,12],[40,70,13],[70,105,9],[105,166,5]]);
+  const bandCand=bands.map(([lo,hi])=>shuffle(cand.filter(i=>bfs.dist[i]>=lo&&bfs.dist[i]<hi)));
+  { let qi=0;
+    for(let b=0;b<bands.length;b++) for(let n=0;n<bands[b][2]&&qi<queue.length;n++) queue[qi++].band=b;
+    while(qi<queue.length) queue[qi++].band=bands.length-1; }
   const roofTile=(tx,ty)=>!!(typeof ROOF!=='undefined'&&ROOF&&ROOF.tile&&ROOF.tile.has(tx+','+ty));
   const reach=(tx,ty)=>{ const ix=tx-COL.x0, iy=ty-COL.y0;
     return ix>=0&&iy>=0&&ix<COL.w&&iy<COL.h&&bfs.dist[iy*COL.w+ix]>=0; };
   const placed=[];
-  const tryPlace=(item,minGap,maxSlope)=>{
+  const tryPlace=(item,minGap,maxSlope,candList)=>{
     const def=item.def;
     const rot=Math.floor(Math.random()*4)*(Math.PI/2);
     const foot=propFoot(def.key,rot), fw=foot.fw, fh=foot.fh;
-    for(const i of cand){
+    for(const i of candList){
       const tx=COL.x0+(i%COL.w), ty=COL.y0+((i/COL.w)|0); /* footprint origin (SW tile) */
       let ok=true;
       for(let dx=0;dx<fw&&ok;dx++) for(let dy=0;dy<fh&&ok;dy++){
@@ -11360,19 +11388,22 @@ function placeProps(){
       placed.push({cx:cx,cy:cy});
       G.props.push({x:c.x,y:c.y,tx:tx,ty:ty,fw:fw,fh:fh,verb:foot.verb,
         key:def.key,openKey:def.openKey||def.key,name:def.name,
-        kind:item.kind,def:def,used:false,rot:rot,t:rand(0,6)});
+        kind:item.kind,def:def,used:false,rot:rot,t:rand(0,6),dist:bfs.dist[i]});
       return true;
     }
     return false;
   };
   let missed=0;
   for(const item of queue){
-    if(tryPlace(item,9,0.35)) continue;
-    if(tryPlace(item,7,0.55)) continue;
-    if(tryPlace(item,5,0.85)) continue;
+    const ring=bandCand[item.band||0]||cand;
+    if(tryPlace(item,9,0.35,ring)) continue;
+    if(tryPlace(item,7,0.55,ring)) continue;
+    if(tryPlace(item,7,0.55,cand)) continue;
+    if(tryPlace(item,5,0.85,cand)) continue;
     missed++;
   }
-  if(window.console) console.info('props placed '+G.props.length+'/'+total+(missed?' ('+missed+' no honest spot)':''));
+  if(window.console){ const bc=bands.map(([lo,hi])=>G.props.filter(p=>p.dist>=lo&&p.dist<hi).length);
+    console.info('props placed '+G.props.length+'/'+total+' by ring '+bc.join('/')+(missed?' ('+missed+' no honest spot)':'')); }
   if(typeof chat==='function') chat('The realm is scattered with chests, graves, shrines and totems — yellow dots on the minimap. Touch a totem to choose one of three gifts.','#ffd75e');
 }
 /* ---- opening lootables: random drop, no choice ---- */
@@ -11465,7 +11496,7 @@ function propStandDest(pr){
 /* verification hook: prop census + totem buff application */
 window.__props={
   list:()=>(G&&G.props?G.props:[]).map(pr=>({key:pr.key,name:pr.name,kind:pr.kind,used:pr.used,
-    tx:pr.tx,ty:pr.ty,fw:pr.fw,fh:pr.fh,rot:pr.rot,seatY:propSeatY(pr),
+    tx:pr.tx,ty:pr.ty,fw:pr.fw,fh:pr.fh,rot:pr.rot,dist:pr.dist,seatY:propSeatY(pr),
     scale:pr._inst?pr._inst.obj.scale.x:null,visible:pr._inst?pr._inst.obj.visible:null})),
   buffs:()=>TOTEM_BUFFS.map(b=>b.id),
   applyBuff:id=>{ const b=TOTEM_BUFFS.find(x=>x.id===id); if(!b) return false; b.apply(); return true; },
@@ -13155,6 +13186,7 @@ const N={
   profanity:lsGet('rs_profanity_filter')!=='0',
   anonTok:null, anonExp:0,
   hsMode:'global', hsGlobal:null, hsGlobalErr:false, hsGlobalByKind:{},
+  hsLoading:false, hsFetchSeq:0,
   seenMsg:new Set(), seenChan:new Set(), backfilled:false,
   pollTimer:null, pollFails:0, lastStateKey:'', sessionExpiredSaid:false,
   loginMode:'main', loginBusy:false, frMode:'friends', confirmCloud:null, chatHintSaid:false
@@ -13172,8 +13204,13 @@ async function nFetch(url,opts){
   const ctl=(typeof AbortController!=='undefined')?new AbortController():null;
   const to=ctl?setTimeout(()=>ctl.abort(),15000):null;
   try{
+    /* content-type only when there is a body: stamping it on GETs
+       turns simple requests into preflighted ones for no benefit.
+       Bearer tokens only, never cookies — say so explicitly. */
+    const headers=Object.assign({},opts.headers||{});
+    if(opts.body!=null&&!headers['content-type']) headers['content-type']='application/json';
     const r=await fetch(url,{method:opts.method||'GET',
-      headers:Object.assign({'content-type':'application/json'},opts.headers||{}),
+      headers:headers, credentials:'omit',
       body:opts.body!=null?JSON.stringify(opts.body):undefined,
       signal:ctl?ctl.signal:undefined});
     let data=null; try{ data=await r.json(); }catch(e){}
@@ -13196,10 +13233,13 @@ function nSessionExpired(){
   if(!N.sessionExpiredSaid){ N.sessionExpiredSaid=true;
     try{ chat('Your session has expired. Log in again from Menu, then Account.','#ff9d5c'); }catch(e){} }
 }
-async function nAnonToken(){
-  if(N.anonTok&&Date.now()<N.anonExp-30000) return N.anonTok;
+async function nAnonToken(force){
+  if(!force&&N.anonTok&&Date.now()<N.anonExp-30000) return N.anonTok;
   const d=await nFetch(NEON.auth+'/token/anonymous',{});
-  N.anonTok=d.token; N.anonExp=(d.expires_at?d.expires_at*1000:Date.now()+3600000);
+  if(!d||typeof d.token!=='string'||!d.token) throw new Error('anon_token_missing');
+  N.anonTok=d.token;
+  N.anonExp=(typeof d.expires_at==='number')?d.expires_at*1000
+    :(Date.parse(d.expires_at)||Date.now()+3600000);
   return N.anonTok;
 }
 /* ---- link rule (client pre-check; server is authoritative) ---- */
@@ -13571,14 +13611,38 @@ function nHsKind(){ return (typeof HS!=='undefined'&&HS.kind==='wilderness')?'wi
 function nHsKindLabel(){ return nHsKind()==='wilderness'?'Wilderness':'Varrock'; }
 async function nFetchGlobal(){
   const kind=nHsKind();
-  try{
-    const tok=await nAnonToken();
-    const rows=await nFetch(NEON.data+'/hiscores?select=name,hero,victories,survival_seconds,kills,level,created_at,run_kind&run_kind=eq.'+kind+'&order=victories.desc,survival_seconds.desc,kills.desc&limit=100',
-      {headers:{authorization:'Bearer '+tok}});
-    N.hsGlobalByKind[kind]=Array.isArray(rows)?rows.filter(r=>(r.run_kind||'varrock')===kind):[];
-    if(nHsKind()===kind){ N.hsGlobal=N.hsGlobalByKind[kind]; N.hsGlobalErr=false; }
-  }catch(e){ if(nHsKind()===kind) N.hsGlobalErr=true; }
+  const seq=++N.hsFetchSeq;
+  N.hsLoading=true;
+  nHsRender(); /* loading state is on screen before any await */
+  let lastErr=null, forceTok=false;
+  for(let attempt=0;attempt<3;attempt++){
+    if(attempt) await new Promise(r=>setTimeout(r,attempt===1?600:1500));
+    if(seq!==N.hsFetchSeq) return; /* a newer fetch owns the panel */
+    try{
+      const tok=await nAnonToken(forceTok); forceTok=false;
+      const rows=await nFetch(NEON.data+'/hiscores?select=name,hero,victories,survival_seconds,kills,level,created_at,run_kind&run_kind=eq.'+kind+'&order=victories.desc,survival_seconds.desc,kills.desc&limit=100',
+        {headers:{authorization:'Bearer '+tok}});
+      if(!Array.isArray(rows)) throw new Error('hiscores_bad_shape');
+      N.hsGlobalByKind[kind]=rows.filter(r=>(r.run_kind||'varrock')===kind);
+      if(seq!==N.hsFetchSeq) return;
+      N.hsLoading=false;
+      if(nHsKind()===kind){ N.hsGlobal=N.hsGlobalByKind[kind]; N.hsGlobalErr=false; }
+      nHsRender(); /* panel updates the moment the fetch lands */
+      return;
+    }catch(e){
+      lastErr=e;
+      if(e&&e.status===401){ N.anonTok=null; N.anonExp=0; forceTok=true; }
+    }
+  }
+  if(seq!==N.hsFetchSeq) return;
+  N.hsLoading=false;
+  if(nHsKind()===kind) N.hsGlobalErr=true;
+  try{ console.warn('global hiscores fetch failed:',lastErr&&lastErr.message); }catch(e){}
   nHsRender();
+}
+function nHsStatus(msg,showRetry){
+  const st=$n('hsStatus'); if(st){ st.textContent=msg||''; st.style.display=msg?'':'none'; }
+  const rb=$n('hsRetry'); if(rb) rb.classList.toggle('hidden',!showRetry);
 }
 function nHsRender(){
   const label=$n('hsScopeLabel');
@@ -13589,6 +13653,8 @@ function nHsRender(){
   N.hsGlobal=N.hsGlobalByKind[nHsKind()]||null;
   if(N.hsMode==='global'&&N.hsGlobal){
     if(label) label.textContent=nHsKindLabel()+' — Global hiscores';
+    nHsStatus(N.hsLoading?'Refreshing the global board…'
+      :(N.hsGlobalErr?'Could not refresh — showing the last loaded global board.':''),false);
     const tb=$n('hsBody'); if(!tb) return;
     tb.innerHTML='';
     const me=(N.username||(typeof HS!=='undefined'?HS.name:'')).toLowerCase();
@@ -13607,10 +13673,33 @@ function nHsRender(){
     const inp=$n('hsName'); if(inp&&document.activeElement!==inp&&typeof HS!=='undefined') inp.value=HS.name;
     return;
   }
-  if(label) label.textContent=nHsKindLabel()+' — '+((N.hsMode==='global'&&N.hsGlobalErr)
-    ? 'Local scores (offline)' : 'This device');
+  if(N.hsMode==='global'&&!N.hsGlobalErr){
+    /* global is the default view: until the fetch lands (or truly
+       fails) the panel says it is loading — it never quietly shows
+       this device's rows under a Global tab */
+    if(label) label.textContent=nHsKindLabel()+' — Global hiscores';
+    const tb=$n('hsBody'); if(tb) tb.innerHTML='';
+    const em=$n('hsEmpty'); if(em){ em.style.display='';
+      em.textContent='Loading the global '+nHsKindLabel()+' board…'; }
+    nHsStatus('Loading global hiscores…',false);
+    const inp=$n('hsName'); if(inp&&document.activeElement!==inp&&typeof HS!=='undefined') inp.value=HS.name;
+    /* cache cleared under an open panel (run just posted): refetch
+       rather than sit on Loading forever */
+    const scr=$n('scoresScreen');
+    if(!N.hsLoading&&scr&&!scr.classList.contains('hidden'))
+      setTimeout(()=>{ if(N.hsMode==='global'&&!N.hsLoading&&!N.hsGlobalByKind[nHsKind()]) nFetchGlobal(); },0);
+    return;
+  }
+  /* This device tab, or global genuinely unreachable after retries:
+     local rows, labelled as what they are */
   if(typeof window.__hsRenderLocal==='function') window.__hsRenderLocal();
-  if(label&&N.hsMode==='global'&&N.hsGlobalErr) label.textContent=nHsKindLabel()+' — Local scores (offline)';
+  if(N.hsMode==='global'){
+    if(label) label.textContent=nHsKindLabel()+' — Global unavailable';
+    nHsStatus('The global board could not be reached — showing this device\'s scores instead.',true);
+  }else{
+    if(label) label.textContent=nHsKindLabel()+' — This device';
+    nHsStatus('',false);
+  }
 }
 async function nSubmitGlobal(rec){
   /* Authenticated submission only (backend v2): the function takes
@@ -14081,13 +14170,16 @@ async function nSendChat(body){
   /* hiscores: fetch on open only, never polled — openScoresPanel calls
      this for every entry point (Menu, scoreboards, north-wall board) */
   window.__scoresOpened=()=>{
-    /* default board = current run's map, else the last run's (HS.kind
-       is set at run start and on record, and persisted) */
+    /* Global is the default view on every open; default board =
+       current run's map, else the last run's (HS.kind is set at
+       run start and on record, and persisted) */
+    N.hsMode='global';
     if(typeof G!=='undefined'&&G&&!G.hub&&G.runKind&&typeof hsSetKind==='function')
       hsSetKind(G.runKind==='wild'?'wilderness':'varrock');
-    if(N.hsMode==='global') nFetchGlobal(); else nHsRender();
+    nFetchGlobal();
   };
   on('hsScopeGlobal','click',()=>{ N.hsMode='global'; nFetchGlobal(); });
+  on('hsRetry','click',()=>{ try{SFX.click();}catch(e){} N.hsMode='global'; N.hsGlobalErr=false; nFetchGlobal(); });
   on('hsScopeLocal','click',()=>{ N.hsMode='local'; nHsRender(); });
   const hsKindPick=k=>{ if(typeof hsSetKind==='function') hsSetKind(k);
     try{SFX.click();}catch(e){}
@@ -14147,7 +14239,8 @@ async function nSendChat(body){
   window.__neon={state:()=>({loggedIn:!!N.token,username:N.username,dirty:N.dirty,
       pmTarget:N.pmTarget,privateMode:N.privateMode,profanity:N.profanity,
       friends:N.friends.length,ignores:[...N.ignores],hsMode:N.hsMode,
-      hsGlobal:N.hsGlobal?N.hsGlobal.length:null,frMode:N.frMode}),
+      hsGlobal:N.hsGlobal?N.hsGlobal.length:null,hsLoading:N.hsLoading,
+      hsGlobalErr:N.hsGlobalErr,frMode:N.frMode}),
     showLogin:nShowLogin,logout:nLogout,push:()=>nPushSave(false),
     poll:()=>nPoll(),fetchGlobal:nFetchGlobal,openFriends:nOpenFriends};
 })();
