@@ -1095,8 +1095,9 @@
   #frOpts .sbtn{margin:0;}
   #frOpts .sbtn.on{color:var(--yellow);filter:brightness(1.3);}
   #friendsWho{text-align:center;margin:0;font-size:13px;color:var(--parch);text-shadow:1px 1px 0 #000;}
-  #hsScopeRow{display:flex;gap:6px;justify-content:center;margin:2px 0 8px;}
-  #hsScopeRow .sbtn.on{color:var(--yellow);filter:brightness(1.3);}
+  #hsScopeRow,#hsKindRow{display:flex;gap:6px;justify-content:center;margin:2px 0 8px;flex-wrap:wrap;}
+  #hsKindRow{margin-bottom:4px;}
+  #hsScopeRow .sbtn.on,#hsKindRow .sbtn.on{color:var(--yellow);filter:brightness(1.3);}
   #hsScopeLabel{color:var(--gold);font-weight:700;font-size:13px;text-shadow:1px 1px 0 #000;margin:0 0 4px;}
   /* Cyan split-PM lines above the chatbox (OSRS private split chat):
      genuine font 495 cyan with shadow, clickable to reply, no fade
@@ -1220,12 +1221,13 @@
       <button class="btn small" id="btnCodexStart">View the Codex (how the systems map to RogueScape)</button>
       <div id="hiscorePanel">
         <h3 class="hsTitle">Hiscores</h3>
-        <p id="hsScopeLabel">Global hiscores</p>
+        <p id="hsScopeLabel">Varrock — Global hiscores</p>
+        <div id="hsKindRow"><button class="sbtn on" id="hsKindVarrock">Varrock</button><button class="sbtn" id="hsKindWild">Wilderness</button></div>
         <div id="hsScopeRow"><button class="sbtn on" id="hsScopeGlobal">Global</button><button class="sbtn" id="hsScopeLocal">This device</button></div>
         <div class="hsNameRow"><label for="hsName">Display name</label><input id="hsName" maxlength="12" value="Hero" autocomplete="off"><button class="btn small" id="hsNameBtn">Set name</button></div>
         <table id="hsTable"><thead><tr><th>Rank</th><th>Name</th><th>Time</th><th>Kills</th><th>Level</th><th>Outcome</th></tr></thead><tbody id="hsBody"></tbody></table>
         <p class="hsNote" id="hsEmpty">No finished runs yet.</p>
-        <p class="hsNote">Victories rank first, then longest survival, then most kills. Logged-in finished runs post to the global board under your account name; offline runs stay on this device's board.</p>
+        <p class="hsNote">Victories rank first, then longest survival, then most kills. Varrock and Wilderness runs rank on separate boards. Logged-in finished runs post to that run's global board under your account name; offline runs stay on this device's board.</p>
       </div>
     </div>
   </div>
@@ -4806,7 +4808,15 @@ function victory(){
    server to share scores between devices, and the panel says so. */
 const HS_ENEMY_NAMES_WILD={}; for(const k in WILD_ENEMIES) HS_ENEMY_NAMES_WILD[k]=WILD_ENEMIES[k].name;
 const HS_ENEMY_NAMES={chicken:'Chicken',rat:'Giant rat',goblin:'Goblin',cow:'Cow',spider:'Spider',skeleton:'Skeleton',zombie:'Zombie',wolf:'Wolf',hillgiant:'Hill giant',mossgiant:'Moss giant',blackknight:'Black Knight',lesserdemon:'Lesser demon',greaterdemon:'Greater demon',kbd:'King Black Dragon',skeletonAlly:'Skeleton',wolfAlly:'Wolf'};
-const HS={key:'osrs-roguelike-hiscores-v1',nameKey:'osrs-roguelike-name-v1',list:[],name:'Hero'};
+const HS={key:'osrs-roguelike-hiscores-v1',nameKey:'osrs-roguelike-name-v1',kindKey:'rs_hs_kind',list:[],name:'Hero',kind:'varrock'};
+try{ const _hk=localStorage.getItem(HS.kindKey); if(_hk==='wilderness'||_hk==='varrock') HS.kind=_hk; }catch(e){}
+function hsKindLabel(k){ return k==='wilderness'?'Wilderness':'Varrock'; }
+function hsSetKind(k){ HS.kind=(k==='wilderness')?'wilderness':'varrock';
+  try{ localStorage.setItem(HS.kindKey,HS.kind); }catch(e){}
+  const vb=$('hsKindVarrock'), wb=$('hsKindWild');
+  if(vb) vb.classList.toggle('on',HS.kind==='varrock');
+  if(wb) wb.classList.toggle('on',HS.kind==='wilderness');
+  return HS.kind; }
 function hsSort(){ HS.list.sort((a,b)=>((b.win?1:0)-(a.win?1:0))||(b.time-a.time)||(b.kills-a.kills)); }
 /* Hiscores storage seam: ALL board persistence flows through this one
    interface — submit(record) + fetchTop(). The localStorage
@@ -4819,10 +4829,15 @@ const HS_STORE={
     if(rec&&rec.id&&a.some(e=>e.id===rec.id)) return true;
     a.push(rec);
     a.sort((x,y)=>((y.win?1:0)-(x.win?1:0))||(y.time-x.time)||(y.kills-x.kills));
-    try{ localStorage.setItem(HS.key,JSON.stringify(a.slice(0,10))); return true; }catch(e){ return false; }
+    /* top 10 PER BOARD: a Wilderness run can never evict a Varrock
+       entry (or the reverse) */
+    const kept=[]; const perKind={varrock:0,wilderness:0};
+    for(const e of a){ const k=e.kind==='wilderness'?'wilderness':'varrock';
+      if(perKind[k]<10){ kept.push(e); perKind[k]++; } }
+    try{ localStorage.setItem(HS.key,JSON.stringify(kept)); return true; }catch(e){ return false; }
   },
   fetchTop(){
-    try{ const raw=localStorage.getItem(HS.key); if(raw){ const a=JSON.parse(raw); if(Array.isArray(a)) return a.filter(e=>e&&typeof e.time==='number'&&isFinite(e.time)).map(e=>({id:String(e.id||''),name:String(e.name||'Hero').slice(0,12),time:Math.max(0,Math.floor(e.time)),kills:Math.max(0,e.kills|0),lvl:Math.max(1,e.lvl|0),win:!!e.win,outcome:String(e.outcome||'')})); } }catch(e){}
+    try{ const raw=localStorage.getItem(HS.key); if(raw){ const a=JSON.parse(raw); if(Array.isArray(a)) return a.filter(e=>e&&typeof e.time==='number'&&isFinite(e.time)).map(e=>({id:String(e.id||''),name:String(e.name||'Hero').slice(0,12),time:Math.max(0,Math.floor(e.time)),kills:Math.max(0,e.kills|0),lvl:Math.max(1,e.lvl|0),win:!!e.win,kind:(e.kind==='wilderness'||/\(Wilderness\)/.test(String(e.outcome||'')))?'wilderness':'varrock',outcome:String(e.outcome||'').replace(/ \(Wilderness\)$/,'')})); } }catch(e){}
     return [];
   }
 };
@@ -4831,29 +4846,35 @@ function hsSave(){ try{ localStorage.setItem(HS.nameKey,HS.name); }catch(e){} }
 function hsRecord(victory){
   if(!G||!G.P) return null;
   const P=G.P;
-  const e={id:Date.now()+''+Math.floor(Math.random()*1e6),name:HS.name||'Hero',time:Math.floor(G.time||0),kills:P.kills|0,lvl:P.lvl|0,win:!!victory,outcome:(victory?'Victory':('Slain by '+(G.lastHitBy||'the horde')))+(G.runKind==='wild'?' (Wilderness)':'')};
+  const kind=(G.runKind==='wild')?'wilderness':'varrock';
+  hsSetKind(kind); /* the board opens on the run you just finished */
+  const e={id:Date.now()+''+Math.floor(Math.random()*1e6),name:HS.name||'Hero',time:Math.floor(G.time||0),kills:P.kills|0,lvl:P.lvl|0,win:!!victory,kind:kind,outcome:(victory?'Victory':('Slain by '+(G.lastHitBy||'the horde')))};
   HS_STORE.submit(e);
   HS.list=HS_STORE.fetchTop(); hsSort(); hsRender();
   return e;
 }
 function hsRender(){
   const tb=$('hsBody'); if(!tb) return;
+  hsSetKind(HS.kind);
+  const label=$('hsScopeLabel'); if(label) label.textContent=hsKindLabel(HS.kind)+' — This device';
+  const rows=HS.list.filter(e=>(e.kind||'varrock')===HS.kind);
   tb.innerHTML='';
-  const best=HS.list.find(e=>e.name===HS.name);
-  HS.list.forEach((e,i)=>{
+  const best=rows.find(e=>e.name===HS.name);
+  rows.forEach((e,i)=>{
     const tr=document.createElement('tr'); if(best&&e.id===best.id) tr.className='hsBest';
     [String(i+1),e.name,fmtTime(e.time),String(e.kills),String(e.lvl),e.outcome].forEach(c=>{ const td=document.createElement('td'); td.textContent=c; tr.appendChild(td); });
     tb.appendChild(tr);
   });
-  const em=$('hsEmpty'); if(em) em.style.display=HS.list.length?'none':'';
+  const em=$('hsEmpty'); if(em){ em.style.display=rows.length?'none':''; em.textContent='No finished '+hsKindLabel(HS.kind)+' runs yet.'; }
   const inp=$('hsName'); if(inp&&document.activeElement!==inp) inp.value=HS.name;
 }
 function hsSetName(n){ HS.name=String(n||'').trim().slice(0,12)||'Hero'; hsSave(); hsRender(); }
-window.__hiscores={record:v=>hsRecord(!!v),list:()=>HS.list.slice(),name:()=>HS.name,setName:n=>hsSetName(n),clear:()=>{ try{ localStorage.setItem(HS.key,'[]'); }catch(e){} HS.list=[]; hsRender(); },store:HS_STORE};
+window.__hiscores={record:v=>hsRecord(!!v),list:()=>HS.list.slice(),kind:()=>HS.kind,setKind:k=>{ hsSetKind(k); hsRender(); },name:()=>HS.name,setName:n=>hsSetName(n),clear:()=>{ try{ localStorage.setItem(HS.key,'[]'); }catch(e){} HS.list=[]; hsRender(); },store:HS_STORE};
 hsLoad();
 try{ const _pr=localStorage.getItem('rs-pending-run');
   if(_pr){ localStorage.removeItem('rs-pending-run');
-    HS_STORE.submit({id:'abandoned-'+Date.now(),name:HS.name||'Hero',time:0,kills:0,lvl:1,win:false,outcome:'Abandoned'});
+    let _pk='varrock'; try{ const _pj=JSON.parse(_pr); if(_pj&&_pj.kind==='wilderness') _pk='wilderness'; }catch(e){}
+    HS_STORE.submit({id:'abandoned-'+Date.now(),name:HS.name||'Hero',time:0,kills:0,lvl:1,win:false,kind:_pk,outcome:'Abandoned'});
     HS.list=HS_STORE.fetchTop(); hsSort(); }
 }catch(e){}
 { const b=$('hsNameBtn'); if(b) b.onclick=()=>{ hsSetName(($('hsName')||{}).value); SFX.click(); };
@@ -6097,8 +6118,16 @@ function g3dSyncAll(cam){
       if(pr._inst){
         const gx=w2sx(pr.x), gz=w2sz(pr.y);
         const dx=gx-w2sx(P.x), dz=gz-w2sz(P.y);
-        pr._inst.obj.visible=(dx*dx+dz*dz)<42*42; /* frustum/distance cull */
-        if(pr._inst.obj.visible) pr._inst.obj.position.set(gx,groundH(gx,gz),gz);
+        const d2=dx*dx+dz*dz;
+        pr._inst.obj.visible=d2<42*42; /* frustum/distance cull */
+        if(pr._inst.obj.visible){
+          pr._inst.obj.position.set(gx,propSeatY(pr),gz);
+          /* genuine loc animation (brazier flame 3107, bonfire 6853):
+             the exported sequences were never played before, so the
+             flames sat in their unposed base pose */
+          const pd=propDef(wantKey);
+          if(pd&&pd.anim>0&&d2<26*26&&entSeq(pd.anim)) entPose(pr._inst,pd.anim,G.time+pr.t,true);
+        }
       }
     }
   }
@@ -6383,6 +6412,8 @@ async function startRun3D(hero,kind){ kind=(kind==='wild')?'wild':'varrock';
     let started=false;
     try{ newGame(hero); started=true; }catch(e){ try{ newGame(hero); started=true; }catch(e2){} }
     if(G){ G.mode='3d'; G.runKind=kind; G.area=kind==='wild'?'wilderness':'varrock';
+      try{ localStorage.setItem('rs-pending-run',JSON.stringify({t:Date.now(),hero:hero.id,kind:kind==='wild'?'wilderness':'varrock'})); }catch(e){}
+      if(typeof hsSetKind==='function') hsSetKind(kind==='wild'?'wilderness':'varrock');
       if(kind==='wild'){ const sp=tileCenterSim(3130,3630); G.P.x=sp.x; G.P.y=sp.y; }
       else { G.P.x=G3D_PLAYER_SPAWN.x; G.P.y=G3D_PLAYER_SPAWN.y; } }
     cv.style.display='none';
@@ -6472,6 +6503,21 @@ function g3dTapToGround(clientX,clientY){
     }
     hubShowHover(null);
   }
+  /* Run encounters: tapping the genuine chest/totem/shrine model is
+     an interact click — red cross, uptext flash, walk to the
+     footprint's stand tile; propTick triggers at the footprint
+     edge on arrival (or immediately if already in range). */
+  if(!G.hub&&G.props&&typeof propPickRay==='function'){
+    const pr=propPickRay(rc);
+    if(pr){
+      const dest=propStandDest(pr);
+      g3dSetDest(dest.x,dest.y);
+      g3dShowMarker(pr.x,pr.y,'act');
+      if(typeof hubShowHover==='function')
+        hubShowHover({key:'prop:'+pr.tx+','+pr.ty,action:pr.verb||'Touch',label:pr.name,more:0},1600);
+      return;
+    }
+  }
   const o=rc.ray.origin, d=rc.ray.direction;
   if(Math.abs(d.y)<1e-6) return;
   /* Intersect the ray with the TRUE terrain surface, not a flat
@@ -6498,7 +6544,7 @@ function g3dTapToGround(clientX,clientY){
   let kind='move', mx=gx, my=gy;
   if(G.enemies) for(const e of G.enemies){ if(Math.hypot(e.x-gx,e.y-gy)<e.r+14){ kind='act'; mx=e.x; my=e.y; break; } }
   if(kind==='move'&&G.loots) for(const l of G.loots){ if(Math.hypot(l.x-gx,l.y-gy)<26){ kind='act'; mx=l.x; my=l.y; break; } }
-  if(kind==='move'&&G.props) for(const pr of G.props){ if(!pr.used&&Math.hypot(pr.x-gx,pr.y-gy)<34){ kind='act'; mx=pr.x; my=pr.y; gx=pr.x; gy=pr.y; break; } }
+  if(kind==='move'&&G.props) for(const pr of G.props){ if(!pr.used&&propEdgeDist(pr,gx,gy)<TILE_SIM*0.6){ kind='act'; mx=pr.x; my=pr.y; const dest=propStandDest(pr); gx=dest.x; gy=dest.y; break; } }
   g3dSetDest(gx,gy);
   g3dShowMarker(mx,my,kind);
 }
@@ -10948,30 +10994,80 @@ function takeBlessing(o){
    Faithful Death Must Die structure: scattered world encounters.
    Lootables (chests, ancient chests, graves, coffins) open into a
    random item drop on the ground — no choice screen; some hold
-   nothing, a few are cursed. Permanent shrines/totems grant a small
-   stacking run-long buff on touch, no choice. Rare shrines offer
-   2-4 options with DMD costs/tradeoffs and a reject. Temporary
-   placed shrines grant a distinct 30s buff. Objects are genuine
-   OSRS locs exported from the rev242 cache (props fragment):
-   Deadman Supply Chest 33115/31583, Barrows chest 20723/20724,
-   Closed/Open chest 375/378 + Varrock 5108/5109, Coffin 398,
-   Large grave 406, Tombstone 402, Mage Arena god statues
-   2873/2874/2875, Chaos altar 411, Altar 409, ent totems
-   57103-57106, Totem Pole 870, Brazier 27361, Bonfire 29300,
-   Well 878, Fountain 879, Obelisk of Air 2152, Anvil 2031,
-   Clovers 49935, Shrine 30851. Hero pray 645 / open 536 seqs. */
-const PROP_SCALE={chestDmm:0.32,chestDmmOpen:0.55,chestBarrows:1,chestBarrowsOpen:1,
-  chestWorld:1,chestWorldOpen:1,chestVarrock:1.15,chestVarrockOpen:1.15,coffin:1,grave:0.8,
-  tombstone:0.9,statueSara:1,statueZam:1,statueGuthix:1,altarChaos:1,altar:1,totem1:1.4,
-  totem2:1.4,totem3:1.4,totem4:1.4,totemPole:1,brazier:1.2,bonfire:1.2,well:0.9,
-  fountain:0.8,obelisk:1,anvil:1.2,clovers:2.2,shrine:0.9};
+   nothing, a few are cursed. Permanent shrines grant a small
+   stacking run-long buff on touch, no choice. TOTEMS (the ent
+   totems 57103-57106 and the Totem Pole 870) offer a choice of 3
+   rolled DMD buffs (owner order 2026-12-18): pick one, the other
+   two are lost, the totem is consumed. Rare shrines offer 2-4
+   options with DMD costs/tradeoffs and a reject. Temporary placed
+   shrines grant a distinct 30s buff. Objects are genuine OSRS locs
+   exported from the rev242 cache (props fragment) at NATIVE scale
+   (every def's modelSize is 128, so scale is exactly 1 — the old
+   hand-tuned PROP_SCALE oversized totems 1.4x, braziers/bonfires/
+   anvils 1.2x and clovers 2.2x, and shrank graves/tombstones/
+   wells/fountains/shrines; all removed 2026-12-18, owner report).
+   The Deadman Supply Chest (33115) left the loot pool the same
+   day: natively it is a 4x4-tile chest under a 7-tile beam, which
+   read as a giant out-of-place prop at any scale that kept it
+   honest; the Barrows chest is the ancient chest now.
+   Seating: footprint-aligned to the tile grid, cardinal
+   orientations only, origin at the mean terrain height of the
+   footprint corners plus the def's genuine offsetHeight (statues
+   +64/128), placement rejected on slopes, under roofs, or where
+   the footprint/stand ring is not clear walkable ground.
+   Animated locs play their genuine sequences (brazier 3107,
+   bonfire 6853) and face alpha is carried (flames, obelisk, anvil).
+   Hero pray 645 / open 536 seqs. */
+const PROP_META={ /* footprint (tiles), genuine op verb, from the rev242 defs */
+  chestBarrows:[2,2,'Open'],chestBarrowsOpen:[2,2,'Open'],
+  chestWorld:[1,1,'Open'],chestWorldOpen:[1,1,'Open'],
+  chestVarrock:[1,1,'Open'],chestVarrockOpen:[1,1,'Open'],
+  coffin:[2,2,'Open'],grave:[2,2,'Search'],tombstone:[2,1,'Search'],
+  statueSara:[1,2,'Pray-at'],statueZam:[1,2,'Pray-at'],statueGuthix:[1,2,'Pray-at'],
+  altarChaos:[2,1,'Pray-at'],altar:[2,1,'Pray-at'],
+  totem1:[1,1,'Touch'],totem2:[1,1,'Touch'],totem3:[1,1,'Touch'],totem4:[1,1,'Touch'],
+  totemPole:[1,1,'Touch'],brazier:[1,1,'Touch'],bonfire:[1,1,'Touch'],
+  well:[1,1,'Drink-from'],fountain:[2,2,'Drink-from'],obelisk:[1,1,'Touch'],
+  anvil:[1,1,'Smith'],clovers:[1,1,'Pick'],shrine:[1,1,'Pray-at']};
+function propDef(key){ return (ENT.json&&ENT.json.props&&ENT.json.props[key])||null; }
+function propFoot(key,rot){
+  const d=propDef(key), m=PROP_META[key]||[1,1,'Touch'];
+  let fw=(d&&d.sizeX)||m[0], fh=(d&&d.sizeY)||m[1];
+  if(rot&&(Math.round(rot/(Math.PI/2))%2!==0)){ const t=fw; fw=fh; fh=t; }
+  return {fw:fw,fh:fh,verb:m[2]};
+}
 function propInst(key){
-  const def=ENT.json&&ENT.json.props&&ENT.json.props[key]; if(!def) return null;
-  const sc=PROP_SCALE[key]||1;
-  const inst=entBuild(def.parts,sc,sc); if(!inst) return null;
+  const def=propDef(key); if(!def) return null;
+  const inst=entBuild(def.parts,1,1,def.faceAlpha); if(!inst) return null;
+  if(def.faceAlpha){ inst.mat.transparent=true; inst.mat.depthWrite=true; }
   inst.key='prop:'+key; inst.poseKey='prop:'+key;
   entWritePose(inst,inst.base,inst.base,0);
   return inst;
+}
+/* Seat height: mean terrain height over the footprint corners
+   (the client's tile-height idea, extended over the footprint so
+   a 2x2 chest on a slope neither floats nor buries a corner by
+   the full slope) + the def's genuine offsetHeight. Cached per
+   prop; terrain is static within a run. */
+function propSeatY(pr){
+  if(pr._seatY!==undefined) return pr._seatY;
+  const gx=w2sx(pr.x), gz=w2sz(pr.y);
+  const hw=(pr.fw||1)/2, hh=(pr.fh||1)/2;
+  let sum=0,n=0;
+  for(const dx of [-hw,0,hw]) for(const dz of [-hh,0,hh]){ sum+=groundH(gx+dx,gz+dz); n++; }
+  const def=propDef(pr.key);
+  const offH=(def&&def.offset&&def.offset[1])?def.offset[1]/128:0;
+  pr._seatY=sum/n+offH;
+  return pr._seatY;
+}
+/* distance from a sim point to the prop's footprint rectangle
+   (sim units; 0 inside) — interaction range and push-out use the
+   footprint edge, never the centre, so a 2x2 fountain triggers
+   from its rim instead of requiring the hero to stand in it */
+function propEdgeDist(pr,x,y){
+  const hw=(pr.fw||1)*TILE_SIM/2, hh=(pr.fh||1)*TILE_SIM/2;
+  const dx=Math.max(0,Math.abs(x-pr.x)-hw), dy=Math.max(0,Math.abs(y-pr.y)-hh);
+  return Math.hypot(dx,dy);
 }
 /* ---- choice engine (rare shrines; blessings keep their own screen
    flow but share the overlay, reveal lockout, Skip and FIFO queue) ---- */
@@ -11002,7 +11098,7 @@ function offerChoice(cfg){
     d.className='blessCard '+(c.borderClass||'')+' preReveal lockedLook';
     d.setAttribute('role','button'); d.tabIndex=0;
     if(c.disabled) d.classList.add('choiceDisabled');
-    d.innerHTML='<div class="god" style="color:'+(c.headCol||'#ffd75e')+'">'+c.head+'</div><h3>'+c.title+'</h3><p>'+c.body+'</p><div class="rar" style="color:'+(c.rarCol||'#ffd75e')+'">'+(c.rarTxt||'')+'</div>';
+    d.innerHTML='<div class="god" style="color:'+(c.headCol||'#ffd75e')+'">'+(c.icon?'<img class="witem" data-wfile="'+c.icon+'" alt="" style="width:21px;height:21px;vertical-align:-6px"> ':'')+c.head+'</div><h3>'+c.title+'</h3><p>'+c.body+'</p><div class="rar" style="color:'+(c.rarCol||'#ffd75e')+'">'+(c.rarTxt||'')+'</div>';
     d.onclick=()=>{ if(G.blessLock||c.disabled) return; choicePick(i); };
     row.appendChild(d); cards.push(d);
   });
@@ -11014,6 +11110,7 @@ function offerChoice(cfg){
     diceRow.appendChild(b);
   }
   document.getElementById('blessScreen').classList.remove('hidden');
+  if(typeof applyWikiImages==='function') applyWikiImages();
   if(fill) requestAnimationFrame(()=>fill.classList.add('run'));
   const timers=[];
   const finish=()=>{ if(tok!==BLESS_TOK) return;
@@ -11064,39 +11161,81 @@ function tempStatTick(dt){
   for(const b of S.tempStats){ b.t-=dt; if(b.t<=0) changed=true; }
   if(changed){ S.tempStats=S.tempStats.filter(b=>b.t>0); recalc(); }
 }
-/* ---- encounter definitions ---- */
+/* ---- encounter definitions ----
+   Buff values are Death Must Die's published map-object values
+   (patch 0.6.45 balance: War Totem +4.8% Attack Damage, Altar of
+   Devotion +8% Heals, Dark Brazier +2.4% Spell Damage, Stone
+   Brazier +4% Spell Area, Bronze Brazier +3.2% Spell Duration;
+   Alms/Clover Garden +4.2% Luck, Bonfire +3% Max Life, Seeking
+   Orb +9% Pick Ups, Obelisk of Greed 30 gold x times found).
+   The 30s shrine buffs keep their DMD duration even when chosen
+   at a totem — permanent damage immunity / unlimited pull /
+   +100% Power would end the run as a game; the card says 30s. */
 const LOOTABLES=[
- {key:'chestWorld',openKey:'chestWorldOpen',name:'Chest',w:5},
- {key:'chestVarrock',openKey:'chestVarrockOpen',name:'Chest',w:3},
- {key:'chestBarrows',openKey:'chestBarrowsOpen',name:'Ancient chest',w:2,ancient:true},
- {key:'chestDmm',openKey:'chestDmmOpen',name:'Deadman Supply Chest',w:1,ancient:true},
+ {key:'chestWorld',openKey:'chestWorldOpen',name:'Closed chest',w:5},
+ {key:'chestVarrock',openKey:'chestVarrockOpen',name:'Closed chest',w:3},
+ {key:'chestBarrows',openKey:'chestBarrowsOpen',name:'Ancient chest',w:3,ancient:true},
  {key:'coffin',openKey:'coffin',name:'Coffin',w:3,grave:true},
  {key:'grave',openKey:'grave',name:'Large grave',w:3,grave:true},
  {key:'tombstone',openKey:'tombstone',name:'Tombstone',w:2,grave:true},
 ];
 const PERM_SHRINES=[
- {key:'totem1',name:'War Totem',apply:()=>addPermStat({atk:4.8},'War Totem: +4.8% Attack Damage (permanent)')},
- {key:'totem2',name:'War Totem',apply:()=>addPermStat({atk:4.8},'War Totem: +4.8% Attack Damage (permanent)')},
- {key:'totem3',name:'War Totem',apply:()=>addPermStat({atk:4.8},'War Totem: +4.8% Attack Damage (permanent)')},
- {key:'totem4',name:'War Totem',apply:()=>addPermStat({atk:4.8},'War Totem: +4.8% Attack Damage (permanent)')},
- {key:'brazier',name:'Brazier of Power',apply:()=>addPermStat({cast:5},'Brazier of Power: +5% Spell Damage (permanent)')},
- {key:'brazier',name:'Brazier of Reach',apply:()=>addPermStat({area:6},'Brazier of Reach: +6% Spell Area (permanent)')},
- {key:'brazier',name:'Brazier of Embers',apply:()=>addPermStat({dur:6},'Brazier of Embers: +6% Spell Duration (permanent)')},
- {key:'clovers',name:'Clover Patch',apply:()=>addPermStat({luck:6},'Clovers: +6 Luck (permanent)')},
- {key:'altar',name:'Altar of Devotion',apply:()=>addPermStat({heals:10},'Altar of Devotion: +10% Healing (permanent)')},
+ {key:'totem1',name:'Buffalo totem',totem:true},
+ {key:'totem2',name:'Jaguar totem',totem:true},
+ {key:'totem3',name:'Eagle totem',totem:true},
+ {key:'totem4',name:'Snake totem',totem:true},
+ {key:'brazier',name:'Dark Brazier',apply:()=>addPermStat({cast:2.4},'Dark Brazier: +2.4% Spell Damage (permanent)')},
+ {key:'brazier',name:'Stone Brazier',apply:()=>addPermStat({area:4},'Stone Brazier: +4% Spell Area (permanent)')},
+ {key:'brazier',name:'Bronze Brazier',apply:()=>addPermStat({dur:3.2},'Bronze Brazier: +3.2% Spell Duration (permanent)')},
+ {key:'clovers',name:'Clover Garden',apply:()=>addPermStat({luck:4.2},'Clover Garden: +4.2% Luck (permanent)')},
+ {key:'altar',name:'Altar of Devotion',apply:()=>addPermStat({heals:8},'Altar of Devotion: +8% Heals (permanent)')},
  {key:'bonfire',name:'Bonfire',apply:()=>{ addPermStat({lifePct:3},'Bonfire: +3% max Life (permanent)'); healPlayer(G.P.stats.maxHp*0.03,true); }},
- {key:'obelisk',name:'Seeking Obelisk',apply:()=>addPermStat({pickupDrops:10},'Seeking Obelisk: +10% Pickup Drops (permanent)')},
+ {key:'obelisk',name:'Seeking Orb',apply:()=>addPermStat({pickupDrops:9},'Seeking Orb: +9% Pick Ups (permanent)')},
  {key:'obelisk',name:'Obelisk of Greed',apply:()=>{ const S=s4P(); S.greedN=(S.greedN||0)+1;
     const g=30*S.greedN; G.P.coins+=g; SFX.coin(); announceEvent('Obelisk of Greed: +'+g+' gold','#ffd75e'); }},
- {key:'well',name:'Well',apply:()=>{ healPlayer(G.P.stats.maxHp*0.20); announceEvent('Well: restored 20% Life','#7dff6a'); }},
+ {key:'well',name:'Sacred Well',apply:()=>{ healPlayer(G.P.stats.maxHp*0.20); announceEvent('Sacred Well: restored 20% Life','#7dff6a'); }},
  {key:'fountain',name:'Sacred Fountain',apply:()=>{ healPlayer(G.P.stats.maxHp); announceEvent('Sacred Fountain: Life fully restored','#7dff6a'); }},
 ];
 const TEMP_SHRINES=[
- {key:'totemPole',name:'Banner of War',apply:()=>addTempStat({dmg:25},'Banner of War: +25% Damage')},
+ {key:'totemPole',name:'Totem Pole',totem:true},
  {key:'brazier',name:'Brazier of Fury',apply:()=>addTempStat({aspd:20},'Brazier of Fury: +20% Attack Speed')},
  {key:'shrine',name:'Shrine of Swiftness',apply:()=>addTempStat({ms:25},'Shrine of Swiftness: +25% Move Speed')},
  {key:'altarChaos',name:'Chaos Altar',apply:()=>addTempStat({crit:10},'Chaos Altar: +10% Crit Chance')},
 ];
+/* ---- totem choice: 3 distinct rolled DMD buffs, pick 1 ----
+   Permanent buffs stack for the run; the DMD 30-second shrine
+   buffs stack for 30s (their published duration). Icons are the
+   genuine cache skill/coin sprites already bundled for blessings. */
+const TOTEM_BUFFS=[
+ {id:'war',name:'War Totem',icon:'Attack icon.png',body:'+4.8% Attack Damage.',dur:'Permanent',apply:()=>addPermStat({atk:4.8},'War Totem: +4.8% Attack Damage (permanent)')},
+ {id:'alms',name:'Alms',icon:'Coins 10000.png',body:'+4.2% Luck.',dur:'Permanent',apply:()=>addPermStat({luck:4.2},'Alms: +4.2% Luck (permanent)')},
+ {id:'clover',name:'Clover Garden',icon:'Agility icon.png',body:'+4.2% Luck.',dur:'Permanent',apply:()=>addPermStat({luck:4.2},'Clover Garden: +4.2% Luck (permanent)')},
+ {id:'devotion',name:'Altar of Devotion',icon:'Prayer icon.png',body:'+8% Heals — every heal, regen and lifesteal restores 8% more.',dur:'Permanent',apply:()=>addPermStat({heals:8},'Altar of Devotion: +8% Heals (permanent)')},
+ {id:'bonfire',name:'Bonfire',icon:'Hitpoints icon.png',body:'+3% max Life, and heal that much now.',dur:'Permanent',apply:()=>{ addPermStat({lifePct:3},'Bonfire: +3% max Life (permanent)'); healPlayer(G.P.stats.maxHp*0.03,true); }},
+ {id:'darkbrazier',name:'Dark Brazier',icon:'Magic icon.png',body:'+2.4% Spell Damage.',dur:'Permanent',apply:()=>addPermStat({cast:2.4},'Dark Brazier: +2.4% Spell Damage (permanent)')},
+ {id:'stonebrazier',name:'Stone Brazier',icon:'Magic icon.png',body:'+4% Spell Area.',dur:'Permanent',apply:()=>addPermStat({area:4},'Stone Brazier: +4% Spell Area (permanent)')},
+ {id:'bronzebrazier',name:'Bronze Brazier',icon:'Magic icon.png',body:'+3.2% Spell Duration.',dur:'Permanent',apply:()=>addPermStat({dur:3.2},'Bronze Brazier: +3.2% Spell Duration (permanent)')},
+ {id:'seeking',name:'Seeking Orb',icon:'Uncut sapphire.png',body:'+9% Pick Ups — bonus pickups drop 9% more often.',dur:'Permanent',apply:()=>addPermStat({pickupDrops:9},'Seeking Orb: +9% Pick Ups (permanent)')},
+ {id:'greed',name:'Obelisk of Greed',icon:'Coins 10000.png',body:'Gain 30 gold, multiplied by how many Obelisks of Greed you have taken this run.',dur:'Instant',apply:()=>{ const S=s4P(); S.greedN=(S.greedN||0)+1; const g=30*S.greedN; G.P.coins+=g; SFX.coin(); announceEvent('Obelisk of Greed: +'+g+' gold','#ffd75e'); }},
+ {id:'well',name:'Sacred Well',icon:'Hitpoints icon.png',body:'Restore 20% of your Life.',dur:'Instant',apply:()=>{ healPlayer(G.P.stats.maxHp*0.20); announceEvent('Sacred Well: restored 20% Life','#7dff6a'); }},
+ {id:'fountain',name:'Sacred Fountain',icon:'Hitpoints icon.png',body:'Restore all of your Life.',dur:'Instant',apply:()=>{ healPlayer(G.P.stats.maxHp); announceEvent('Sacred Fountain: Life fully restored','#7dff6a'); }},
+ {id:'hare',name:'Totem of the Hare',icon:'Agility icon.png',body:'+1 Dash Charge, one granted now.',dur:'30 seconds',apply:()=>{ addPickBuff('hare',30); announceEvent('Totem of the Hare: +1 Dash Charge — 30s','#d8a24a'); }},
+ {id:'spring',name:'Mineral Spring',icon:'Uncut sapphire.png',body:'+0.45 Passive Experience per second and +0.8 Life Regeneration.',dur:'30 seconds',apply:()=>{ addPickBuff('spring',30); announceEvent('Mineral Spring: +0.45 XP/s, +0.8 Life Regen — 30s','#4dffc3'); }},
+ {id:'sanctuary',name:'Obelisk of Sanctuary',icon:'Defence icon.png',body:'Immune to all damage.',dur:'30 seconds',apply:()=>{ addPickBuff('obelisk',30); announceEvent('Obelisk of Sanctuary: immune to damage — 30s','#e8e4d8'); }},
+ {id:'orbpower',name:'Orb of Power',icon:'Strength icon.png',body:'+100% Power Damage.',dur:'30 seconds',apply:()=>{ addPickBuff('orbpower',30); announceEvent('Orb of Power: +100% Power Damage — 30s','#ffb02e'); }},
+ {id:'stonepower',name:'Stone of Power',icon:'Strength icon.png',body:'+100% Damage.',dur:'30 seconds',apply:()=>addTempStat({dmg:100},'Stone of Power: +100% Damage')},
+ {id:'collecting',name:'Stone of Collecting',icon:'Uncut sapphire.png',body:'Unlimited Pull Range — every XP gem on the map flies to you.',dur:'30 seconds',apply:()=>{ addPickBuff('collecting',30); announceEvent('Stone of Collecting: unlimited Pull Range — 30s','#b48ce0'); }},
+ {id:'experience',name:'Stone of Experience',icon:'Uncut sapphire.png',body:'+60% Experience.',dur:'30 seconds',apply:()=>{ addPickBuff('experience',30); announceEvent('Stone of Experience: +60% Experience — 30s','#ffd75e'); }},
+ {id:'stamina',name:'Stone of Stamina',icon:'Agility icon.png',body:'Movement penalty for attacking is reduced to 0%.',dur:'30 seconds',apply:()=>{ addPickBuff('stamina',30); announceEvent('Stone of Stamina: no attacking movement penalty — 30s','#7dff6a'); }},
+];
+function offerTotemChoice(pr){
+  const pool=TOTEM_BUFFS.slice(), rolled=[];
+  while(rolled.length<3&&pool.length) rolled.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  offerChoice({title:pr.name,sub:'The totem offers three gifts. Choose one — the other two are lost.',
+    cards:rolled.map(b=>({head:'TOTEM',title:b.name,body:b.body,rarTxt:b.dur,icon:b.icon,
+      headCol:'#d8a24a',rarCol:'#7dff6a',borderClass:'bRare',
+      onPick:()=>{ b.apply(); try{ sfxPlay('prayer_off',0.5,0,200); }catch(e){} }}))});
+}
 function rareShrineCards(kind){
   const P=G.P, S=s4P();
   const card=(head,title,body,rarTxt,onPick,disabled)=>({head:head,title:title,body:body,rarTxt:rarTxt,onPick:onPick,disabled:!!disabled,headCol:'#c05cff',rarCol:'#ffd75e',borderClass:'bEpic'});
@@ -11153,42 +11292,88 @@ const RARE_SHRINES=[
  {key:'statueSara',kind:'llama',name:'Jade Llama'},
  {key:'shrine',kind:'shard',name:'Shard of the Fallen'},
 ];
-/* ---- placement: spread over reachable walkable ground ---- */
+/* ---- placement: footprint-clear, flat-enough, outdoor ground ----
+   Every prop is placed by its genuine footprint on the tile grid
+   with a cardinal orientation. A spot is accepted only when every
+   footprint tile is walkable and not under a roof, at least one
+   perimeter stand tile is reachable, and the terrain height range
+   across the footprint corners is small enough that the prop
+   neither floats nor buries a corner. No random fallback into
+   walls/water: if the map cannot fit a prop honestly, that prop
+   simply does not spawn (count logged). */
 function placeProps(){
   G.props=[];
   const total=G.runKind==='wild'?60:45;
   const nLoot=Math.round(total*0.40), nPerm=Math.round(total*0.25),
         nTemp=Math.round(total*0.20), nRare=Math.max(1,total-nLoot-nPerm-nTemp);
-  const spots=[];
-  if(G.mode==='3d'&&window.__colReady&&typeof colBFS==='function'&&COL){
-    const pt=simToTile(G.P.x,G.P.y);
-    const bfs=colBFS(pt.tx,pt.ty,{buf:1,maxDist:170});
-    const cand=[];
-    for(let i=0;i<bfs.dist.length;i++){ const d=bfs.dist[i];
-      if(d>=14&&d<=165) cand.push(i); }
-    for(let n=0;n<total*30&&spots.length<total&&cand.length;n++){
-      const i=cand[Math.floor(Math.random()*cand.length)];
-      const tx=COL.x0+(i%COL.w), ty=COL.y0+((i/COL.w)|0);
-      if(spots.some(sp=>Math.hypot(sp.tx-tx,sp.ty-ty)<9)) continue;
-      const c=tileCenterSim(tx,ty);
-      spots.push({x:c.x,y:c.y,tx:tx,ty:ty});
-    }
-  }
-  while(spots.length<total){
-    const a=rand(0,6.29), d=rand(500,1500);
-    spots.push({x:clamp(G.P.x+Math.cos(a)*d,60,WORLD.w-60),y:clamp(G.P.y+Math.sin(a)*d,60,WORLD.h-60)});
-  }
   const wpickW=arr=>{ let tot=0; for(const e of arr) tot+=e.w||1;
     let r=Math.random()*tot; for(const e of arr){ r-=e.w||1; if(r<=0) return e; } return arr[arr.length-1]; };
-  let si=0;
-  const add=(def,kind)=>{ const sp=spots[si++]; if(!sp) return;
-    G.props.push({x:sp.x,y:sp.y,key:def.key,openKey:def.openKey||def.key,name:def.name,
-      kind:kind,def:def,used:false,rot:rand(0,6.29),t:rand(0,6)}); };
-  for(let i=0;i<nLoot;i++) add(wpickW(LOOTABLES),'loot');
-  for(let i=0;i<nPerm;i++) add(pick(PERM_SHRINES),'perm');
-  for(let i=0;i<nTemp;i++) add(pick(TEMP_SHRINES),'temp');
-  for(let i=0;i<nRare;i++) add(pick(RARE_SHRINES),'rare');
-  if(typeof chat==='function') chat('The realm is scattered with chests, graves and shrines — yellow dots on the minimap.','#ffd75e');
+  const queue=[];
+  for(let i=0;i<nLoot;i++) queue.push({def:wpickW(LOOTABLES),kind:'loot'});
+  for(let i=0;i<nPerm;i++) queue.push({def:pick(PERM_SHRINES),kind:'perm'});
+  for(let i=0;i<nTemp;i++) queue.push({def:pick(TEMP_SHRINES),kind:'temp'});
+  for(let i=0;i<nRare;i++) queue.push({def:pick(RARE_SHRINES),kind:'rare'});
+  /* shuffle so big-footprint props are not all starved last */
+  for(let i=queue.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=queue[i]; queue[i]=queue[j]; queue[j]=t; }
+  if(!(G.mode==='3d'&&window.__colReady&&typeof colBFS==='function'&&COL)){
+    if(window.console) console.warn('props: collision not ready, no encounters placed');
+    return;
+  }
+  const pt=simToTile(G.P.x,G.P.y);
+  const bfs=colBFS(pt.tx,pt.ty,{buf:1,maxDist:170});
+  const cand=[];
+  for(let i=0;i<bfs.dist.length;i++){ const d=bfs.dist[i];
+    if(d>=12&&d<=165) cand.push(i); }
+  for(let i=cand.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=cand[i]; cand[i]=cand[j]; cand[j]=t; }
+  const roofTile=(tx,ty)=>!!(typeof ROOF!=='undefined'&&ROOF&&ROOF.tile&&ROOF.tile.has(tx+','+ty));
+  const reach=(tx,ty)=>{ const ix=tx-COL.x0, iy=ty-COL.y0;
+    return ix>=0&&iy>=0&&ix<COL.w&&iy<COL.h&&bfs.dist[iy*COL.w+ix]>=0; };
+  const placed=[];
+  const tryPlace=(item,minGap,maxSlope)=>{
+    const def=item.def;
+    const rot=Math.floor(Math.random()*4)*(Math.PI/2);
+    const foot=propFoot(def.key,rot), fw=foot.fw, fh=foot.fh;
+    for(const i of cand){
+      const tx=COL.x0+(i%COL.w), ty=COL.y0+((i/COL.w)|0); /* footprint origin (SW tile) */
+      let ok=true;
+      for(let dx=0;dx<fw&&ok;dx++) for(let dy=0;dy<fh&&ok;dy++){
+        if(colFlag(tx+dx,ty+dy)&1) ok=false;
+        else if(roofTile(tx+dx,ty+dy)) ok=false;
+      }
+      if(!ok) continue;
+      /* a reachable stand tile on the perimeter */
+      let stand=false;
+      for(let dx=-1;dx<=fw&&!stand;dx++) for(let dy=-1;dy<=fh&&!stand;dy++){
+        if(dx>=0&&dx<fw&&dy>=0&&dy<fh) continue;
+        if(reach(tx+dx,ty+dy)&&!(colFlag(tx+dx,ty+dy)&1)) stand=true;
+      }
+      if(!stand) continue;
+      const cx=tx+fw/2, cy=ty+fh/2;
+      if(placed.some(q=>Math.hypot(q.cx-cx,q.cy-cy)<minGap)) continue;
+      /* slope check on footprint corners, scene height units (tiles) */
+      const c=tileCenterSim(tx+(fw-1)/2,ty+(fh-1)/2);
+      const gx=w2sx(c.x), gz=w2sz(c.y);
+      let mn=1e9,mx=-1e9;
+      for(const ox of [-fw/2,fw/2]) for(const oz of [-fh/2,fh/2]){
+        const h=groundH(gx+ox,gz+oz); if(h<mn)mn=h; if(h>mx)mx=h; }
+      if(mx-mn>maxSlope) continue;
+      placed.push({cx:cx,cy:cy});
+      G.props.push({x:c.x,y:c.y,tx:tx,ty:ty,fw:fw,fh:fh,verb:foot.verb,
+        key:def.key,openKey:def.openKey||def.key,name:def.name,
+        kind:item.kind,def:def,used:false,rot:rot,t:rand(0,6)});
+      return true;
+    }
+    return false;
+  };
+  let missed=0;
+  for(const item of queue){
+    if(tryPlace(item,9,0.35)) continue;
+    if(tryPlace(item,7,0.55)) continue;
+    if(tryPlace(item,5,0.85)) continue;
+    missed++;
+  }
+  if(window.console) console.info('props placed '+G.props.length+'/'+total+(missed?' ('+missed+' no honest spot)':''));
+  if(typeof chat==='function') chat('The realm is scattered with chests, graves, shrines and totems — yellow dots on the minimap. Touch a totem to choose one of three gifts.','#ffd75e');
 }
 /* ---- opening lootables: random drop, no choice ---- */
 function openLootable(pr){
@@ -11228,7 +11413,8 @@ function useProp(pr){
   if(pr.kind==='loot'){ openLootable(pr); return; }
   P.actPulse=G.time; P.actSeq=645; /* genuine pray seq */
   try{ sfxPlay('prayer_off',0.5,0,200); }catch(e){}
-  if(pr.kind==='perm'||pr.kind==='temp'){ pr.def.apply(); return; }
+  if(pr.def&&pr.def.totem){ offerTotemChoice(pr); return; }
+  if(pr.kind==='perm'||pr.kind==='temp'){ if(pr.def.apply) pr.def.apply(); return; }
   if(pr.kind==='rare'){ offerChoice(rareShrineCards(pr.def.kind)); }
 }
 function propTick(dt){
@@ -11237,10 +11423,62 @@ function propTick(dt){
   const P=G.P;
   for(const pr of G.props){
     pr.t+=dt;
-    if(pr.used) continue;
-    if(Math.hypot(P.x-pr.x,P.y-pr.y)<46) useProp(pr);
+    const edge=propEdgeDist(pr,P.x,P.y);
+    if(!pr.used&&edge<TILE_SIM*0.9){ useProp(pr); continue; }
+    /* solid footprint: the hero cannot stand inside a chest,
+       fountain or statue (flat clovers excepted). Push to the
+       nearest footprint edge; placement guarantees a clear ring,
+       so this can never wedge the hero against a wall. */
+    if(pr.key!=='clovers'&&edge===0){
+      const hw=(pr.fw||1)*TILE_SIM/2, hh=(pr.fh||1)*TILE_SIM/2;
+      const dx=P.x-pr.x, dy=P.y-pr.y;
+      const px=hw-Math.abs(dx), py=hh-Math.abs(dy);
+      if(px<py) P.x=pr.x+(dx>=0?hw+1:-hw-1);
+      else P.y=pr.y+(dy>=0?hh+1:-hh-1);
+    }
   }
 }
+/* tap/hover raycast against the genuine prop models themselves */
+function propPickRay(rc){
+  if(!G||!G.props) return null;
+  let best=null,bd=1e18;
+  for(const pr of G.props){
+    if(pr.used||!pr._inst||!pr._inst.obj.visible) continue;
+    const hits=rc.intersectObject(pr._inst.obj,true);
+    if(hits.length&&hits[0].distance<bd){ bd=hits[0].distance; best=pr; }
+  }
+  return best;
+}
+function propStandDest(pr){
+  /* nearest walkable perimeter tile centre to the hero */
+  let best=null,bd=1e18;
+  for(let dx=-1;dx<=pr.fw;dx++) for(let dy=-1;dy<=pr.fh;dy++){
+    if(dx>=0&&dx<pr.fw&&dy>=0&&dy<pr.fh) continue;
+    const tx=pr.tx+dx, ty=pr.ty+dy;
+    if(typeof colFlag==='function'&&(colFlag(tx,ty)&1)) continue;
+    const c=tileCenterSim(tx,ty);
+    const d=Math.hypot(c.x-G.P.x,c.y-G.P.y);
+    if(d<bd){ bd=d; best=c; }
+  }
+  return best||{x:pr.x,y:pr.y};
+}
+/* verification hook: prop census + totem buff application */
+window.__props={
+  list:()=>(G&&G.props?G.props:[]).map(pr=>({key:pr.key,name:pr.name,kind:pr.kind,used:pr.used,
+    tx:pr.tx,ty:pr.ty,fw:pr.fw,fh:pr.fh,rot:pr.rot,seatY:propSeatY(pr),
+    scale:pr._inst?pr._inst.obj.scale.x:null,visible:pr._inst?pr._inst.obj.visible:null})),
+  buffs:()=>TOTEM_BUFFS.map(b=>b.id),
+  applyBuff:id=>{ const b=TOTEM_BUFFS.find(x=>x.id===id); if(!b) return false; b.apply(); return true; },
+  use:i=>{ const pr=G&&G.props&&G.props[i]; if(!pr) return false; useProp(pr); return true; },
+  lineup:keys=>{ /* screenshot aid: stand the named prop families in a row south of the hero */
+    if(!G||!G.props) return 0; let n=0;
+    for(const k of keys){ const pr=G.props.find(q=>q.key===k&&!q._lined); if(!pr) continue;
+      pr._lined=true; pr.used=false; pr._seatY=undefined;
+      const t=simToTile(G.P.x,G.P.y);
+      const c=tileCenterSim(t.tx-6+n*3,t.ty-4);
+      pr.x=c.x; pr.y=c.y; pr.tx=t.tx-6+n*3; pr.ty=t.ty-4; n++; }
+    return n; }
+};
 
 /* ================= GEAR PICKUP (override) ================= */
 function pickupGear(item){
@@ -12185,11 +12423,12 @@ function closeShop(){ $('shopScreen').classList.add('hidden'); invRender(); }
      the model/animations/ops are 100% cache (named exception).
    - Bank chest (4483, "Use"/"Collect") at (2444,3083) — bank stash.
    - Scoreboards (4484, "View Stats") at (2437,3086)/(2437,3093) —
-     hiscores. A third copy of the same genuine 4484 model stands on
-     the north wall at (2443,3097) as the Hiscores board (owner order
-     2026-12-18; placement ours, model/ops genuine — named in Codex).
-     Rev242 census: no "Hiscores board" loc exists in the cache; the
-     Castle Wars Scoreboard 4484 is the genuine board for this lobby.
+     hiscores. The north-wall hiscores board is the Barbarian Assault
+     Blackboard (loc 20134, "Read", model 20638, 2x1) exported from
+     the rev242 cache — its genuine placements are the Barbarian
+     Outpost (2535,3569) and the BA lobby (2587,5263); placement on
+     our north wall at (2443-2444,3097) is ours (owner order
+     2026-12-18), model/op/scale genuine — named in Codex.
    Portals render as their genuine merged model (2318, per-portal
    recolour) driven by sequence 504 through the animate() port; the
    static GLB copies of the three portal instances are suppressed so
@@ -12213,7 +12452,7 @@ const HUB_SPOTS=[
   {key:'portalSara', id:'portalSara', action:'Enter',      label:'Saradomin Portal', more:2, tile:{tx:2436,ty:3096}, fw:2, fh:2, stand:{tx:2438,ty:3096}},
   {key:'scoresS',    id:'scores',     action:'View', label:'Scoreboard', more:3, tile:{tx:2437,ty:3086}, fw:1, fh:1, stand:{tx:2438,ty:3086}},
   {key:'scoresN',    id:'scores',     action:'View', label:'Scoreboard', more:3, tile:{tx:2437,ty:3093}, fw:1, fh:1, stand:{tx:2438,ty:3093}},
-  {key:'scoresNorth',id:'scores',     action:'View', label:'Hiscores',   more:3, tile:{tx:2443,ty:3097}, fw:1, fh:1, stand:{tx:2443,ty:3096}},
+  {key:'scoresNorth',id:'scores',     action:'Read', label:'Blackboard', more:0, tile:{tx:2443,ty:3097}, fw:2, fh:1, stand:{tx:2443,ty:3096}},
   {key:'shop',       id:'shop',       action:'Talk-to',      label:'Lanthus', more:4, npc:true, /* genuine top op; tap opens shop as named shortcut */ tile:{tx:2443,ty:3086}, fw:1, fh:1, stand:{tx:2443,ty:3087}},
   {key:'bank',       id:'bank',       action:'Use',        label:'Bank chest', more:3,       tile:{tx:2444,ty:3083}, fw:1, fh:1, stand:{tx:2443,ty:3083}}
 ];
@@ -12306,9 +12545,9 @@ function hubPickRay(rc){
     const hits=rc.intersectObject(t.mesh,false);
     for(const h of hits) if(h.instanceId===t.instanceId){ consider(t.sp,h.distance); break; }
   }
-  // exact geometry: the north-wall Hiscores board (genuine 4484 clone)
+  // exact geometry: the north-wall BA Blackboard (loc 20134)
   if(HUB3D.hiscoreBoard&&HUB3D.actors&&HUB3D.actors.visible){
-    const hits=rc.intersectObject(HUB3D.hiscoreBoard,false);
+    const hits=rc.intersectObject(HUB3D.hiscoreBoard,true);
     if(hits.length) consider(HUB_SPOTS.find(s=>s.key==='scoresNorth'),hits[0].distance);
   }
   if(best) return best;
@@ -12398,32 +12637,35 @@ function hubHideGlbPortals(){
   HUB3D.glbPortalsHidden=true;
   HUB3D.glbPortalsHiddenCount=0;
 }
-/* The north-wall Hiscores board: a third copy of the genuine Castle
-   Wars Scoreboard (loc 4484, model 4439) whose two cache placements
-   flank the west-wall portals. The mesh is cloned from the scoreboard
-   instance already exported in the region GLB — same geometry, same
-   material/atlas, no drawn substitute — rotated from its west-wall
-   orientation onto the north wall at (2443,3097), east of the shelves,
-   flush with the wall face, panel 1.0–1.75 tiles above the floor
-   exactly as placed by the cache. Type-4 wall decor blocks nothing
-   (blockingMask 0), so the tile stays walkable and no path, spawn,
-   portal, NPC or bank route is obstructed. Placement is ours (owner
-   order); the object is the game's. Retried until the region GLB's
-   scoreboard instance is available to clone. */
+/* The north-wall hiscores board: the genuine Barbarian Assault
+   Blackboard (loc 20134, op "Read", model 20638) exported from the
+   rev242 cache into the props fragment — 2 tiles wide, 1.75 tall,
+   0.625 deep, modelSize 128 (native scale 1), face alpha carried
+   (the chalk writing). Its genuine cache placements are the
+   Barbarian Outpost (2535,3569, orient 1) and the BA lobby
+   (2587,5263, orient 3); here it stands against the Castle Wars
+   lobby north wall over tiles (2443-2444,3097), back legs flush
+   with the wall face, facing south into the lobby, feet on the
+   lobby floor. Placement is ours (owner order); the object, its
+   scale and its op are the game's. Reading it opens the hiscores.
+   Retried until the props fragment lands. */
 function buildHubHiscoreBoard(){
   if(HUB3D.hiscoreBoard||!window.THREE||!HUB3D.actors) return;
-  const src=hubPickInstances().find(t=>t.sp.key==='scoresS');
-  if(!src||!src.mesh.geometry) return;
-  const mat=new THREE.Matrix4(), pos=new THREE.Vector3();
-  src.mesh.getMatrixAt(src.instanceId,mat); pos.setFromMatrixPosition(mat);
-  const geo=src.mesh.geometry.clone();
-  geo.computeBoundingBox(); geo.computeBoundingSphere(); /* the instanced original's sphere was inflated to cover all instances */
-  const board=new THREE.Mesh(geo,src.mesh.material);
-  board.position.set(2443.5-2432,pos.y,-((3097.5)-3072));
-  board.rotation.y=-Math.PI/2; /* west-wall panel -> north wall, face south into the lobby */
-  board.name='hiscores-board-4484';
-  HUB3D.actors.add(board);
-  HUB3D.hiscoreBoard=board;
+  const def=ENT.json&&ENT.json.props&&ENT.json.props.baBoard;
+  if(!def||!def.parts) return;
+  entEnsureTex();
+  const inst=entBuild(def.parts,1,1,def.faceAlpha);
+  if(!inst) return;
+  G3D.group.remove(inst.obj); HUB3D.actors.add(inst.obj);
+  if(def.faceAlpha){ inst.mat.transparent=true; inst.mat.depthWrite=true; }
+  const c=tileCenterSim(2443.5,3097); /* centre of the 2x1 footprint */
+  const sx=w2sx(c.x), sz=w2sz(c.y)-0.1875; /* back flush with the north wall face */
+  inst.obj.position.set(sx,groundH(sx,sz),sz);
+  inst.obj.rotation.y=0; /* width east-west, board face south */
+  inst.obj.name='hiscores-board-ba-20134';
+  inst.key='baBoard'; inst.poseKey='baBoard';
+  HUB3D.hiscoreBoard=inst.obj;
+  HUB3D.hiscoreBoardInst=inst;
 }
 function buildHubActors(){
   if(HUB3D.actors){ HUB3D.actors.visible=true; hubHideGlbPortals(); buildHubHiscoreBoard(); return; }
@@ -12580,7 +12822,7 @@ async function enterHub(){
   try{
     chat('Welcome to Castle Wars.','');
     chat('Zamorak portal: Varrock. Saradomin portal: the Wilderness.','#b3a077');
-    chat('Nieve changes your hero. Lanthus trades. Bank chest holds your stash. Hiscores board is on the north wall.','#b3a077');
+    chat('Nieve changes your hero. Lanthus trades. Bank chest holds your stash. Read the blackboard on the north wall for the hiscores.','#b3a077');
   }catch(e){}
 }
 function returnToHub(){
@@ -12594,7 +12836,7 @@ function returnToHub(){
   enterHub();
 }
 /* One door to the hiscores panel — Menu button, west scoreboards and
-   the north-wall Hiscores board all open it the same way, and the
+   the north-wall BA blackboard all open it the same way, and the
    global board is fetched on open (never polled) whichever was used. */
 function openScoresPanel(){
   $('scoresScreen').classList.remove('hidden');
@@ -12685,12 +12927,12 @@ g3dSetDest=function(gx,gy){
   let queued=false, lastX=0, lastY=0;
   el.addEventListener('pointermove',e=>{
     if(e.pointerType==='touch') return;
-    if(!HUB.in||!G||!G.hub){ if(!HUB3D.hoverTimer) hubShowHover(null); return; }
+    if(!G||(!G.hub&&!HUB.in&&!(G.props&&G.props.length))){ if(!HUB3D.hoverTimer) hubShowHover(null); return; }
     lastX=e.clientX; lastY=e.clientY;
     if(queued) return; queued=true;
     requestAnimationFrame(()=>{
       queued=false;
-      if(!HUB.in||!G||!G.hub||!V3D.camera){ if(!HUB3D.hoverTimer) hubShowHover(null); return; }
+      if(!G||!V3D.camera||(!G.hub&&!(G.props&&G.props.length))){ if(!HUB3D.hoverTimer) hubShowHover(null); return; }
       const wrap=$('play3dWrap'); if(!wrap) return;
       const r=wrap.getBoundingClientRect();
       let lx,ly,W,H;
@@ -12701,8 +12943,14 @@ g3dSetDest=function(gx,gy){
       if(!(W>0&&H>0)) return;
       if(!G3D.raycaster) G3D.raycaster=new THREE.Raycaster();
       G3D.raycaster.setFromCamera(new THREE.Vector2((lx/W)*2-1,1-(ly/H)*2),V3D.camera);
-      const sp=hubPickRay(G3D.raycaster);
-      if(sp||!HUB3D.hoverTimer) hubShowHover(sp); // a tap's flash-hold wins over stray pointermoves
+      if(G.hub){
+        const sp=hubPickRay(G3D.raycaster);
+        if(sp||!HUB3D.hoverTimer) hubShowHover(sp); // a tap's flash-hold wins over stray pointermoves
+      } else if(typeof propPickRay==='function'){
+        const pr=propPickRay(G3D.raycaster);
+        const sp=pr?{key:'prop:'+pr.tx+','+pr.ty,action:pr.verb||'Touch',label:pr.name,more:0}:null;
+        if(sp||!HUB3D.hoverTimer) hubShowHover(sp);
+      }
     });
   });
   el.addEventListener('pointerleave',()=>{ if(!HUB3D.hoverTimer) hubShowHover(null); });
@@ -12784,7 +13032,7 @@ setInterval(()=>{
   const div=document.createElement('div');
   div.innerHTML=
   '<h3>Castle Wars — the hub</h3>'+
-  '<p>You begin in the <b>Castle Wars lobby</b>. Tap the objects themselves to use them, exactly as in the old game — the mouse-over text names the action, you walk into range, and it triggers. Enter the <b>Zamorak Portal</b> (south) on the west wall to start the Varrock run; the <b>Saradomin Portal</b> (north) opens the playable Wilderness surface, built from the genuine cache regions and roster; its cave and other underground entrances are scenery and do not open. When a run ends, you return here with your inventory, gold and bank intact. <b>Nieve</b> (NPC 6797, genuine model and animations) is where you change hero — melee, ranged or magic; she and Lanthus wander the lobby as NPCs do. The <b>Guthix Portal</b> between the others is reserved for a future run and does not open yet. <b>Lanthus</b> runs the shop: he buys anything in your inventory at the stated price, and his stock rotates after each finished run and never includes unique items — those drop from elites and bosses only. The <b>bank chest</b> opens your stash: deposit loot there and it persists between visits, for any hero. The <b>scoreboards</b> show the hiscores, and a <b>Hiscores board</b> on the north wall (east of the shelves) opens the same global/local board — it is a third copy of the genuine Castle Wars Scoreboard (4484), placed there by owner order; no hiscores-board object exists in the rev242 cache, so the lobby\\u2019s own scoreboard is the genuine board, and only its placement is ours. The MENU tab\\u2019s Hiscores button opens it too.</p>'+
+  '<p>You begin in the <b>Castle Wars lobby</b>. Tap the objects themselves to use them, exactly as in the old game — the mouse-over text names the action, you walk into range, and it triggers. Enter the <b>Zamorak Portal</b> (south) on the west wall to start the Varrock run; the <b>Saradomin Portal</b> (north) opens the playable Wilderness surface, built from the genuine cache regions and roster; its cave and other underground entrances are scenery and do not open. When a run ends, you return here with your inventory, gold and bank intact. <b>Nieve</b> (NPC 6797, genuine model and animations) is where you change hero — melee, ranged or magic; she and Lanthus wander the lobby as NPCs do. The <b>Guthix Portal</b> between the others is reserved for a future run and does not open yet. <b>Lanthus</b> runs the shop: he buys anything in your inventory at the stated price, and his stock rotates after each finished run and never includes unique items — those drop from elites and bosses only. The <b>bank chest</b> opens your stash: deposit loot there and it persists between visits, for any hero. The <b>scoreboards</b> show the hiscores, and the <b>blackboard</b> on the north wall (east of the shelves) opens the same board \u2014 it is the genuine Barbarian Assault Blackboard (loc 20134, Read, model 20638, exported from the rev242 cache; its real placements are the Barbarian Outpost and the BA lobby), placed against our north wall by owner order; only its placement is ours. Varrock and Wilderness runs rank on separate boards, global and on this device. The MENU tab\\u2019s Hiscores button opens it too.</p>'+
   '<h4>Class-locked weapons</h4>'+
   '<p>Any weapon can drop on any run — a scimitar <i>can</i> fall into a Mage\u2019s hands. But equipping is locked by class: the <b>Warrior</b> wields melee only, the <b>Ranger</b> ranged only, the <b>Mage</b> magic only. An off-class weapon stays in your inventory, to be banked for the right hero or sold to Lanthus. The lock applies everywhere equipping can happen. Non-weapon gear is not class-locked.</p>'+
   '<h4>The inventory</h4>'+
@@ -12820,13 +13068,13 @@ setInterval(()=>{
   '25. Dead effects, re-audited 2026-12-17: the formerly dead blessings (Purification, Rampage, Alacrity, Outreach), the It\u2019s All Energy infusion, Lifedrainer, and most formerly dead unique effects/stats are now wired. All 46 Moirai infusion riders are now wired beyond the generic +35%/level (2026-12-17), each stated on its card with chosen magnitudes where the design wiki publishes none; slot-defined riders (Elemental Force, Burst from Within) count blessing types you do not own, this game having no type slots. Bear Paw\u2019s Bear Form is a periodic stance (+30% damage, +40 armor, double knockback, 8s every 24s \u2014 no druid forms exist in OSRS, so the form is the unique\u2019s own); Madness pays +15% Attack Speed while not in a form; the Second Tide Jewel grows your Sea Serpent or answers with a lesser one; god-favour stats (Fates/Justice/Aegir) weight that god\u2019s blessings and infusions in every offer pool, Fates favour also raising the Infusion chance. Still named dead: noWeaponAtk (hands are never empty) and Ancient Hieroglyph (empty preset). Three uniques (The Code, Leather Belt, Genie Ring) are broken in the design wiki itself.<br>'+
   '26. Persistence: localStorage on this device always works offline. With a free account (username + 4\u20138 digit PIN, no email, no PIN recovery) the save also syncs to the cloud (Neon) on run end, bank/shop/equipment changes and periodically in the hub; on login the cloud save wins, asking first when this device also has differing progress. Logged-in finished runs post to the global hiscores top 100 through the authenticated function (name taken from the session, plausibility caps server-side); offline runs stay on the device top 10, labelled. Corrupt saves are quarantined before overwrite; a run interrupted by closing the page is recorded as Abandoned on the device board.<br>'+
   '27. The boss bar follows the genuine hpbar_hud interface (group 303: name backing, orange font-494 name, green remaining over dark-green sliding damage over dark-red depleted, HP text). Elites are larger, named-modifier variants of genuine NPCs, not distinct cache NPCs. There is no enrage: after 20:00 the timer keeps running and only a trickle spawns while the final boss lives \u2014 a roguelike rule, not OSRS.<br>'+
-  '28. There is no right-click menu; uptext is hub-only. The chatbox keeps 200 lines with All/Game/Public/Private/Channel/Clan filters and scrollback; announcements are Game lines, typed chat is Public: logged in it is the live general channel (no friendship needed), private messages arrive as cyan split lines above the chatbox and in the Private tab, Channel/Clan stay legitimately empty (no clan system), with a private-message style popup while the chatbox is hidden. Links are banned in every chat, client- and server-side; presence, friends/ignore lists and private-chat modes (On/Friends/Off) poll on a slow combined tick (20s hub, 30s run, paused when hidden) \u2014 chat is live within one poll, not shared-world multiplayer. There are no XP drops.<br>'+
+  '28. There is no right-click menu; uptext covers hub objects and run encounters. The chatbox keeps 200 lines with All/Game/Public/Private/Channel/Clan filters and scrollback; announcements are Game lines, typed chat is Public: logged in it is the live general channel (no friendship needed), private messages arrive as cyan split lines above the chatbox and in the Private tab, Channel/Clan stay legitimately empty (no clan system), with a private-message style popup while the chatbox is hidden. Links are banned in every chat, client- and server-side; presence, friends/ignore lists and private-chat modes (On/Friends/Off) poll on a slow combined tick (20s hub, 30s run, paused when hidden) \u2014 chat is live within one poll, not shared-world multiplayer. There are no XP drops.<br>'+
   '29. Fallback rendering: if entity data fails to load, billboards/coloured planes/initial letters stand in, and an unreachable 2D renderer ships as legacy. Neither is presented as genuine.<br>'+
   '30. Particles are square, hitsplat tints/text/rise are RogueScape presentation over genuine splat art, loot names float in genuine font 495, god icons are skill icons, and summon stand-ins are named where they occur (Blood Swords and Sword of Justice wear skeleton bodies; parrots wear the crow).<br>'+
   '31. Screens and controls: loading bar, blessing reveal lockout/Skip/dice, end screen, hero-pick, minimap/sidebar hide arrow (one button hides both), pinch/wheel zoom with reset, CSS rotation on portrait phones, and keyboard controls are RogueScape presentation. DOM text is real text in genuine-glyph WOFF2 fonts traced from the cache atlases (494/495/496/497/645, outline IoU 1.000); symbols the cache fonts lack (star/heart/lightning) fall through to a system fallback \u2014 named, never invented. Fonts 646/764/819 load for bitmap interfaces but are not selected for DOM text.<br>'+
   '32. Shop/bank rules: stock is 6 rolled items, prices are sell value \u00d76\u20137, uniques are never sold by the shop and sell for 900, the starter weapon cannot be sold, banked, dropped or unequipped, and sold items do not enter stock.<br>'+
   '33. There is no service worker, manifest or offline install. A Codex self-test button and window.__* debug hooks ship for verification; they are development tools, not game features. Exporter-side provenance claims are as audited at export and are not re-verifiable from the shipped files alone.<br>'+
-  '34. Runs follow Death Must Die\u2019s structure (owner order 2026-12-18): first elite 1:30, horde surges 4:00 and 12:00, bosses at 7:00 and 14:00, elite wave 16:00, tanky surge 17:00, ranged/fast surge 18:00, massive horde 19:00, final boss 20:00, no enrage, bosses throttle spawns and stack if unkilled. Varrock bosses are the Lesser Demon Champion (genuine lesser demon at boss scale, a named invention like entry 4), Greater Demon Champion and King Black Dragon; Wilderness bosses rotate. Spawn counts, the alive-target curve and the greater-demon share (a few percent at every depth, never zero, never the pool) are RogueScape tuning. Encounters are faithful DMD mechanics in genuine OSRS objects: lootables (Deadman Supply Chest 33115, Barrows chest 20723, chests 375/5108, Coffin 398, Large grave 406, Tombstone 402) open into a random ground drop with empty/curse chances and no choice screen; permanent shrines/totems (ent totems 57103\u201357106, braziers, clovers, altars, bonfire, obelisks, wells) stack small run-long buffs with no choice; temporary placed shrines grant distinct 30s buffs; rare shrines (god statues 2873\u20132875, Shrine 30851, anvil, fountain, clovers, totem pole) offer 2\u20134 options with DMD-style costs and a reject, on the blessing choice screen (a named RogueScape control, entry 19; dice stay blessing-only). Encounter counts (~45 Varrock / ~60 Wilderness, roughly 40% lootables, 25% permanent, 20% temporary, 15% rare) and stat mappings are our tuning. Hero pray 645 and open 536 are genuine sequences; chest/shrine sounds are genuine cache sounds by name (toa_loot_reveal, prayer_off), not the DMD originals.</p>'+
+  '34. Runs follow Death Must Die\u2019s structure (owner order 2026-12-18): first elite 1:30, horde surges 4:00 and 12:00, bosses at 7:00 and 14:00, elite wave 16:00, tanky surge 17:00, ranged/fast surge 18:00, massive horde 19:00, final boss 20:00, no enrage, bosses throttle spawns and stack if unkilled. Varrock bosses are the Lesser Demon Champion (genuine lesser demon at boss scale, a named invention like entry 4), Greater Demon Champion and King Black Dragon; Wilderness bosses rotate. Spawn counts, the alive-target curve and the greater-demon share (a few percent at every depth, never zero, never the pool) are RogueScape tuning. Encounters are faithful DMD mechanics in genuine OSRS objects: lootables (Barrows chest 20723, chests 375/5108, Coffin 398, Large grave 406, Tombstone 402; the Deadman Supply Chest 33115 was removed 2026-12-18 \u2014 natively a 4x4 chest under a 7-tile beam, out of place at any honest scale) open into a random ground drop with empty/curse chances and no choice screen; totems (Buffalo/Jaguar/Eagle/Snake totems 57103-57106 and the Totem Pole 870) offer a choice of 3 rolled Death Must Die buffs \u2014 War Totem, Alms, Clover Garden, Altar of Devotion, Bonfire, the three braziers, Seeking Orb, Obelisk of Greed, Sacred Well/Fountain permanent or instant, and Totem of the Hare, Mineral Spring, Obelisk of Sanctuary, Orb/Stone of Power, Stones of Collecting/Experience/Stamina at their DMD 30-second duration \u2014 pick one, the rest are lost, the totem is consumed; other permanent shrines (braziers, clovers, altars, bonfire, obelisks, wells) stack small run-long buffs with no choice at DMD values; temporary placed shrines grant distinct 30s buffs; rare shrines (god statues 2873\u20132875, Shrine 30851, anvil, fountain, clovers, totem pole) offer 2\u20134 options with DMD-style costs and a reject, on the blessing choice screen (a named RogueScape control, entry 19; dice stay blessing-only). Encounter props stand at native cache scale (modelSize 128, no presentation scaling), footprint-aligned on the tile grid with cardinal orientations, seated on mean footprint terrain height plus genuine offsetHeight, placed only on clear outdoor ground with a reachable stand tile; brazier/bonfire flames play their genuine sequences (3107/6853) with face alpha. Verbs are the genuine cache ops where they exist (Open, Pray-at, Smith, Read); Search/Touch/Pick/Drink-from are RogueScape verbs for locs the cache gives no op. Encounter counts (~45 Varrock / ~60 Wilderness, roughly 40% lootables, 25% permanent, 20% temporary, 15% rare) and stat mappings are our tuning. Hero pray 645 and open 536 are genuine sequences; chest/shrine sounds are genuine cache sounds by name (toa_loot_reveal, prayer_off), not the DMD originals.</p>'+
   '35. Online screens: the login screen is owner-supplied art (not cache) with real controls over its own panel, its painted Music Volume slider and speaker icon (tap to mute/unmute, circle-slash while muted), and a Hiscores button beside Play offline that opens the global/local board without logging in. The brazier fire is the art\u2019s own painted flame animated in place \u2014 its two flame regions are feather-masked and redrawn with a height-graded slice warp, flicker and light halo; no substitute flame is drawn (the posed cache-flame overlay was removed by owner order 2026-12-18). Friends and Ignore are the genuine rev242 interfaces 429/432 at native 184\u00d7237 geometry inside the 190\u00d7261 side-panel stone: title font 496, switch icons 1703 (red, View Ignore List) / 1702 (yellow, View Friends List), header/list/scrollbar geometry and sprite-293 Add/Del buttons from the defs, rows script-created in font 494 as the client\u2019s are (Name / World 67 or Offline / activity; ignore names only), left-click a friend to message, right-click or long-press for the client-drawn Choose Option menu (no interface def exists for it), Add/Del prompting for a name. Named deviations: the panel is scaled uniformly to the phone frame and opened from the Menu rather than a sidebar tab (the sidebar stays four tabs); the name prompt sits inside the panel and private-chat mode/profanity controls sit below it, where OSRS prompts in the chatbox and puts private mode on the chatbox Private button; there is one world (World 67, from the login art) and activity shows hub/run/menu state rather than an OSRS activity name. Play offline, account and privacy controls are RogueScape controls in genuine materials. No PM ding exists in the cache \u2014 private messages are silent. Chat input caps at 200 characters (OSRS caps at 80), a named deviation.<br>'+
   '<p>All 257 uniques carry an inventory icon of their genuine OSRS item. Provenance named honestly: Toy horse and Pink Diary are cache-canvas renders; the remaining item icons are wiki-trimmed renders of the genuine items (no bulk cache exporter manifest) \u2014 re-rendering all 257 from the cache ItemSpriteFactory is deferred, not claimed done. Three are named stand-ins where the mapped name has no item of its own: Sack currently shares the Herb sack icon file (the genuine Empty sack render is deferred, not claimed done), Toy horse is the Brown toy horsey 2520 cache icon render, and Pink Diary (mapped to Ardougne diary, which has no item) uses the genuine pink Diary item 2408 cache icon render.</p>';
   card.insertBefore(div, back||null);
@@ -12906,7 +13154,7 @@ const N={
   ignores:new Set(), friends:[], privateMode:'on',
   profanity:lsGet('rs_profanity_filter')!=='0',
   anonTok:null, anonExp:0,
-  hsMode:'global', hsGlobal:null, hsGlobalErr:false,
+  hsMode:'global', hsGlobal:null, hsGlobalErr:false, hsGlobalByKind:{},
   seenMsg:new Set(), seenChan:new Set(), backfilled:false,
   pollTimer:null, pollFails:0, lastStateKey:'', sessionExpiredSaid:false,
   loginMode:'main', loginBusy:false, frMode:'friends', confirmCloud:null, chatHintSaid:false
@@ -13317,14 +13565,19 @@ function nFireStop(){
   const cv=$n('loginFire');
   if(cv){ const g=cv.getContext('2d'); if(g) g.clearRect(0,0,cv.width,cv.height); }
 }
-/* ---- global hiscores ---- */
+/* ---- global hiscores: Varrock and Wilderness are separate boards
+   (hiscores.run_kind; existing rows default to varrock server-side) ---- */
+function nHsKind(){ return (typeof HS!=='undefined'&&HS.kind==='wilderness')?'wilderness':'varrock'; }
+function nHsKindLabel(){ return nHsKind()==='wilderness'?'Wilderness':'Varrock'; }
 async function nFetchGlobal(){
+  const kind=nHsKind();
   try{
     const tok=await nAnonToken();
-    const rows=await nFetch(NEON.data+'/hiscores?select=name,hero,victories,survival_seconds,kills,level,created_at&order=victories.desc,survival_seconds.desc,kills.desc&limit=100',
+    const rows=await nFetch(NEON.data+'/hiscores?select=name,hero,victories,survival_seconds,kills,level,created_at,run_kind&run_kind=eq.'+kind+'&order=victories.desc,survival_seconds.desc,kills.desc&limit=100',
       {headers:{authorization:'Bearer '+tok}});
-    N.hsGlobal=Array.isArray(rows)?rows:[]; N.hsGlobalErr=false;
-  }catch(e){ N.hsGlobalErr=true; }
+    N.hsGlobalByKind[kind]=Array.isArray(rows)?rows.filter(r=>(r.run_kind||'varrock')===kind):[];
+    if(nHsKind()===kind){ N.hsGlobal=N.hsGlobalByKind[kind]; N.hsGlobalErr=false; }
+  }catch(e){ if(nHsKind()===kind) N.hsGlobalErr=true; }
   nHsRender();
 }
 function nHsRender(){
@@ -13332,8 +13585,10 @@ function nHsRender(){
   const gBtn=$n('hsScopeGlobal'), lBtn=$n('hsScopeLocal');
   if(gBtn) gBtn.classList.toggle('on',N.hsMode==='global');
   if(lBtn) lBtn.classList.toggle('on',N.hsMode==='local');
+  if(typeof hsSetKind==='function') hsSetKind(nHsKind());
+  N.hsGlobal=N.hsGlobalByKind[nHsKind()]||null;
   if(N.hsMode==='global'&&N.hsGlobal){
-    if(label) label.textContent='Global hiscores';
+    if(label) label.textContent=nHsKindLabel()+' — Global hiscores';
     const tb=$n('hsBody'); if(!tb) return;
     tb.innerHTML='';
     const me=(N.username||(typeof HS!=='undefined'?HS.name:'')).toLowerCase();
@@ -13348,13 +13603,14 @@ function nHsRender(){
       tb.appendChild(tr);
     });
     const em=$n('hsEmpty'); if(em){ em.style.display=N.hsGlobal.length?'none':'';
-      em.textContent='No finished runs yet.'; }
+      em.textContent='No finished '+nHsKindLabel()+' runs yet.'; }
     const inp=$n('hsName'); if(inp&&document.activeElement!==inp&&typeof HS!=='undefined') inp.value=HS.name;
     return;
   }
-  if(label) label.textContent=(N.hsMode==='global'&&N.hsGlobalErr)
-    ? 'Local scores (offline)' : 'Local scores (this device)';
+  if(label) label.textContent=nHsKindLabel()+' — '+((N.hsMode==='global'&&N.hsGlobalErr)
+    ? 'Local scores (offline)' : 'This device');
   if(typeof window.__hsRenderLocal==='function') window.__hsRenderLocal();
+  if(label&&N.hsMode==='global'&&N.hsGlobalErr) label.textContent=nHsKindLabel()+' — Local scores (offline)';
 }
 async function nSubmitGlobal(rec){
   /* Authenticated submission only (backend v2): the function takes
@@ -13369,7 +13625,9 @@ async function nSubmitGlobal(rec){
         victories:rec.win?1:0,
         survival_seconds:Math.max(0,Math.min(3600,rec.time|0)),
         kills:Math.max(0,Math.min(100000,rec.kills|0)),
-        level:Math.max(1,Math.min(1000,rec.lvl|0))}});
+        level:Math.max(1,Math.min(1000,rec.lvl|0)),
+        kind:(rec.kind==='wilderness')?'wilderness':'varrock'}});
+    delete N.hsGlobalByKind[(rec.kind==='wilderness')?'wilderness':'varrock'];
     N.hsGlobal=null; /* refetched next time the board opens */
   }catch(e){ /* local board already holds the run */ }
 }
@@ -13822,9 +14080,20 @@ async function nSendChat(body){
   });
   /* hiscores: fetch on open only, never polled — openScoresPanel calls
      this for every entry point (Menu, scoreboards, north-wall board) */
-  window.__scoresOpened=()=>{ if(N.hsMode==='global') nFetchGlobal(); else nHsRender(); };
+  window.__scoresOpened=()=>{
+    /* default board = current run's map, else the last run's (HS.kind
+       is set at run start and on record, and persisted) */
+    if(typeof G!=='undefined'&&G&&!G.hub&&G.runKind&&typeof hsSetKind==='function')
+      hsSetKind(G.runKind==='wild'?'wilderness':'varrock');
+    if(N.hsMode==='global') nFetchGlobal(); else nHsRender();
+  };
   on('hsScopeGlobal','click',()=>{ N.hsMode='global'; nFetchGlobal(); });
   on('hsScopeLocal','click',()=>{ N.hsMode='local'; nHsRender(); });
+  const hsKindPick=k=>{ if(typeof hsSetKind==='function') hsSetKind(k);
+    try{SFX.click();}catch(e){}
+    if(N.hsMode==='global') nFetchGlobal(); else nHsRender(); };
+  on('hsKindVarrock','click',()=>hsKindPick('varrock'));
+  on('hsKindWild','click',()=>hsKindPick('wilderness'));
   /* chat: intercept Enter before the local-echo handler */
   const chatType=$n('chatType');
   if(chatType) chatType.maxLength=200;
