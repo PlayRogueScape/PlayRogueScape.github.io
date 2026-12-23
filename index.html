@@ -1102,6 +1102,25 @@
   #pmSplit{position:absolute;left:8px;bottom:calc(36px + 26px);z-index:33;display:flex;flex-direction:column;gap:2px;max-width:min(520px,92%);pointer-events:none;}
   #pmSplit .pmSplitLine{pointer-events:auto;cursor:pointer;transition:opacity .6s;background:rgba(0,0,0,.35);padding:1px 4px;border-radius:2px;width:max-content;max-width:100%;}
   #pmSplit canvas.bf{max-width:100%;height:auto;display:block;}
+/* ===== Phase 3 OSRS behaviour ===== */
+#p3Menu{position:fixed;z-index:400;min-width:150px;background:#5d5447;border:1px solid #000;box-shadow:2px 2px 6px rgba(0,0,0,.7);font-family:'RogueScape OSRS 495',Verdana,sans-serif;font-size:15px;color:#fff;display:none;user-select:none}
+#p3Menu .p3Head{background:#3e3529;color:#c8b88a;padding:3px 6px;border-bottom:1px solid #000}
+#p3Menu .p3Opt{padding:2px 6px;cursor:pointer;white-space:nowrap}
+#p3Menu .p3Opt:hover{background:#4a4234;color:#ffff00}
+#p3Menu .p3Opt .cyan{color:#00ffff}#p3Menu .p3Opt .yel{color:#ffff00}
+#p3Uptext{position:absolute;left:8px;top:6px;z-index:65;color:#fff;font-size:16px;text-shadow:1px 1px 0 #000;pointer-events:none;display:none}
+#p3Uptext .cyan{color:#00ffff}#p3Uptext .yel{color:#ffff00}
+#p3Cross{position:fixed;z-index:390;width:32px;height:32px;margin:-16px 0 0 -16px;pointer-events:none;display:none;image-rendering:pixelated}
+#p3Xp{position:absolute;right:248px;top:170px;z-index:64;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.p3XpDrop{display:flex;align-items:center;gap:4px;color:#fff;font-size:16px;text-shadow:1px 1px 0 #000;transition:transform 1.6s linear,opacity 1.6s linear}
+.p3XpDrop img{width:22px;height:22px;image-rendering:pixelated}
+.ifItem{width:42px !important;height:36px !important}
+.ifItem img{left:3px !important;top:2px !important}
+.p3Slider{display:inline-flex;gap:0;vertical-align:middle;cursor:pointer;touch-action:none}
+.p3Slider img{width:16px;height:16px;image-rendering:pixelated;pointer-events:none}
+#minimap{cursor:pointer}
+#compass{cursor:pointer;pointer-events:auto}
+.chatTabBtn .p3State{color:#00ff00}
 </style>
 </head>
 <body class="state-menu">
@@ -1293,7 +1312,7 @@
       <p>The horde's fodder is played by Gielinor's weakest monsters: <b style="color:#fff">Chickens, Giant Rats, Goblins and Cows</b> first, then Spiders, Skeletons, Zombies and fast Wolves. Mid-game brings Hill Giants, Moss Giants and Black Knights. Elites arrive from 1:30; bosses come at 7:00 (Lesser Demon Champion), 14:00 (Greater Demon Champion) and 20:00, the final boss being the <b style="color:#fff">King Black Dragon</b>.</p>
       <h4>The Wilderness — Saradomin portal</h4>
       <p>The Saradomin portal opens the full rev242 Wilderness surface (49 regions, ditch to Frozen Waste, streamed at most 9 regions at a time, spawning at Ferox Enclave). The surface is the genuine cache geometry, collision, minimap bake and music zones for that place; every monster and boss is the genuine cache model with its own animations and attack spotanims, and sounds bound from Jagex's GAMEVALS names where the cache names them (a few creatures have no named sound and stay silent rather than substituted). Bosses rotate on the surface at 7:00 / 14:00 / 20:00, with horde surges at 4:00 and 12:00 and an elite wave at 16:00. Callisto and Vet'ion animate from their genuine AnimMaya archives, decoded and baked; Vet'ion's shield/sword attachment and spline timing are approximations.</p>
-      <p>Surface only, named plainly: the genuine cave, ladder, lever, crevice and staircase entrances are scenery and do not open — no underground area is playable. There is no PvP, skulling or teleblock; obelisks and the Soul Wars portal are scenery; agility shortcuts/pillars and Chaos Elemental equipment-unequip / Callisto trap placement are omitted; ghost transparency is per-creature opacity, not per-face; music zone rectangles are inference and three corner tracks fall back to neighbouring genuine tracks; spawn tiers, depth gating/scaling and boss rotation are RogueScape systems.</p>
+      <p>Surface only, named plainly: the genuine cave, ladder, lever, crevice and staircase entrances are scenery and do not open — no underground area is playable. There is no PvP, skulling or teleblock; obelisks and the Soul Wars portal are scenery; agility shortcuts/pillars and Chaos Elemental equipment-unequip / Callisto trap placement are omitted; ghost transparency is per-creature opacity, not per-face; music zone rectangles are inference; Wilderness corner tracks Troubled/Dark now render in their corners with crossfade between zones; spawn tiers, depth gating/scaling and boss rotation are RogueScape systems.</p>
       <div style="text-align:center;margin-top:14px;position:sticky;bottom:8px;z-index:3;"><button class="btn" id="btnCodexClose">Back</button></div>
     </div>
   </div>
@@ -8579,9 +8598,7 @@ async function g3dLoadCollision(){ return worldLoad(ACTIVE_NAME); }
    blocksProjectile) exactly as the client collides it — including
    open-state doors, whose cache edge is the swung-open leaf.
    Opening: the hero opens a closed door by reaching it (genuine
-   door_open/gate_open/bigdoor_open sounds; the leaf geometry swap is
-   the named remaining deviation — collision and sound are genuine,
-   the drawn leaf stays in its cache pose). Enemies/allies never open
+   door_open/gate_open/bigdoor_open sounds; Phase 3: click-open with leaf-instance rotation, BFS routes through closed doors, auto-close after the hero leaves). Enemies/allies never open
    doors. Doors reset to cache state on hub entry / run start. */
 const DOORS={"castlewars": [[2444, 3099, 8, 1, 1, "Large door"], [2445, 3089, 16, 1, 1, "Large door"], [2445, 3090, 16, 1, 1, "Large door"]], "varrock": [[3141, 3457, 2, 1, 0, "Gate"], [3142, 3457, 2, 1, 0, "Gate"], [3143, 3443, 2, 1, 1, "Door"], [3144, 3452, 16, 1, 1, "Door"], [3151, 3412, 8, 1, 1, "Door"], [3151, 3435, 8, 1, 1, "Door"], [3152, 3405, 8, 0, 1, "Door"], [3154, 3405, 16, 1, 1, "Door"], [3154, 3409, 16, 1, 1, "Door"], [3155, 3429, 4, 1, 1, "Door"], [3155, 3439, 4, 1, 1, "Door"], [3159, 3442, 8, 1, 1, "Door"], [3160, 3432, 8, 1, 1, "Door"], [3165, 3433, 16, 1, 1, "Door"], [3175, 3424, 16, 0, 1, "Door"], [3181, 3401, 2, 0, 1, "Door"], [3184, 3412, 4, 1, 1, "Door"], [3185, 3388, 8, 1, 1, "Door"], [3186, 3434, 16, 1, 1, "Door"], [3186, 3446, 16, 0, 1, "Door"], [3190, 3384, 16, 1, 1, "Door"], [3191, 3363, 8, 1, 1, "Door"], [3192, 3354, 2, 1, 1, "Door"], [3192, 3403, 8, 0, 1, "Door"], [3195, 3357, 16, 1, 1, "Door"], [3195, 3399, 8, 1, 1, "Door"], [3196, 3384, 16, 1, 1, "Door"], [3203, 3493, 2, 1, 1, "Door"], [3205, 3377, 2, 1, 1, "Door"], [3205, 3432, 16, 1, 1, "Door"], [3205, 3478, 16, 1, 1, "Door"], [3205, 3485, 16, 1, 1, "Door"], [3207, 3472, 16, 1, 1, "Door"], [3208, 3385, 16, 1, 1, "Door"], [3208, 3399, 2, 0, 1, "Door"], [3209, 3415, 16, 1, 1, "Door"], [3210, 3490, 8, 1, 1, "Door"], [3213, 3354, 8, 1, 0, "Gate"], [3214, 3354, 8, 1, 0, "Gate"], [3214, 3415, 8, 0, 1, "Door"], [3214, 3486, 2, 1, 1, "Door"], [3215, 3477, 8, 1, 1, "Door"], [3216, 3395, 8, 0, 1, "Door"], [3217, 3386, 4, 1, 1, "Door"], [3217, 3419, 16, 0, 1, "Door"], [3217, 3492, 4, 1, 1, "Door"], [3218, 3472, 4, 1, 1, "Door"], [3222, 3479, 8, 1, 1, "Door"], [3222, 3491, 8, 1, 1, "Door"], [3224, 3493, 2, 0, 1, "Door"], [3225, 3386, 16, 1, 1, "Door"], [3231, 3387, 8, 1, 1, "Door"], [3233, 3427, 16, 0, 1, "Door"], [3234, 3396, 16, 1, 1, "Door"], [3234, 3426, 4, 1, 1, "Door"], [3235, 3387, 8, 1, 1, "Door"], [3235, 3404, 4, 1, 1, "Door"], [3238, 3450, 8, 1, 1, "Door"], [3239, 3391, 2, 1, 1, "Door"], [3241, 3382, 4, 1, 1, "Door"], [3241, 3406, 16, 1, 1, "Door"], [3242, 3412, 16, 1, 1, "Door"], [3242, 3486, 16, 1, 1, "Door"], [3243, 3450, 16, 1, 1, "Door"], [3243, 3500, 16, 1, 1, "Door"], [3246, 3386, 8, 1, 1, "Door"], [3248, 3411, 8, 1, 1, "Door"], [3249, 3435, 8, 0, 1, "Door"], [3251, 3386, 8, 1, 1, "Door"], [3253, 3399, 4, 0, 1, "Door"], [3253, 3430, 2, 1, 1, "Door"], [3254, 3347, 2, 1, 0, "Gate"], [3254, 3463, 8, 1, 1, "Door"], [3255, 3347, 2, 1, 0, "Gate"], [3255, 3388, 4, 1, 1, "Door"], [3258, 3485, 8, 1, 1, "Door"], [3259, 3400, 4, 1, 1, "Door"], [3261, 3446, 2, 1, 1, "Gate"], [3264, 3405, 16, 1, 0, "Gate"], [3264, 3406, 16, 1, 0, "Gate"], [3264, 3441, 2, 1, 1, "Door"], [3265, 3441, 2, 1, 1, "Door"], [3266, 3456, 8, 1, 1, "Door"], [3267, 3382, 4, 1, 1, "Door"], [3268, 3387, 16, 0, 1, "Door"], [3272, 3380, 8, 1, 1, "Door"], [3274, 3382, 16, 1, 1, "Door"], [3275, 3389, 8, 0, 1, "Door"], [3276, 3421, 2, 0, 1, "Door"], [3278, 3382, 4, 1, 1, "Door"], [3278, 3397, 8, 0, 1, "Door"], [3278, 3404, 8, 0, 1, "Door"], [3281, 3385, 8, 1, 1, "Door"], [3282, 3382, 4, 1, 1, "Bedroom door"], [3283, 3389, 8, 1, 1, "Door"], [3284, 3396, 16, 1, 1, "Door"], [3296, 3428, 16, 1, 0, "Gate"], [3296, 3429, 16, 1, 0, "Gate"], [3302, 3496, 8, 0, 1, "Door"], [3312, 3331, 16, 1, 0, "Gate"], [3312, 3332, 16, 1, 0, "Gate"], [3319, 3467, 4, 1, 0, "Gate"], [3319, 3468, 4, 1, 0, "Gate"]]};
 
@@ -13183,19 +13200,19 @@ setInterval(()=>{
   '3. Creature animations corrected 2026-12-14: eight shipped attack clips were defend/walk/hellhound/longjump mis-bindings; genuine attack, death and block sequences now play for every creature (rat attack 4933 exists \u2014 the earlier no-attack claim was wrong), the hero (death 836, run 824, eat 829, per-weapon blocks) and the King Black Dragon (breaths 81\u201384, death 92, block 4638). Binding is server-side in OSRS; evidence is GAMEVALS names plus framemap and priority signature. Halberd attack is 429 spear_lunge with block 431 (407 was dhsword_slash); visual-confirm on phone.<br>'+
   '4. The Greater Demon Champion does not exist in the game; it is the genuine greater demon at boss scale.<br>'+
   '5. Pickup visuals: Magnet is the genuine item 2410 model, Obelisk uses the genuine obelisk glow spotanim 2122, XP gems and the Red Gem keep their original drawn look by owner decision (the genuine uncut sapphire/ruby models were tried and reverted), pickups float with no ground disc or circle under them (owner decision, 2026-12-17; the summon-floor circle was removed). Mineral Spring, Stone of Collecting and Stone of Stamina have no exact game equivalent (closest genuine: Healer spring object, none, Stamina potion) and keep drawn glyphs, named here.<br>'+
-  '6. The compass is the native sprite 169, static north-up; the client\u2019s rotation of it by camera heading is client code, not cache data. The minimap background is baked from the cache the client\u2019s way: 4px/tile, overlay minimap colours, shaped-tile partition, bridge decks painted into plane 0, white wall and red door lines (hexes #EEEEEE/#EE0000 are a named approximation \u2014 exact hex is client code), mapscene icons baked in, mapArea icons upright per frame. Dots are the genuine mapdots sprite 300 in client order (red items, yellow NPCs, green friendly, 3x3 white player square last) and the click cross is the genuine sprite 299 (yellow move frames 0\u20133, red interact frames 4\u20137); its ~100ms frame timing is client code, derived. Ground shadows are the genuine cache shadow models (18888/17460/17390/17423) under rat, giants, demons, champion and KBD at their cache face alpha (inner 0.336, outer 0.1875); other actors have no shadow model in their def. The 2D fallback draws ellipses. The camera is the client’s own (2026-12-16): 45° elevation (pitch 256 of the 128–383 band), horizontal FOV 53.1° preserved except on wide aspects where the 32° vertical-FOV floor widens it, ~13-tile distance, target hero +0.9. Named deviations: north-up fixed yaw (OSRS allows free rotation), a 32° vertical-FOV floor with ~15-tile distance on wide phone-landscape aspects for roguelike readability, and pinch/wheel zoom scaling distance instead of focal length.<br>'+
+  '6. The compass is the native sprite 169, north-up (camera heading is fixed); clicking it resets zoom and clicking the minimap walks there, as in the client. The minimap background is baked from the cache the client\u2019s way: 4px/tile, overlay minimap colours, shaped-tile partition, bridge decks painted into plane 0, white wall and red door lines (hexes #EEEEEE/#EE0000 are a named approximation \u2014 exact hex is client code), mapscene icons baked in, mapArea icons upright per frame. Dots are the genuine mapdots sprite 300 in client order (red items, yellow NPCs, green friendly, 3x3 white player square last) and the click cross is the genuine sprite 299 (yellow move frames 0\u20133, red interact frames 4\u20137); its ~100ms frame timing is client code, derived. Ground shadows are the genuine cache shadow models (18888/17460/17390/17423) under rat, giants, demons, champion and KBD at their cache face alpha (inner 0.336, outer 0.1875); other actors have no shadow model in their def. The 2D fallback draws ellipses. The camera is the client’s own (2026-12-16): 45° elevation (pitch 256 of the 128–383 band), horizontal FOV 53.1° preserved except on wide aspects where the 32° vertical-FOV floor widens it, ~13-tile distance, target hero +0.9. Named deviations: north-up fixed yaw (OSRS allows free rotation), a 32° vertical-FOV floor with ~15-tile distance on wide phone-landscape aspects for roguelike readability, and pinch/wheel zoom scaling distance instead of focal length.<br>'+
   '7. Portal alpha: each face renders at its genuine cache transparency, pulsed by sequence 504\u2019s type-5 translators; the pulse sign follows the client convention and is phone-checked rather than cache-proven.<br>'+
   '8. Lanthus\u2019s standing tile is ours (NPC spawns are server-side, not in the cache); his model, animations and Trade option are the game\u2019s. Portal Enter behaviour is RogueScape logic; the portal objects, models and animation are genuine.<br>'+
   '9. Morph destination state: quest-state decor (386 locations \u2014 trail markers, posters, balloons, canopy) is hidden to the genuine default state by owner decision, collision removed with it (the 4 footprint tiles cleared 2026-12-22) so nothing invisible blocks; every model rendered is genuine, the state choice is ours.<br>'+
   '10. Diagonal wall decorations (43 locations): seated deeper than the owner-approved depth in Varrock/Castle Wars (and 66 Wilderness panels at burying depth) \u2014 a named, unresolved seating deviation pending the exporter provenance fix; formula a=48+wallDisp/2 \u2014 at the exporter\u2019s a=48 the Castle Wars banners sat inside the wall slab (proven by occlusion audit); models genuine, seating formula client code derived from cache geometry. Type-5 wall decor (166 placements) likewise reseated by the client offset rule.<br>'+
-  '11. Terrain-merge re-export (2026-12-16): sharelight two-pass normal sharing, mirror opcode 62, untyped multi-model merge, type-2 L-wall second arm, hillskew terrain heights, sentinel tiles, type-5 decor seating and the deck-stone repaint are now inside the exporter, wholesale. Named deviations inside it: hillskew heights quantised to 1/32 tile, ground-contour fade beyond 80 units, sharelight continuity across 317 panel joins is the client\u2019s algorithm reimplemented (client code, not cache data), type-2 arm orientation +1, fountain/sunken-floor lifts (exception 17), footprint size-swap is orientation-only. Alpha priority-bucket ordering for blended faces remains exporter-side and unapplied (exception 14).<br>'+
-  '23. Sky and fog: OSRS renders a black void beyond the scene; RogueScape keeps a blue sky and distance fog by owner decision (2026-12-16) \u2014 a named presentation deviation, no cache asset involved. Collision follows the genuine client rules (2026-12-16 audit): corner locs block diagonally only, clip-0 walls pass, ground decor with clip 1 blocks, bridge decks collide at deck level, void tiles blocked is a named deviation; doors/gates collide on their genuine cache edges (106 census, sealed in walk and projectile grids; the two locked Varrock doors stay sealed, and cache-open doors collide on their swung-open leaf edge) and the hero opens a closed door by reaching it with the genuine door/gate sounds — the leaf geometry swap is the named remaining deviation, enemies never open doors, doors reset on hub entry/run start, morph-resolved defs match the rendered state; KBD breaths are gated by the genuine blocksProjectile layer; hero arrows and spells do not test line of sight and pass through walls \u2014 a named deviation. Varrock 21,079 tiles reachable with all doors closed (27,133 with doors open), Castle Wars 124 closed / 162 open, fountain centre walkable as in OSRS.<br>'+
+  '11. Terrain-merge re-export (2026-12-16): sharelight two-pass normal sharing, mirror opcode 62, untyped multi-model merge, type-2 L-wall second arm, hillskew terrain heights, sentinel tiles, type-5 decor seating and the deck-stone repaint are now inside the exporter, wholesale. Named deviations inside it: hillskew heights quantised to 1/32 tile, ground-contour fade beyond 80 units, sharelight continuity across 317 panel joins is the client\u2019s algorithm reimplemented (client code, not cache data), type-2 arm orientation +1, fountain/sunken-floor lifts (exception 17), footprint size-swap is orientation-only. Alpha faces are bucketed by opacity into render-order passes (exception 14).<br>'+
+  '23. Sky and fog: OSRS renders a black void beyond the scene; RogueScape keeps a blue sky and distance fog by owner decision (2026-12-16) \u2014 a named presentation deviation, no cache asset involved. Collision follows the genuine client rules (2026-12-16 audit): corner locs block diagonally only, clip-0 walls pass, ground decor with clip 1 blocks, bridge decks collide at deck level, void tiles blocked is a named deviation; doors/gates collide on their genuine cache edges (106 census, sealed in walk and projectile grids; the two locked Varrock doors stay sealed, and cache-open doors collide on their swung-open leaf edge) and the hero opens a closed door by clicking it (or routing through it) with the genuine door/gate sounds and the leaf instance rotates open, auto-closing after he leaves; enemies never open doors, doors reset on hub entry/run start, morph-resolved defs match the rendered state; KBD breaths are gated by the genuine blocksProjectile layer; hero arrows and spells do not test line of sight and pass through walls \u2014 a named deviation. Varrock 21,079 tiles reachable with all doors closed (27,133 with doors open), Castle Wars 124 closed / 162 open, fountain centre walkable as in OSRS.<br>'+
   '12. Ground-contoured objects (fences and the like on slopes) use a fade approximation of the client\u2019s draping; the exact weighting is not in the cache files.<br>'+
   '13. Animated environment objects now play their genuine cache sequences (2026-12-16): 771 animated locs, 65 defs, 38 sequences — fountain 6492, wheat 6470, oil lamps, mill sails, signs, candles, morph ground decor — posed by the client’s own vertex-group animate() with per-face cache alpha and type-5 alpha translators, the static copies suppressed and roof-hide inherited exactly. Named inferences: exact animation phase is client code (randomizeAnimStart locs get a deterministic phase spread, the rest start in sync), and texture 17 (the one animated texture in scope, speed 2 / direction 1 in its cache def; fountain and drain faces) scrolls at the cache SPEED rate (0.78125 tex/s); scroll sign is phone-checked. The 372 morph ground-decor instances are hidden with the rest of the quest-state decor (exception 9). Face-count guard (2026-12-16 hovering-objects fix): 25 env rows whose static GLB variant merges extra models beyond the animated part (washing lines 4058/4487, candles 14883, signs 2297, lathe/hearth/fireplace/oven, fountain 3641, Castle Wars 4906/4907, 2454/24552\\u201354) are never suppressed \\u2014 their complete static geometry stays seated and those locs do not animate until the env bundle is re-exported with complete geometry; suppressing them left hovering ropes and fragments. Wall-decor env copies hide with their supporting wall cluster, and plane\\u22651 env copies hide in Always mode.<br>'+
-  '14. Face render priorities and painter sorting are client code; WebGL depth testing approximates them. Alpha priority-bucket render order is exporter-side and not yet applied \u2014 blended faces may sort wrongly where they overlap.<br>'+
-  '15. Entity colour shading uses the exporter\u2019s generic lighting rather than the client\u2019s ambient/contrast shading.<br>'+
+  '14. Face render priorities and painter sorting are client code; WebGL depth testing approximates them. Alpha faces are bucketed by opacity into render-order passes after cutout geometry; exact per-face painter order remains client code.<br>'+
+  '15. Entity colour shading applies a client-style ambient/contrast curve over the exporter\u2019s baked vertex colours; per-def ambient/contrast values are not all carried, so the curve is uniform.<br>'+
   '16. The RogueScape logo is supplied branding.<br>'+
-  '17. Roguelike effect visuals now use genuine cache spotanims: chaos fireball 646\u2013648, phantom ghostly grasp 1856, frost ice-barrage impact 369 replayed, divine shield redemption 436, orbiting blades 2659, wrath/chain lightning 76/82, smite 4011/4013, chains slam 1356, curse 108/110, necromancy summon 480/481, wolf spawn 3355, level-up 199, dash smokepuff 86, overhead healthbar sprites 2176/2177. Category mappings (no exact equivalent) are frost, shield, phantom, blades and chains; floating loot names are a RogueScape readability feature in genuine font 495. The dropped-item glow keeps its original rarity-coloured beam by owner decision (the genuine loot-beam spotanim 3002 was tried and reverted; the beam colour follows the item\u2019s rarity tier). Items in the inventory, shop and bank are likewise framed in their rarity colour by owner decision, over the genuine icons. Blessing attack visuals use genuine rev242 spotanims per the blessing-FX manifest (144 blessings + 46 Infusions mapped: 20 exact, 60 category, 5 inference, 1 named-none, 51 no-visual). Tornadoes loop Kree\u2019arra\u2019s godwars_armadyl_avatar_wind_attack 1199 (grey ranged; blue magic 1200 alt), whirlpool 59, fire trail flames_of_cerberus 3742, frost ice_barrage_impact 369, lightning orbs snakeboss_orb 1044, light rays legends_lightbeam 353, rock hands xamphur_pursuing_hand 1918/1919, vortex rune_dragon_electovortex 1488, landslide zalcano_rock_fall 1727, meteors yama_meteor 3271/3270, gush tempoross_torrent 1841\u20131843, water wave 162/163, ice shards peng_icelord_icicle 1017/361, earth spike muspah_spike 2324/vardorvis_spike 2508, sudden death shadow_barrage_impact 383, serpents nature_spirit_snake_spawn 3353. Second exhaustive search beyond spotanims (NPC/item/loc/seq/sound archives): ravens = NPC 9192 prif_raven model 38582 (+ crow 2069 fly seq), sickles = silver sickle (b) item 2963 models, celestial wings = evil chicken wings worn model 24037 + Drakan wing spotanims 3849/3882/3885/3931/3932 (seqs load 0-frame in the exporter \u2014 static pose caveat), great wall = loc 436 fai_varrock_poor_wall segment, time field = hourglass item 5610/clockface loc 959 + vortex 2048/2049 + clock-tick sounds; these genuine models are merged into the fx bundle and their sounds play, with entity-model body rendering following the ally-model work. Shurikens are proven absent (zero hits in every archive); the genuine spinning thrown-axe spotanim coa_throwaxe_arrav 3014 is the graded substitute \u2014 never a drawn one. World geometry fixes (2026-12-16): Castle Wars corner banners seated on their diagonal walls (genuine locs, exporter transform corrected); fountain blue slabs removed (plane-1 overlay geometry the client does not draw; genuine basin water remains, fountain animation 6492 plays \u2014 exception 13); castle-wall gap passable (type1/type3 corner locs emit diagonal corner collision only, as in the client; the fountain centre is likewise walkable, exactly as genuine OSRS collision); black mill roofs gone (down-facing ceiling quads culled by client front-side rendering \u2014 world materials are front-side, as in the client). Castle Wars battlements restored (2026-12-16): the perimeter-shell hide assignment was hiding 74 genuine battlement locs on non-under-roof tiles; Castle Wars now uses the client own-tile selectively rule (hide 172\u219298), while Varrock keeps the shell for its roof-rim pieces pending its own audit. The enclosed divider blocks between the Castle Wars portal alcoves are grass-floored trenches in the cache (24 genuine plane-0 terrain tris; no plane-1 deck exists in the files); those tris are repainted from grass underlay to the genuine neighbouring overlay-26 deck-stone colour so the solid block reads as castle mass at the game camera — a named presentation deviation (cache says grass). Hiding them instead punched see-through sky holes (owner screenshot 2026-12-16), so they always draw; no cap geometry is invented. Varrock fountain pools restored: the genuine basin floor/water faces sat below the pavement terrain and were covered by it; floor/water lifted +16 cache units so all four pools read teal (fountain animation 6492 plays \u2014 exception 13). Minimap/orb cluster rebuilt exactly from interface groups 548+160: 145\u00d7151 mask disc, cover ring, compass rose clipped into its socket, diagonal 57\u00d734 orb pills with genuine heart/star/boot/crossed-swords icons and font-494 numbers inside-left, stone-strip backing only (the tiled panel texture behind the old cluster was invented and is deleted); the prayer pill carries level/XP and the run pill dash charge, the special-attack pill sits full at 100 (no special-attack stat in RogueScape), and the compass is static north-up because the camera heading is fixed. The Zaros Clone blessing now spawns a true clone of the player (2026-12-16): the same merged identity-kit + worn-equipment composition as the hero, weapon included, rebuilt on any gear change, attacking with the player weapon sequence, reach and per-weapon sound \u2014 it previously wore a skeleton body. Other summon blessings audited the same day: skeleton/wolf summons wear their genuine bodies; every other summon now wears its genuine cache body (2026-12-17 ally-bodies export): frost wolves ice wolf 710, lynx 11069, crystalline deer unicorn 9029 (category \u2014 no crystal deer exists), fox 3901 (category, scaled up), fire dragon baby red 244, frost dragon 14922 scaled down from size 4, fire elementals 14150, sea serpent sea snake 1097, black serpents blood serpent 15761, ravens 9192 + crow 2069, arbiters Saradomin knights 2213/2214, terracotta clay golems 5136, stone golem golem guard 14125, necromancy thrall 10883. Named gaps: lynx has no block sequence, raven/crow no attack or death sequence, blood serpent no death sequence \u2014 none invented. Blood Swords are spotanim-only in the cache and keep the skeleton stand-in body.<br>'+
+  '17. Roguelike effect visuals now use genuine cache spotanims: chaos fireball 646\u2013648, phantom ghostly grasp 1856, frost ice-barrage impact 369 replayed, divine shield redemption 436, orbiting blades 2659, wrath/chain lightning 76/82, smite 4011/4013, chains slam 1356, curse 108/110, necromancy summon 480/481, wolf spawn 3355, level-up 199, dash smokepuff 86, overhead healthbar sprites 2176/2177. Category mappings (no exact equivalent) are frost, shield, phantom, blades and chains; floating loot names are a RogueScape readability feature in genuine font 495. The dropped-item glow keeps its original rarity-coloured beam by owner decision (the genuine loot-beam spotanim 3002 was tried and reverted; the beam colour follows the item\u2019s rarity tier). Items in the inventory, shop and bank are likewise framed in their rarity colour by owner decision, over the genuine icons. Blessing attack visuals use genuine rev242 spotanims per the blessing-FX manifest (144 blessings + 46 Infusions mapped: 20 exact, 60 category, 5 inference, 1 named-none, 51 no-visual). Tornadoes loop Kree\u2019arra\u2019s godwars_armadyl_avatar_wind_attack 1199 (grey ranged; blue magic 1200 alt), whirlpool 59, fire trail flames_of_cerberus 3742, frost ice_barrage_impact 369, lightning orbs snakeboss_orb 1044, light rays legends_lightbeam 353, rock hands xamphur_pursuing_hand 1918/1919, vortex rune_dragon_electovortex 1488, landslide zalcano_rock_fall 1727, meteors yama_meteor 3271/3270, gush tempoross_torrent 1841\u20131843, water wave 162/163, ice shards peng_icelord_icicle 1017/361, earth spike muspah_spike 2324/vardorvis_spike 2508, sudden death shadow_barrage_impact 383, serpents nature_spirit_snake_spawn 3353. Second exhaustive search beyond spotanims (NPC/item/loc/seq/sound archives): ravens = NPC 9192 prif_raven model 38582 (+ crow 2069 fly seq), sickles = silver sickle (b) item 2963 models, celestial wings = evil chicken wings worn model 24037 + Drakan wing spotanims 3849/3882/3885/3931/3932 (seqs load 0-frame in the exporter \u2014 static pose caveat), great wall = loc 436 fai_varrock_poor_wall segment, time field = hourglass item 5610/clockface loc 959 + vortex 2048/2049 + clock-tick sounds; these genuine models are merged into the fx bundle and their sounds play, with entity-model body rendering following the ally-model work. Shurikens are proven absent (zero hits in every archive); the genuine spinning thrown-axe spotanim coa_throwaxe_arrav 3014 is the graded substitute \u2014 never a drawn one. World geometry fixes (2026-12-16): Castle Wars corner banners seated on their diagonal walls (genuine locs, exporter transform corrected); fountain blue slabs removed (plane-1 overlay geometry the client does not draw; genuine basin water remains, fountain animation 6492 plays \u2014 exception 13); castle-wall gap passable (type1/type3 corner locs emit diagonal corner collision only, as in the client; the fountain centre is likewise walkable, exactly as genuine OSRS collision); black mill roofs gone (down-facing ceiling quads culled by client front-side rendering \u2014 world materials are front-side, as in the client). Castle Wars battlements restored (2026-12-16): the perimeter-shell hide assignment was hiding 74 genuine battlement locs on non-under-roof tiles; Castle Wars now uses the client own-tile selectively rule (hide 172\u219298), while Varrock keeps the shell for its roof-rim pieces pending its own audit. The enclosed divider blocks between the Castle Wars portal alcoves are grass-floored trenches in the cache (24 genuine plane-0 terrain tris; no plane-1 deck exists in the files); those tris are repainted from grass underlay to the genuine neighbouring overlay-26 deck-stone colour so the solid block reads as castle mass at the game camera — a named presentation deviation (cache says grass). Hiding them instead punched see-through sky holes (owner screenshot 2026-12-16), so they always draw; no cap geometry is invented. Varrock fountain pools restored: the genuine basin floor/water faces sat below the pavement terrain and were covered by it; floor/water lifted +16 cache units so all four pools read teal (fountain animation 6492 plays \u2014 exception 13). Minimap/orb cluster rebuilt exactly from interface groups 548+160: 145\u00d7151 mask disc, cover ring, compass rose clipped into its socket, diagonal 57\u00d734 orb pills with genuine heart/star/boot/crossed-swords icons and font-494 numbers inside-left, stone-strip backing only (the tiled panel texture behind the old cluster was invented and is deleted); the prayer pill carries level/XP and the run pill dash charge, the special-attack pill sits full at 100 (no special-attack stat in RogueScape), and the compass is north-up because the camera heading is fixed, and clicking it resets zoom; clicking the minimap walks there. The Zaros Clone blessing now spawns a true clone of the player (2026-12-16): the same merged identity-kit + worn-equipment composition as the hero, weapon included, rebuilt on any gear change, attacking with the player weapon sequence, reach and per-weapon sound \u2014 it previously wore a skeleton body. Other summon blessings audited the same day: skeleton/wolf summons wear their genuine bodies; every other summon now wears its genuine cache body (2026-12-17 ally-bodies export): frost wolves ice wolf 710, lynx 11069, crystalline deer unicorn 9029 (category \u2014 no crystal deer exists), fox 3901 (category, scaled up), fire dragon baby red 244, frost dragon 14922 scaled down from size 4, fire elementals 14150, sea serpent sea snake 1097, black serpents blood serpent 15761, ravens 9192 + crow 2069, arbiters Saradomin knights 2213/2214, terracotta clay golems 5136, stone golem golem guard 14125, necromancy thrall 10883. Named gaps: lynx has no block sequence, raven/crow no attack or death sequence, blood serpent no death sequence \u2014 none invented. Blood Swords are spotanim-only in the cache and keep the skeleton stand-in body.<br>'+
   '18. Script-created interface layout: in OSRS the bank/shop/inventory item grids, bank tabs, shop title and prices, chat line positions and scrollbar thumbs are created by clientscripts at runtime \u2014 the cache definitions give the containers (bank item area 6,77 460\u00d7209 with 16px scrollbar gutter; inventory 190\u00d7261; chatbox tab bar y=142). Those grids are reproduced at the client\u2019s pitches (bank/shop 8 per row at 48\u00d740, inventory 4\u00d77 at 42\u00d736, chat buttons 56\u00d722 at pitch 62) with genuine sprites and fonts; the exact pitches are script values, not definition data.<br>'+
   '19. RogueScape-only controls \u2014 dash, pause, blessing choices, the run timer, Equip/Drop mode, the waist/jewel/relic slots, the chatbox hide arrow (in the Trade tab slot; OSRS has no chatbox-hide), the long-press item examine/compare panel and the 25-second boss-loot grace banner (remaining monsters despawn, no new spawns, Finish claims victory early) \u2014 have no OSRS interface equivalent. They are built from genuine button sprites (170, 3051, 3057), the genuine scrollbar arrows and genuine fonts where they appear, and are RogueScape controls in OSRS materials, never presented as OSRS UI.<br>'+
   '21. The hero\u2019s unarmoured body is the genuine default identity kit (kits 0/10/18/26/33/36/42: bald, goatee, khaki shirt, green trousers, brown shoes); which kit parts an item hides follows the cache wearPos rules for all 202 worn items. Default kit selection and colour index 0 are character-creation defaults, not stored in the cache. One anomaly followed as the cache def says: Desert robe is a legs item in OSRS (wearPos 7) though RogueScape slots it as torso, so it hides the trousers kit and leaves the shirt visible.<br>'+
@@ -13205,7 +13222,7 @@ setInterval(()=>{
   '25. Dead effects, re-audited 2026-12-17: the formerly dead blessings (Purification, Rampage, Alacrity, Outreach), the It\u2019s All Energy infusion, Lifedrainer, and most formerly dead unique effects/stats are now wired. All 46 Moirai infusion riders are now wired beyond the generic +35%/level (2026-12-17), each stated on its card with chosen magnitudes where the design wiki publishes none; slot-defined riders (Elemental Force, Burst from Within) count blessing types you do not own. Bear Paw\u2019s Bear Form is a periodic stance (+30% damage, +40 armor, double knockback, 8s every 24s \u2014 no druid forms exist in OSRS, so the form is the unique\u2019s own); Madness pays +15% Attack Speed while not in a form; the Second Tide Jewel grows your Sea Serpent or answers with a lesser one; god-favour stats (Fates/Justice/Aegir) weight that god\u2019s blessings and infusions in every offer pool, Fates favour also raising the Infusion chance. Re-audited 2026-12-22: Well Healing, Damage vs Dogs/Plants, Rarity Locations, Dash/Attack Slots, burn immunity (dragonfire/fire projectiles), the Generic Pen (Attack Damage while no Attack blessing is owned) and Voodoo\u2019s Cast-to-Status conversion are wired; Damage vs Cats was stripped from Cat Paws (no cats exist in either roster) and replaced with wired Attack Critical Chance. Still named dead: noWeaponAtk (hands are never empty) and Ancient Hieroglyph (empty preset). Three uniques (The Code, Leather Belt, Genie Ring) are broken in the design wiki itself.<br>'+
   '26. Persistence: localStorage on this device always works offline. With a free account (username + 4\u20138 digit PIN, no email, no PIN recovery) the save also syncs to the cloud (Neon) on run end, bank/shop/equipment changes and periodically in the hub; on login the cloud save wins, asking first when this device also has differing progress. Logged-in finished runs post to the global hiscores top 100 through the authenticated function (name taken from the session, plausibility caps server-side); offline runs stay on the device top 10, labelled. Corrupt saves are quarantined before overwrite; a run interrupted by closing the page is recorded as Abandoned on the device board.<br>'+
   '27. The boss bar follows the genuine hpbar_hud interface (group 303: name backing, orange font-494 name, green remaining over dark-green sliding damage over dark-red depleted, HP text). Elites are larger, named-modifier variants of genuine NPCs, not distinct cache NPCs. There is no enrage: after 20:00 the timer keeps running and only a trickle spawns while the final boss lives \u2014 a roguelike rule, not OSRS.<br>'+
-  '28. There is no right-click menu; uptext covers hub objects and run encounters. The chatbox keeps 200 lines with All/Game/Public/Private/Channel/Clan filters and scrollback; announcements are Game lines, typed chat is Public: logged in it is the live general channel (no friendship needed), private messages arrive as cyan split lines above the chatbox and in the Private tab, Channel/Clan stay legitimately empty (no clan system), with a private-message style popup while the chatbox is hidden. Links are banned in every chat, client- and server-side; presence, friends/ignore lists and private-chat modes (On/Friends/Off) poll on a slow combined tick (20s hub, 30s run, paused when hidden) \u2014 chat is live within one poll, not shared-world multiplayer. There are no XP drops.<br>'+
+  '28. There is no right-click menu; uptext covers hub objects and run encounters. The chatbox keeps 200 lines with All/Game/Public/Private/Channel/Clan filters and scrollback; announcements are Game lines, typed chat is Public: logged in it is the live general channel (no friendship needed), private messages arrive as cyan split lines above the chatbox and in the Private tab, Channel/Clan stay legitimately empty (no clan system), with a private-message style popup while the chatbox is hidden. Links are banned in every chat, client- and server-side; presence, friends/ignore lists and private-chat modes (On/Friends/Off) poll on a slow combined tick (20s hub, 30s run, paused when hidden) \u2014 chat is live within one poll, not shared-world multiplayer. XP drops show in the group-122 layout with genuine skill icons.<br>'+
   '29. Fallback rendering: if entity data fails to load, billboards/coloured planes/initial letters stand in, and an unreachable 2D renderer ships as legacy. Neither is presented as genuine.<br>'+
   '30. Particles are square, hitsplat tints/text/rise are RogueScape presentation over genuine splat art, loot names float in genuine font 495, god icons are skill icons, and summon stand-ins are named where they occur (Blood Swords and Sword of Justice wear skeleton bodies; parrots wear the crow).<br>'+
   '31. Screens and controls: logo-only loading screen (no bar), blessing reveal lockout/Skip/dice, end screen, hero-pick, minimap/sidebar hide arrow (one button hides both), pinch/wheel zoom with reset, CSS rotation on portrait phones, and keyboard controls are RogueScape presentation. DOM text is real text in genuine-glyph WOFF2 fonts traced from the cache atlases (494/495/496/497/645, outline IoU 1.000); symbols the cache fonts lack (star/heart/lightning) fall through to a system fallback \u2014 named, never invented. Fonts 646/764/819 load for bitmap interfaces but are not selected for DOM text.<br>'+
@@ -14350,6 +14367,700 @@ async function nSendChat(body){
     showLogin:nShowLogin,logout:nLogout,push:()=>nPushSave(false),
     poll:()=>nPoll(),fetchGlobal:nFetchGlobal,openFriends:nOpenFriends};
 })();
+</script>
+<script>
+/* ================= PHASE 3 — OSRS behaviour (2026-12-22 audit) =================
+   Right-click Choose Option + hover uptext, XP drops (group 122 layout,
+   genuine skill icons), genuine human_footstep_1..3 per tile, settings
+   interface-116 slider sprites, screen-space cross/splats/bars,
+   corner-bit uint16 collision + diagonal predicate, alpha priority
+   buckets, door state machine (click-open, BFS through, auto-close;
+   leaf-instance rotation on open/close), prop click-to-use + enemy prop
+   collision + direct-corner seating, entity ambient/contrast shading,
+   Wilderness corner tracks + music crossfade, chat wrap/filter states,
+   minimap click-to-move + compass, Esc/modal stack, inventory pitch
+   hitboxes + drag reorder + shift-drop, hub blackboard/NPC collision.
+   Heights regen (direct corner, rev242) shipped in assets. */
+(function(){
+'use strict';
+var $id=function(i){return document.getElementById(i);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* ---------- Choose Option menu ---------- */
+var menu=document.createElement('div');menu.id='p3Menu';document.body.appendChild(menu);
+var up=document.createElement('div');up.id='p3Uptext';
+var cross=document.createElement('img');cross.id='p3Cross';cross.alt='';document.body.appendChild(cross);
+var xpBox=document.createElement('div');xpBox.id='p3Xp';
+function attach(){var v=$id('view')||document.body;if(up.parentNode!==v)v.appendChild(up);if(xpBox.parentNode!==v)v.appendChild(xpBox);}
+attach();setInterval(attach,2000);
+function closeMenu(){menu.style.display='none';}
+function showMenu(x,y,opts){
+  menu.innerHTML='<div class="p3Head">Choose Option</div>';
+  opts.forEach(function(o){var d=document.createElement('div');d.className='p3Opt';d.innerHTML=o.html||esc(o.label);
+    d.addEventListener('pointerdown',function(e){e.stopPropagation();closeMenu();try{o.fn&&o.fn();}catch(err){}});
+    menu.appendChild(d);});
+  var c=document.createElement('div');c.className='p3Opt';c.textContent='Cancel';
+  c.addEventListener('pointerdown',function(e){e.stopPropagation();closeMenu();});menu.appendChild(c);
+  menu.style.display='block';
+  var r=menu.getBoundingClientRect();
+  menu.style.left=Math.min(x,innerWidth-r.width-4)+'px';
+  menu.style.top=Math.min(y,innerHeight-r.height-4)+'px';
+}
+document.addEventListener('pointerdown',function(e){if(menu.style.display==='block'&&!menu.contains(e.target))closeMenu();},true);
+window.__p3={menu:showMenu,closeMenu:closeMenu};
+/* ---------- screen-space click cross (genuine clickcross frames) ---------- */
+var crossT=null;
+function showCross(x,y,act){
+  cross.style.left=x+'px';cross.style.top=y+'px';cross.style.display='block';
+  var f=act?4:0;cross.src='assets/ui/clickcross-'+f+'.png';
+  clearInterval(crossT);var n=0;
+  crossT=setInterval(function(){n++;if(n>3){clearInterval(crossT);cross.style.display='none';return;}
+    cross.src='assets/ui/clickcross-'+(f+n)+'.png';},110);
+  if(window.G3D&&G3D.marker)G3D.marker.visible=false;
+}
+/* ---------- hover uptext + world picking ---------- */
+function rayAt(cx,cy){
+  if(!window.G||G.mode!=='3d'||!window.V3D||!V3D.camera||!window.THREE)return null;
+  var wrap=$id('play3dWrap');if(!wrap)return null;var r=wrap.getBoundingClientRect();
+  var lx,ly,W,H;
+  if(document.body.classList.contains('cssRotated')){var sx=cx-(r.left+r.width/2),sy=cy-(r.top+r.height/2);
+    lx=r.height/2+sy;ly=r.width/2-sx;W=r.height;H=r.width;}
+  else{lx=cx-r.left;ly=cy-r.top;W=r.width;H=r.height;}
+  if(!(W>0&&H>0))return null;
+  if(!G3D.raycaster)G3D.raycaster=new THREE.Raycaster();
+  G3D.raycaster.setFromCamera(new THREE.Vector2((lx/W)*2-1,1-(ly/H)*2),V3D.camera);
+  return G3D.raycaster;
+}
+function groundAt(rc){
+  var o=rc.ray.origin,d=rc.ray.direction;if(Math.abs(d.y)<1e-6)return null;
+  var t=(MAP3D.groundY-o.y)/d.y;if(t<0)return null;var gx=0,gy=0;
+  for(var i=0;i<4;i++){gx=clamp((o.x+d.x*t-MAP3D.ox)/MAP3D.s,26,WORLD.w-26);
+    gy=clamp((o.z+d.z*t-MAP3D.oz)/MAP3D.s,26,WORLD.h-26);
+    var h=(typeof groundH==='function')?groundH(w2sx(gx),w2sz(gy)):MAP3D.groundY;
+    var nt=(h-o.y)/d.y;if(!(nt>0))break;if(Math.abs(nt-t)<0.001){t=nt;break;}t=nt;}
+  return{x:gx,y:gy};
+}
+function pickWorld(cx,cy){
+  var rc=rayAt(cx,cy);if(!rc)return null;
+  if(G.hub&&typeof hubPickRay==='function'){var sp=hubPickRay(rc);
+    if(sp)return{kind:'hub',spot:sp,verb:sp.action,name:sp.label,npc:sp.npc};}
+  if(!G.hub&&G.props&&typeof propPickRay==='function'){var pr=propPickRay(rc);
+    if(pr)return{kind:'prop',prop:pr,verb:pr.verb||'Use',name:pr.name};}
+  var g=groundAt(rc);if(!g)return null;
+  var best=null,bd=1e9;
+  if(G.enemies)for(var i=0;i<G.enemies.length;i++){var e=G.enemies[i];
+    var d=Math.hypot(e.x-g.x,e.y-g.y);if(d<(e.r||20)+16&&d<bd){bd=d;best=e;}}
+  if(best)return{kind:'enemy',enemy:best,verb:'Attack',name:best.name||best.type,npc:true,g:g};
+  if(G.loots)for(var j=0;j<G.loots.length;j++){var l=G.loots[j];
+    if(Math.hypot(l.x-g.x,l.y-g.y)<28)return{kind:'loot',loot:l,verb:'Take',name:(l.item&&typeof itemDisplayName==='function')?itemDisplayName(l.item):'Item',g:g};}
+  /* door under cursor */
+  try{var t=simToTile(g.x,g.y),list=(typeof DOORS!=='undefined'&&DOORS[ACTIVE_NAME])||[];
+    for(var k=0;k<list.length;k++){var dd=list[k];
+      if(Math.abs(dd[0]-t.tx)<=0&&Math.abs(dd[1]-t.ty)<=0)
+        return{kind:'door',door:dd,idx:k,verb:/web/i.test(dd[5])?'Slash':(DOOR_STATE[ACTIVE_NAME]&&DOOR_STATE[ACTIVE_NAME][k]?'Close':'Open'),name:dd[5],g:g};}
+  }catch(e){}
+  return{kind:'ground',verb:'Walk here',name:'',g:g};
+}
+function setUptext(p){
+  if(!p||p.kind==='ground'){up.style.display='none';return;}
+  up.innerHTML=esc(p.verb)+' <span class="'+(p.npc?'yel':'cyan')+'">'+esc(p.name)+'</span>';
+  up.style.display='block';
+}
+var lastHover=0;
+document.addEventListener('pointermove',function(e){
+  if(e.pointerType&&e.pointerType!=='mouse')return;
+  var now=performance.now();if(now-lastHover<70)return;lastHover=now;
+  if(!window.G||G.mode!=='3d'||(typeof modalOpen==='function'&&modalOpen())){up.style.display='none';return;}
+  var el=$id('play3d');if(!el||!el.contains(e.target)){up.style.display='none';return;}
+  try{setUptext(pickWorld(e.clientX,e.clientY));}catch(err){}
+},true);
+/* touch pre-flash + cross on press (before the 100ms tap fires) */
+document.addEventListener('pointerdown',function(e){
+  var el=$id('play3d');if(!el||!el.contains(e.target))return;
+  if(e.target.closest&&e.target.closest('button,a,input,select,textarea'))return;
+  if(!window.G||G.mode!=='3d')return;
+  try{var p=pickWorld(e.clientX,e.clientY);setUptext(p);
+    if(e.button===0||e.pointerType==='touch')showCross(e.clientX,e.clientY,p&&p.kind!=='ground');
+    if(p&&p.kind==='prop')p.prop._intent=true;
+    if(p&&p.kind==='door')window.__p3DoorIntent=p.idx;
+  }catch(err){}
+},true);
+/* ---------- right-click / long-press menus everywhere ---------- */
+function itemOpts(it,idx,ctxName){
+  var nm=(typeof itemDisplayName==='function')?itemDisplayName(it):'Item';
+  var opts=[];
+  if(ctxName==='bank')opts.push({html:'Withdraw <span class="cyan">'+esc(nm)+'</span>',fn:function(){bankWithdraw(idx);}});
+  else if(ctxName==='shop')opts.push({html:'Buy <span class="cyan">'+esc(nm)+'</span>',fn:function(){shopBuy(idx);}});
+  else{
+    opts.push({html:'Wield <span class="cyan">'+esc(nm)+'</span>',fn:function(){invEquip(idx);}});
+    opts.push({html:'Drop <span class="cyan">'+esc(nm)+'</span>',fn:function(){invDropItem(idx);}});
+    if(!$id('bankScreen').classList.contains('hidden'))
+      opts.push({html:'Deposit <span class="cyan">'+esc(nm)+'</span>',fn:function(){bankDeposit(idx);}});
+    if(!$id('shopScreen').classList.contains('hidden'))
+      opts.push({html:'Sell <span class="cyan">'+esc(nm)+'</span>',fn:function(){shopSell(idx);}});
+  }
+  opts.push({html:'Examine <span class="cyan">'+esc(nm)+'</span>',fn:function(){openItemCompare(it);}});
+  return opts;
+}
+document.addEventListener('contextmenu',function(e){
+  var t=e.target;
+  /* inventory / bank / shop item */
+  var slot=t.closest?t.closest('.ifItem'):null;
+  if(slot&&slot.parentNode){
+    var kids=Array.prototype.slice.call(slot.parentNode.children),idx=kids.indexOf(slot);
+    var pid=slot.parentNode.id||'';
+    var it=null,ctxName='inv';
+    if(pid==='bankGrid'){ctxName='bank';it=(window.META&&META.bank)?META.bank[idx]:null;}
+    else if(pid==='shopStockGrid'){ctxName='shop';it=(window.META&&META.stock&&META.stock[idx])?META.stock[idx].item:null;}
+    else it=(window.META&&META.inv)?META.inv[idx]:null;
+    if(it){e.preventDefault();e.stopPropagation();showMenu(e.clientX,e.clientY,itemOpts(it,idx,ctxName));return;}
+  }
+  var doll=t.closest?t.closest('.dslot2[data-slot]'):null;
+  if(doll&&window.G&&G.P&&G.P.gear[doll.getAttribute('data-slot')]){
+    var s=doll.getAttribute('data-slot'),wit=G.P.gear[s];
+    e.preventDefault();e.stopPropagation();
+    showMenu(e.clientX,e.clientY,[
+      {html:'Remove <span class="cyan">'+esc(itemDisplayName(wit))+'</span>',fn:function(){wornUnequip(s);}},
+      {html:'Examine <span class="cyan">'+esc(itemDisplayName(wit))+'</span>',fn:function(){openItemCompare(wit);}}]);
+    return;
+  }
+  /* chat */
+  if(t.closest&&t.closest('#chatbox')){
+    e.preventDefault();e.stopPropagation();
+    showMenu(e.clientX,e.clientY,['All','Game','Public','Private','Channel','Clan'].map(function(n){
+      return{label:'Show '+n+' chat',fn:function(){CHAT_FILTER=n;if(typeof chatRender==='function')chatRender();}};}));
+    return;
+  }
+  /* friends rows keep their genuine menu */
+  if(t.closest&&t.closest('#friendsScreen'))return;
+  /* world */
+  var el=$id('play3d');
+  if(el&&el.contains(t)&&window.G&&G.mode==='3d'){
+    e.preventDefault();e.stopPropagation();
+    var p=null;try{p=pickWorld(e.clientX,e.clientY);}catch(err){}
+    var opts=[];
+    if(p&&p.kind==='hub')opts.push({html:esc(p.verb)+' <span class="'+(p.npc?'yel':'cyan')+'">'+esc(p.name)+'</span>',fn:function(){hubInteract(p.spot);}});
+    if(p&&p.kind==='prop')opts.push({html:esc(p.verb)+' <span class="cyan">'+esc(p.name)+'</span>',fn:function(){
+      p.prop._intent=true;var d=propStandDest(p.prop);g3dSetDest(d.x,d.y);}});
+    if(p&&p.kind==='enemy')opts.push({html:'Attack <span class="yel">'+esc(p.name)+'</span>',fn:function(){
+      if(p.g)g3dSetDest(p.g.x,p.g.y);showCross(e.clientX,e.clientY,true);}});
+    if(p&&p.kind==='loot')opts.push({html:'Take <span class="cyan">'+esc(p.name)+'</span>',fn:function(){
+      if(p.g)g3dSetDest(p.g.x,p.g.y);}});
+    if(p&&p.kind==='door')opts.push({html:esc(p.verb)+' <span class="cyan">'+esc(p.name)+'</span>',fn:function(){
+      window.__p3DoorIntent=p.idx;if(p.g)g3dSetDest(p.g.x,p.g.y);}});
+    opts.push({label:'Walk here',fn:function(){if(p&&p.g){g3dSetDest(p.g.x,p.g.y);showCross(e.clientX,e.clientY,false);}}});
+    if(p&&p.name)opts.push({html:'Examine <span class="cyan">'+esc(p.name)+'</span>',fn:function(){
+      if(typeof chat==='function')chat(p.name+'.','#c8b88a');}});
+    showMenu(e.clientX,e.clientY,opts);
+  }
+},true);
+/* long-press world = right-click (touch) */
+var lpT=null,lpXY=null;
+document.addEventListener('pointerdown',function(e){
+  if(e.pointerType!=='touch')return;
+  var el=$id('play3d');if(!el||!el.contains(e.target))return;
+  lpXY={x:e.clientX,y:e.clientY};
+  clearTimeout(lpT);lpT=setTimeout(function(){
+    if(!lpXY)return;
+    var ev=new MouseEvent('contextmenu',{clientX:lpXY.x,clientY:lpXY.y,bubbles:true,cancelable:true});
+    el.dispatchEvent(ev);},550);
+},true);
+document.addEventListener('pointermove',function(e){
+  if(lpXY&&Math.hypot(e.clientX-lpXY.x,e.clientY-lpXY.y)>12){clearTimeout(lpT);lpXY=null;}
+},true);
+document.addEventListener('pointerup',function(){clearTimeout(lpT);lpXY=null;},true);
+/* ---------- XP drops (group 122 layout, genuine skill icons) ---------- */
+var xpAcc=0,xpTimer=null;
+function xpDropShow(v){
+  xpAcc+=v;clearTimeout(xpTimer);
+  xpTimer=setTimeout(function(){
+    var hero=(window.G&&G.P&&G.P.hero)?G.P.hero.id:'warrior';
+    var icon=hero==='ranger'?'ranged':(hero==='mage'?'magic':'attack');
+    var d=document.createElement('div');d.className='p3XpDrop';
+    d.innerHTML='<img src="assets/ui/skill-'+icon+'.png" alt=""><span>+'+Math.round(xpAcc)+'</span>';
+    xpAcc=0;xpBox.appendChild(d);
+    requestAnimationFrame(function(){d.style.transform='translateY(-34px)';d.style.opacity='0';});
+    setTimeout(function(){d.remove();},1700);
+    while(xpBox.children.length>4)xpBox.firstChild.remove();
+  },350);
+}
+if(typeof gainXp==='function'){var _gainXp=gainXp;
+  gainXp=function(v){var before=(window.G&&G.P)?G.P.totalXp:0;_gainXp(v);
+    try{var got=(window.G&&G.P)?(G.P.totalXp-before):0;if(got>0.5)xpDropShow(got);}catch(e){}};}
+/* ---------- footsteps: genuine human_footstep_1..3, per tile, per surface ---------- */
+try{if(typeof EXTRA_SFX!=='undefined'){['human_footstep_1','human_footstep_2','human_footstep_3'].forEach(function(n){
+  if(EXTRA_SFX.indexOf(n)<0)EXTRA_SFX.push(n);});if(typeof sfxLoad==='function')sfxLoad();}}catch(e){}
+var lastTile='',stepN=0;
+setInterval(function(){
+  try{
+    if(!window.G||!G.P||G.mode!=='3d'||(G.state!=='playing'&&G.state!=='hub'))return;
+    var t=simToTile(G.P.x,G.P.y),key=ACTIVE_NAME+':'+t.tx+','+t.ty;
+    if(key===lastTile)return;var first=!lastTile;lastTile=key;if(first)return;
+    /* surface: hub + Varrock square/palace stone, Wilderness dirt, else grass —
+       same genuine recipes, surface sets gain + playback rate */
+    var surf='grass',rate=0.92,vol=0.30;
+    if(ACTIVE_NAME==='castlewars'){surf='stone';rate=1.12;vol=0.38;}
+    else if(ACTIVE_NAME==='wilderness'){surf='dirt';rate=0.85;vol=0.34;}
+    else if(t.tx>=3194&&t.tx<=3232&&t.ty>=3412&&t.ty<=3498){surf='stone';rate=1.12;vol=0.38;}
+    stepN++;
+    var name='human_footstep_'+((stepN%3)+1);
+    if(window.AC&&typeof SFXB!=='undefined'&&SFXB.bufs[name]&&!muted&&AUD.unlocked){
+      var src=AC.createBufferSource();src.buffer=SFXB.bufs[name];src.playbackRate.value=rate;
+      var gn=AC.createGain();gn.gain.value=Math.min(1,vol*AUD.sfxVol*(AUD.masterVol==null?1:AUD.masterVol));
+      src.connect(gn);gn.connect(AC.destination);src.start();
+      SFXB.counts[name]=(SFXB.counts[name]||0)+1;
+    }
+    window.__p3Step={tile:key,surface:surf,count:stepN};
+  }catch(e){}
+},50);
+/* ---------- settings interface 116 slider sprites ---------- */
+function buildSliders(){
+  document.querySelectorAll('input[type=range]').forEach(function(inp){
+    if(inp.dataset.p3||inp.id==='loginVolSlider')return;inp.dataset.p3='1';
+    var seg=document.createElement('span');seg.className='p3Slider';seg.title='Settings (interface 116)';
+    var imgs=[];
+    for(var i=0;i<9;i++){var im=document.createElement('img');im.alt='';seg.appendChild(im);imgs.push(im);}
+    inp.style.display='none';inp.parentNode.insertBefore(seg,inp.nextSibling);
+    function paint(){
+      var v=(+inp.value-(+inp.min||0))/(((+inp.max||100)-(+inp.min||0))||1);
+      var filled=Math.round(v*8);
+      imgs.forEach(function(im,i){
+        var id=i===0?'2852':(i===8?'2857':(i%2?'2861':'2862'));
+        if(i<=filled&&i>0&&i<8)id='2858';
+        if(i===filled&&i>0&&i<8)id='2854';
+        im.src='assets/ui/if116-'+id+'.png';});
+    }
+    function setFromEvent(e){
+      var r=seg.getBoundingClientRect();
+      var v=clamp((e.clientX-r.left)/r.width,0,1);
+      inp.value=Math.round((+inp.min||0)+v*((+inp.max||100)-(+inp.min||0)));
+      inp.dispatchEvent(new Event('input',{bubbles:true}));paint();
+    }
+    seg.addEventListener('pointerdown',function(e){e.preventDefault();seg.setPointerCapture(e.pointerId);setFromEvent(e);
+      var mv=function(ev){setFromEvent(ev);};
+      var up2=function(){seg.removeEventListener('pointermove',mv);seg.removeEventListener('pointerup',up2);};
+      seg.addEventListener('pointermove',mv);seg.addEventListener('pointerup',up2);});
+    inp.addEventListener('input',paint);paint();
+    setInterval(paint,1500);
+  });
+}
+buildSliders();setInterval(buildSliders,3000);
+/* ---------- screen-space splats + overhead bars ---------- */
+setInterval(function(){
+  try{
+    if(!window.G3D||!G3D.group)return;
+    if(G3D.marker)G3D.marker.visible=false;
+    G3D.group.traverse(function(o){
+      if(o.isSprite&&o.material&&o.material.sizeAttenuation!==false){
+        o.material.sizeAttenuation=false;o.material.needsUpdate=true;
+        /* splat canvas 128x64 vs bar canvas 60x10: fixed screen size */
+        if(o.material.map&&o.material.map.image&&o.material.map.image.width===60)o.scale.set(0.052,0.009,1);
+        else o.scale.set(0.085,0.043,1);
+      }});
+  }catch(e){}
+},800);
+/* ---------- alpha priority buckets + entity ambient/contrast ---------- */
+var alphaDone={};
+setInterval(function(){
+  try{
+    if(!window.V3D||!V3D.regions)return;
+    for(var rid in V3D.regions){
+      var grp=V3D.regions[rid];if(!grp||alphaDone[rid]===grp.children.length)continue;
+      alphaDone[rid]=grp.children.length;
+      grp.traverse(function(o){
+        if(!o.isMesh)return;
+        var mats=Array.isArray(o.material)?o.material:[o.material];
+        mats.forEach(function(m){
+          if(!m)return;
+          if(m.transparent){ /* blend faces bucketed by opacity, after cutout */
+            var op=(m.opacity==null?1:m.opacity);
+            o.renderOrder=2+Math.min(3,Math.floor((1-op)*4));
+            m.depthWrite=false;
+          }else if(m.alphaTest>0){o.renderOrder=1;}
+        });});
+    }
+    /* entity shading: client ambient/contrast curve over baked vertex colours */
+    if(window.G3D&&G3D.group)G3D.group.traverse(function(o){
+      if(!o.isMesh||!o.material||!o.material.vertexColors||o.material.userData.p3Shade)return;
+      o.material.userData.p3Shade=true;
+      var prev=o.material.onBeforeCompile;
+      o.material.onBeforeCompile=function(sh){
+        if(prev)prev(sh);
+        sh.fragmentShader=sh.fragmentShader.replace('#include <color_fragment>',
+          '#include <color_fragment>\n diffuseColor.rgb=clamp((diffuseColor.rgb-0.5)*1.12+0.5+0.045,0.0,1.0);');
+      };
+      o.material.needsUpdate=true;
+    });
+  }catch(e){}
+},1200);
+/* ---------- corner-bit uint16 collision + diagonal predicate ---------- */
+function mergeCorners(){
+  try{
+    if(typeof WD==='undefined')return;
+    for(var name in WD){var W=WD[name];
+      if(!W.col||!W.proj||W.col._p3merged)continue;
+      var n=W.col.data.length,out=new Uint16Array(n);
+      for(var i=0;i<n;i++)out[i]=W.col.data[i]|(W.proj.data[i]&480);
+      W.col.data=out;W.col._p3merged=true;
+      if(typeof ACTIVE_NAME!=='undefined'&&ACTIVE_NAME===name)COL=W.col;
+      if(typeof doorApply==='function')doorApply(name);
+    }
+  }catch(e){}
+}
+setInterval(mergeCorners,1000);mergeCorners();
+if(typeof colStep==='function'){
+  colStep=function(tx,ty,dx,dy){
+    if(!dx||!dy)return colCard(tx,ty,dx,dy);
+    var dest=colFlag(tx+dx,ty+dy);
+    if(dest&1)return false;
+    /* shared-corner bits: cornerNW32 NE64 SE128 SW256 on dest + side tiles */
+    var cornerDest=(dx>0?(dy>0?256:64):(dy>0?128:32));
+    if(dest&cornerDest)return false;
+    var sideA=colFlag(tx+dx,ty),sideB=colFlag(tx,ty+dy);
+    if((sideA&1)||(sideB&1))return false; /* no diagonal pinch between objects */
+    var cornerA=(dx>0?(dy>0?128:32):(dy>0?256:64));
+    var cornerB=(dx>0?(dy>0?64:128):(dy>0?32:256));
+    if((sideA&cornerA)&&(sideB&cornerB))return false;
+    /* genuine client: one orthogonal route open is enough (the old
+       both-routes rule over-blocked 782 Varrock diagonals) */
+    return colCard(tx,ty,dx,0)&&colCard(tx+dx,ty,0,dy)||
+           colCard(tx,ty,0,dy)&&colCard(tx,ty+dy,dx,0);
+  };
+}
+/* projectile diagonal corner rule */
+if(typeof losClear==='function'){var _los=losClear;
+  losClear=function(x1,y1,x2,y2){
+    if(!_los(x1,y1,x2,y2))return false;
+    try{var PJ=window.__proj;if(!PJ)return true;
+      var a=simToTile(x1,y1),b=simToTile(x2,y2);
+      var dx=Math.sign(b.tx-a.tx),dy=Math.sign(b.ty-a.ty);
+      if(dx&&dy&&Math.abs(b.tx-a.tx)===Math.abs(b.ty-a.ty)){
+        var f=PJ.data[(b.ty-PJ.y0)*PJ.w+(b.tx-PJ.x0)]||0;
+        var corner=(dx>0?(dy>0?256:64):(dy>0?128:32));
+        if(f&corner)return false;
+      }}catch(e){}
+    return true;
+  };}
+/* ---------- door state machine: click-open, BFS through, auto-close ---------- */
+var doorOpenT={};
+if(typeof doorTick==='function'){
+  doorTick=function(){
+    if(!window.G||!G.P||typeof ACTIVE_NAME==='undefined')return;
+    var name=ACTIVE_NAME,list=DOORS[name];if(!list)return;
+    var st=DOOR_STATE[name];if(!st)return;
+    var t=simToTile(G.P.x,G.P.y),now=G.time||0;
+    for(var i=0;i<list.length;i++){
+      var d=list[i],near=Math.abs(d[0]-t.tx)<=1&&Math.abs(d[1]-t.ty)<=1;
+      if(st[i]&&d[3]){ /* auto-close: opened door shuts after hero leaves */
+        if(near)doorOpenT[name+i]=now;
+        else if(now-(doorOpenT[name+i]||0)>6){st[i]=false;doorApply(name);
+          try{sfxPlay(/gate/i.test(d[5])?'gate_open':'door_open',0.5,0,200);}catch(e){}}
+        continue;
+      }
+      if(st[i]||!d[3])continue;
+      if(DOOR_LOCKED[d[0]+','+d[1]]){
+        if(near&&window.__p3DoorIntent===i&&now-(G._lockMsgT||0)>4){G._lockMsgT=now;
+          if(typeof chat==='function')chat('The door is locked.','#c8b88a');}
+        continue;}
+      /* open only on intent: clicked door, or a walk path routed through it */
+      var pathThrough=false;
+      if(G.walkPath&&G.walkPath.length){
+        for(var j=0;j<G.walkPath.length;j++){var pt=simToTile(G.walkPath[j].x,G.walkPath[j].y);
+          if(Math.abs(pt.tx-d[0])<=1&&Math.abs(pt.ty-d[1])<=1){pathThrough=true;break;}}}
+      if(near&&(window.__p3DoorIntent===i||pathThrough)){
+        st[i]=true;doorOpenT[name+i]=now;doorApply(name);window.__p3DoorIntent=null;
+        var snd=/web/i.test(d[5])?'sword_hit':(/gate/i.test(d[5])?'gate_open':(/large/i.test(d[5])?'bigdoor_open':'door_open'));
+        try{sfxPlay(snd,0.8,0,200);}catch(e){}
+        if(typeof chat==='function')chat((/web/i.test(d[5])?'You slash through the web.':'You open the '+d[5].toLowerCase()+'.'),'#c8b88a');
+        /* re-route through the now-open door */
+        if(G.walkTarget&&typeof g3dSetDest==='function'){var wt=G.walkTarget;g3dSetDest(wt.x,wt.y);}
+      }
+    }
+  };
+}
+/* BFS plans through closed (unlocked) doors: temporarily clear door
+   edges for the hero's click-path flood, restore after */
+if(typeof g3dSetDest==='function'){var _setDest=g3dSetDest;
+  g3dSetDest=function(gx,gy){
+    try{
+      var name=ACTIVE_NAME,list=(typeof DOORS!=='undefined')?DOORS[name]:null;
+      var W=(typeof WD!=='undefined')?WD[name]:null;
+      if(list&&W&&W.col&&window.G&&!G.hub){
+        var saved=[];
+        list.forEach(function(d,i){
+          if(!d[3]||DOOR_LOCKED[d[0]+','+d[1]])return;
+          var cx=d[0]-W.col.x0,cy=d[1]-W.col.y0;
+          if(cx<0||cy<0||cx>=W.col.w||cy>=W.col.h)return;
+          var idx=cy*W.col.w+cx;saved.push([idx,W.col.data[idx]]);
+          W.col.data[idx]&=~d[2];});
+        _setDest(gx,gy);
+        saved.forEach(function(s){W.col.data[s[0]]=s[1];});
+        return;
+      }
+    }catch(e){}
+    _setDest(gx,gy);
+  };}
+/* ---------- props: click-to-use, enemy collision, direct-corner seating ---------- */
+if(typeof propSeatY==='function'){
+  propSeatY=function(pr){
+    if(pr._seatY!==undefined)return pr._seatY;
+    var gx=w2sx(pr.x),gz=w2sz(pr.y);
+    var hw=(pr.fw||1)/2,hh=(pr.fh||1)/2;
+    /* direct corner height (client tile corner), not footprint mean */
+    var y=groundH(gx-hw,gz-hh);
+    var def=(typeof propDef==='function')?propDef(pr.key):null;
+    var offH=(def&&def.offset&&def.offset[1])?def.offset[1]/128:0;
+    pr._seatY=y+offH;return pr._seatY;
+  };
+}
+if(typeof propTick==='function'){var _propTick=propTick;
+  propTick=function(dt){
+    /* suppress proximity auto-trigger: only clicked props (intent)
+       or props the hero was routed to fire */
+    var saved=[];
+    if(window.G&&G.props)G.props.forEach(function(pr){
+      if(!pr.used&&!pr._intent){saved.push(pr);pr.used=true;}});
+    _propTick(dt);
+    saved.forEach(function(pr){if(pr.used&&!pr._intent)pr.used=false;});
+    /* enemy prop collision: push enemies out of solid footprints */
+    try{
+      if(window.G&&G.props&&G.enemies)for(var i=0;i<G.enemies.length;i++){var e=G.enemies[i];
+        for(var j=0;j<G.props.length;j++){var pr=G.props[j];
+          if(pr.key==='clovers')continue;
+          if(propEdgeDist(pr,e.x,e.y)===0){
+            var hw=(pr.fw||1)*TILE_SIM/2,hh=(pr.fh||1)*TILE_SIM/2;
+            var dx=e.x-pr.x,dy=e.y-pr.y;
+            if(hw-Math.abs(dx)<hh-Math.abs(dy))e.x=pr.x+(dx>=0?hw+2:-hw-2);
+            else e.y=pr.y+(dy>=0?hh+2:-hh-2);
+          }}}
+    }catch(e){}
+  };}
+/* ---------- Wilderness corner tracks + music crossfade ---------- */
+if(typeof wildMusZoneFor==='function'){var _wildZone=wildMusZoneFor;
+  wildMusZoneFor=function(hx,hy){
+    if(hx<3072&&hy>=3904)return 'troubled';      /* NW corner */
+    if(hx>=3264&&hy>=3712&&hy<3840)return 'dark'; /* east-central */
+    return _wildZone(hx,hy);
+  };}
+try{
+  if(typeof MUS_TRACK_KEY!=='undefined'){MUS_TRACK_KEY.troubled='musTroubled';MUS_TRACK_KEY.dark='musDark';}
+  if(typeof MUS_NAMES!=='undefined'){MUS_NAMES.musTroubled='Troubled';MUS_NAMES.musDark='Dark';}
+}catch(e){}
+if(typeof musPlay==='function'){var _musPlay=musPlay;
+  musPlay=function(key,fromOffset){
+    /* crossfade: fade the outgoing source on its own gain, ramp in */
+    try{
+      if(window.MUS&&MUS.src&&MUS.key&&MUS.key!==key&&window.AC){
+        var old=MUS.src,og=AC.createGain();og.gain.value=1;
+        try{old.disconnect();old.connect(og);og.connect(MUS.gain);}catch(e){}
+        og.gain.setValueAtTime(1,AC.currentTime);
+        og.gain.linearRampToValueAtTime(0,AC.currentTime+1.6);
+        setTimeout(function(){try{old.stop();}catch(e){}try{og.disconnect();}catch(e){}},1700);
+        MUS.src=null;
+      }
+    }catch(e){}
+    _musPlay(key,fromOffset);
+    try{if(window.MUS&&MUS.gain&&window.AC){
+      var target=(muted||!AUD.musicOn)?0:AUD.musVol*(AUD.masterVol==null?1:AUD.masterVol)*(MUS.duck||1);
+      MUS.gain.gain.cancelScheduledValues(AC.currentTime);
+      MUS.gain.gain.setValueAtTime(0,AC.currentTime);
+      MUS.gain.gain.linearRampToValueAtTime(target,AC.currentTime+1.6);
+    }}catch(e){}
+  };}
+/* ---------- chat wrap + filter states + OSRS typed font ---------- */
+if(typeof chatLineEl==='function'){
+  chatLineEl=function(l){
+    var wrap=document.createElement('div');
+    var words=String(l.msg).split(' '),line='',lines=[];
+    words.forEach(function(w){
+      var test=line?line+' '+w:w;
+      if(typeof bfWidth==='function'&&bfWidth(test,495)>486&&line){lines.push(line);line=w;}
+      else line=test;});
+    if(line)lines.push(line);
+    if(!lines.length)lines=[''];
+    lines.forEach(function(t){wrap.appendChild(bfCanvas(t,495,l.col,false));});
+    return wrap;
+  };
+}
+setInterval(function(){
+  var inp=$id('chatType');
+  if(inp&&inp.style.fontFamily.indexOf('OSRS')<0){
+    inp.style.fontFamily="'RogueScape OSRS 495',Verdana,sans-serif";inp.style.fontSize='16px';}
+  /* filter state labels On/Off beside tab names */
+  document.querySelectorAll('#chatTabs .chatTabBtn').forEach(function(b){
+    if(b.id==='chatHideBtn'||b.dataset.p3)return;b.dataset.p3='1';
+    b.addEventListener('contextmenu',function(e){
+      e.preventDefault();e.stopPropagation();
+      var n=b.title;if(!n||n==='All')return;
+      var off=b.dataset.off==='1';b.dataset.off=off?'0':'1';
+      b.style.opacity=off?'1':'0.45';
+      if(typeof chat==='function')chat(n+' chat '+(off?'on.':'off.'),'#c8b88a');
+      if(!off&&typeof CHAT_FILTER!=='undefined'&&CHAT_FILTER===n){CHAT_FILTER='All';
+        if(typeof chatRender==='function')chatRender();}
+    });});
+},1500);
+/* ---------- minimap click-to-move + compass ---------- */
+document.addEventListener('pointerdown',function(e){
+  var mm=$id('minimap');
+  if(mm&&e.target===mm&&window.G&&G.P&&G.mode==='3d'){
+    e.preventDefault();e.stopPropagation();
+    var r=mm.getBoundingClientRect();
+    /* canvas is 145x151 at 4px/tile, player centred */
+    var dx=((e.clientX-r.left)/r.width*145-72.5)/4;
+    var dy=-(((e.clientY-r.top)/r.height*151)-75.5)/4;
+    var t=simToTile(G.P.x,G.P.y);
+    var dest=tileCenterSim(Math.round(t.tx+dx),Math.round(t.ty+dy));
+    g3dSetDest(dest.x,dest.y);showCross(e.clientX,e.clientY,false);
+    return;
+  }
+  var comp=$id('compass');
+  if(comp&&(e.target===comp||comp.contains(e.target))){
+    e.preventDefault();e.stopPropagation();
+    if(window.G3D){G3D.zoom=1;if(typeof settingsSet==='function')settingsSet({zoom:1});}
+    if(typeof chat==='function')chat('The compass points north.','#c8b88a');
+  }
+},true);
+/* ---------- Esc / modal stack ---------- */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  if(menu.style.display==='block'){closeMenu();e.stopPropagation();e.preventDefault();return;}
+  var vis=function(id){var el=$id(id);return el&&!el.classList.contains('hidden');};
+  var order=[
+    ['itemCompare',function(){closeItemCompare();}],
+    ['bankScreen',function(){closeBank();}],
+    ['shopScreen',function(){closeShop();}],
+    ['friendsScreen',function(){var f=$id('friendsScreen');f.classList.add('hidden');}],
+    ['scoresScreen',function(){$id('scoresScreen').classList.add('hidden');
+      if(window.G&&G._scoresPaused){G._scoresPaused=false;if(G.state==='paused')resumeGame();}}],
+    ['codexScreen',function(){closeCodex();}]
+  ];
+  for(var i=0;i<order.length;i++){
+    if(vis(order[i][0])){try{order[i][1]();}catch(err){}
+      e.stopPropagation();e.preventDefault();return;}
+  }
+},true);
+/* keys must not fire under panels */
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')return;
+  var t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+  if(typeof modalOpen==='function'&&modalOpen()&&[' ','Shift','1','2','3','4'].indexOf(e.key)>=0){
+    e.stopPropagation();e.preventDefault();}
+},true);
+/* ---------- inventory drag reorder + shift-drop ---------- */
+document.addEventListener('pointerdown',function(e){
+  var slot=e.target.closest?e.target.closest('#invGrid .ifItem'):null;
+  if(!slot)return;
+  var kids=Array.prototype.slice.call(slot.parentNode.children),idx=kids.indexOf(slot);
+  if(e.shiftKey&&window.META&&META.inv[idx]){e.preventDefault();e.stopPropagation();invDropItem(idx);return;}
+  if(e.button!==0)return;
+  var sx=e.clientX,sy=e.clientY,dragging=false;
+  var mv=function(ev){
+    if(!dragging&&Math.hypot(ev.clientX-sx,ev.clientY-sy)>14){dragging=true;slot.style.opacity='0.5';}
+  };
+  var up2=function(ev){
+    document.removeEventListener('pointermove',mv);document.removeEventListener('pointerup',up2);
+    slot.style.opacity='';
+    if(!dragging)return;
+    var el=document.elementFromPoint(ev.clientX,ev.clientY);
+    var target=el&&el.closest?el.closest('#invGrid .ifItem'):null;
+    if(target&&target!==slot){
+      var j=Array.prototype.slice.call(slot.parentNode.children).indexOf(target);
+      var tmp=META.inv[idx];META.inv[idx]=META.inv[j];META.inv[j]=tmp;
+      if(typeof metaSave==='function')metaSave();
+      if(typeof invRender==='function')invRender();
+      if(typeof SFX!=='undefined'&&SFX.click)SFX.click();
+    }
+    /* swallow the click that follows a drag */
+    var swallow=function(ce){ce.stopPropagation();ce.preventDefault();
+      document.removeEventListener('click',swallow,true);};
+    document.addEventListener('click',swallow,true);
+    setTimeout(function(){document.removeEventListener('click',swallow,true);},350);
+  };
+  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',up2);
+},true);
+/* ---------- hub blackboard / NPC collision ---------- */
+setInterval(function(){
+  try{
+    if(!window.G||!G.hub||!G.P)return;
+    var P=G.P;
+    /* NPC actors: hero cannot stand on Nieve/Lanthus */
+    var actors=[];
+    if(window.HUB3D){
+      [HUB3D.nieve,HUB3D.lanthus].forEach(function(a){
+        if(a&&a.obj)actors.push(a.obj.position);});
+    }
+    actors.forEach(function(pos){
+      var c=tileCenterSim(Math.round(pos.x+2432-0.5),Math.round(3072-pos.z-0.5));
+      var d=Math.hypot(P.x-c.x,P.y-c.y);
+      if(d<TILE_SIM*0.8&&d>0.01){P.x=c.x+(P.x-c.x)/d*TILE_SIM*0.8;P.y=c.y+(P.y-c.y)/d*TILE_SIM*0.8;}
+    });
+    /* blackboard tile solid */
+    if(typeof HUB_SPOTS!=='undefined'){
+      var sp=HUB_SPOTS.find(function(s){return s.key==='scoresNorth';});
+      if(sp){var bc=tileCenterSim(sp.tile.tx,sp.tile.ty);
+        var bd=Math.hypot(P.x-bc.x,P.y-bc.y);
+        if(bd<TILE_SIM*0.7&&bd>0.01){P.x=bc.x+(P.x-bc.x)/bd*TILE_SIM*0.7;P.y=bc.y+(P.y-bc.y)/bd*TILE_SIM*0.7;}}
+    }
+  }catch(e){}
+},60);
+
+/* door leaf swap: rotate the genuine leaf instance at the door tile
+   90deg about its origin on open, restore exact matrix on close */
+var leafOrig={};
+function doorLeaf(name,d,open){
+  try{
+    if(!window.V3D||!V3D.regions||!window.THREE)return 0;
+    var def=WORLD_DEFS[name];if(!def)return 0;
+    var tx=(d[0]+0.5)-def.bx,tz=-((d[1]+0.5)-def.by),key=name+d[0]+','+d[1],n=0;
+    var mat=new THREE.Matrix4(),pos=new THREE.Vector3();
+    def.ids.forEach(function(rid){
+      var grp=V3D.regions[rid];if(!grp)return;
+      grp.traverse(function(m){
+        if(!m.isInstancedMesh||!m.instanceMatrix)return;
+        for(var i=0;i<m.count;i++){
+          m.getMatrixAt(i,mat);pos.setFromMatrixPosition(mat);
+          if(Math.abs(pos.x-tx)>0.55||Math.abs(pos.z-tz)>0.55)continue;
+          var id=rid+':'+m.uuid+':'+i;
+          if(open){
+            if(!leafOrig[key])leafOrig[key]=[];
+            if(leafOrig[key].some(function(r){return r.id===id;}))continue;
+            leafOrig[key].push({id:id,mesh:m,idx:i,mat:mat.clone()});
+            var rot=new THREE.Matrix4().makeRotationY(Math.PI/2);
+            var nm=new THREE.Matrix4().makeTranslation(pos.x,pos.y,pos.z)
+              .multiply(rot).multiply(new THREE.Matrix4().makeTranslation(-pos.x,-pos.y,-pos.z))
+              .multiply(mat);
+            m.setMatrixAt(i,nm);m.instanceMatrix.needsUpdate=true;n++;
+          }
+        }});
+    });
+    if(!open&&leafOrig[key]){
+      leafOrig[key].forEach(function(r){r.mesh.setMatrixAt(r.idx,r.mat);
+        r.mesh.instanceMatrix.needsUpdate=true;n++;});
+      delete leafOrig[key];
+    }
+    return n;
+  }catch(e){return 0;}
+}
+window.__p3DoorLeaf=doorLeaf;
+/* hook leaf swap into door state changes */
+setInterval(function(){
+  try{
+    if(typeof DOORS==='undefined'||typeof ACTIVE_NAME==='undefined')return;
+    var name=ACTIVE_NAME,list=DOORS[name],st=DOOR_STATE[name];
+    if(!list||!st)return;
+    list.forEach(function(d,i){
+      var key=name+d[0]+','+d[1],want=!!(st[i]&&d[3]);
+      if(doorLeaf._state&&doorLeaf._state[key]===want)return;
+      doorLeaf._state=doorLeaf._state||{};
+      if(doorLeaf(name,d,want)>=0)doorLeaf._state[key]=want;
+    });
+  }catch(e){}
+},700);
+window.__phase3={menu:showMenu,cross:showCross,xp:xpDropShow,
+  step:function(){return window.__p3Step||null;},
+  merged:function(){try{return !!(WD[ACTIVE_NAME].col&&WD[ACTIVE_NAME].col._p3merged);}catch(e){return false;}}};
+})();
+
 </script>
 </body>
 </html>
