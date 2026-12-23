@@ -1311,7 +1311,7 @@
       <h4>Enemies — weakest to strongest</h4>
       <p>The horde's fodder is played by Gielinor's weakest monsters: <b style="color:#fff">Chickens, Giant Rats, Goblins and Cows</b> first, then Spiders, Skeletons, Zombies and fast Wolves. Mid-game brings Hill Giants, Moss Giants and Black Knights. Elites arrive from 1:30; bosses come at 7:00 (Lesser Demon Champion), 14:00 (Greater Demon Champion) and 20:00, the final boss being the <b style="color:#fff">King Black Dragon</b>.</p>
       <h4>The Wilderness — Saradomin portal</h4>
-      <p>The Saradomin portal opens the full rev242 Wilderness surface (49 regions, ditch to Frozen Waste, streamed at most 9 regions at a time, spawning at Ferox Enclave). The surface is the genuine cache geometry, collision, minimap bake and music zones for that place; every monster and boss is the genuine cache model with its own animations and attack spotanims, and sounds bound from Jagex's GAMEVALS names where the cache names them (a few creatures have no named sound and stay silent rather than substituted). Bosses rotate on the surface at 7:00 / 14:00 / 20:00, with horde surges at 4:00 and 12:00 and an elite wave at 16:00. Callisto and Vet'ion animate from their genuine AnimMaya archives, decoded and baked; Vet'ion's shield/sword attachment and spline timing are approximations.</p>
+      <p>The Saradomin portal opens the full rev242 Wilderness surface (49 regions, ditch to Frozen Waste, streamed at most 9 regions at a time, spawning at Ferox Enclave). The surface is the genuine cache geometry, collision, minimap bake and music zones for that place; every monster and boss is the genuine cache model with its own animations and attack spotanims, and sounds bound from Jagex's GAMEVALS names where the cache names them (a few creatures have no named sound and stay silent rather than substituted). Bosses rotate on the surface at 7:00 / 14:00 / 20:00; wave composition between bosses is procedural (Phase 4), and spawning pauses during boss fights. Callisto and Vet'ion animate from their genuine AnimMaya archives, decoded and baked; Vet'ion's shield/sword attachment and spline timing are approximations.</p>
       <p>Surface only, named plainly: the genuine cave, ladder, lever, crevice and staircase entrances are scenery and do not open — no underground area is playable. There is no PvP, skulling or teleblock; obelisks and the Soul Wars portal are scenery; agility shortcuts/pillars and Chaos Elemental equipment-unequip / Callisto trap placement are omitted; ghost transparency is per-creature opacity, not per-face; music zone rectangles are inference; Wilderness corner tracks Troubled/Dark now render in their corners with crossfade between zones; spawn tiers, depth gating/scaling and boss rotation are RogueScape systems.</p>
       <div style="text-align:center;margin-top:14px;position:sticky;bottom:8px;z-index:3;"><button class="btn" id="btnCodexClose">Back</button></div>
     </div>
@@ -14542,12 +14542,13 @@ document.addEventListener('contextmenu',function(e){
     if(p&&p.kind==='prop')opts.push({html:esc(p.verb)+' <span class="cyan">'+esc(p.name)+'</span>',fn:function(){
       p.prop._intent=true;var d=propStandDest(p.prop);g3dSetDest(d.x,d.y);}});
     if(p&&p.kind==='enemy')opts.push({html:'Attack <span class="yel">'+esc(p.name)+'</span>',fn:function(){
+      if(p.enemy){G._p4Target=p.enemy;if(p.enemy._p4Passive)p.enemy._p4Aggro=true;}
       if(p.g)g3dSetDest(p.g.x,p.g.y);showCross(e.clientX,e.clientY,true);}});
     if(p&&p.kind==='loot')opts.push({html:'Take <span class="cyan">'+esc(p.name)+'</span>',fn:function(){
       if(p.g)g3dSetDest(p.g.x,p.g.y);}});
     if(p&&p.kind==='door')opts.push({html:esc(p.verb)+' <span class="cyan">'+esc(p.name)+'</span>',fn:function(){
       window.__p3DoorIntent=p.idx;if(p.g)g3dSetDest(p.g.x,p.g.y);}});
-    opts.push({label:'Walk here',fn:function(){if(p&&p.g){g3dSetDest(p.g.x,p.g.y);showCross(e.clientX,e.clientY,false);}}});
+    opts.push({label:'Walk here',fn:function(){G._p4Target=null;if(p&&p.g){g3dSetDest(p.g.x,p.g.y);showCross(e.clientX,e.clientY,false);}}});
     if(p&&p.name)opts.push({html:'Examine <span class="cyan">'+esc(p.name)+'</span>',fn:function(){
       if(typeof chat==='function')chat(p.name+'.','#c8b88a');}});
     showMenu(e.clientX,e.clientY,opts);
@@ -15062,6 +15063,1971 @@ window.__phase3={menu:showMenu,cross:showCross,xp:xpDropShow,
 })();
 
 </script>
+<style>
+/* ===== Phase 4 core simulation UI ===== */
+#p4Bar{position:absolute;left:8px;bottom:118px;z-index:66;display:none;gap:4px;flex-wrap:wrap;max-width:300px}
+body.state-run #p4Bar{display:flex}
+#p4Bar button{background:#3e3529;color:#e8dcc0;border:1px solid #000;border-radius:3px;padding:5px 7px;font-size:13px;cursor:pointer;min-height:32px}
+#p4Bar button.on{background:#6b5a2e;color:#ffff00;outline:1px solid #ffd75e}
+#p4Bar button:disabled{opacity:.45}
+#p4Panel{position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55)}
+#p4Panel .p4Card{background:#2e2a22;color:#e8dcc0;border:2px solid #6b5a2e;max-width:min(640px,94vw);max-height:88vh;overflow:auto;padding:14px 16px;border-radius:4px}
+#p4Panel h2{margin:0 0 6px;color:#ffd75e;font-size:20px}
+#p4Panel h3{margin:14px 0 6px;color:#ffd75e;font-size:16px}
+#p4Panel .p4Row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:4px 0;border-bottom:1px solid #4a4234;font-size:14px}
+#p4Panel button{background:#3e3529;color:#e8dcc0;border:1px solid #000;border-radius:3px;padding:4px 9px;cursor:pointer;min-height:30px}
+#p4Panel button.on{background:#6b5a2e;color:#ffff00}
+#p4Panel button:disabled{opacity:.45;cursor:default}
+#p4Panel input[type=range]{width:220px;max-width:55vw}
+.p4Note{font-size:13px;color:#b3a077;line-height:1.45}
+</style>
+<script>
+"use strict";
+/* ================================================================
+   PHASE 4 — CORE SIMULATION (2026-12-22 audit, owner order:
+   exactly OSRS + exactly DMD; unavoidable deviations named in
+   the Codex section this layer appends).
+
+   OSRS half: hybrid 0.6s game tick quantising player attacks,
+   NPC attack timers, prayer drain and run energy on top of a
+   fixed-timestep (1/60) simulation accumulator, so game time
+   no longer runs in slow motion below 20fps. Accuracy roll +
+   max-hit formula with hero effective levels and real item
+   bonuses as the base, DMD affix/blessing pools multiplying on
+   top. Uniform 0..max damage, blue 0 splat on a splash.
+   Per-NPC tick cooldowns (default 4t), spawn delay, footprint
+   sizes with separation/occupancy, no global i-frames, melee
+   range 1 (2 whip/halberd/lance) Chebyshev footprint, cleave
+   only as a DMD bonus, click-to-target lock that walks into
+   range and stops, run toggle at 2 tiles/tick with energy,
+   enemy chase 1 tile/tick, ranged/magic NPCs hold range + LOS
+   on a single timer, homing projectiles with distance travel,
+   per-weapon tick speeds and real ranges, halberd/scythe
+   archetypes, per-weapon special effects on crit, prayer
+   points with overhead protection + offensive prayers and
+   drain, passive animals non-aggro until damaged, far-enemy
+   recycling.
+
+   DMD half: Darkness with Star Crux selectable modifiers
+   0-100 scaling enemy stats/density and loot/blessing rarity,
+   recorded on the hiscore; acts (Varrock Tier 1 -> Wilderness
+   Tier 2, sequential unlock, tier fixed per run, Guthix portal
+   is the named Act III slot); Cosmic Essence + talent spend;
+   spawning pauses during boss fights; procedural wave
+   composition instead of a fixed surge timetable; blessing
+   value matrix (exact where the wiki publishes, pattern
+   elsewhere, count reported); Infusions one-time and costing
+   a type slot; rare shrines at authored values plus the
+   missing shrines; missing affix families incl. proc affixes;
+   affix generation from the wiki slot pools with per-affix
+   caps respected (no leftover dump past the cap).
+   ================================================================ */
+(function(){
+var $id=function(id){return document.getElementById(id);};
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+
+/* ---------- persistent Phase 4 meta (rides META + cloud save) ---------- */
+function p4MetaInit(){
+  if(typeof META==='undefined'||!META) return;
+  var raw=null; try{ raw=JSON.parse(localStorage.getItem(META_KEY)||'null'); }catch(e){}
+  var src=(raw&&typeof raw==='object')?raw:{};
+  var pick=function(k,def){ return (META[k]!==undefined)?META[k]:((src[k]!==undefined)?src[k]:def); };
+  META.darkness=clampN(Math.floor(pick('darkness',0))||0,0,100);
+  META.darknessUnlocked=clampN(Math.floor(pick('darknessUnlocked',10))||0,0,100);
+  META.darkMods=(pick('darkMods',null)&&typeof pick('darkMods',null)==='object')?pick('darkMods',{}):{};
+  META.actUnlocked=clampN(Math.floor(pick('actUnlocked',1))||1,1,3);
+  META.essence=Math.max(0,Math.floor(pick('essence',0))||0);
+  META.talents=(pick('talents',null)&&typeof pick('talents',null)==='object')?pick('talents',{}):{};
+  META.bestDarkClear=clampN(Math.floor(pick('bestDarkClear',0))||0,0,100);
+  /* grandfathering: a device that already cleared Varrock, or already
+     has Wilderness runs on its board, keeps Act II open */
+  if(META.finalClear) META.actUnlocked=Math.max(META.actUnlocked,2);
+  try{ if(typeof HS!=='undefined'&&HS.list&&HS.list.some(function(e){return e.kind==='wilderness'&&(e.win||e.time>60);}))
+    META.actUnlocked=Math.max(META.actUnlocked,2); }catch(e){}
+}
+p4MetaInit();
+
+/* ---------- OSRS hero levels + item bonuses (the base layer) ---------- */
+var HERO_OSRS={
+  warrior:{atk:99,str:99,def:90,rng:70,mag:70,pray:70},
+  ranger:{atk:70,str:70,def:85,rng:99,mag:70,pray:70},
+  mage:{atk:70,str:70,def:80,rng:70,mag:99,pray:70}
+};
+/* real OSRS equipment bonuses for the items this game drops:
+   [stab,slash,crush,magic,ranged, str, rangedStr, magicDmg%, defStab,defSlash,defCrush,defMagic,defRanged, prayer] */
+var ITEM_BONUS={
+ 'Rune scimitar':[8,67,-2,0,0,66,0,0,0,1,0,0,0,0],
+ 'Dragon scimitar':[8,67,-2,0,0,66,0,0,0,1,0,0,0,0],
+ 'Mithril scimitar':[5,43,-2,0,0,42,0,0,0,1,0,0,0,0],
+ 'Adamant scimitar':[8,53,-2,0,0,52,0,0,0,1,0,0,0,0],
+ 'Dragon longsword':[58,69,0,0,0,71,0,0,0,3,0,0,0,0],
+ 'Abyssal whip':[0,82,0,0,0,82,0,0,0,0,0,0,0,0],
+ 'Ghrazi rapier':[94,55,0,0,0,89,0,0,0,0,0,0,0,0],
+ 'Blade of Saeldor':[55,89,0,0,0,89,0,0,0,0,0,0,0,0],
+ "Osmumten’s fang":[105,75,0,0,0,103,0,0,0,0,0,0,0,0],
+ 'Dragon dagger':[40,25,-4,0,0,40,0,0,0,0,1,0,0,0],
+ 'Abyssal dagger':[75,40,0,0,0,75,0,0,0,0,0,0,0,0],
+ 'Dragon claws':[57,71,-4,0,0,56,0,0,13,26,7,0,0,0],
+ 'Rune claws':[39,47,-4,0,0,39,0,0,8,15,5,0,0,0],
+ 'Dragon warhammer':[-4,-4,95,0,0,85,0,0,0,0,0,0,0,0],
+ 'Dragon battleaxe':[-2,95,64,0,0,85,0,0,0,0,0,0,0,0],
+ 'Elder maul':[-4,-4,135,0,0,147,0,0,0,0,0,0,0,0],
+ 'Granite maul':[-4,-4,81,0,0,79,0,0,0,0,0,0,0,0],
+ 'Soulreaper axe':[28,121,28,0,0,105,0,0,0,0,0,0,0,0],
+ 'Dragon halberd':[70,95,0,0,0,89,0,0,0,0,0,0,0,0],
+ 'Scythe of Vitur':[70,110,30,0,0,75,0,0,0,0,0,0,0,0],
+ 'Dragon hunter lance':[85,65,0,0,0,70,0,0,0,0,0,0,0,0],
+ 'Zamorakian hasta':[65,55,0,0,0,75,0,0,0,0,0,0,0,2],
+ 'Abyssal bludgeon':[0,0,102,0,0,85,0,0,0,0,0,0,0,0],
+ 'Barrelchest anchor':[10,10,100,0,0,92,0,0,0,0,0,0,0,0],
+ 'Magic shortbow':[0,0,0,0,69,0,0,0,0,0,0,0,0,0],
+ 'Oak shortbow':[0,0,0,0,14,0,0,0,0,0,0,0,0,0],
+ 'Magic longbow':[0,0,0,0,69,0,0,0,0,0,0,0,0,0],
+ 'Dark bow':[0,0,0,0,95,0,0,0,0,0,0,0,0,0],
+ 'Twisted bow':[0,0,0,0,70,0,20,0,0,0,0,0,0,0],
+ 'Bow of Faerdhinen':[0,0,0,0,128,0,106,0,0,0,0,0,0,0],
+ 'Venator bow':[0,0,0,0,85,0,0,0,0,0,0,0,0,0],
+ 'Webweaver bow':[0,0,0,0,90,0,0,0,0,0,0,0,0,0],
+ 'Rune crossbow':[0,0,0,0,90,0,0,0,0,0,0,0,0,0],
+ 'Armadyl crossbow':[0,0,0,0,100,0,0,0,0,0,0,0,0,0],
+ 'Zaryte crossbow':[0,0,0,0,110,0,0,0,0,0,0,0,0,0],
+ 'Toxic blowpipe':[0,0,0,0,30,0,20,0,0,0,0,0,0,0],
+ 'Dragon knife':[0,0,0,0,36,0,24,0,0,0,0,0,0,0],
+ 'Rune knife':[0,0,0,0,25,0,20,0,0,0,0,0,0,0],
+ 'Dragon thrownaxe':[0,0,0,0,36,0,25,0,0,0,0,0,0,0],
+ 'Staff of air':[2,-1,7,10,0,3,0,0,2,3,1,10,0,0],
+ 'Mystic fire staff':[0,0,0,25,0,0,0,0,0,0,0,15,0,0],
+ 'Trident of the seas':[0,0,0,15,0,0,0,0,0,0,0,0,0,0],
+ 'Trident of the swamp':[0,0,0,25,0,0,0,0,0,0,0,0,0,0],
+ 'Kodai wand':[0,0,0,28,0,0,0,15,0,0,0,20,0,0],
+ 'Sanguinesti staff':[0,0,0,25,0,0,0,0,0,0,0,0,0,0],
+ 'Tumeken’s shadow':[0,0,0,35,0,0,0,0,0,0,0,0,0,0],
+ 'Accursed sceptre':[0,0,0,32,0,0,0,0,0,0,0,0,0,0],
+ 'Toxic staff of the dead':[0,0,0,25,0,0,0,0,0,0,0,15,0,0],
+ 'Staff of the dead':[0,0,0,17,0,0,0,0,0,0,0,15,0,0],
+ 'Warped sceptre':[0,0,0,25,0,0,0,0,0,0,0,0,0,0],
+ 'Eldritch nightmare staff':[0,0,0,30,0,0,0,0,0,0,0,0,0,0],
+ 'Harmonised nightmare staff':[0,0,0,30,0,0,0,0,0,0,0,0,0,0],
+ 'Volatile nightmare staff':[0,0,0,30,0,0,0,0,0,0,0,0,0,0],
+ 'Bronze sword':[4,3,-2,0,0,5,0,0,0,0,0,0,0,0],
+ 'Bronze shortsword':[4,3,-2,0,0,5,0,0,0,0,0,0,0,0],
+ 'Iron sword':[6,5,-2,0,0,9,0,0,0,0,0,0,0,0],
+ 'Iron shortsword':[6,5,-2,0,0,9,0,0,0,0,0,0,0,0],
+ 'Steel sword':[8,7,-2,0,0,14,0,0,0,0,0,0,0,0],
+ 'Steel shortsword':[8,7,-2,0,0,14,0,0,0,0,0,0,0,0],
+ 'Training sword':[0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+ 'Training shortsword':[0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+ 'Rune full helm':[0,0,0,-6,-2,0,0,0,30,32,27,-1,30,0],
+ 'Dragon full helm':[0,0,0,-6,-2,0,0,0,37,39,34,-1,37,0],
+ 'Helm of Neitiznot':[0,0,0,-3,0,3,0,0,31,33,29,-2,31,3],
+ 'Torva full helm':[0,0,0,-8,-2,8,0,0,64,66,61,-2,64,1],
+ 'Ancestral hat':[0,0,0,8,-2,0,0,2,13,14,12,10,12,0],
+ 'Rune platebody':[0,0,0,-30,-10,0,0,0,65,80,72,-6,80,0],
+ 'Dragon platebody':[0,0,0,-30,-10,0,0,0,82,97,90,-6,97,0],
+ 'Justiciar chestguard':[0,0,0,-12,-8,0,0,0,102,107,97,-6,102,2],
+ 'Torva platebody':[0,0,0,-26,-8,6,0,0,122,127,117,-6,122,1],
+ 'Ancestral robe top':[0,0,0,35,-2,0,0,2,24,26,24,30,26,0],
+ 'Barrows gloves':[12,12,12,6,12,12,0,0,12,12,12,6,12,0],
+ 'Ferocious gloves':[16,16,16,-16,-16,14,0,0,16,16,16,-16,16,0],
+ 'Dragon gloves':[9,9,9,5,9,9,0,0,9,9,9,5,9,0],
+ 'Dragon boots':[0,0,0,-3,-1,4,0,0,16,17,18,0,16,0],
+ 'Primordial boots':[2,2,2,-4,-1,5,0,0,21,22,23,0,21,1],
+ 'Pegasian boots':[0,0,0,-12,12,0,0,0,5,6,7,0,5,0],
+ 'Amulet of torture':[15,15,15,0,0,10,0,0,0,0,0,0,0,2],
+ 'Necklace of anguish':[0,0,0,0,15,0,5,0,0,0,0,0,0,2],
+ 'Occult necklace':[0,0,0,12,0,0,0,10,0,0,0,2,0,2],
+ 'Amulet of fury':[10,10,10,10,10,8,0,0,15,15,15,15,15,5],
+ 'Amulet of glory':[10,10,10,10,10,6,0,0,3,3,3,3,3,3],
+ 'Amulet of power':[6,6,6,6,6,6,0,0,1,1,1,1,1,1],
+ 'Amulet of strength':[0,0,0,0,0,10,0,0,0,0,0,0,0,0],
+ 'Amulet of accuracy':[4,4,4,4,4,0,0,0,0,0,0,0,0,0],
+ 'Berserker ring':[0,0,0,0,0,8,0,0,0,0,0,0,0,0],
+ 'Ultor ring':[0,0,0,0,0,12,0,0,0,0,0,0,0,0],
+ 'Warrior ring':[4,0,0,0,0,0,0,0,0,0,0,0,0,0],
+ 'Archers ring':[0,0,0,0,4,0,0,0,0,0,0,0,0,0],
+ 'Seers ring':[0,0,0,4,0,0,0,0,0,0,0,0,0,0],
+ 'Ring of suffering':[0,0,0,0,0,0,0,0,12,12,12,12,12,0],
+ 'Brimstone ring':[4,4,4,6,4,4,0,0,6,6,6,6,6,0],
+ 'Ring of wealth':[0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+};
+function itemBonus(it){
+  if(!it) return null;
+  var nm=(typeof itemBaseName==='function')?itemBaseName(it):(it.baseName||it.name||'');
+  if(ITEM_BONUS[nm]) return ITEM_BONUS[nm];
+  var al=(typeof swordAlias==='function')?swordAlias(nm):null;
+  if(al&&ITEM_BONUS[al]) return ITEM_BONUS[al];
+  /* unlisted base: material-ladder fallback by rarity, named in Codex */
+  var r=it.rar||0, a=6+r*14;
+  if(it.slot==='weapon') return [a,a,a,a,a,a,0,0,0,0,0,0,0,0];
+  return [0,0,0,0,0,Math.floor(r*1.5),0,0,a,a,a,Math.floor(a/3),a,0];
+}
+window.__p4ItemBonus=itemBonus;
+function gearBonuses(){
+  var tot=[0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+  if(!G||!G.P) return tot;
+  for(var s in G.P.gear){ var b=itemBonus(G.P.gear[s]); if(b) for(var i=0;i<14;i++) tot[i]+=b[i]; }
+  return tot;
+}
+
+window.__p4GearBonuses=gearBonuses;
+/* ---------- per-weapon OSRS tick speeds + ranges (tiles) ---------- */
+var WEAPON_TICKS={
+ 'Dragon dagger':4,'Abyssal dagger':4,'Dragon claws':4,'Rune claws':4,
+ 'Rune scimitar':4,'Dragon scimitar':4,'Mithril scimitar':4,'Adamant scimitar':4,
+ 'Abyssal whip':4,'Ghrazi rapier':4,'Blade of Saeldor':4,'Zamorakian hasta':4,
+ "Osmumten’s fang":5,'Dragon longsword':5,'Scythe of Vitur':5,'Soulreaper axe':5,
+ 'Dragon hunter lance':5,'Abyssal bludgeon':4,
+ 'Dragon battleaxe':6,'Dragon warhammer':6,'Elder maul':6,'Barrelchest anchor':5,
+ 'Granite maul':4,'Dragon halberd':7,
+ 'Magic shortbow':3,'Oak shortbow':4,'Magic longbow':6,'Dark bow':8,
+ 'Twisted bow':6,'Bow of Faerdhinen':4,'Venator bow':4,'Webweaver bow':4,
+ 'Rune crossbow':6,'Armadyl crossbow':6,'Zaryte crossbow':5,
+ 'Toxic blowpipe':3,'Dragon knife':3,'Rune knife':3,'Dragon thrownaxe':5,
+ 'Trident of the seas':4,'Trident of the swamp':4,'Sanguinesti staff':4,
+ 'Tumeken’s shadow':5,'Kodai wand':5,'Warped sceptre':4,'Accursed sceptre':4,
+ 'Staff of the dead':5,'Toxic staff of the dead':5,'Eldritch nightmare staff':5,
+ 'Harmonised nightmare staff':4,'Volatile nightmare staff':5,
+ 'Staff of air':5,'Mystic fire staff':5
+};
+var WEAPON_RANGE={
+ 'Abyssal whip':2,'Dragon halberd':2,'Dragon hunter lance':2,
+ 'Magic shortbow':7,'Oak shortbow':7,'Magic longbow':9,'Dark bow':10,
+ 'Twisted bow':10,'Bow of Faerdhinen':10,'Venator bow':7,'Webweaver bow':7,
+ 'Rune crossbow':7,'Armadyl crossbow':8,'Zaryte crossbow':8,
+ 'Toxic blowpipe':5,'Dragon knife':4,'Rune knife':4,'Dragon thrownaxe':5,
+ 'Trident of the seas':7,'Trident of the swamp':7,'Sanguinesti staff':7,
+ 'Tumeken’s shadow':8,'Kodai wand':7,'Warped sceptre':7,'Accursed sceptre':7,
+ 'Staff of the dead':7,'Toxic staff of the dead':7,'Eldritch nightmare staff':7,
+ 'Harmonised nightmare staff':7,'Volatile nightmare staff':7,
+ 'Staff of air':7,'Mystic fire staff':7
+};
+var ARCH_TICKS={sword:4,greatsword:6,axe:6,staff:4,knife:4,thrown:3,bow:4,fist:4,halberd:7,scythe:5};
+var ARCH_RANGE={sword:1,greatsword:1,axe:1,staff:7,knife:1,thrown:5,bow:7,fist:1,halberd:2,scythe:1};
+function weaponName(w){ return w?((w.baseName||w.name||'')):''; }
+function weaponTicks(w){
+  var n=weaponName(w);
+  if(WEAPON_TICKS[n]) return WEAPON_TICKS[n];
+  var al=(typeof swordAlias==='function')?swordAlias(n):null;
+  if(al&&WEAPON_TICKS[al]) return WEAPON_TICKS[al];
+  return ARCH_TICKS[w&&w.arch]||4;
+}
+function weaponRangeTiles(w){
+  var n=weaponName(w);
+  if(WEAPON_RANGE[n]) return WEAPON_RANGE[n];
+  var al=(typeof swordAlias==='function')?swordAlias(n):null;
+  if(al&&WEAPON_RANGE[al]) return WEAPON_RANGE[al];
+  return ARCH_RANGE[w&&w.arch]||1;
+}
+window.__p4WeaponTicks=weaponTicks;
+window.__p4WeaponRange=weaponRangeTiles;
+/* halberd + scythe archetypes (halberd was mapped but missing: latent crash) */
+if(typeof ARCH!=='undefined'){
+  if(!ARCH.halberd) ARCH.halberd={dmg:[88,124],time:0.7,area:150,label:'Halberd'};
+  if(!ARCH.scythe) ARCH.scythe={dmg:[92,128],time:0.55,area:130,label:'Scythe'};
+}
+if(typeof WEAPON_ARCH!=='undefined'){
+  WEAPON_ARCH['Scythe of Vitur']='scythe';
+  WEAPON_ARCH['Dragon halberd']='halberd';
+}
+})();
+</script>
+<script>
+"use strict";
+/* ---------- Phase 4: combat maths (OSRS formulas) ---------- */
+(function(){
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+/* OSRS hit chance: attack roll vs defence roll */
+window.__p4HitChance=function(atkRoll,defRoll){
+  if(atkRoll>defRoll) return 1-(defRoll+2)/(2*(atkRoll+1));
+  return atkRoll/(2*(defRoll+1));
+};
+window.__p4MaxHit=function(effStr,strBonus){
+  return Math.floor(0.5+effStr*(strBonus+64)/640);
+};
+function heroLevels(){
+  var id=(G&&G.P&&G.P.hero)?G.P.hero.id:((typeof META!=='undefined'&&META)?META.heroId:'warrior');
+  return window.__p4HeroLevels[id]||window.__p4HeroLevels.warrior;
+}
+window.__p4HeroLevels={
+  warrior:{atk:99,str:99,def:90,rng:70,mag:70,pray:70},
+  ranger:{atk:70,str:70,def:85,rng:99,mag:70,pray:70},
+  mage:{atk:70,str:70,def:80,rng:70,mag:99,pray:70}
+};
+/* enemy OSRS-ish defence: derived from combat level where the cache
+   roster carries it, else from the director HP ladder. Named tuning:
+   NPC defence levels/bonuses are server-side in OSRS, in no file. */
+function enemyDefence(e){
+  var b=(typeof ENEMIES!=='undefined')?ENEMIES[e.type]:null;
+  var cb=(b&&b.cb)?b.cb:Math.round(Math.sqrt(Math.max(1,e.maxHp))*3.2);
+  var lvl=clampN(Math.round(cb*0.6),1,100);
+  var bonus=clampN(Math.round(cb*0.4),0,60);
+  if(e.elite){ lvl=Math.min(110,Math.round(lvl*1.15)); bonus+=15; }
+  if(e.boss){ lvl=Math.min(110,Math.round(lvl*1.1)); bonus+=20; }
+  if(e._p4DefDrain) bonus=Math.max(-64,bonus-e._p4DefDrain);
+  return {lvl:lvl,bonus:bonus};
+}
+function enemyAttackStats(e){
+  var b=(typeof ENEMIES!=='undefined')?ENEMIES[e.type]:null;
+  var cb=(b&&b.cb)?b.cb:Math.round(Math.sqrt(Math.max(1,e.maxHp))*3.2);
+  var lvl=clampN(Math.round(cb*0.9),1,200);
+  var bonus=clampN(Math.round(cb*0.7),0,160);
+  return {lvl:lvl,bonus:bonus};
+}
+/* prayer state lives on the player record */
+function prayerState(){
+  var P=G.P;
+  if(!P._p4Pray) P._p4Pray={points:heroLevels().pray,max:heroLevels().pray,protect:null,offensive:false};
+  return P._p4Pray;
+}
+window.__p4Prayer=prayerState;
+/* roll one player attack: returns {hit, dmg, maxHit, hitChance}
+   dmg is the DMD-scaled amount: OSRS uniform 0..maxHit fraction of
+   the weapon's DMD damage x2, so the mean matches the pre-Phase-4
+   mean while 0s and splashes are real. DMD pools multiply on top. */
+function rollPlayerAttack(target,w,opts){
+  opts=opts||{};
+  var P=G.P,s=P.stats,L=heroLevels(),bon=window.__p4GearBonuses();
+  var arch=w?w.arch:'sword', style=w?w.style:'m';
+  var pray=prayerState();
+  var accMul=1, dmgMul=1;
+  if(pray.offensive&&pray.points>0){
+    if(style==='m'){ accMul=1.20; dmgMul=1.23; }        /* Piety */
+    else if(style==='r'){ accMul=1.20; dmgMul=1.23; }   /* Rigour */
+    else { accMul=1.25; dmgMul=1.25; }                  /* Augury */
+  }
+  if(opts.accMul) accMul*=opts.accMul;
+  var effAtk,atkBonus,effStr,strBonus;
+  if(style==='r'){
+    effAtk=Math.floor((L.rng+8)*accMul);
+    atkBonus=bon[4];
+    effStr=Math.floor((L.rng+8)*dmgMul);
+    strBonus=bon[6]+64; /* ranged strength incl. ammunition allowance, named */
+  }else if(style==='s'){
+    effAtk=Math.floor((L.mag+8)*accMul);
+    atkBonus=bon[3];
+    effStr=Math.floor((L.mag+8)*dmgMul);
+    strBonus=64+bon[7]*4; /* magic damage % folded into the formula, named */
+  }else{
+    effAtk=Math.floor((L.atk+8)*accMul);
+    atkBonus=Math.max(bon[0],bon[1],bon[2]);
+    effStr=Math.floor((L.str+8)*dmgMul);
+    strBonus=bon[5];
+  }
+  var atkRoll=effAtk*(atkBonus+64);
+  var ed=enemyDefence(target);
+  var defRoll=(ed.lvl+9)*(ed.bonus+64);
+  var hc=window.__p4HitChance(atkRoll,defRoll);
+  /* DMD accuracy-flavoured stats ride on top, capped */
+  hc=clampN(hc+((s.accuracy||0)/500),0.05,0.99);
+  var maxHit=window.__p4MaxHit(effStr,strBonus);
+  var hit=Math.random()<hc;
+  if(opts.doubleAcc&&!hit) hit=Math.random()<hc; /* Osmumten's fang */
+  var roll=hit?Math.floor(Math.random()*(maxHit+1)):0;
+  if(hit&&opts.minFrac) roll=Math.max(roll,Math.floor(maxHit*opts.minFrac));
+  var base=(w?w.dmg:P.baseDmg);
+  /* OSRS tick speed vs DMD attack time: per-swing damage scales by
+     ticks*0.6/wtime so DPS is preserved while swings are tick-paced */
+  var swingScale=(window.__p4WeaponTicks&&w)?(window.__p4WeaponTicks(w)*0.6/(w.wtime||0.52)):1;
+  base*=swingScale;
+  var mul=(typeof playerDamageMul==='function')?playerDamageMul():1;
+  if(arch==='staff') mul*=1+((s.cast||0)/100);
+  var dmg=maxHit>0?(roll/maxHit)*base*2*mul:0;
+  return {hit:hit,roll:roll,maxHit:maxHit,hitChance:hc,dmg:dmg};
+}
+window.__p4RollAttack=rollPlayerAttack;
+/* roll one NPC attack against the hero */
+function rollNpcAttack(e,style){
+  var P=G.P,s=P.stats,L=heroLevels(),bon=window.__p4GearBonuses();
+  var pray=prayerState();
+  if(pray.protect&&pray.points>0&&pray.protect===style)
+    return {hit:false,blocked:true,dmg:0,hitChance:0,maxHit:0};
+  var ea=enemyAttackStats(e);
+  var atkRoll=(ea.lvl+8)*(ea.bonus+64);
+  var defBonus=(style==='magic')?bon[11]:(style==='ranged'?bon[12]:Math.max(bon[8],bon[9],bon[10]));
+  defBonus+=(s.armor||0)*0.35; /* DMD Armor folds into defence bonus, named */
+  var defMul=(pray.offensive&&pray.points>0)?1.25:1;
+  var defRoll=Math.floor((L.def+9)*defMul)*(defBonus+64);
+  var hc=window.__p4HitChance(atkRoll,defRoll);
+  var maxHit=Math.max(1,Math.round(e.dmg*2));
+  var hit=Math.random()<hc;
+  var roll=hit?Math.floor(Math.random()*(maxHit+1)):0;
+  return {hit:hit,roll:roll,maxHit:maxHit,hitChance:hc,dmg:roll};
+}
+window.__p4RollNpc=rollNpcAttack;
+})();
+</script>
+<script>
+"use strict";
+/* ---------- Phase 4: tick engine + fixed timestep ---------- */
+(function(){
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+var TICK=0.6;
+var baseUpdate=window.update, baseLoop=window.loop;
+var baseHurt=window.hurtPlayer, baseDamage=window.damageEnemy;
+var basePlayerAttack=window.playerAttack;
+var PASSIVE={chicken:1,cow:1,unicorn:1};
+var NPC_CD={kbd:4,callisto:4,artio:4,venenatis:4,spindel:4,vetion1:4,vetion2:4,
+ calvarion1:4,calvarion2:4,chaoselemental:4,scorpia:4,chaosfanatic:4,
+ crazyarchaeologist:4,revenantmaledictus:4,lesserchampion:4,champion:4,
+ greendragon:5,reddragon:5,blackdragon:5,lavadragon:5,lavadragon2:5};
+function npcCd(e){ return NPC_CD[e.type]||4; }
+window.__p4NpcCd=npcCd;
+function npcSize(e){
+  if(e._p4Size) return e._p4Size;
+  var s;
+  if(e.type==='kbd'||e.type==='scorpia'||e.type==='venenatis') s=5;
+  else if(e.r>=44) s=4;
+  else if(e.r>=30) s=3;
+  else if(e.r>=19) s=2;
+  else s=1;
+  e._p4Size=s; return s;
+}
+window.__p4NpcSize=npcSize;
+function tileOf(x,y){
+  if(typeof simToTile==='function'&&window.__colReady){ var t=simToTile(x,y); return {tx:t.tx,ty:t.ty}; }
+  var ts=(typeof TILE_SIM!=='undefined')?TILE_SIM:38.24;
+  return {tx:Math.floor(x/ts),ty:Math.floor(y/ts)};
+}
+/* Chebyshev distance between footprints, in tiles (1 = adjacent) */
+function chebTiles(ax,ay,aSize,bx,by,bSize){
+  var ta=tileOf(ax,ay), tb=tileOf(bx,by);
+  var dx=Math.abs(ta.tx-tb.tx)-((aSize-1)+(bSize-1))/2;
+  var dy=Math.abs(ta.ty-tb.ty)-((aSize-1)+(bSize-1))/2;
+  return Math.max(dx,dy,0)+((dx>0||dy>0)?0:0);
+}
+window.__p4Cheb=function(e){ return chebTiles(G.P.x,G.P.y,1,e.x,e.y,npcSize(e)); };
+function enemyStyle(e){
+  var b=(typeof ENEMIES!=='undefined')?ENEMIES[e.type]:null;
+  if(b&&b.atk&&(b.atk.style==='magic'||b.atk.style==='ranged'||b.atk.style==='dragonfire'))
+    return b.atk.style==='dragonfire'?'magic':b.atk.style;
+  return 'melee';
+}
+function enemyRangeTiles(e){
+  var b=(typeof ENEMIES!=='undefined')?ENEMIES[e.type]:null;
+  if(b&&b.atk&&(b.atk.style==='magic'||b.atk.style==='ranged'||b.atk.style==='dragonfire'))
+    return Math.max(2,Math.round((b.atk.range||300)/38.24));
+  if(b&&b.atk&&b.atk.style==='boss') return 8;
+  return 1;
+}
+function ensureEnemy(e){
+  if(e._p4Init) return;
+  e._p4Init=true;
+  e._p4Size=npcSize(e);
+  e._p4Aggro=!PASSIVE[e.type];
+  e._p4Passive=!!PASSIVE[e.type];
+  e._p4NextAtk=(G.tick||0)+2+Math.floor(Math.random()*2); /* spawn delay */
+  e._p4Born=G.time||0;
+  e._p4WanderA=Math.random()*6.283; e._p4WanderT=0;
+  if(e.baseSpd===undefined) e.baseSpd=e.spd;
+}
+window.__p4EnsureEnemy=ensureEnemy;
+
+/* ----- hurtPlayer: accuracy/max-hit roll, prayer, no global i-frames ----- */
+window.hurtPlayer=function(amount,srcx,srcy,kind){
+  if(!G||!G.P) return;
+  var P=G.P;
+  if(G.state!=='playing') return;
+  if(P.dashT>0) return; /* dash i-frames are the DMD dash, kept */
+  var style=(kind==='ranged')?'ranged':((kind==='magic'||kind==='dragonfire'||kind==='fireball'||kind==='wild')?'magic':'melee');
+  var pray=window.__p4Prayer();
+  if(pray.protect===style&&pray.points>0){
+    if(kind==='dragonfire'){ amount=amount*0.1; }
+    else { splat(P.x,P.y,'0','#6fc2ff',13,'block'); P.lastHurtT=G.time;
+      try{ sfxPlay('weapon_miss',0.5,0,150); }catch(e){} return; }
+  }
+  /* find source enemy for its attack stats */
+  var src=null,bd=1e18;
+  if(srcx!==undefined) for(var i=0;i<G.enemies.length;i++){ var e=G.enemies[i];
+    var d=(e.x-srcx)*(e.x-srcx)+(e.y-srcy)*(e.y-srcy); if(d<bd){bd=d;src=e;} }
+  var rolled;
+  if(src&&bd<400*400){
+    var r=window.__p4RollNpc(src,style);
+    if(r.blocked){ splat(P.x,P.y,'0','#6fc2ff',13,'block'); return; }
+    if(!r.hit){ splat(P.x,P.y,'0','#6fc2ff',13,'block'); P.lastHurtT=G.time;
+      try{ sfxPlay('weapon_miss',0.5,0,150); }catch(e2){} return; }
+    rolled=r.dmg;
+    /* scale the uniform roll to the caller's mean (projectile/breath
+       multipliers already folded into amount) */
+    if(r.maxHit>0) rolled=(r.roll/r.maxHit)*amount*2;
+  }else{
+    if(Math.random()<0.18){ splat(P.x,P.y,'0','#6fc2ff',13,'block'); return; }
+    rolled=Math.random()*amount*2;
+  }
+  if(rolled<=0){ splat(P.x,P.y,'0','#6fc2ff',13,'block'); P.lastHurtT=G.time; return; }
+  var revBefore=P.revivals;
+  P.invuln=0;
+  baseHurt(rolled,srcx,srcy,kind);
+  /* strip the old global i-frames; revival + named unique effects keep theirs */
+  if(P.revivals<revBefore){ P._p4RevUntil=G.time+2; }
+  else if(!(typeof s4HasFx==='function'&&s4HasFx('iceblock')&&P.invuln>=0.8)){
+    if(!(P._p4RevUntil&&G.time<P._p4RevUntil)) P.invuln=0;
+  }
+};
+
+/* ----- damageEnemy: passive aggro, splash/zero handling, proc affixes, spec effects ----- */
+window.damageEnemy=function(e,amount,opts){
+  opts=opts||{};
+  if(!e||e.dead) return;
+  ensureEnemy(e);
+  if(amount<0){ /* splash sentinel from the accuracy roll */
+    splat(e.x,e.y-e.r,'0','#6fc2ff',13,'block');
+    e.lastHurtT=G.time; G.P.lastDealtT=G.time;
+    try{ sfxPlay('weapon_miss',0.5,0,150); }catch(err){}
+    if(e._p4Passive) e._p4Aggro=true;
+    return;
+  }
+  if(e._p4Passive&&amount>0) e._p4Aggro=true;
+  if(amount===0&&opts.fromAttack){
+    var o2={}; for(var k in opts) o2[k]=opts[k]; o2.silent=true;
+    baseDamage(e,0,o2);
+    splat(e.x,e.y-e.r,'0','#6fc2ff',13,'block');
+    return;
+  }
+  baseDamage(e,amount,opts);
+  if(e.dead||e.hp<=0) return;
+  var P=G.P,s=P.stats;
+  if(opts.fromAttack&&!opts.noRider){
+    /* proc affixes (missing DMD families, wired here) */
+    var proc=function(ch){ return ch>0&&(typeof s4Proc==='function'?s4Proc(ch):Math.random()*100<ch); };
+    var wd=(P.gear.weapon?P.gear.weapon.dmg:20);
+    if(proc(s.procChain||0)&&typeof s4StrikeEff==='function') s4StrikeEff('chain',e,55,1,'');
+    if(proc(s.procMeteor||0)&&typeof s4CastEff==='function') s4CastEff('meteors',e,80,1);
+    if(proc(s.procNova||0)&&typeof s4MakeZone==='function') s4MakeZone(e.x,e.y,90,1.2,'fire',45,1);
+    if(proc(s.procHeal||0)&&typeof healPlayer==='function') healPlayer(2,true);
+    if(proc(s.procGold||0)){ P.coins+=2; try{SFX.coin();}catch(err){} }
+    if(proc(s.procXp||0)) G.gems.push({x:e.x,y:e.y,v:1,t:0,fly:false});
+    if(proc(s.procDashReset||0)){ P.dashCd=0; splat(P.x,P.y-30,'Dash reset!','#7fd0ff',12); }
+    if(proc(s.procShield||0)&&!P.shieldUp){ P.shieldUp=true; splat(P.x,P.y-30,'Shielded!','#6fc2ff',12); }
+    if(proc(s.procFreeze||0)&&typeof applyStatus==='function') applyStatus(e,'frozen');
+    if(proc(s.procStun||0)&&typeof applyStatus==='function') applyStatus(e,'stun');
+    /* spec energy charges on attack hits */
+    P._p4Spec=clampN((P._p4Spec||0)+10,0,100);
+  }
+  if(opts.forceCrit&&opts.fromAttack&&!opts._p4SpecDone){
+    window.__p4SpecEffect(e,amount,opts);
+  }
+};
+
+/* ----- per-weapon special effects on crit (OSRS identities) ----- */
+window.__p4SpecEffect=function(e,amount,opts){
+  var P=G.P,w=P.gear.weapon; if(!w) return;
+  if((P._p4Spec||0)<50) return; /* crit presentation still plays; effect needs charge */
+  P._p4Spec-=50;
+  var n=w.baseName||w.name||'';
+  var extra=function(mul,label,col){
+    if(e.dead||e.hp<=0) return;
+    if(label) splat(e.x,e.y-e.r-16,label,col||'#ffd75e',13);
+    baseDamage(e,amount*mul,{fromAttack:true,type:'attack',noRider:true,_p4SpecDone:true,col:col||'#ffd75e'});
+  };
+  if(/dragon dagger|abyssal dagger/i.test(n)){ extra(0.85,'Puncture!'); }
+  else if(/dragon claws|rune claws/i.test(n)){ extra(0.5); extra(0.25); extra(0.25,'Shred!'); }
+  else if(/abyssal whip/i.test(n)){ e._p4DefDrain=(e._p4DefDrain||0)+8; splat(e.x,e.y-e.r-16,'Energy drain!','#7dff6a',13); P._p4RunE=clampN((P._p4RunE===undefined?100:P._p4RunE)+15,0,100); }
+  else if(/dragon scimitar/i.test(n)){ if(typeof applyStatus==='function') applyStatus(e,'weak'); splat(e.x,e.y-e.r-16,'Sever!','#ff9d5c',13); }
+  else if(/dragon longsword/i.test(n)){ extra(0.6,'Cleave!'); }
+  else if(/dragon warhammer/i.test(n)){ e._p4DefDrain=(e._p4DefDrain||0)+Math.round(20+((e.maxHp||100)*0.02)); splat(e.x,e.y-e.r-16,'Defence crushed!','#ffb52e',13); }
+  else if(/dragon battleaxe/i.test(n)){ var S=(typeof s4P==='function')?s4P():null; if(S){ S.dynAtk=(S.dynAtk||0)+12; setTimeout(function(){S.dynAtk-=12;},12000);} splat(P.x,P.y-30,'Rampage!','#ff6b6b',13); }
+  else if(/granite maul|elder maul/i.test(n)){ extra(0.9,'Quick smash!'); }
+  else if(/dragon halberd/i.test(n)){
+    splat(P.x,P.y-30,'Sweep!','#ffd75e',13);
+    var cnt=0;
+    for(var i=0;i<G.enemies.length&&cnt<6;i++){ var e2=G.enemies[i];
+      if(e2!==e&&!e2.dead&&window.__p4Cheb(e2)<=2){ baseDamage(e2,amount*0.7,{fromAttack:true,type:'attack',noRider:true,_p4SpecDone:true}); cnt++; } }
+  }
+  else if(/barrelchest anchor/i.test(n)){ e._p4DefDrain=(e._p4DefDrain||0)+15; extra(0.4,'Sunder!'); }
+  else if(/abyssal bludgeon/i.test(n)){ var pr=window.__p4Prayer(); extra(0.3+pr.points/200,'Penance!','#c05cff'); }
+  else if(/soulreaper/i.test(n)){ extra(0.7,'Reap!'); if(typeof healPlayer==='function') healPlayer(3,true); }
+  else if(/dark bow/i.test(n)){ extra(0.8,'Descent of dragons!','#ff4040'); }
+  else if(/magic shortbow/i.test(n)){ extra(0.75,'Snapshot!'); }
+  else if(/twisted bow/i.test(n)){ extra(e.boss?0.9:0.45,'Twisted!','#7dff6a'); }
+  else if(/bow of faerdhinen/i.test(n)){ extra(0.55,'Crystal shot!','#aee6ff'); }
+  else if(/crossbow/i.test(n)){ if(Math.random()<0.55){ extra(0.65,'Enchanted bolt!','#ffe83d'); if(typeof applyStatus==='function') applyStatus(e,'stun'); } }
+  else if(/blowpipe/i.test(n)){ if(typeof healPlayer==='function') healPlayer(4,true); splat(P.x,P.y-30,'Toxic!','#7dd35f',12); }
+  else if(/sanguinesti/i.test(n)){ if(typeof healPlayer==='function') healPlayer(P.stats.maxHp*0.04,true); }
+  else if(/tumeken/i.test(n)){ extra(0.6,'Shadow!','#b48ce0'); }
+  else if(/fang/i.test(n)){ extra(0.5,'Fang!'); }
+  else if(/rapier|saeldor/i.test(n)){ extra(0.45,'Lunge!'); }
+  else if(/scythe/i.test(n)){ extra(0.5,'Reap!'); }
+  else { extra(0.4,'Special!'); }
+};
+})();
+</script>
+<script>
+"use strict";
+/* ---------- Phase 4: player attack (tick-quantised, OSRS range) ---------- */
+(function(){
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+window.playerAttack=function(dt){
+  var P=G.P,w=P.gear.weapon; if(!w) return;
+  var s=P.stats,S=(typeof s4P==='function')?s4P():{};
+  var arch=w.arch||'sword',A=(typeof ARCH!=='undefined'&&ARCH[arch])||{proj:false};
+  var ticks=window.__p4WeaponTicks(w);
+  var need=Math.max(2,ticks/Math.max(0.3,1+(s.aspd||0)/100+((S.dynAspd||0)/100)));
+  P._p4AtkAcc=(P._p4AtkAcc||0)+dt/0.6;
+  if(P._p4AtkAcc<need) return;
+  var rangeT=window.__p4WeaponRange(w);
+  rangeT+=Math.floor(((s.atkRange||0)+(s.effRange||0))/50); /* DMD range stats, whole tiles */
+  var target=null;
+  var lock=G._p4Target;
+  if(lock&&!lock.dead&&lock.hp>0){
+    if(window.__p4Cheb(lock)<=rangeT&&!(G.mode==='3d'&&typeof losClear==='function'&&!losClear(P.x,P.y,lock.x,lock.y)))
+      target=lock;
+  }else{
+    var bd=1e18;
+    for(var i=0;i<G.enemies.length;i++){ var e=G.enemies[i];
+      if(e.dead||e.hp<=0) continue;
+      if(window.__p4Cheb(e)>rangeT) continue;
+      if(G.mode==='3d'&&typeof losClear==='function'&&!losClear(P.x,P.y,e.x,e.y)) continue;
+      var d=(e.x-P.x)*(e.x-P.x)+(e.y-P.y)*(e.y-P.y);
+      if(d<bd){bd=d;target=e;}
+    }
+  }
+  if(!target){ P._p4AtkAcc=Math.min(P._p4AtkAcc,need); return; }
+  P._p4AtkAcc-=need;
+  P.swingT=0.14; P.atkMoveT=0.3; P.face=target.x>=P.x?1:-1;
+  P.atkPulse=G.time; P.atkTarget=target;
+  var kbMul=(1+(s.kb||0)/100)*((S.bearT>0)?2:1);
+  /* crit pre-roll: a crit swing IS the weapon special (presentation) */
+  var cc=(s.crit||0)+(s.critAtk||0);
+  if(S.guideCrit){ cc=100; S.guideCrit=false; }
+  var specCrit=Math.random()*100<cc;
+  var wname=w.baseName||w.name||'';
+  var fang=/fang/i.test(wname);
+  var roll=window.__p4RollAttack(target,w,{doubleAcc:fang,
+    accMul:specCrit?1.25:1, minFrac:/dark bow/i.test(wname)&&specCrit?0.35:0});
+  var dmg=roll.hit?roll.dmg:-1; /* -1 = splash sentinel */
+  if(A.proj){
+    var n=1+Math.floor((s.projAtk||0)+(w.projBase?w.projBase-1:0)+(S.geminiArm?1:0));
+    S.geminiArm=false;
+    if(specCrit&&/dark bow|magic shortbow/i.test(wname)) n+=1;
+    var spd=560*(1+(s.projVel||0)/100);
+    var specRM=specCrit&&typeof SPEC_RM!=='undefined'?(SPEC_RM[wname]||null):null;
+    if(specRM&&specRM[0]) P.specCrit={pulse:P.atkPulse,seq:specRM[0]};
+    var pend=G.pendingShots||(G.pendingShots=[]);
+    pend.push({t0:G.time,arch:arch,n:n,spd:spd,dmg:dmg,kb:kbMul,target:target,
+      wclass:(typeof entWeaponClass==='function')?entWeaponClass(w):'bow',wname:wname,
+      specCrit:specCrit,specRM:specRM});
+    if(pend.length>3) pend.shift();
+    if(arch==='staff'){
+      try{SFX.cast(w);}catch(e){}
+      var castSpot=/sanguinesti/i.test(wname)?1540:(/tumeken/i.test(wname)?2125:(/volatile/i.test(wname)?1760:(/eldritch/i.test(wname)?1762:(/warped/i.test(wname)?2567:129))));
+      if(typeof spotFx==='function') spotFx(castSpot,P.x,P.y,{follow:true,h:'ground'});
+    }
+    if(specRM&&typeof spotFx==='function'){
+      if(specRM[1]) spotFx(specRM[1],P.x,P.y,{follow:true,h:1.0});
+      if(/staff of the dead/i.test(wname)) spotFx(1229,P.x,P.y,{follow:true,h:1.0});
+    }else if(specCrit&&typeof spotFx==='function')
+      spotFx(arch==='staff'?247:246,P.x,P.y,{follow:true,h:1.0});
+  }else{
+    var specRec=specCrit&&typeof SPEC_ATK!=='undefined'?(SPEC_ATK[wname]||SPEC_ATK['(fist)']):null;
+    P.specCrit=specRec?{pulse:P.atkPulse,seq:specRec[0]}:null;
+    window.damageEnemy(target,dmg,{fromAttack:true,type:'attack',
+      forceCrit:specCrit&&roll.hit,noCrit:!specCrit,
+      kb:{x:(target.x-P.x)*2.4*kbMul,y:(target.y-P.y)*2.4*kbMul}});
+    /* scythe: OSRS multi-hit on adjacent targets (weapon identity) */
+    if(arch==='scythe'&&roll.hit){
+      var extraN=0;
+      for(var j=0;j<G.enemies.length&&extraN<2;j++){ var e2=G.enemies[j];
+        if(e2!==target&&!e2.dead&&window.__p4Cheb(e2)<=1){
+          window.damageEnemy(e2,dmg*(extraN?0.25:0.5),{fromAttack:true,type:'attack',noRider:true});
+          extraN++;
+        } }
+    }
+    /* cleave only as a DMD bonus: the weapon's DMD Area stat and the
+       Cleave / Attack Area affixes grant extra adjacent targets */
+    if(roll.hit){
+      var cleaveN=Math.round((w.warea||0)/40)+Math.floor((s.cleave||0)/25)+
+        Math.floor((s.atkArea||0)/60);
+      var cleaveTiles=1+Math.floor((s.cleave||0)/50);
+      var cleaveDone=0;
+      for(var k=0;k<G.enemies.length&&cleaveDone<cleaveN;k++){ var e3=G.enemies[k];
+        if(e3!==target&&!e3.dead&&window.__p4Cheb(e3)<=cleaveTiles&&
+           !(G.mode==='3d'&&typeof losClear==='function'&&!losClear(P.x,P.y,e3.x,e3.y))){
+          window.damageEnemy(e3,dmg*0.6,{fromAttack:true,type:'attack',noRider:true,
+            kb:{x:(e3.x-P.x)*1.4,y:(e3.y-P.y)*1.4}});
+          cleaveDone++;
+        }
+      }
+    }
+    if(specRec){
+      for(var q=0;q<specRec[3].length;q++){ var se=specRec[3][q];
+        try{sfxPlay(se[0],se[0]==='blood_sacrifice'?0.5:0.85,(se[1]||0)/1000,60);}catch(e){}
+      }
+      if(typeof spotFx==='function'){
+        var where=specRec[2];
+        if(where==='d'){
+          var dx=target.x-P.x,dy=target.y-P.y;
+          var sid=Math.abs(dx)>Math.abs(dy)?(dx>0?1172:1231):(dy>0?478:506);
+          spotFx(sid,P.x,P.y,{h:1.0});
+        }else{
+          if(where==='h'||where==='b') spotFx(specRec[1],P.x,P.y,{follow:true,h:1.0});
+          if(where==='t') spotFx(specRec[1],target.x,target.y,{h:1.1});
+          if(where==='b') spotFx(2805,target.x,target.y,{h:1.1});
+        }
+      }
+    }else{ try{SFX.hit(w);}catch(e){} }
+  }
+  var wr=(typeof s4BlessRec==='function')?s4BlessRec('warped'):null;
+  if(wr&&S.hitCount%3===0) G.gems.push({x:target.x+rand(-12,12),y:target.y+rand(-12,12),v:1,t:rand(0,6),fly:false});
+};
+})();
+</script>
+<script>
+"use strict";
+/* ---------- Phase 4: NPC tick attacks, separation, run, prayer ---------- */
+(function(){
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+var TICK=0.6;
+function npcAttackTick(){
+  var P=G.P;
+  for(var i=0;i<G.enemies.length;i++){
+    var e=G.enemies[i];
+    if(e.dead||e.hp<=0) continue;
+    window.__p4EnsureEnemy(e);
+    if(!e._p4Aggro) continue;
+    if(e.st&&(e.st.frozen>0||e.st.stun>0||e.st.pacify>0)) continue;
+    if(G.tick<e._p4NextAtk) continue;
+    var cheb=window.__p4Cheb(e);
+    var b=(typeof ENEMIES!=='undefined')?ENEMIES[e.type]:null;
+    var los=(typeof losClear!=='function')||losClear(e.x,e.y,P.x,P.y);
+    /* KBD breaths on the tick timer */
+    if(e.final&&e.type==='kbd'){
+      if(cheb<=1){ e._p4NextAtk=G.tick+4; e.atkPulse=G.time; e.atkTarget=P; e.atkSeq=91;
+        try{monSfx(e,'attack');}catch(err){}
+        G.lastHitBy=e.name; window.hurtPlayer(e.dmg*1.5,e.x,e.y,'melee'); }
+      else if(cheb<=8&&los&&!e.breath){
+        e._p4NextAtk=G.tick+4;
+        var roll=Math.random();
+        var br=roll<0.5?KBD_BREATHS[0]:(roll<2/3?KBD_BREATHS[1]:(roll<5/6?KBD_BREATHS[2]:KBD_BREATHS[3]));
+        e.atkPulse=G.time; e.atkSeq=br.seq; e.atkTarget=P;
+        e.breath={type:br.type,spot:br.spot,col:br.col,label:br.label,launchAt:G.time+br.lead/1000};
+        if(br.type==='fire'&&typeof spotFx==='function'){
+          var ba=Math.atan2(P.y-e.y,P.x-e.x);
+          spotFx(1,e.x,e.y,{yaw:Math.atan2(-Math.cos(ba),-Math.sin(ba)),h:2.4}); }
+        try{monSfx(e,'breath_'+br.type);}catch(err){}
+      }
+      continue;
+    }
+    /* boss specials ride the same single timer */
+    if(b&&b.atk&&b.atk.style==='boss'){
+      if(cheb<=8&&los){
+        e._p4NextAtk=G.tick+4;
+        e.shootT=0;
+        if(typeof wildEnemyAttack==='function') wildEnemyAttack(e,0.6,Math.hypot(P.x-e.x,P.y-e.y));
+        e.shootT=999;
+        if(cheb<=1){ e.atkPulse=G.time; e.atkTarget=P;
+          try{monSfx(e,'attack');}catch(err){}
+          G.lastHitBy=e.name; window.hurtPlayer(e.dmg*1.5,e.x,e.y,'melee'); }
+      }
+      continue;
+    }
+    var style='melee',rangeT=1;
+    if(b&&b.atk&&(b.atk.style==='magic'||b.atk.style==='ranged'||b.atk.style==='dragonfire')){
+      style=b.atk.style==='dragonfire'?'magic':b.atk.style;
+      rangeT=Math.max(2,Math.round((b.atk.range||300)/38.24));
+    }
+    if(cheb>rangeT||!los) continue; /* timer holds while out of range */
+    e._p4NextAtk=G.tick+(window.__p4NpcCd?window.__p4NpcCd(e):4);
+    e.atkPulse=G.time; e.atkTarget=P; e.atkSeq=0;
+    G.lastHitBy=e.name;
+    try{monSfx(e,'attack');}catch(err){}
+    if(style==='melee'){
+      window.hurtPlayer(e.dmg*3,e.x,e.y,'melee');
+    }else{
+      var spot=b.atk.spot,impact=b.atk.impact;
+      if(b.atk.style==='dragonfire'){
+        if(typeof spotFx==='function') spotFx(1,e.x,e.y,{h:2.2});
+        try{sfxPlay('dragonbreath',0.85,0.3,200);}catch(err){}
+        spot=54; impact=0;
+      }
+      var a=Math.atan2(P.y-e.y,P.x-e.x);
+      var distTiles=Math.hypot(P.x-e.x,P.y-e.y)/38.24;
+      G.projs.push({x:e.x,y:e.y,vx:Math.cos(a)*380,vy:Math.sin(a)*380,spd:380,
+        dmg:e.dmg*0.85,from:style,life:3,r:9,col:'#c05cff',enemy:true,
+        spot:spot,impactSpot:impact||0,spotH:1.4,born:performance.now()/1000,
+        _p4Homing:true,_p4ArriveTick:G.tick+1+Math.floor(distTiles/3),_p4Src:e});
+    }
+  }
+}
+window.__p4NpcAttackTick=npcAttackTick;
+function prayerTick(){
+  var P=G.P,pray=window.__p4Prayer();
+  var drain=0;
+  if(pray.protect) drain+=12;      /* OSRS drain effect, protect prayers */
+  if(pray.offensive) drain+=24;    /* Piety/Rigour/Augury */
+  if(drain>0){
+    var bon=window.__p4GearBonuses()[13]||0;
+    pray.points-=drain/36/(1+bon/30)*0.6; /* pts per tick, prayer bonus slows it */
+    if(pray.points<=0){ pray.points=0; pray.protect=null; pray.offensive=false;
+      try{chat('You have run out of Prayer points.','#6fc2ff');}catch(e){}
+      try{sfxPlay('prayer_off',0.6,0,150);}catch(e){}
+    }
+  }
+}
+function runTick(moving){
+  var P=G.P;
+  if(P._p4RunE===undefined) P._p4RunE=100;
+  if(P._p4Running&&moving){
+    var worn=0; for(var s in P.gear) if(P.gear[s]) worn++;
+    P._p4RunE=Math.max(0,P._p4RunE-(0.55+worn*0.05)); /* weight approx by worn count, named */
+    if(P._p4RunE<=0){ P._p4Running=false;
+      try{chat('You are too tired to run.','#b3a077');}catch(e){} }
+  }else{
+    P._p4RunE=Math.min(100,P._p4RunE+0.45);
+  }
+}
+window.__p4PrayerTick=prayerTick;
+window.__p4RunTick=runTick;
+})();
+</script>
+<script>
+"use strict";
+/* ---------- Phase 4: update wrapper (pre/post) + fixed timestep ---------- */
+(function(){
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+var baseUpdate=window.update;
+var frameN=0;
+function preProcess(dt){
+  var P=G.P;
+  G.tick=G.tick||0;
+  /* enemy speed control + suppress legacy continuous attacks */
+  var darkSpd=1+((G._p4Dark&&G._p4Dark.speed)||0)/100;
+  for(var i=0;i<G.enemies.length;i++){
+    var e=G.enemies[i];
+    window.__p4EnsureEnemy(e);
+    e.touchT=999; e.shootT=999;
+    e._p4Ox=e.x; e._p4Oy=e.y;
+    var desired;
+    if(!e._p4Aggro){ desired=0.35; }
+    else{
+      var b=(typeof ENEMIES!=='undefined')?ENEMIES[e.type]:null;
+      var ranged=b&&b.atk&&(b.atk.style==='magic'||b.atk.style==='ranged'||b.atk.style==='dragonfire');
+      var cheb=window.__p4Cheb(e);
+      if(ranged&&cheb<=Math.max(2,Math.round((b.atk.range||300)/38.24))&&
+         (typeof losClear!=='function'||losClear(e.x,e.y,P.x,P.y))&&cheb>1){
+        desired=0; /* hold range, single timer fires */
+      }else if(!ranged&&cheb<=1){
+        desired=0; /* in melee range: stand and swing, occupancy */
+      }else{
+        desired=1.0*darkSpd; /* chase 1 tile/tick */
+        if(e.elite&&e.eliteMod==='Swift') desired*=1.15;
+      }
+    }
+    e.baseSpd=118*desired;
+    if(e.st&&e.st.fear>0) e.baseSpd=118*0.5;
+  }
+  G._p4PrePx=P.x; G._p4PrePy=P.y; G._p4PreDash=P.dashT>0;
+}
+function separation(){
+  var P=G.P,ts=(typeof TILE_SIM!=='undefined')?TILE_SIM:38.24;
+  var grid={};
+  var i,e,key;
+  for(i=0;i<G.enemies.length;i++){ e=G.enemies[i]; if(e.dead) continue;
+    key=Math.floor(e.x/ts)+','+Math.floor(e.y/ts);
+    (grid[key]=grid[key]||[]).push(e);
+  }
+  for(i=0;i<G.enemies.length;i++){ e=G.enemies[i]; if(e.dead) continue;
+    var gx=Math.floor(e.x/ts),gy=Math.floor(e.y/ts);
+    for(var dx=-1;dx<=1;dx++)for(var dy=-1;dy<=1;dy++){
+      var cell=grid[(gx+dx)+','+(gy+dy)]; if(!cell) continue;
+      for(var j=0;j<cell.length;j++){ var o=cell[j];
+        if(o===e||o.dead) continue;
+        var minD=(window.__p4NpcSize(e)+window.__p4NpcSize(o))/2*ts*0.82;
+        var ddx=e.x-o.x,ddy=e.y-o.y,d=Math.hypot(ddx,ddy);
+        if(d>0.01&&d<minD){
+          var push=(minD-d)/2;
+          var wE=e.boss?0.15:1, wO=o.boss?0.15:1, tot=wE+wO;
+          e.x+=ddx/d*push*(wE/tot)*2*0.5; e.y+=ddy/d*push*(wE/tot)*2*0.5;
+        }else if(d<=0.01){
+          e.x+=(Math.random()-0.5)*4; e.y+=(Math.random()-0.5)*4;
+        }
+      }
+    }
+    /* occupancy: enemies cannot stand on the hero's tile */
+    if(e._p4Aggro){
+      var minP=(window.__p4NpcSize(e)+1)/2*ts*0.78;
+      var pdx=e.x-P.x,pdy=e.y-P.y,pd=Math.hypot(pdx,pdy);
+      if(pd>0.01&&pd<minP){ e.x=P.x+pdx/pd*minP; e.y=P.y+pdy/pd*minP; }
+    }
+    if(G.mode==='3d'&&window.__colReady&&typeof g3dSlideMove==='function'&&e._p4Ox!==undefined)
+      g3dSlideMove(e,e._p4Ox,e._p4Oy);
+  }
+}
+function postProcess(dt){
+  var P=G.P,ts=(typeof TILE_SIM!=='undefined')?TILE_SIM:38.24;
+  frameN++;
+  /* passive wander replaces horde steering */
+  for(var i=0;i<G.enemies.length;i++){
+    var e=G.enemies[i];
+    if(e.dead||e._p4Aggro||!e._p4Passive) continue;
+    e._p4WanderT-=dt;
+    if(e._p4WanderT<=0){ e._p4WanderT=1.5+Math.random()*2.5; e._p4WanderA=Math.random()*6.283; }
+    var sp=ts/0.6*0.35;
+    e.x=e._p4Ox+Math.cos(e._p4WanderA)*sp*dt+(e.kbx||0)*dt;
+    e.y=e._p4Oy+Math.sin(e._p4WanderA)*sp*dt+(e.kby||0)*dt;
+    if(G.mode==='3d'&&window.__colReady&&typeof g3dSlideMove==='function')
+      g3dSlideMove(e,e._p4Ox,e._p4Oy);
+  }
+  /* player move-speed cap + run toggle (2 tiles/tick) */
+  var dx=P.x-G._p4PrePx,dy=P.y-G._p4PrePy,disp=Math.hypot(dx,dy);
+  var moving=disp>0.5;
+  G._p4Moving=moving;
+  if(!G._p4PreDash&&disp>0){
+    var capTiles=P._p4Running?2.4:1.4; /* move speed cap, named */
+    var maxDisp=capTiles*ts/0.6*dt;
+    if(P._p4Running&&(P._p4RunE===undefined||P._p4RunE>0)){
+      var ox=P.x,oy=P.y;
+      P.x+=dx; P.y+=dy; /* second tile this tick */
+      if(G.mode==='3d'&&window.__colReady&&typeof g3dSlideMove==='function')
+        g3dSlideMove(P,ox,oy);
+      dx=P.x-G._p4PrePx; dy=P.y-G._p4PrePy; disp=Math.hypot(dx,dy);
+    }
+    if(disp>maxDisp&&disp>0){
+      P.x=G._p4PrePx+dx/disp*maxDisp;
+      P.y=G._p4PrePy+dy/disp*maxDisp;
+    }
+  }
+  if(frameN%2===0) separation();
+  /* homing projectiles with distance travel */
+  for(var j=0;j<G.projs.length;j++){
+    var pr=G.projs[j];
+    if(pr.enemy&&pr._p4Homing){
+      var tx=P.x,ty=P.y;
+      var ddx=tx-pr.x,ddy=ty-pr.y,dd=Math.hypot(ddx,ddy)||1;
+      if((G.tick||0)<(pr._p4ArriveTick||0)&&dd<44){
+        pr.x=tx-ddx/dd*44; pr.y=ty-ddy/dd*44; pr.vx=0; pr.vy=0;
+      }else{
+        pr.vx=ddx/dd*pr.spd; pr.vy=ddy/dd*pr.spd;
+      }
+    }else if(!pr.enemy&&pr.target&&!pr.target.dead&&(pr.from==='arrow'||pr.from==='magic')){
+      var t2=pr.target;
+      var ex=t2.x-pr.x,ey=t2.y-pr.y,ed=Math.hypot(ex,ey)||1;
+      pr.vx=ex/ed*pr.spd; pr.vy=ey/ed*pr.spd;
+      pr.life=Math.max(pr.life,0.25);
+    }
+    if(pr.enemy&&!pr._p4Style){
+      pr._p4Style=(pr.from==='ranged')?'ranged':'magic';
+      if(pr.from==='wild') pr.from=pr._p4Style;
+    }
+  }
+  /* click-to-target lock: walk into range, then stop */
+  var lock=G._p4Target;
+  if(lock&&(lock.dead||lock.hp<=0)) G._p4Target=null;
+  else if(lock&&G.mode==='3d'){
+    var w=P.gear.weapon;
+    var rangeT=window.__p4WeaponRange(w);
+    var manual=(typeof keys!=='undefined'&&(keys['w']||keys['a']||keys['s']||keys['d']||
+      keys['arrowup']||keys['arrowdown']||keys['arrowleft']||keys['arrowright']))||
+      (typeof joy!=='undefined'&&joy.active&&(joy.x||joy.y));
+    if(window.__p4Cheb(lock)<=rangeT){
+      G.walkPath=null; G.walkTarget=null;
+      P.face=lock.x>=P.x?1:-1;
+    }else if(!manual){
+      G._p4SteerT=(G._p4SteerT||0)-dt;
+      if(G._p4SteerT<=0){ G._p4SteerT=0.3;
+        if(typeof g3dSetDest==='function') g3dSetDest(lock.x,lock.y); }
+    }
+  }
+  /* altar/statue props restore prayer on use */
+  if(G.props) for(var k=0;k<G.props.length;k++){
+    var pr2=G.props[k];
+    if(pr2.used&&!pr2._p4PrayDone&&(pr2.key==='altar'||pr2.key==='altarChaos'||
+       pr2.key==='statueSara'||pr2.key==='statueZam'||pr2.key==='statueGuthix')){
+      pr2._p4PrayDone=true;
+      var pray=window.__p4Prayer(); pray.points=pray.max;
+      try{chat('You recharge your Prayer points at the altar.','#6fc2ff');}catch(e){}
+    }
+  }
+}
+function tickProcess(){
+  G.tick=(G.tick||0)+1;
+  window.__p4NpcAttackTick();
+  window.__p4PrayerTick();
+  window.__p4RunTick(!!G._p4Moving);
+  /* quantise blessing cast timers to the tick grid */
+  var S=G.P.s4;
+  if(S&&S.castT) for(var id in S.castT)
+    if(S.castT[id]>0) S.castT[id]=Math.ceil(S.castT[id]/0.6)*0.6;
+  if(G.allies) for(var ai=0;ai<G.allies.length;ai++){ var al=G.allies[ai];
+    if(al.atkT>0) al.atkT=Math.ceil(al.atkT/0.6)*0.6; }
+  /* recycle far enemies to the spawn ring (density, not despawn) */
+  var P=G.P,ts=(typeof TILE_SIM!=='undefined')?TILE_SIM:38.24;
+  for(var i=0;i<G.enemies.length;i++){
+    var e=G.enemies[i];
+    if(e.dead||e.boss||e.elite) continue;
+    var d=Math.hypot(e.x-P.x,e.y-P.y)/ts;
+    if(d>42&&G.time-(e._p4Born||0)>20&&typeof spawnPos==='function'){
+      var p=spawnPos(); e.x=p.x; e.y=p.y; e._p4Born=G.time;
+      e._p4NextAtk=G.tick+2;
+      if(e._p4Passive) e._p4Aggro=false;
+    }
+  }
+  if(typeof window.__p4WaveTick==='function') window.__p4WaveTick();
+}
+window.update=function(dt){
+  if(!G||G.hub){ return baseUpdate(dt); }
+  preProcess(dt);
+  var t0=G.time||0;
+  baseUpdate(dt);
+  postProcess(dt);
+  /* tick boundaries crossed during this step */
+  var crossed=Math.floor((G.time||0)/0.6)-Math.floor(t0/0.6);
+  for(var i=0;i<crossed;i++) tickProcess();
+};
+/* fixed timestep: simulation advances in 1/60 steps regardless of
+   frame rate; below 20fps the game no longer runs in slow motion.
+   Render once per animation frame. */
+var acc=0,lastNow=performance.now();
+window.loop=function(now){
+  requestAnimationFrame(window.loop);
+  var d=now-(window.__p4PerfLast||now); window.__p4PerfLast=now;
+  if(typeof PERF!=='undefined'){ PERF.frames++;
+    if(d>0&&d<1000){ PERF.frameMs=PERF.frameMs*0.9+d*0.1; PERF._acc+=d; PERF._n++;
+      if(PERF._acc>=500){ PERF.fps=Math.round(PERF._n/(PERF._acc/1000)); PERF._acc=0; PERF._n=0; } } }
+  var dt=(now-lastNow)/1000; lastNow=now;
+  if(dt>0.25) dt=0.25; /* tab-switch guard, not a slow-motion cap */
+  if(dt<0) dt=0;
+  if(!G) return;
+  try{
+    acc+=dt;
+    var h=1/60,steps=0;
+    while(acc>=h&&steps<15){
+      if(G.state==='playing') window.update(h);
+      else if(G.state==='hub'&&typeof hubUpdate==='function') sysGuard('hub',function(){hubUpdate(h);});
+      acc-=h; steps++;
+      if(!G) break;
+    }
+    if(steps>=15) acc=0;
+    if(G&&(G.state==='playing'||G.state==='paused'||G.state==='blessing'||G.state==='over'||G.state==='hub')){
+      if(G.mode==='3d') sysGuard('render3d',render3D); else sysGuard('render',draw);
+    }
+  }catch(err){
+    try{console.warn('[p4 loop]',err);}catch(e){}
+  }
+};
+/* click-to-target: tap an enemy to lock it; tap ground to clear */
+document.addEventListener('pointerdown',function(e){
+  if(!window.G||G.mode!=='3d'||G.hub||G.state!=='playing') return;
+  if(e.button!==0&&e.pointerType!=='touch') return;
+  if(!e.isPrimary) return;
+  var el=document.getElementById('play3d');
+  if(!el||!el.contains(e.target)) return;
+  if(e.target.closest&&e.target.closest('button,a,input,select,textarea')) return;
+  if(typeof modalOpen==='function'&&modalOpen()) return;
+  try{
+    var wrap=document.getElementById('play3dWrap'); if(!wrap||!V3D.camera) return;
+    var r=wrap.getBoundingClientRect(),lx,ly,W,H;
+    if(document.body.classList.contains('cssRotated')){
+      var sx=e.clientX-(r.left+r.width/2),sy=e.clientY-(r.top+r.height/2);
+      lx=r.height/2+sy; ly=r.width/2-sx; W=r.height; H=r.width;
+    }else{ lx=e.clientX-r.left; ly=e.clientY-r.top; W=r.width; H=r.height; }
+    if(!(W>0&&H>0)) return;
+    if(!G3D.raycaster) G3D.raycaster=new THREE.Raycaster();
+    var rc=G3D.raycaster;
+    rc.setFromCamera(new THREE.Vector2((lx/W)*2-1,1-(ly/H)*2),V3D.camera);
+    if(G.props&&typeof propPickRay==='function'&&propPickRay(rc)) return;
+    var o=rc.ray.origin,dd=rc.ray.direction;
+    if(Math.abs(dd.y)<1e-6) return;
+    var t=(MAP3D.groundY-o.y)/dd.y; if(t<0) return;
+    var gx=0,gy=0;
+    for(var i=0;i<4;i++){
+      gx=clampN((o.x+dd.x*t-MAP3D.ox)/MAP3D.s,26,WORLD.w-26);
+      gy=clampN((o.z+dd.z*t-MAP3D.oz)/MAP3D.s,26,WORLD.h-26);
+      var hh=(typeof groundH==='function')?groundH(w2sx(gx),w2sz(gy)):MAP3D.groundY;
+      var nt=(hh-o.y)/dd.y; if(!(nt>0)) break;
+      if(Math.abs(nt-t)<0.001){t=nt;break;} t=nt;
+    }
+    var best=null,bd=1e18;
+    for(var j=0;j<G.enemies.length;j++){ var en=G.enemies[j];
+      if(en.dead) continue;
+      var dist=Math.hypot(en.x-gx,en.y-gy);
+      if(dist<(en.r||20)+16&&dist<bd){bd=dist;best=en;}
+    }
+    if(best){
+      G._p4Target=best; G._p4SteerT=0;
+      window.__p4EnsureEnemy(best); best._p4Aggro=true;
+      if(typeof hubShowHover==='function')
+        hubShowHover({key:'p4target',action:'Attack',label:best.name||best.type,npc:true,more:0},1600);
+    }else{
+      G._p4Target=null;
+    }
+  }catch(err){}
+},true);
+})();
+</script>
+<script>
+"use strict";
+/* ---------- Phase 4 DMD: Darkness, acts, essence, talents, waves ---------- */
+(function(){
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+/* Star Crux modifiers: selectable, each worth Darkness. DMD publishes
+   no per-point Darkness values; these are named RogueScape values. */
+var DARK_MODS=[
+ {id:'hp',name:'Thicker hides',dark:8,desc:'Enemies have +15% Life.'},
+ {id:'dmg',name:'Sharper claws',dark:8,desc:'Enemies deal +15% damage.'},
+ {id:'density',name:'Endless horde',dark:8,desc:'+20% horde density.'},
+ {id:'speed',name:'Relentless',dark:6,desc:'Enemies chase 10% faster.'},
+ {id:'elites',name:'Elite company',dark:8,desc:'Elites arrive 40% more often.'},
+ {id:'boss',name:'Champion blood',dark:10,desc:'Bosses have +30% Life and +10% damage.'},
+ {id:'healing',name:'Bitter wounds',dark:6,desc:'All healing is 25% weaker.'},
+ {id:'curse',name:'Cursed ground',dark:6,desc:'Chests and graves are cursed far more often.'},
+ {id:'gold',name:'Empty pockets',dark:5,desc:'25% less gold from kills.'},
+ {id:'xp',name:'Dim shards',dark:5,desc:'15% less Experience from shards.'},
+ {id:'regen',name:'No respite',dark:6,desc:'Life Regeneration halved.'},
+ {id:'prayer',name:'Silent gods',dark:6,desc:'Prayer drains twice as fast.'},
+ {id:'swarm',name:'Swarm tactics',dark:8,desc:'Waves favour fast swarm compositions.'},
+ {id:'tanky',name:'Iron tide',dark:8,desc:'Waves favour tanky compositions.'},
+ {id:'ranged',name:'Crossfire',dark:8,desc:'Waves favour ranged/magic compositions.'}
+];
+window.__p4DarkMods=DARK_MODS;
+function darkTotal(){
+  if(typeof META==='undefined'||!META) return 0;
+  var t=0;
+  for(var i=0;i<DARK_MODS.length;i++) if(META.darkMods&&META.darkMods[DARK_MODS[i].id]) t+=DARK_MODS[i].dark;
+  return clampN(t,0,100);
+}
+window.__p4DarkTotal=darkTotal;
+function darkHas(id){ return !!(typeof META!=='undefined'&&META&&META.darkMods&&META.darkMods[id]); }
+window.__p4DarkHas=darkHas;
+/* talents bought with Cosmic Essence */
+var TALENTS=[
+ {id:'might',name:'Might',max:5,cost:2,desc:'+3% Damage per rank.'},
+ {id:'vitality',name:'Vitality',max:5,cost:2,desc:'+12 max Life per rank.'},
+ {id:'armor',name:'Iron Skin',max:5,cost:2,desc:'+6 Armor per rank.'},
+ {id:'swift',name:'Swift Feet',max:3,cost:3,desc:'+3% Movement Speed per rank.'},
+ {id:'greed',name:'Greed',max:3,cost:3,desc:'+10% gold per rank.'},
+ {id:'wisdom',name:'Wisdom',max:3,cost:3,desc:'+6% Experience per rank.'},
+ {id:'luck',name:'Fortune',max:3,cost:4,desc:'+4 Luck per rank.'},
+ {id:'prayer',name:'Devotion',max:3,cost:4,desc:'+10 Prayer points per rank.'},
+ {id:'reroll',name:'Second Thoughts',max:2,cost:6,desc:'+1 Reroll per rank, every run.'},
+ {id:'banish',name:'Exile',max:2,cost:6,desc:'+1 Banish per rank, every run.'},
+ {id:'alter',name:'Fateweaver',max:2,cost:6,desc:'+1 Alteration per rank, every run.'},
+ {id:'essence',name:'Starlight',max:3,cost:5,desc:'+20% Cosmic Essence per rank.'}
+];
+window.__p4Talents=TALENTS;
+function talentRank(id){ return (typeof META!=='undefined'&&META&&META.talents&&META.talents[id])||0; }
+window.__p4TalentRank=talentRank;
+
+/* run init: darkness snapshot, act tier, prayer/run/spec, talent dice */
+var baseNewGame=window.newGame;
+window.newGame=function(hero){
+  baseNewGame(hero);
+  if(!G||!G.P) return;
+  G.tick=0; G._p4Target=null; G._p4Wave=null; G._p4WaveTick=0;
+  G._p4Dark={total:darkTotal(),
+    hp:darkHas('hp')?15:0,dmg:darkHas('dmg')?15:0,
+    density:darkHas('density')?20:0,speed:darkHas('speed')?10:0,
+    elites:darkHas('elites')?40:0,boss:darkHas('boss')?30:0};
+  G._p4Act=(G.runKind==='wild')?2:1; /* refreshed in spawnTick wrapper */
+  var P=G.P;
+  P._p4Pray=null; P._p4RunE=100; P._p4Running=false; P._p4Spec=50; P._p4AtkAcc=0;
+  var pray=window.__p4Prayer();
+  pray.max+=talentRank('prayer')*10; pray.points=pray.max;
+  var S=(typeof s4P==='function')?s4P():null;
+  if(S){ S.diceBonus.reroll+=talentRank('reroll');
+         S.diceBonus.banish+=talentRank('banish');
+         S.diceBonus.alter+=talentRank('alter'); }
+  if(typeof recalc==='function') recalc();
+  P.hp=P.stats.maxHp;
+};
+/* act tier is fixed per run: Varrock Tier 1, Wilderness Tier 2 */
+window.s4RealmTier=function(){
+  if(!G||G.hub) return 1;
+  return (G.runKind==='wild')?2:1;
+};
+/* talents + darkness regen in recalc */
+var baseRecalc=window.recalc;
+window.recalc=function(){
+  baseRecalc();
+  if(!G||!G.P||!G.P.stats) return;
+  var s=G.P.stats;
+  s.dmg=(s.dmg||0)+talentRank('might')*3;
+  if(s._bless) s._bless.dmg=(s._bless.dmg||0)+talentRank('might')*3;
+  s.life=(s.life||0)+talentRank('vitality')*12;
+  s.armor=(s.armor||0)+talentRank('armor')*6;
+  s.ms=(s.ms||0)+talentRank('swift')*3;
+  s.gold=(s.gold||0)+talentRank('greed')*10;
+  s.xp=(s.xp||0)+talentRank('wisdom')*6;
+  s.luck=(s.luck||0)+talentRank('luck')*4;
+  s.maxHp=G.P.baseHp+s.life+(s.lifePct?G.P.baseHp*s.lifePct/100:0);
+  if(darkHas('regen')&&G&&!G.hub) s.regen=(s.regen||0)*0.5;
+  if(G.P.hp>s.maxHp) G.P.hp=s.maxHp;
+};
+/* darkness scaling on spawn */
+var baseSpawnEnemy=window.spawnEnemy;
+window.spawnEnemy=function(type,elite,x,y,opts){
+  var e=baseSpawnEnemy(type,elite,x,y,opts);
+  if(e&&G&&G._p4Dark){
+    var d=G._p4Dark,total=d.total;
+    var hpMul=1+(d.hp/100)+total*0.004;
+    var dmgMul=1+(d.dmg/100)+total*0.003;
+    if(e.boss){ hpMul*=1+(d.boss/100); dmgMul*=1.10; }
+    e.hp*=hpMul; e.maxHp=e.hp; e.dmg*=dmgMul;
+    if(e.baseDmg!==undefined) e.baseDmg=e.dmg;
+    window.__p4EnsureEnemy(e);
+  }
+  return e;
+};
+/* density: alive target scaled by darkness */
+var baseAliveTarget=window.aliveTarget;
+window.aliveTarget=function(t){
+  var v=baseAliveTarget(t);
+  if(G&&G._p4Dark) v*=1+(G._p4Dark.density/100)+G._p4Dark.total*0.002;
+  return Math.min(170,v);
+};
+/* rarity input from darkness */
+var baseRollRarity=window.s4RollRarity;
+if(typeof baseRollRarity==='function'){
+  window.s4RollRarity=function(){
+    var rar=baseRollRarity();
+    var total=(G&&G._p4Dark)?G._p4Dark.total:darkTotal();
+    if(rar<3&&Math.random()*100<total*0.12) rar++;
+    return rar;
+  };
+}
+/* healing / xp / gold darkness modifiers */
+var baseHeal=window.healPlayer;
+window.healPlayer=function(n,silent){
+  if(G&&!G.hub&&darkHas('healing')) n*=0.75;
+  return baseHeal(n,silent);
+};
+var baseGainXp=window.gainXp;
+window.gainXp=function(v){
+  if(G&&!G.hub&&darkHas('xp')) v*=0.85;
+  return baseGainXp(v);
+};
+/* procedural wave composition + boss-pause spawning.
+   Bosses stay on the DMD act timetable (7:00/14:00/20:00) and the
+   first elite at 1:30; everything between is rolled composition. */
+var WAVE_KINDS=[
+ {id:'swarm',label:'Swarm',kind:'fodder',target:150,w:3},
+ {id:'tanky',label:'Iron tide',kind:'tanky',target:140,w:2},
+ {id:'ranged',label:'Crossfire',kind:'ranged',target:145,w:2},
+ {id:'mixed',label:'Mixed horde',kind:null,target:135,w:4},
+ {id:'elite',label:'Elite escort',kind:null,target:120,w:1,elite:true},
+ {id:'calm',label:'Lull',kind:'fodder',target:90,w:1}
+];
+window.__p4WaveTick=function(){
+  if(!G||G.hub||G.state!=='playing') return;
+  if(G.time<100||G.bossSpawned) return;
+  if(G.tick<(G._p4WaveTick||0)) return;
+  G._p4WaveTick=G.tick+33; /* ~20s compositions */
+  var pool=WAVE_KINDS.slice();
+  var weights=pool.map(function(w){
+    var x=w.w;
+    if(w.id==='swarm'&&darkHas('swarm')) x*=3;
+    if(w.id==='tanky'&&darkHas('tanky')) x*=3;
+    if(w.id==='ranged'&&darkHas('ranged')) x*=3;
+    if(G.time<300&&(w.id==='tanky'||w.id==='ranged')) x*=0.4;
+    return x;
+  });
+  var tot=weights.reduce(function(a,b){return a+b;},0),r=Math.random()*tot,wave=pool[0];
+  for(var i=0;i<pool.length;i++){ r-=weights[i]; if(r<=0){wave=pool[i];break;} }
+  G._p4Wave=wave;
+  if(!G._dir&&typeof directorInit==='function') directorInit();
+  if(G._dir){
+    G._dir.surgeKind=wave.kind;
+    G._dir.surgeUntil=G.time+22;
+    G._dir.surgeTarget=Math.min(170,wave.target+Math.floor(G.time/120)*4);
+  }
+  if(wave.elite&&typeof spawnElite==='function') spawnElite();
+  if(typeof announceEvent==='function'&&wave.id!=='calm')
+    announceEvent(wave.label+'!','#ff9a3d');
+};
+window.spawnTick=function(dt){
+  G._p4Act=(G.runKind==='wild')?2:1;
+  if(G.lootGrace>0) return;
+  if(!G._dir) directorInit();
+  if(!G._propsPlaced&&window.__colReady&&typeof placeProps==='function') placeProps();
+  var t=G.time,D=G._dir;
+  for(var i=0;i<RUN_EVENTS.length;i++){
+    var ev=RUN_EVENTS[i];
+    if(D.ev[ev.id]||t<ev.t) continue;
+    if(ev.id==='surge1'||ev.id==='surge2'||ev.id==='tanky'||ev.id==='ranged'||ev.id==='horde'){
+      D.ev[ev.id]=true; continue; /* procedural waves replace the timetable */
+    }
+    D.ev[ev.id]=true;
+    if(ev.id==='elite1'){ spawnElite(); announceEvent('An elite approaches!','#c05cff'); }
+    else if(ev.id==='elitewave'){ for(var j=0;j<4;j++)(function(n){
+        setTimeout(function(){ if(G&&!G.over&&G.state!=='over') spawnElite(); },n*2500); })(j);
+      announceEvent('Elite wave!','#c05cff'); }
+    else if(ev.id==='boss1'||ev.id==='boss2'||ev.id==='final') spawnBossEvent(ev.id);
+  }
+  var bossAlive=G.enemies.some(function(e){return e.boss&&!e.dead;});
+  if(bossAlive) return; /* DMD: spawning pauses during boss fights */
+  var target=aliveTarget(t);
+  if(t<D.surgeUntil) target=Math.max(target,D.surgeTarget);
+  if(G.bossSpawned) target=Math.min(target,26);
+  target=Math.min(170,target);
+  var pool=directorPool();
+  G.spawnT-=dt;
+  var interval=Math.max(0.40,1.5-t*0.0028);
+  if(G.spawnT<=0){
+    G.spawnT=interval;
+    if(G.enemies.length<Math.max(target+15,30)&&G.enemies.length<170){
+      var batch=t>240?irand(2,4):(t>120?irand(1,3):1);
+      for(var a=0;a<batch&&G.enemies.length<170;a++) spawnEnemy(directorRoll(pool));
+    }
+  }
+  D.refillT-=dt;
+  if(D.refillT<=0){ D.refillT=0.25;
+    var deficit=Math.floor(target)-G.enemies.length;
+    var n=Math.min(6,deficit);
+    while(n-->0&&G.enemies.length<170) spawnEnemy(directorRoll(pool));
+  }
+  G.eliteT-=dt;
+  if(G.eliteT<=0){
+    var cadence=rand(80,110);
+    if(G._p4Dark&&G._p4Dark.elites) cadence/=1.4;
+    G.eliteT=cadence;
+    if(t>=90) spawnElite();
+  }
+};
+var baseNextEvent=window.nextEventText;
+window.nextEventText=function(){
+  if(!G||G.hub) return '';
+  var bossTxt='';
+  if(G.bossSpawned) bossTxt=(G.boss&&!G.boss.dead)?('SLAY THE '+((G.boss.name||'BOSS').toUpperCase())+'!'):'The boss has fallen';
+  else{
+    var bosses=[[420,'Boss'],[840,'Boss'],[1200,'Final boss']];
+    for(var i=0;i<bosses.length;i++) if(G.time<bosses[i][0]){
+      var left=Math.max(0,Math.ceil(bosses[i][0]-G.time));
+      bossTxt=bosses[i][1]+' in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+      break;
+    }
+  }
+  var wave=(G._p4Wave&&G.time<1200)?(' · '+G._p4Wave.label):'';
+  var dark=(G._p4Dark&&G._p4Dark.total)?(' · Darkness '+G._p4Dark.total):'';
+  return bossTxt+wave+dark;
+};
+/* essence + unlocks on run end */
+function awardRun(victory){
+  if(!G||G._p4Awarded) return;
+  G._p4Awarded=true;
+  var P=G.P,total=(G._p4Dark)?G._p4Dark.total:0;
+  var essence=Math.floor((G.time/60)*2+P.kills/250+(victory?25:0)+total*0.6);
+  essence=Math.floor(essence*(1+talentRank('essence')*0.2));
+  if(typeof META!=='undefined'&&META){
+    META.essence=(META.essence||0)+essence;
+    if(victory){
+      if(G.runKind==='wild') META.actUnlocked=Math.max(META.actUnlocked||1,3);
+      else META.actUnlocked=Math.max(META.actUnlocked||1,2);
+      META.bestDarkClear=Math.max(META.bestDarkClear||0,total);
+      META.darknessUnlocked=clampN(Math.max(META.darknessUnlocked||10,total+10),0,100);
+    }
+    try{metaSave();}catch(e){}
+  }
+  try{chat('Cosmic Essence +'+essence+' (total '+(META?META.essence:essence)+'). Spend it in Menu → Darkness, Acts & Talents.','#b48ce0');}catch(e){}
+  return essence;
+}
+window.__p4AwardRun=awardRun;
+var baseGameOver=window.gameOver;
+window.gameOver=function(victory){
+  awardRun(!!victory);
+  return baseGameOver(victory);
+};
+var baseVictory=window.victory;
+window.victory=function(){
+  var r=baseVictory();
+  awardRun(true);
+  return r;
+};
+/* hiscore records darkness + act (local board; global board has no
+   darkness column server-side yet — named in the Codex) */
+var baseHsRecord=window.hsRecord;
+window.hsRecord=function(victory){
+  var rec=baseHsRecord(victory);
+  if(rec&&G){
+    rec.darkness=(G._p4Dark)?G._p4Dark.total:0;
+    rec.act=(G.runKind==='wild')?2:1;
+    if(rec.darkness) rec.outcome=rec.outcome+' (Darkness '+rec.darkness+')';
+    try{
+      var raw=localStorage.getItem(HS.key);
+      if(raw){ var a=JSON.parse(raw);
+        for(var i=0;i<a.length;i++) if(a[i].id===rec.id){
+          a[i].darkness=rec.darkness; a[i].act=rec.act; a[i].outcome=rec.outcome; }
+        localStorage.setItem(HS.key,JSON.stringify(a));
+      }
+    }catch(e){}
+  }
+  return rec;
+};
+if(typeof HS_STORE!=='undefined'&&HS_STORE.fetchTop){
+  var baseFetchTop=HS_STORE.fetchTop;
+  HS_STORE.fetchTop=function(){
+    var rows=baseFetchTop();
+    try{
+      var raw=localStorage.getItem(HS.key);
+      if(raw){ var a=JSON.parse(raw),byId={};
+        a.forEach(function(e){ if(e&&e.id) byId[e.id]=e; });
+        rows.forEach(function(r){ var s=byId[r.id];
+          if(s){ r.darkness=s.darkness||0; r.act=s.act||1; } });
+      }
+    }catch(e){}
+    return rows;
+  };
+}
+/* act gating at the portals; Guthix is the Act III slot */
+var baseOpenHubSpot=window.openHubSpot;
+window.openHubSpot=function(id){
+  if(id==='portalSara'&&typeof META!=='undefined'&&META&&(META.actUnlocked||1)<2){
+    try{chat('The Saradomin Portal is sealed. Act II — the Wilderness — opens when Act I (Varrock) is cleared.','#ff9d5c');}catch(e){}
+    try{toast('Act II locked — clear Varrock first','#ff9d5c');}catch(e){}
+    try{sfxPlay('interface_wrong',0.6,0,150);}catch(e){}
+    return;
+  }
+  if(id==='guthix'){
+    try{chat('The Guthix Portal hums, but does not open. Act III lies beyond it — not yet. (Clear the Wilderness to unlock it.)','#b3a077');}catch(e){}
+    try{sfxPlay('portal_loop_1',0.5,0,300);}catch(e){}
+    return;
+  }
+  return baseOpenHubSpot(id);
+};
+})();
+</script>
+<script>
+"use strict";
+/* ---------- Phase 4 DMD: blessing matrix, infusions, affixes, shrines ---------- */
+(function(){
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+/* Blessing value matrix: value = base x rarity multiplier x level
+   multiplier. Rarity multipliers are the game's BRAR table; level
+   steps are per type. Exact per-tier numbers are published for only
+   a handful of blessings (flagged exact in the data); the rest follow
+   this pattern and are named pattern-derived in the Codex. */
+var BLESS_STEP={attack:0.15,dash:0.30,strike:0.30,cast:0.30,power:0.30,summon:0.30,passive:0.50};
+window.__p4BlessStep=BLESS_STEP;
+window.s4Scale=function(rec){
+  if(!rec) return 0;
+  var def=rec.def||S4_BLESS_BY_ID[rec.id];
+  var step=def?(BLESS_STEP[def.type]!==undefined?BLESS_STEP[def.type]:0.30):0.30;
+  var rarM=(typeof BRAR!=='undefined'&&BRAR[rec.rar])?BRAR[rec.rar].m:1;
+  var m=(1+(rec.lvl-1)*step)*rarM;
+  if(rec.inf) m*=1.35; /* Infusion: one-time +35%, never stacks per level */
+  if(def&&rec.lvl>=s4LvlCap(def)&&G&&typeof s4HasFx==='function'&&s4HasFx('maxBlessUp')) m*=1.5;
+  if(G&&G.P.bless&&def){ for(var id in G.P.bless){ var d=S4_BLESS_BY_ID[id];
+    if(d&&d.spec.devotion&&d.spec.devotion===def.dmd) m*=1.1; } }
+  return m;
+};
+window.__p4BlessExactCount=function(){
+  return (typeof BLESSINGS!=='undefined')?BLESSINGS.filter(function(b){return b.exact;}).length:0;
+};
+/* Infusions: one-time, and they cost a type slot of the target type */
+var baseTypeCounts=window.s4TypeCounts;
+window.s4TypeCounts=function(){
+  var c=baseTypeCounts();
+  if(G&&G.P&&G.P.s4&&G.P.s4.infLevels){
+    for(var id in G.P.s4.infLevels){
+      if(G.P.s4.infLevels[id]>0){
+        var inf=(typeof S4_INF_BY_ID!=='undefined')?S4_INF_BY_ID[id]:null;
+        var target=inf?S4_BLESS_BY_ID[inf.target]:null;
+        if(target) c[target.type]=(c[target.type]||0)+1;
+      }
+    }
+  }
+  return c;
+};
+var baseBuildOffer=window.s4BuildOffer;
+window.s4BuildOffer=function(god,usedIds){
+  var o=baseBuildOffer(god,usedIds);
+  if(o&&o.kind==='infusion'&&typeof s4Inf==='function'&&s4Inf(o.def.id)>=1){
+    var used={}; if(usedIds) for(var k in usedIds) used[k]=usedIds[k];
+    used[o.def.id]=1;
+    var o2=baseBuildOffer(god,used);
+    if(o2&&!(o2.kind==='infusion'&&s4Inf(o2.def.id)>=1)) return o2;
+    return o2&&o2.kind!=='infusion'?o2:null;
+  }
+  return o;
+};
+var baseTakeBlessing=window.takeBlessing;
+window.takeBlessing=function(o){
+  if(o&&o.kind==='infusion'&&typeof s4Inf==='function'&&s4Inf(o.def.id)>=1){
+    try{toast('That Infusion is already taken — Infusions are one-time.','#ff9d5c');}catch(e){}
+    return;
+  }
+  return baseTakeBlessing(o);
+};
+/* missing affix families, incl. proc affixes (wiki slot pools) */
+var NEW_AFFIXES=[
+ {k:'cleave',label:'Cleave',per:1.6,slots:['weapon','hand','relic'],pre:'Cleaving',suf:'Cleave',pct:true},
+ {k:'critBonus',label:'Critical Damage',per:1.1,slots:['weapon','head','hand','ring','jewel','amulet','relic'],pre:'Brutal',suf:'Brutality',pct:true},
+ {k:'accuracy',label:'Accuracy',per:0.9,slots:['weapon','head','hand','ring','jewel','amulet','relic'],pre:'Precise',suf:'Precision',pct:true},
+ {k:'dmgVsLow',label:'Damage vs Wounded',per:1.4,slots:['weapon','head','hand','ring','jewel','amulet','relic'],pre:'Executing',suf:'Execution',pct:true},
+ {k:'castArea',label:'Cast Area',per:2.2,slots:['weapon','head','hand','ring','jewel','amulet','relic'],pre:'Vast',suf:'Vastness',pct:true},
+ {k:'strikeArea',label:'Strike Area',per:2.2,slots:['weapon','head','hand','ring','jewel','amulet','relic'],pre:'Sweeping',suf:'Sweeping',pct:true},
+ {k:'dashArea',label:'Dash Area',per:2.2,slots:['weapon','head','hand','ring','jewel','amulet','relic','feet'],pre:'Leaping',suf:'Leaping',pct:true},
+ {k:'projVel',label:'Projectile Speed',per:1.5,slots:['weapon','hand','ring','jewel','amulet','relic'],pre:'Swift',suf:'Swiftness',pct:true},
+ {k:'gold',label:'Gold Gain',per:1.2,slots:['head','torso','hand','waist','feet','ring','jewel','amulet','relic'],pre:'Gilded',suf:'Greed',pct:true},
+ {k:'pickupDrops',label:'Pick Up Drops',per:1.4,slots:['head','torso','hand','waist','feet','ring','jewel','amulet','relic'],pre:'Seeking',suf:'Seeking',pct:true},
+ {k:'rareItems',label:'Rare Items',per:0.8,slots:['ring','jewel','amulet','head','relic'],pre:'Fated',suf:'Fate',pct:true},
+ {k:'uniqueItems',label:'Unique Items',per:0.35,slots:['ring','jewel','amulet','relic'],pre:'Legendary',suf:'Legend',pct:true,dec:2},
+ {k:'statusDur',label:'Status Duration',per:1.1,slots:['weapon','head','hand','ring','jewel','amulet','relic'],pre:'Lingering',suf:'Lingering',pct:true},
+ {k:'wellHeal',label:'Well Healing',per:2.5,slots:['torso','waist','amulet','relic'],pre:'Soothing',suf:'Soothing',pct:true},
+ {k:'procChain',label:'Chain Lightning on Hit',per:0.55,slots:['weapon','hand','ring','jewel','amulet','relic'],pre:'Storming',suf:'Storms',pct:true,dec:2},
+ {k:'procMeteor',label:'Meteor on Hit',per:0.4,slots:['weapon','hand','ring','jewel','amulet','relic'],pre:'Falling',suf:'Falling Stars',pct:true,dec:2},
+ {k:'procNova',label:'Fire Nova on Hit',per:0.5,slots:['weapon','hand','ring','jewel','amulet','relic'],pre:'Burning',suf:'Embers',pct:true,dec:2},
+ {k:'procHeal',label:'Heal on Hit (proc)',per:0.8,slots:['weapon','ring','jewel','amulet'],pre:'Mending',suf:'Mending',pct:true,dec:2},
+ {k:'procGold',label:'Gold on Hit',per:0.7,slots:['weapon','hand','ring','jewel','amulet','relic'],pre:'Gilded',suf:'Greed',pct:true,dec:2},
+ {k:'procXp',label:'Shard on Hit',per:0.45,slots:['weapon','head','hand','ring','jewel','amulet','relic'],pre:'Enlightened',suf:'Enlightenment',pct:true,dec:2},
+ {k:'procDashReset',label:'Dash Reset on Hit',per:0.35,slots:['weapon','hand','feet','ring','jewel','amulet','relic'],pre:'Charging',suf:'Charge',pct:true,dec:2},
+ {k:'procShield',label:'Shield on Hit',per:0.3,slots:['torso','head','amulet','relic'],pre:'Warding',suf:'Warding',pct:true,dec:2},
+ {k:'procFreeze',label:'Frozen on Hit (proc)',per:0.4,slots:['weapon','hand','ring','jewel','amulet','relic'],pre:'Freezing',suf:'Frost',pct:true,dec:2},
+ {k:'procStun',label:'Stunned on Hit (proc)',per:0.3,slots:['weapon','hand','ring','jewel','amulet','relic'],pre:'Stunning',suf:'Stun',pct:true,dec:2}
+];
+if(typeof S4AFF!=='undefined'){
+  NEW_AFFIXES.forEach(function(a){
+    if(!S4AFF_BYK[a.k]){ S4AFF.push(a); S4AFF_BYK[a.k]=a; }
+    if(typeof S4_LABELS!=='undefined') S4_LABELS[a.k]=a.label;
+  });
+}
+/* affix generation: wiki slot pools, per-affix cap respected,
+   leftover distributed without exceeding any affix cap */
+window.s4GenGear=function(dmdSlot,minRar,forceRar){
+  var tier=s4RealmTier();
+  var rar=(forceRar!==undefined)?forceRar:Math.min(lootRarCap(),Math.max(minRar||0,Math.min(4,(minRar||0)+irand(0,1))));
+  if(forceRar===undefined&&Math.random()<0.12) rar=Math.min(lootRarCap(),rar+1);
+  var total=(G&&G._p4Dark)?G._p4Dark.total:0;
+  if(forceRar===undefined&&Math.random()*100<total*0.10) rar=Math.min(4,rar+1);
+  var st=(typeof G!=='undefined'&&G&&G.P)?G.P.stats:null;
+  if(st){ if(Math.random()*100<Math.min(60,st.rareItems||0)) rar=Math.max(rar,2);
+          if(Math.random()*100<Math.min(40,st.mythicItems||0)) rar=4; }
+  var gameSlot=S4_SLOT2GAME[dmdSlot];
+  var bases=S4_BASES[dmdSlot].filter(function(n){
+    return (S4_BASE_RAR[n]||0)>=Math.max(0,rar-1)&&(S4_BASE_RAR[n]||0)<=rar+1; });
+  var baseName=pick(bases.length?bases:S4_BASES[dmdSlot]);
+  var capPts=s4CapFor(rar,dmdSlot,tier);
+  var affCap=S4_AFFIX_CAP[tier-1];
+  var affixes=[],used={};
+  function spend(k,budget){
+    if(used[k]||budget<=0) return 0;
+    var pts=Math.max(1,Math.min(affCap,budget));
+    used[k]=1;
+    if(k==='msf') affixes.push({k:'msf',pts:pts,val:Math.round(pts*1.2*10)/10});
+    else affixes.push(s4MakeAffix(k,pts));
+    return pts;
+  }
+  var left=capPts;
+  var gk=S4_GUARANTEED[dmdSlot];
+  if(dmdSlot==='feet'){ left-=spend('msf',Math.max(2,Math.round(left*0.4))); }
+  else if(gk){ left-=spend(gk,Math.max(2,Math.round(left*0.35))); }
+  var pool=S4AFF.filter(function(a){return a.slots.indexOf(dmdSlot)>=0&&!used[a.k];});
+  var guard=0;
+  while(left>=2&&guard++<14){
+    if(!pool.length) break;
+    var a=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+    var want=Math.max(2,Math.round(left*rand(0.3,0.75)));
+    left-=spend(a.k,Math.min(want,left));
+  }
+  /* leftover: round-robin into existing affixes, never past the cap;
+     anything still left opens a fresh affix from the pool */
+  guard=0;
+  while(left>0&&guard++<200){
+    var progressed=false;
+    for(var i=0;i<affixes.length&&left>0;i++){
+      if(affixes[i].pts<affCap){
+        affixes[i].pts++; left--; progressed=true;
+        var per=S4AFF_BYK[affixes[i].k]?S4AFF_BYK[affixes[i].k].per:1.2;
+        affixes[i].val=Math.round(affixes[i].pts*per*100)/100;
+      }
+    }
+    if(left>0&&pool.length){
+      var a2=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
+      left-=spend(a2.k,Math.min(left,affCap));
+      progressed=true;
+    }
+    if(!progressed) break;
+  }
+  affixes.sort(function(a,b){return b.pts-a.pts;});
+  var item={slot:gameSlot,dmdSlot:dmdSlot,name:baseName,baseName:baseName,rar:rar,
+    affixes:affixes,stats:{},unique:false,tier:tier,s4:true};
+  if(dmdSlot==='weapon'){
+    item.arch=WEAPON_ARCH[baseName]||'sword';
+    var A=ARCH[item.arch]||ARCH.sword;
+    item.dmg=Math.round(rand(A.dmg[0],A.dmg[1])); item.wtime=A.time; item.warea=A.area;
+    item.style=A.proj?(item.arch==='bow'?'r':'s'):'m';
+  }
+  s4FinishItem(item);
+  if(affixes.length>=1&&S4AFF_BYK[affixes[0].k])
+    item.name=S4AFF_BYK[affixes[0].k].pre+' '+baseName+
+      (affixes.length>=2&&S4AFF_BYK[affixes[1].k]?' of '+S4AFF_BYK[affixes[1].k].suf:'');
+  item.score=gearScore(item);
+  return item;
+};
+/* darkness curse + gold modifiers */
+var baseOpenLootable=window.openLootable;
+if(typeof baseOpenLootable==='function'){
+  window.openLootable=function(pr){
+    if(window.__p4DarkHas&&window.__p4DarkHas('curse')&&Math.random()<0.10){
+      addPermStat({luck:-10},null);
+      splat(G.P.x,G.P.y-30,'Cursed! -10 Luck','#c05cff',14);
+      announceEvent('A curse clings to the '+pr.name.toLowerCase()+'! -10 Luck (permanent)','#c05cff');
+      return;
+    }
+    return baseOpenLootable(pr);
+  };
+}
+var baseKillEnemy=window.killEnemy;
+window.killEnemy=function(e){
+  var before=G?G.P.coins:0;
+  var r=baseKillEnemy(e);
+  if(G&&window.__p4DarkHas&&window.__p4DarkHas('gold')&&G.P.coins>before)
+    G.P.coins=before+Math.floor((G.P.coins-before)*0.75);
+  return r;
+};
+/* rare shrines: authored values + the missing shrines */
+var baseRareCards=window.rareShrineCards;
+window.rareShrineCards=function(kind){
+  var P=G.P,S=s4P();
+  var card=function(title,body,rarTxt,onPick,disabled){
+    return {head:'RARE SHRINE',title:title,body:body,rarTxt:rarTxt,onPick:onPick,
+      disabled:!!disabled,headCol:'#c05cff',rarCol:'#ffd75e',borderClass:'bEpic'}; };
+  if(kind==='greed') return {title:'Shrine of Greed',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('Sell your blood','Lose 20% of your max Life (permanent). Gain 400 gold.','-20% max Life',
+      function(){ addPermStat({lifePct:-20},'Shrine of Greed: -20% max Life'); P.coins+=400; SFX.coin(); }),
+    card('Take the tithe','Gain 120 gold.','+120 gold',function(){ P.coins+=120; SFX.coin(); })]};
+  if(kind==='sacrifice') return {title:'Shrine of Sacrifice',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('Offer your strength','Lose 15% Attack Damage (permanent). Gain a blessing offering now.','-15% Attack',
+      function(){ addPermStat({atk:-15},'Shrine of Sacrifice: -15% Attack Damage');
+        G.pendingBless=(G.pendingBless||0)+1; if(typeof choiceNext==='function') choiceNext(); }),
+    card('Offer your gold','Lose 200 gold. Gain +10% Damage (permanent).','-200 gold',
+      function(){ P.coins-=200; addPermStat({dmg:10},'Shrine of Sacrifice: +10% Damage'); },P.coins<200)]};
+  if(kind==='time') return {title:'Shrine of Time',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('Borrowed time','Gain 2 levels now. Enemies gain +10% damage (permanent, this run).','+2 levels',
+      function(){ gainXp(P.xpNext*2.2);
+        G.enemies.forEach(function(e){ e.dmg*=1.1; if(e.baseDmg)e.baseDmg*=1.1; }); }),
+    card('Patient study','+15% Experience (permanent).','Permanent',
+      function(){ addPermStat({xp:15},'Shrine of Time: +15% Experience'); })]};
+  if(kind==='war') return {title:'Shrine of War',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('Glass cannon','+12% Damage, -15 Armor (permanent).','Permanent',
+      function(){ addPermStat({dmg:12,armor:-15},'Shrine of War: +12% Damage, -15 Armor'); }),
+    card('Iron wall','+25 Armor, -5% Movement Speed (permanent).','Permanent',
+      function(){ addPermStat({armor:25,ms:-5},'Shrine of War: +25 Armor, -5% Move Speed'); })]};
+  if(kind==='merchant') return {title:'Wandering Merchant',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('Buy a mystery item','Lose 250 gold. A Rare-or-better item drops.','-250 gold',
+      function(){ P.coins-=250;
+        G.loots.push({x:P.x+30,y:P.y,item:s4GenGear(pick(S4_SLOT_ORDER),2),t:0}); },P.coins<250),
+    card('Sell your luck','Lose 10 Luck (permanent). Gain 300 gold.','-10 Luck',
+      function(){ addPermStat({luck:-10},'Wandering Merchant: -10 Luck'); P.coins+=300; SFX.coin(); })]};
+  if(kind==='luck') return {title:'Shrine of Luck',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('Loaded dice','Gain +2 Rerolls, +2 Banishes, +2 Alterations.','Dice',
+      function(){ S.diceBonus.reroll+=2; S.diceBonus.banish+=2; S.diceBonus.alter+=2; recalc();
+        toast('+2 Rerolls, +2 Banishes, +2 Alterations','#ffd75e'); }),
+    card('Golden touch','+20 Luck (permanent).','Permanent',
+      function(){ addPermStat({luck:20},'Shrine of Luck: +20 Luck'); })]};
+  if(kind==='souls') return {title:'Well of Souls',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('Drink deep','Restore all Life and Prayer.','Full restore',
+      function(){ healPlayer(P.stats.maxHp); var pr=window.__p4Prayer(); pr.points=pr.max; }),
+    card('Soul bargain','Gain +1 Revival. Lose 25% of your current Life.','+1 Revival',
+      function(){ P.hp=Math.max(1,P.hp*0.75); addPermStat({rev:1},'Well of Souls: +1 Revival'); })]};
+  if(kind==='storm') return {title:'Shrine of Storms',sub:'A rare shrine. Choose, or leave it be.',declineLabel:'Leave',cards:[
+    card('Storm blessing','+15% Attack Speed (permanent).','Permanent',
+      function(){ addPermStat({aspd:15},'Shrine of Storms: +15% Attack Speed'); }),
+    card('Storm wrath','+15% Cast Damage (permanent).','Permanent',
+      function(){ addPermStat({cast:15},'Shrine of Storms: +15% Cast Damage'); })]};
+  return baseRareCards(kind);
+};
+if(typeof RARE_SHRINES!=='undefined'){
+  RARE_SHRINES.push(
+    {key:'obelisk',kind:'greed',name:'Shrine of Greed'},
+    {key:'altarChaos',kind:'sacrifice',name:'Shrine of Sacrifice'},
+    {key:'shrine',kind:'time',name:'Shrine of Time'},
+    {key:'statueZam',kind:'war',name:'Shrine of War'},
+    {key:'anvil',kind:'merchant',name:'Wandering Merchant'},
+    {key:'clovers',kind:'luck',name:'Shrine of Luck'},
+    {key:'fountain',kind:'souls',name:'Well of Souls'},
+    {key:'statueSara',kind:'storm',name:'Shrine of Storms'}
+  );
+}
+})();
+</script>
+<script>
+"use strict";
+/* ---------- Phase 4 UI: prayer/run bar, Darkness panel, orbs ---------- */
+(function(){
+function clampN(v,a,b){return Math.max(a,Math.min(b,v));}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+/* prayer + run bar */
+var bar=document.createElement('div'); bar.id='p4Bar';
+bar.innerHTML=
+ '<button id="p4ProtMelee" title="Protect from Melee">Prot Melee</button>'+
+ '<button id="p4ProtRanged" title="Protect from Missiles">Prot Ranged</button>'+
+ '<button id="p4ProtMagic" title="Protect from Magic">Prot Magic</button>'+
+ '<button id="p4Offensive" title="Piety / Rigour / Augury">Offensive</button>'+
+ '<button id="p4Run" title="Toggle run (2 tiles per tick)">Run</button>';
+var view=document.getElementById('view');
+if(view) view.appendChild(bar);
+function refreshBar(){
+  var b=document.getElementById('p4Bar');
+  if(b) b.style.display=(window.G&&G.P&&!G.hub&&G.state==='playing')?'flex':'none';
+  if(!window.G||!G.P||G.hub) return;
+  var pray=window.__p4Prayer(),P=G.P;
+  var set=function(id,on){ var el=document.getElementById(id);
+    if(el) el.classList.toggle('on',!!on); };
+  set('p4ProtMelee',pray.protect==='melee');
+  set('p4ProtRanged',pray.protect==='ranged');
+  set('p4ProtMagic',pray.protect==='magic');
+  set('p4Offensive',pray.offensive);
+  set('p4Run',P._p4Running);
+  var runBtn=document.getElementById('p4Run');
+  if(runBtn) runBtn.textContent='Run '+Math.floor(P._p4RunE===undefined?100:P._p4RunE)+'%';
+}
+window.__p4RefreshBar=refreshBar;
+function toggleProtect(style){
+  if(!window.G||!G.P||G.hub) return;
+  var pray=window.__p4Prayer();
+  if(pray.points<=0&&pray.protect!==style){
+    try{chat('You have no Prayer points. Recharge at an altar.','#6fc2ff');}catch(e){}
+    return;
+  }
+  pray.protect=(pray.protect===style)?null:style;
+  try{sfxPlay(pray.protect?'prayer_on':'prayer_off',0.6,0,120);}catch(e){}
+  refreshBar();
+}
+window.__p4ToggleProtect=toggleProtect;
+function toggleOffensive(){
+  if(!window.G||!G.P||G.hub) return;
+  var pray=window.__p4Prayer();
+  if(pray.points<=0&&!pray.offensive){
+    try{chat('You have no Prayer points. Recharge at an altar.','#6fc2ff');}catch(e){}
+    return;
+  }
+  pray.offensive=!pray.offensive;
+  try{sfxPlay(pray.offensive?'prayer_on':'prayer_off',0.6,0,120);}catch(e){}
+  refreshBar();
+}
+window.__p4ToggleOffensive=toggleOffensive;
+function toggleRun(){
+  if(!window.G||!G.P) return;
+  var P=G.P;
+  if(P._p4RunE===undefined) P._p4RunE=100;
+  if(!P._p4Running&&P._p4RunE<=0){
+    try{chat('You are too tired to run.','#b3a077');}catch(e){}
+    return;
+  }
+  P._p4Running=!P._p4Running;
+  refreshBar();
+}
+window.__p4ToggleRun=toggleRun;
+[['p4ProtMelee',function(){toggleProtect('melee');}],
+ ['p4ProtRanged',function(){toggleProtect('ranged');}],
+ ['p4ProtMagic',function(){toggleProtect('magic');}],
+ ['p4Offensive',toggleOffensive],
+ ['p4Run',toggleRun]].forEach(function(pair){
+  var el=document.getElementById(pair[0]);
+  if(el){ el.addEventListener('pointerdown',function(e){e.stopPropagation();});
+          el.addEventListener('click',function(e){e.stopPropagation();pair[1]();}); }
+});
+document.addEventListener('keydown',function(e){
+  var tag=(e.target&&e.target.tagName)||'';
+  if(tag==='INPUT'||tag==='TEXTAREA') return;
+  if(!window.G||G.hub||G.state!=='playing') return;
+  if(e.key==='7') toggleProtect('melee');
+  else if(e.key==='8') toggleProtect('ranged');
+  else if(e.key==='9') toggleProtect('magic');
+  else if(e.key==='0') toggleOffensive();
+  else if(e.key.toLowerCase()==='r'&&!e.ctrlKey&&!e.metaKey) toggleRun();
+});
+setInterval(refreshBar,400);
+/* orbs: prayer points, run energy, spec energy are real now */
+window.orbRender=function(P,hpPct,dp){
+  orbNum('orbHp',Math.max(0,Math.ceil(P.hp)),hpPct<0.25?'#ff0000':(hpPct<0.55?'#ffff00':'#00ff00'));
+  orbFill('orbHpFill',hpPct);
+  var pray=(window.G&&G.P===P)?window.__p4Prayer():{points:70,max:70};
+  orbNum('orbLvl',Math.floor(pray.points),pray.points<10?'#ff0000':'#00ffff');
+  orbFill('orbLvlFill',pray.max?pray.points/pray.max:0);
+  var runE=(P._p4RunE===undefined)?100:P._p4RunE;
+  orbNum('orbDash',Math.floor(runE),runE<20?'#ff0000':(P._p4Running?'#00ff00':'#ffff00'));
+  orbFill('orbDashFill',runE/100);
+  var ri=document.getElementById('orbRunIcon');
+  if(ri){ var src=P._p4Running?'assets/ui/orb-icon-boot-on-1070.png':'assets/ui/orb-icon-boot-1069.png';
+    if(ri._s!==src){ ri._s=src; ri.src=src; } }
+  var spec=Math.floor(P._p4Spec||0);
+  orbNum('orbSpec',spec,spec>=50?'#00ff00':'#ffff00');
+  orbFill('orbSpecFill',spec/100);
+};
+/* Darkness / Acts / Talents panel */
+var panel=document.createElement('div'); panel.id='p4Panel';
+panel.innerHTML='<div class="p4Card" id="p4Card"></div>';
+document.body.appendChild(panel);
+function renderPanel(){
+  var card=document.getElementById('p4Card'); if(!card) return;
+  var total=window.__p4DarkTotal();
+  var unlocked=(typeof META!=='undefined'&&META)?(META.darknessUnlocked||10):10;
+  var act=(typeof META!=='undefined'&&META)?(META.actUnlocked||1):1;
+  var essence=(typeof META!=='undefined'&&META)?(META.essence||0):0;
+  var html='<h2>Darkness, Acts &amp; Talents</h2>'+
+    '<p class="p4Note">Darkness is Death Must Die\'s difficulty: pick Star Crux modifiers up to your unlocked cap. '+
+    'Higher Darkness scales enemies and improves loot and blessing rarity. Clear a run to raise the cap by 10. '+
+    'Your Darkness is recorded on the hiscore.</p>'+
+    '<div class="p4Row"><span><b>Darkness '+total+'</b> / unlocked '+unlocked+'</span>'+
+    '<span>Best clear: '+((META&&META.bestDarkClear)||0)+'</span></div>';
+  window.__p4DarkMods.forEach(function(m){
+    var on=window.__p4DarkHas(m.id);
+    var would=total+(on?-m.dark:m.dark);
+    html+='<div class="p4Row"><span><b>'+esc(m.name)+'</b> (+'+m.dark+') — '+esc(m.desc)+'</span>'+
+      '<button data-dark="'+m.id+'" class="'+(on?'on':'')+'"'+((!on&&would>unlocked)?' disabled':'')+'>'+
+      (on?'On':'Off')+'</button></div>';
+  });
+  html+='<h3>Acts</h3>'+
+    '<div class="p4Row"><span><b>Act I — Varrock</b> (Tier 1 loot) via the Zamorak Portal</span><span>Open</span></div>'+
+    '<div class="p4Row"><span><b>Act II — Wilderness</b> (Tier 2 loot) via the Saradomin Portal</span><span>'+
+      (act>=2?'Open':'Locked — clear Act I')+'</span></div>'+
+    '<div class="p4Row"><span><b>Act III</b> via the Guthix Portal (Tier 3 loot)</span><span>'+
+      (act>=3?'Unlocked — portal not yet open':'Locked — clear Act II')+'</span></div>'+
+    '<h3>Cosmic Essence: '+essence+'</h3>'+
+    '<p class="p4Note">Earned every run from survival, kills, victories and Darkness. Talents are permanent.</p>';
+  window.__p4Talents.forEach(function(t){
+    var rank=window.__p4TalentRank(t.id);
+    var cost=t.cost*(rank+1);
+    html+='<div class="p4Row"><span><b>'+esc(t.name)+'</b> '+rank+'/'+t.max+' — '+esc(t.desc)+'</span>'+
+      (rank>=t.max?'<span>Max</span>':
+        '<button data-talent="'+t.id+'"'+(essence<cost?' disabled':'')+'>Buy ('+cost+')</button>')+
+      '</div>';
+  });
+  html+='<div style="text-align:center;margin-top:14px"><button id="p4Close">Back</button></div>';
+  card.innerHTML=html;
+  card.querySelectorAll('[data-dark]').forEach(function(btn){
+    btn.onclick=function(){
+      var id=btn.getAttribute('data-dark');
+      META.darkMods=META.darkMods||{};
+      META.darkMods[id]=!META.darkMods[id];
+      if(window.__p4DarkTotal()>unlocked) META.darkMods[id]=false;
+      META.darkness=window.__p4DarkTotal();
+      try{metaSave();}catch(e){}
+      try{SFX.click();}catch(e){}
+      renderPanel();
+    };
+  });
+  card.querySelectorAll('[data-talent]').forEach(function(btn){
+    btn.onclick=function(){
+      var id=btn.getAttribute('data-talent');
+      var t=window.__p4Talents.find(function(x){return x.id===id;});
+      var rank=window.__p4TalentRank(id);
+      var cost=t.cost*(rank+1);
+      if(!t||rank>=t.max||(META.essence||0)<cost) return;
+      META.essence-=cost;
+      META.talents=META.talents||{};
+      META.talents[id]=rank+1;
+      try{metaSave();}catch(e){}
+      try{SFX.click();}catch(e){}
+      if(window.G&&G.P&&typeof recalc==='function') recalc();
+      renderPanel();
+    };
+  });
+  var close=document.getElementById('p4Close');
+  if(close) close.onclick=function(){ panel.style.display='none'; };
+}
+window.__p4OpenPanel=function(){ renderPanel(); panel.style.display='flex'; };
+panel.addEventListener('pointerdown',function(e){
+  if(e.target===panel) panel.style.display='none';
+});
+/* Menu tab entry */
+var ctrl=document.getElementById('ctrlPage');
+if(ctrl){
+  var btn=document.createElement('button');
+  btn.className='sbtn'; btn.id='btnP4';
+  btn.textContent='Darkness, Acts & Talents';
+  btn.onclick=function(){ try{SFX.click();}catch(e){} window.__p4OpenPanel(); };
+  var codexBtn=document.getElementById('btnCodex');
+  if(codexBtn&&codexBtn.parentNode===ctrl) ctrl.insertBefore(btn,codexBtn);
+  else ctrl.appendChild(btn);
+  var note=document.createElement('p');
+  note.className='statLine'; note.id='p4MenuNote';
+  ctrl.appendChild(note);
+  setInterval(function(){
+    var n=document.getElementById('p4MenuNote'); if(!n) return;
+    n.textContent='Darkness '+window.__p4DarkTotal()+
+      ' · Act '+(((typeof META!=='undefined'&&META)?(META.actUnlocked||1):1))+' unlocked'+
+      ' · Cosmic Essence '+(((typeof META!=='undefined'&&META)?(META.essence||0):0))+
+      '. Prayer: 7/8/9 protect, 0 offensive, R run.';
+  },800);
+}
+/* Infusion card text: one-time, costs a type slot */
+var blessRow=document.getElementById('blessRow');
+if(blessRow&&window.MutationObserver){
+  var fixInfusionText=function(){
+    blessRow.querySelectorAll('.blessCard p').forEach(function(p){
+      if(/level \d+ of 3/.test(p.innerHTML))
+        p.innerHTML=p.innerHTML.replace(/\+35% power \(level \d+ of 3\)/,
+          '+35% power, one-time — costs a type slot of that blessing\'s type');
+    });
+  };
+  new MutationObserver(fixInfusionText).observe(blessRow,{childList:true,subtree:true});
+}
+})();
+</script>
+<script>
+"use strict";
+/* ---------- Phase 4 Codex + self-test ---------- */
+(function(){
+var card=document.getElementById('codexCard');
+if(card){
+  var exact=(typeof window.__p4BlessExactCount==='function')?window.__p4BlessExactCount():0;
+  var total=(typeof BLESSINGS!=='undefined')?BLESSINGS.length:144;
+  var div=document.createElement('div');
+  div.innerHTML=
+  '<h3>Phase 4 — core simulation (OSRS combat + DMD structure)</h3>'+
+  '<h4>OSRS combat</h4>'+
+  '<p>The simulation runs on a <b>fixed timestep</b> (1/60 steps) with a hybrid <b>0.6s game tick</b> quantising player attacks, NPC attack timers, prayer drain and run energy — game time no longer runs in slow motion below 20fps. Attacks roll OSRS <b>accuracy</b> (attack roll vs defence roll) and a <b>max hit</b> from hero effective levels (Warrior 99 Attack/Strength, Ranger 99 Ranged, Mage 99 Magic, Prayer 70) plus <b>real item bonuses</b> for the items that drop here; DMD affix and blessing pools multiply on top. Damage is uniform <b>0..max</b>; a splash or a rolled 0 shows the <b>blue 0</b> hitsplat. NPCs attack on per-type tick cooldowns (default <b>4 ticks</b>) after a spawn delay, with footprint sizes, separation and occupancy — only adjacent NPCs can melee you, and there are <b>no global i-frames</b> (the DMD dash keeps its own). Melee range is <b>1 tile</b> Chebyshev footprint (<b>2</b> for whip, halberd and lance); cleave exists only as a DMD affix, and the scythe keeps its OSRS multi-hit. <b>Tap an enemy to lock it</b> — you walk into range and stop; tap the ground to clear the lock. <b>Run</b> (button or R) moves 2 tiles per tick and drains run energy; enemies chase at 1 tile per tick; move speed is capped. Ranged and magic NPCs hold their range with line of sight on a single timer, and projectiles home with distance-based travel time. Weapons use per-weapon OSRS tick speeds and ranges (dagger/scimitar/whip 4t, halberd 7t, dark bow 8t, blowpipe 3t, trident 4t…); halberd and scythe are real archetypes. A critical hit is the weapon\'s special attack, with its OSRS effect (dagger double-hit, claws shred, whip drain, warhammer defence crush, halberd sweep…) when the spec orb holds charge. <b>Prayer</b> is real: points, overhead Protect from Melee/Missiles/Magic (keys 7/8/9), offensive Piety/Rigour/Augury (0), OSRS drain rates slowed by prayer bonus, recharged at altars and statues. Chickens, cows and unicorns are <b>passive</b> until damaged. Far enemies recycle to the spawn ring instead of despawning.</p>'+
+  '<h4>Death Must Die structure</h4>'+
+  '<p><b>Darkness</b> (Menu → Darkness, Acts &amp; Talents): Star Crux modifiers worth 0–100 Darkness scale enemy Life, damage, density, speed, elites and bosses, and improve loot and blessing rarity. Clear a run to raise your unlocked cap by 10. Darkness is recorded on your hiscore on this device; the global board has no Darkness column server-side yet, so global rows do not carry it — named, not faked. <b>Acts:</b> Varrock is Act I (Tier 1 loot), the Wilderness is Act II (Tier 2), unlocked by clearing Act I; the Guthix Portal is the Act III slot (Tier 3) and does not open yet. Item tier is fixed per act, not by the clock. <b>Cosmic Essence</b> is earned every run and spent on permanent talents. <b>Spawning pauses during boss fights.</b> Wave composition between bosses is <b>procedural</b> (swarm, iron tide, crossfire, mixed, elite escort, lull) instead of a fixed surge timetable; bosses stay at 7:00, 14:00 and 20:00. <b>Blessings</b> follow a value matrix (base × rarity × level step by type); exact per-tier numbers are published for only <b>'+exact+' of '+total+'</b> blessings, and those are used — the rest are pattern-derived and named as such. <b>Infusions are one-time</b> (+35%) and cost a type slot of the infused blessing\'s type. Rare shrines include the missing Shrine of Greed, Sacrifice, Time, War, Luck, Storms, the Well of Souls and the Wandering Merchant at authored values. Affix generation spends Point Capacity from the wiki slot pools with per-affix caps respected, including the proc affix families (chain lightning, meteor, nova, dash reset and more on hit).</p>'+
+  '<h4>Named deviations</h4>'+
+  '<p>Auto-attack remains (nearest in range, or your locked target) because the DMD horde loop needs it; OSRS manual-only attacking would break the run. NPC defence/attack levels and bonuses are derived from cache combat levels where present — those numbers are server-side in OSRS and in no game file. Unlisted base items use a material-ladder bonus fallback. Ranged strength includes an ammunition allowance and magic damage % folds into the max-hit formula. Run-energy weight is approximated by worn-item count. Spec energy charges on attack hits rather than only over time. DMD publishes no per-point Darkness values, alive cap, XP curve or base drop chances, so those remain named tuning. Totems offering a choice of 3 buffs remains the owner-ordered deviation from DMD placed shrines.</p>';
+  var back=card.querySelector('div[style*="sticky"]');
+  card.insertBefore(div,back||null);
+  /* stale claims superseded by Phase 4 */
+  card.querySelectorAll('p,li,td').forEach(function(el){
+    var t=el.innerHTML;
+    if(/time is the realm/.test(t))
+      el.innerHTML=t.replace(/In this run, <b>time is the realm<\/b>:[^<]*(<[^>]+>[^<]*)*?per-affix caps rise with tier, and higher-tier uniques join the pool cumulatively as the run reaches their realm\./,
+        'Tier is fixed per act: Varrock plays as Tier 1, the Wilderness as Tier 2, and the Guthix Portal is the Act III (Tier 3) slot. Per-affix caps rise with tier, and uniques join the pool cumulatively by act.');
+    if(/Infusion offer empowers one owned blessing by \+35% per level \(3 levels\)/.test(t))
+      el.innerHTML=el.innerHTML.replace(/an Infusion offer empowers one owned blessing by \+35% per level \(3 levels\) and carries that Infusion’s own rider/,
+        'an Infusion offer empowers one owned blessing by +35%, one-time, costing a type slot, and carries that Infusion’s own rider');
+  });
+}
+/* self-test hooks */
+window.__p4={
+  hitChance:window.__p4HitChance,
+  maxHit:window.__p4MaxHit,
+  darkTotal:window.__p4DarkTotal,
+  openPanel:window.__p4OpenPanel,
+  selfTest:function(){
+    var out=[];
+    var hc=window.__p4HitChance(107*130,80*100);
+    out.push('hitChance rune scim vs mid defence: '+(hc*100).toFixed(1)+'%');
+    out.push('maxHit 99str rune scim: '+window.__p4MaxHit(107,66));
+    out.push('weapon ticks halberd/darkbow/blowpipe: '+
+      window.__p4WeaponTicks({baseName:'Dragon halberd',arch:'halberd'})+'/'+
+      window.__p4WeaponTicks({baseName:'Dark bow',arch:'bow'})+'/'+
+      window.__p4WeaponTicks({baseName:'Toxic blowpipe',arch:'thrown'}));
+    out.push('weapon range whip/halberd/bow: '+
+      window.__p4WeaponRange({baseName:'Abyssal whip',arch:'sword'})+'/'+
+      window.__p4WeaponRange({baseName:'Dragon halberd',arch:'halberd'})+'/'+
+      window.__p4WeaponRange({baseName:'Magic shortbow',arch:'bow'}));
+    out.push('blessings exact/total: '+window.__p4BlessExactCount()+'/'+
+      ((typeof BLESSINGS!=='undefined')?BLESSINGS.length:0));
+    out.push('affixes: '+((typeof S4AFF!=='undefined')?S4AFF.length:0));
+    out.push('darkness: '+window.__p4DarkTotal()+
+      ' unlocked '+((typeof META!=='undefined'&&META)?META.darknessUnlocked:0)+
+      ' act '+((typeof META!=='undefined'&&META)?META.actUnlocked:1)+
+      ' essence '+((typeof META!=='undefined'&&META)?META.essence:0));
+    if(window.G&&G.P&&!G.hub){
+      var pray=window.__p4Prayer();
+      out.push('tick '+G.tick+' prayer '+Math.floor(pray.points)+'/'+pray.max+
+        ' runE '+Math.floor(G.P._p4RunE===undefined?100:G.P._p4RunE)+
+        ' spec '+Math.floor(G.P._p4Spec||0)+
+        ' enemies '+G.enemies.length);
+      var it=window.s4GenGear('weapon',0,4);
+      var pts=it.affixes.reduce(function(a,x){return a+(x.pts||0);},0);
+      out.push('mythic weapon pts '+pts+' affixes '+it.affixes.map(function(a){return a.k+':'+a.pts;}).join(','));
+    }
+    return out.join('\n');
+  }
+};
+})();
+</script>
+
 </body>
 </html>
 
